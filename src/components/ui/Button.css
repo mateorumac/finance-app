@@ -1,0 +1,126 @@
+/* ============================================
+   Button - Calm, pill-shaped, soft
+   ============================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  position: relative;
+  overflow: hidden;
+
+  /* Pill shape by default */
+  border-radius: var(--radius-full);
+
+  /* Smooth transitions */
+  transition:
+    background var(--transition-normal),
+    transform var(--transition-fast),
+    box-shadow var(--transition-normal),
+    opacity var(--transition-fast);
+}
+
+/* Subtle press effect */
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ========== Sizes ========== */
+
+.btn--sm {
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  min-height: 40px;
+}
+
+.btn--md {
+  padding: 0.875rem 1.75rem;
+  font-size: 0.9375rem;
+  min-height: 48px;
+}
+
+.btn--lg {
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  min-height: 56px;
+}
+
+/* ========== Variants ========== */
+
+/* Primary - soft glow, gradient */
+.btn--primary {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-muted) 100%
+  );
+  color: white;
+  box-shadow:
+    0 2px 12px rgba(139, 124, 247, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.btn--primary:hover:not(:disabled) {
+  box-shadow:
+    0 4px 20px rgba(139, 124, 247, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Secondary - subtle, outlined feel */
+.btn--secondary {
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Ghost - minimal */
+.btn--ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* ========== States ========== */
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--disabled,
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ========== Touch optimization ========== */
+
+@media (pointer: coarse) {
+  .btn--sm {
+    min-height: 44px;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .btn--md {
+    min-height: 52px;
+  }
+
+  .btn--lg {
+    min-height: 60px;
+  }
+}

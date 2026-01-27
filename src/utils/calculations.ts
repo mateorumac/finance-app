@@ -1,0 +1,222 @@
+import type { Snapshot, Scenario, Range, CalculationResults, EstimateType, ZoneType } from '../types';
+import { DEFAULT_THRESHOLDS } from '../constants';
+
+/**
+ * Get value from range based on estimate type
+ */
+export function getRangeValue(range: Range, estimate: EstimateType): number {
+  switch (estimate) {
+    case 'optimistic':
+      return range.max;
+    case 'pessimistic':
+      return range.min;
+    case 'realistic':
+    default:
+      return (range.min + range.max) / 2;
+  }
+}
+
+/**
+ * Apply scenario adjustments to snapshot values
+ */
+export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapshot {
+  return {
+    ...snapshot,
+    primaryIncome: scenario.adjustments.primaryIncome ?? snapshot.primaryIncome,
+    sideIncome: scenario.adjustments.sideIncome ?? snapshot.sideIncome,
+    fixedCosts: scenario.adjustments.fixedCosts ?? snapshot.fixedCosts,
+    variableCosts: scenario.adjustments.variableCosts ?? snapshot.variableCosts,
+  };
+}
+
+/**
+ * Calculate monthly income from all sources
+ */
+export function calculateMonthlyIncome(snapshot: Snapshot, estimate: EstimateType): number {
+  const primary = getRangeValue(snapshot.primaryIncome, estimate);
+  const side = getRangeValue(snapshot.sideIncome, estimate);
+  return primary + side;
+}
+
+/**
+ * Calculate monthly expenses
+ * Note: For expenses, optimistic means spending LESS (so we flip the estimate)
+ */
+export function calculateMonthlyExpenses(snapshot: Snapshot, estimate: EstimateType): number {
+  // For expenses, optimistic = min spending, pessimistic = max spending
+  const expenseEstimate: EstimateType =
+    estimate === 'optimistic' ? 'pessimistic' :
+    estimate === 'pessimistic' ? 'optimistic' :
+    'realistic';
+
+  const fixed = getRangeValue(snapshot.fixedCosts, expenseEstimate);
+  const variable = getRangeValue(snapshot.variableCosts, expenseEstimate);
+  const debt = getRangeValue(snapshot.monthlyDebtPayment, expenseEstimate);
+
+  return fixed + variable + debt;
+}
+
+/**
+ * Calculate monthly net cash flow
+ */
+export function calculateMonthlyCashFlow(snapshot: Snapshot, estimate: EstimateType): number {
+  const income = calculateMonthlyIncome(snapshot, estimate);
+  const expenses = calculateMonthlyExpenses(snapshot, estimate);
+  return income - expenses;
+}
+
+/**
+ * Calculate total available funds
+ * Investments are discounted by 30% for potential penalties/taxes
+ */
+export function calculateAvailableFunds(snapshot: Snapshot): number {
+  const liquidSavings = snapshot.liquidSavings;
+  const investmentsDiscounted = snapshot.investments * 0.7;
+  const debt = snapshot.totalDebt;
+
+  return liquidSavings + investmentsDiscounted - debt;
+}
+
+/**
+ * Calculate runway in months
+ * Returns Infinity if cash flow is positive (sustainable)
+ */
+export function calculateRunway(snapshot: Snapshot, estimate: EstimateType): number {
+  const cashFlow = calculateMonthlyCashFlow(snapshot, estimate);
+
+  // Positive or zero cash flow = sustainable indefinitely
+  if (cashFlow >= 0) {
+    return Infinity;
+  }
+
+  const availableFunds = calculateAvailableFunds(snapshot);
+  const monthlyBurn = Math.abs(cashFlow);
+
+  return Math.max(0, availableFunds / monthlyBurn);
+}
+
+/**
+ * Determine financial zone based on runway
+ */
+export function determineZone(
+  runwayMonths: number,
+  thresholds = DEFAULT_THRESHOLDS
+): ZoneType {
+  if (runwayMonths === Infinity || runwayMonths >= thresholds.safe) {
+    return 'safe';
+  }
+  if (runwayMonths >= thresholds.caution) {
+    return 'caution';
+  }
+  if (runwayMonths >= thresholds.stress) {
+    return 'stress';
+  }
+  return 'critical';
+}
+
+/**
+ * Calculate full results for a scenario
+ */
+export function calculateScenarioResults(
+  snapshot: Snapshot,
+  scenario: Scenario,
+  thresholds = DEFAULT_THRESHOLDS
+): CalculationResults {
+  // Apply scenario adjustments
+  const adjusted = applyAdjustments(snapshot, scenario);
+
+  // Calculate runway for each estimate
+  const runway = {
+    optimistic: calculateRunway(adjusted, 'optimistic'),
+    realistic: calculateRunway(adjusted, 'realistic'),
+    pessimistic: calculateRunway(adjusted, 'pessimistic'),
+  };
+
+  // Calculate cash flow for each estimate
+  const monthlyCashFlow = {
+    optimistic: calculateMonthlyCashFlow(adjusted, 'optimistic'),
+    realistic: calculateMonthlyCashFlow(adjusted, 'realistic'),
+    pessimistic: calculateMonthlyCashFlow(adjusted, 'pessimistic'),
+  };
+
+  // Determine zone based on realistic estimate
+  const zone = determineZone(runway.realistic, thresholds);
+
+  return {
+    scenarioId: scenario.id,
+    calculatedAt: new Date().toISOString(),
+    runway,
+    monthlyCashFlow,
+    zone,
+    zoneThresholds: thresholds,
+  };
+}
+
+/**
+ * Compare two scenarios
+ */
+export function compareScenarios(
+  baseline: CalculationResults,
+  comparison: CalculationResults
+): CalculationResults['comparison'] {
+  const runwayDiff = comparison.runway.realistic - baseline.runway.realistic;
+
+  const zoneRanks: Record<ZoneType, number> = {
+    safe: 4,
+    caution: 3,
+    stress: 2,
+    critical: 1,
+  };
+
+  const baselineRank = zoneRanks[baseline.zone];
+  const comparisonRank = zoneRanks[comparison.zone];
+
+  let riskChange: 'lower' | 'same' | 'higher';
+  if (comparisonRank > baselineRank) {
+    riskChange = 'lower';
+  } else if (comparisonRank < baselineRank) {
+    riskChange = 'higher';
+  } else {
+    riskChange = 'same';
+  }
+
+  return {
+    baselineScenarioId: baseline.scenarioId,
+    runwayDifference: runwayDiff,
+    riskChange,
+  };
+}
+
+/**
+ * Create a "Stay" scenario from a snapshot (no changes)
+ */
+export function createStayScenario(snapshotId: string): Omit<Scenario, 'id' | 'createdAt'> {
+  return {
+    snapshotId,
+    name: 'Stay at Current Job',
+    type: 'stay',
+    adjustments: {
+      primaryIncome: null,
+      sideIncome: null,
+      fixedCosts: null,
+      variableCosts: null,
+    },
+  };
+}
+
+/**
+ * Create a "Quit" scenario from a snapshot (zero primary income)
+ */
+export function createQuitScenario(snapshotId: string): Omit<Scenario, 'id' | 'createdAt'> {
+  return {
+    snapshotId,
+    name: 'Quit Job',
+    type: 'quit',
+    adjustments: {
+      primaryIncome: { min: 0, max: 0 },
+      sideIncome: null,
+      fixedCosts: null,
+      variableCosts: null,
+    },
+  };
+}

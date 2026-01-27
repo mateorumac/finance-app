@@ -1,0 +1,147 @@
+// Core domain types for the financial decision-support app
+
+/**
+ * Range represents a min-max financial value for uncertain inputs
+ */
+export interface Range {
+  min: number;
+  max: number;
+}
+
+/**
+ * Financial snapshot at a point in time
+ * All monetary values are monthly amounts
+ */
+export interface Snapshot {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+
+  // Income (monthly)
+  primaryIncome: Range;
+  sideIncome: Range;
+
+  // Expenses (monthly)
+  fixedCosts: Range;
+  variableCosts: Range;
+
+  // Assets & Liabilities
+  liquidSavings: number;
+  investments: number;
+  totalDebt: number;
+  monthlyDebtPayment: Range;
+}
+
+/**
+ * Scenario represents a "what-if" calculation
+ */
+export interface Scenario {
+  id: string;
+  snapshotId: string;
+  createdAt: string;
+  name: string;
+  type: 'stay' | 'quit' | 'reduce' | 'custom';
+  description?: string;
+
+  // Adjustments override snapshot values (null = use snapshot value)
+  adjustments: {
+    primaryIncome: Range | null;
+    sideIncome: Range | null;
+    fixedCosts: Range | null;
+    variableCosts: Range | null;
+  };
+}
+
+export type EstimateType = 'optimistic' | 'realistic' | 'pessimistic';
+export type ZoneType = 'safe' | 'caution' | 'stress' | 'critical';
+
+/**
+ * Results from financial calculations
+ */
+export interface CalculationResults {
+  scenarioId: string;
+  calculatedAt: string;
+
+  runway: {
+    optimistic: number;
+    realistic: number;
+    pessimistic: number;
+  };
+
+  monthlyCashFlow: {
+    optimistic: number;
+    realistic: number;
+    pessimistic: number;
+  };
+
+  zone: ZoneType;
+  zoneThresholds: {
+    safe: number;
+    caution: number;
+    stress: number;
+  };
+
+  comparison?: {
+    baselineScenarioId: string;
+    runwayDifference: number;
+    riskChange: 'lower' | 'same' | 'higher';
+  };
+}
+
+/**
+ * User preferences
+ */
+export interface UserPreferences {
+  currency: string;
+  safeZoneMonths: number;
+  cautionZoneMonths: number;
+  stressZoneMonths: number;
+}
+
+/**
+ * Mocked user for localStorage persistence
+ */
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+  preferences: UserPreferences;
+}
+
+/**
+ * Auth state
+ */
+export interface AuthState {
+  isAuthenticated: boolean;
+  user: User | null;
+  isLoading: boolean;
+}
+
+/**
+ * Complete app data structure for localStorage
+ */
+export interface AppData {
+  version: number;
+  user: User | null;
+  snapshots: Snapshot[];
+  scenarios: Scenario[];
+  activeSnapshotId: string | null;
+}
+
+/**
+ * App state for context
+ */
+export interface AppState {
+  snapshots: Snapshot[];
+  scenarios: Scenario[];
+  activeSnapshotId: string | null;
+  isLoading: boolean;
+  error: string | null;
+}
+
+// DTOs for create/update operations
+export type CreateSnapshotDTO = Omit<Snapshot, 'id' | 'createdAt' | 'updatedAt'>;
+export type UpdateSnapshotDTO = Partial<Omit<Snapshot, 'id' | 'createdAt'>>;
+export type CreateScenarioDTO = Omit<Scenario, 'id' | 'createdAt'>;

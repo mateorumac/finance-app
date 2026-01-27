@@ -1,0 +1,90 @@
+/* ============================================
+   AuthPage - Simple, trustworthy, calm
+   ============================================ */
+
+.auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  background: var(--color-background);
+
+  /* Subtle gradient */
+  background-image: radial-gradient(
+    ellipse 60% 40% at 50% 0%,
+    rgba(139, 124, 247, 0.06) 0%,
+    transparent 70%
+  );
+}
+
+.auth__content {
+  max-width: 380px;
+  width: 100%;
+}
+
+.auth__header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth__title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.01em;
+}
+
+.auth__subtitle {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.auth__error {
+  font-size: 0.8125rem;
+  color: var(--color-critical);
+  margin: 0;
+  padding: 0.875rem 1rem;
+  background: var(--color-critical-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(252, 165, 165, 0.15);
+}
+
+.auth__toggle {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin: 1.5rem 0 0 0;
+}
+
+.auth__toggle-btn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  font-size: inherit;
+  transition: color var(--transition-fast);
+}
+
+.auth__toggle-btn:hover {
+  color: var(--color-accent);
+}
+
+.auth__note {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+  margin: 2rem 0 0 0;
+  line-height: 1.6;
+}

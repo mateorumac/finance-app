@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { Button, Card, Input } from '../components/ui';
+import './AuthPage.css';
+
+type AuthMode = 'login' | 'signup';
+
+export function AuthPage() {
+  const [mode, setMode] = useState<AuthMode>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { login, signup } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/snapshot';
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+
+    try {
+      if (mode === 'login') {
+        await login(email, password);
+      } else {
+        await signup(email, password, name || email.split('@')[0]);
+      }
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const toggleMode = () => {
+    setMode(mode === 'login' ? 'signup' : 'login');
+    setError('');
+  };
+
+  return (
+    <div className="auth">
+      <div className="auth__content">
+        <div className="auth__header">
+          <h1 className="auth__title">
+            {mode === 'login' ? 'Welcome back' : 'Create your account'}
+          </h1>
+          <p className="auth__subtitle">
+            {mode === 'login'
+              ? 'Pick up where you left off'
+              : 'Start planning your financial future'}
+          </p>
+        </div>
+
+        <Card padding="lg">
+          <form onSubmit={handleSubmit} className="auth__form">
+            {mode === 'signup' && (
+              <Input
+                label="Name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+              />
+            )}
+
+            <Input
+              label="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+            />
+
+            <Input
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              required
+            />
+
+            {error && <p className="auth__error">{error}</p>}
+
+            <Button type="submit" fullWidth disabled={isSubmitting}>
+              {isSubmitting
+                ? 'Please wait...'
+                : mode === 'login'
+                ? 'Sign in'
+                : 'Create account'}
+            </Button>
+          </form>
+        </Card>
+
+        <p className="auth__toggle">
+          {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+          <button onClick={toggleMode} className="auth__toggle-btn">
+            {mode === 'login' ? 'Sign up' : 'Sign in'}
+          </button>
+        </p>
+
+        <p className="auth__note">
+          This is a demo app. No real authentication is performed.
+          <br />
+          Your data is stored locally on your device.
+        </p>
+      </div>
+    </div>
+  );
+}
