@@ -26,6 +26,9 @@
   /* Smooth scroll */
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
+
+  /* Allow vertical scrolling but enable horizontal swipe detection */
+  touch-action: pan-y;
 }
 
 @media (min-width: 768px) {

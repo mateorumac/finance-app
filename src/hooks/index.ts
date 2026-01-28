@@ -1,0 +1,1 @@
+export { useSwipeTabs } from './useSwipeTabs';
