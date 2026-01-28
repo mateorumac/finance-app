@@ -1,12 +1,10 @@
-import { useLocation, useOutlet } from 'react-router-dom';
-import { AnimatePresence, motion, Variants } from 'framer-motion';
-import { useNavigation } from '../../context/NavigationContext';
-import './AnimatedOutlet.css';
+import { useLocation, useOutlet } from "react-router-dom";
+import { AnimatePresence, motion, type Variants, type Transition } from "framer-motion";
+import { useNavigation } from "../../context/NavigationContext";
+import "./AnimatedOutlet.css";
 
-// Slide distance in pixels
 const SLIDE_DISTANCE = 50;
 
-// Animation variants with direction support
 const slideVariants: Variants = {
   enter: (direction: number) => ({
     x: direction > 0 ? SLIDE_DISTANCE : -SLIDE_DISTANCE,
@@ -22,28 +20,21 @@ const slideVariants: Variants = {
   }),
 };
 
-// Fade-only variants for reduced motion
 const fadeVariants: Variants = {
-  enter: {
-    opacity: 0,
-  },
-  center: {
-    opacity: 1,
-  },
-  exit: {
-    opacity: 0,
-  },
+  enter: { opacity: 0 },
+  center: { opacity: 1 },
+  exit: { opacity: 0 },
 };
 
-// Transition settings
-const transition = {
+// ✅ Tipiziraj transition kao Transition i "zakucaj" ease tuple
+const transition: Transition = {
   duration: 0.25,
-  ease: [0.25, 0.1, 0.25, 1], // Custom easeOut
+  ease: [0.25, 0.1, 0.25, 1] as const,
 };
 
-const reducedMotionTransition = {
+const reducedMotionTransition: Transition = {
   duration: 0.15,
-  ease: 'easeOut',
+  ease: "easeOut",
 };
 
 export function AnimatedOutlet() {
@@ -51,7 +42,6 @@ export function AnimatedOutlet() {
   const outlet = useOutlet();
   const { direction, prefersReducedMotion } = useNavigation();
 
-  // Choose variants based on motion preference
   const variants = prefersReducedMotion ? fadeVariants : slideVariants;
   const activeTransition = prefersReducedMotion ? reducedMotionTransition : transition;
 
