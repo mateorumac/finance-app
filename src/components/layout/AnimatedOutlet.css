@@ -1,0 +1,15 @@
+/* ============================================
+   AnimatedOutlet - Page transition wrapper
+   ============================================ */
+
+.animated-page {
+  /* Ensure full height and prevent horizontal overflow */
+  min-height: 100%;
+  width: 100%;
+
+  /* Prevent content from causing horizontal scroll during animation */
+  overflow-x: hidden;
+
+  /* Hardware acceleration for smoother animations */
+  will-change: transform, opacity;
+}
