@@ -4,6 +4,15 @@ import type { UserPreferences } from '../types';
 export const STORAGE_KEY = 'runway-calculator-data';
 export const STORAGE_VERSION = 1;
 
+// ============================================
+// Currency Configuration (centralized)
+// ============================================
+export const CURRENCY_CONFIG = {
+  code: 'EUR',
+  symbol: '€',
+  locale: 'de-DE', // German locale uses comma for decimals, period for thousands
+} as const;
+
 // Zone thresholds (in months)
 export const DEFAULT_THRESHOLDS = {
   safe: 12,     // 12+ months = safe
@@ -14,7 +23,7 @@ export const DEFAULT_THRESHOLDS = {
 
 // Default user preferences
 export const DEFAULT_PREFERENCES: UserPreferences = {
-  currency: 'USD',
+  currency: CURRENCY_CONFIG.code,
   safeZoneMonths: 12,
   cautionZoneMonths: 6,
   stressZoneMonths: 3,
@@ -130,11 +139,13 @@ export const ZONE_COLORS = {
   },
 };
 
-// Currency formatter
-export const formatCurrency = (value: number, currency = 'USD'): string => {
-  return new Intl.NumberFormat('en-US', {
+// Currency formatter - uses centralized config
+export const formatCurrency = (value: number): string => {
+  // Format with locale that puts symbol before number
+  // Use en-IE (Ireland) for €X,XXX format (symbol before, comma separator)
+  return new Intl.NumberFormat('en-IE', {
     style: 'currency',
-    currency,
+    currency: CURRENCY_CONFIG.code,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(value);

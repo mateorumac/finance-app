@@ -1,8 +1,15 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
-import { Button, Card } from '../components/ui';
+import { Button, Card, ConfirmModal } from '../components/ui';
 import { formatCurrency } from '../constants';
 import './HistoryPage.css';
+
+interface DeleteTarget {
+  type: 'snapshot' | 'scenario';
+  id: string;
+  name: string;
+}
 
 export function HistoryPage() {
   const navigate = useNavigate();
@@ -15,22 +22,36 @@ export function HistoryPage() {
     getScenariosForSnapshot,
   } = useAppData();
 
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+
   const handleSelectSnapshot = (id: string) => {
     setActiveSnapshot(id);
   };
 
-  const handleDeleteSnapshot = async (id: string, e: React.MouseEvent) => {
+  const handleDeleteSnapshotClick = (id: string, name: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm('Delete this snapshot and all its scenarios?')) {
-      await deleteSnapshot(id);
-    }
+    setDeleteTarget({ type: 'snapshot', id, name });
   };
 
-  const handleDeleteScenario = async (id: string, e: React.MouseEvent) => {
+  const handleDeleteScenarioClick = (id: string, name: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm('Delete this scenario?')) {
-      await deleteScenario(id);
+    setDeleteTarget({ type: 'scenario', id, name });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    if (deleteTarget.type === 'snapshot') {
+      await deleteSnapshot(deleteTarget.id);
+    } else {
+      await deleteScenario(deleteTarget.id);
     }
+
+    setDeleteTarget(null);
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteTarget(null);
   };
 
   const handleViewResults = (scenarioId: string) => {
@@ -81,7 +102,7 @@ export function HistoryPage() {
                   {isActive && <span className="history-card__badge">Active</span>}
                   <button
                     className="history-card__delete"
-                    onClick={(e) => handleDeleteSnapshot(snapshot.id, e)}
+                    onClick={(e) => handleDeleteSnapshotClick(snapshot.id, snapshot.name, e)}
                     aria-label="Delete snapshot"
                   >
                     ×
@@ -110,7 +131,7 @@ export function HistoryPage() {
                         <span className="history-scenario__name">{scenario.name}</span>
                         <button
                           className="history-scenario__delete"
-                          onClick={(e) => handleDeleteScenario(scenario.id, e)}
+                          onClick={(e) => handleDeleteScenarioClick(scenario.id, scenario.name, e)}
                           aria-label="Delete scenario"
                         >
                           ×
@@ -130,6 +151,26 @@ export function HistoryPage() {
           Create New Snapshot
         </Button>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={deleteTarget !== null}
+        title={
+          deleteTarget?.type === 'snapshot'
+            ? 'Delete snapshot?'
+            : 'Delete scenario?'
+        }
+        message={
+          deleteTarget?.type === 'snapshot'
+            ? 'This will remove the snapshot and all its scenarios. This action cannot be undone.'
+            : 'This scenario will be permanently removed. This action cannot be undone.'
+        }
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="destructive"
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+      />
     </div>
   );
 }

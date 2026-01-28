@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import type { Range } from '../../types';
-import { formatCurrency } from '../../constants';
+import { formatCurrency, CURRENCY_CONFIG } from '../../constants';
 import './RangeSlider.css';
 
 interface RangeSliderProps {
@@ -24,7 +24,7 @@ export function RangeSlider({
   step = 1,
   helpText,
   formatValue = formatCurrency,
-  currencySymbol = '$',
+  currencySymbol = CURRENCY_CONFIG.symbol,
 }: RangeSliderProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [minInputValue, setMinInputValue] = useState(value.min.toString());
@@ -232,7 +232,7 @@ export function SingleSlider({
   step = 1,
   helpText,
   formatValue = formatCurrency,
-  currencySymbol = '$',
+  currencySymbol = CURRENCY_CONFIG.symbol,
 }: SingleSliderProps) {
   const [inputValue, setInputValue] = useState(value.toString());
 
