@@ -106,27 +106,27 @@ export const SCENARIO_PRESETS = {
   },
 };
 
-// Zone colors for UI
+// Zone colors for UI - dark theme, soft and calm
 export const ZONE_COLORS = {
   safe: {
-    bg: '#dcfce7',
-    text: '#166534',
-    border: '#86efac',
+    bg: 'rgba(110, 231, 183, 0.12)',
+    text: '#6ee7b7',
+    border: 'rgba(110, 231, 183, 0.25)',
   },
   caution: {
-    bg: '#fef9c3',
-    text: '#854d0e',
-    border: '#fde047',
+    bg: 'rgba(252, 211, 77, 0.10)',
+    text: '#fcd34d',
+    border: 'rgba(252, 211, 77, 0.20)',
   },
   stress: {
-    bg: '#fed7aa',
-    text: '#c2410c',
-    border: '#fdba74',
+    bg: 'rgba(253, 186, 116, 0.10)',
+    text: '#fdba74',
+    border: 'rgba(253, 186, 116, 0.20)',
   },
   critical: {
-    bg: '#fecaca',
-    text: '#dc2626',
-    border: '#f87171',
+    bg: 'rgba(252, 165, 165, 0.10)',
+    text: '#fca5a5',
+    border: 'rgba(252, 165, 165, 0.20)',
   },
 };
 

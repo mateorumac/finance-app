@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/app/',
   plugins: [
     react(),
     VitePWA({
@@ -13,12 +14,12 @@ export default defineConfig({
         name: 'Runway Calculator',
         short_name: 'Runway',
         description: 'Calculate your financial runway for life decisions',
-        theme_color: '#4f46e5',
-        background_color: '#fafafa',
+        theme_color: '#0f0f14',
+        background_color: '#0f0f14',
         display: 'standalone',
         orientation: 'portrait',
-        scope: '/',
-        start_url: '/',
+        scope: '/app/',
+        start_url: '/app/',
         icons: [
           {
             src: 'pwa-192x192.png',

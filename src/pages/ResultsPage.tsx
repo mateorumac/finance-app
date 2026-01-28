@@ -1,10 +1,29 @@
 import { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
-import { Button, Card, CardHeader, CardContent } from '../components/ui';
+import { Card, CardHeader, CardContent } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
 import { formatCurrency, formatMonths, ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
+
+// Arrow left icon component
+function ArrowLeftIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M19 12H5" />
+      <path d="M12 19l-7-7 7-7" />
+    </svg>
+  );
+}
 
 export function ResultsPage() {
   const { scenarioId } = useParams<{ scenarioId: string }>();
@@ -25,7 +44,10 @@ export function ResultsPage() {
         <div className="results-page__empty">
           <h2>Scenario Not Found</h2>
           <p>The scenario you're looking for doesn't exist.</p>
-          <Button onClick={() => navigate('/scenarios')}>Back to Scenarios</Button>
+          <button className="back-button" onClick={() => navigate('/scenarios')}>
+            <ArrowLeftIcon />
+            <span>Back to Scenarios</span>
+          </button>
         </div>
       </div>
     );
@@ -34,15 +56,22 @@ export function ResultsPage() {
   const zoneColors = ZONE_COLORS[results.zone];
   const runwayRealistic = results.runway.realistic;
   const isInfinite = runwayRealistic === Infinity;
+  const isNegativeCashFlow = results.monthlyCashFlow.realistic < 0;
 
   return (
     <div className="results-page">
       <div className="results-page__header">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/scenarios')}>
-          ← Back
-        </Button>
-        <h1>{scenario.name}</h1>
-        <p>Based on: {snapshot.name}</p>
+        <button
+          className="back-button back-button--icon"
+          onClick={() => navigate('/scenarios')}
+          aria-label="Back to scenarios"
+        >
+          <ArrowLeftIcon />
+        </button>
+        <div className="results-page__header-text">
+          <h1>{scenario.name}</h1>
+          <p>Based on: {snapshot.name}</p>
+        </div>
       </div>
 
       {/* Main Zone Indicator */}
@@ -68,11 +97,34 @@ export function ResultsPage() {
         </div>
       </Card>
 
+      {/* Cash Flow Warning - if negative */}
+      {isNegativeCashFlow && (
+        <Card className="cashflow-note">
+          <CardContent>
+            <div className="cashflow-note__content">
+              <span className="cashflow-note__icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 16v-4" />
+                  <path d="M12 8h.01" />
+                </svg>
+              </span>
+              <div className="cashflow-note__text">
+                <p className="cashflow-note__title">You're cash-flow negative in the realistic case</p>
+                <p className="cashflow-note__desc">
+                  This means your expenses exceed your income. Your runway is calculated by how long your savings can cover the monthly gap.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Runway Details */}
       <Card>
         <CardHeader
           title="Runway Estimates"
-          subtitle="Based on your income and expense ranges"
+          subtitle="How long your savings will last in each scenario"
         />
         <CardContent>
           <div className="runway-estimates">
@@ -81,23 +133,26 @@ export function ResultsPage() {
               <span className="runway-estimate__value runway-estimate__value--optimistic">
                 {formatMonths(results.runway.optimistic)}
               </span>
-              <span className="runway-estimate__desc">Max income, min expenses</span>
+              <span className="runway-estimate__desc">Highest income, lowest expenses</span>
             </div>
             <div className="runway-estimate runway-estimate--highlight">
               <span className="runway-estimate__label">Realistic</span>
               <span className="runway-estimate__value">
                 {formatMonths(results.runway.realistic)}
               </span>
-              <span className="runway-estimate__desc">Middle of your ranges</span>
+              <span className="runway-estimate__desc">Median of your ranges</span>
             </div>
             <div className="runway-estimate">
               <span className="runway-estimate__label">Worst Case</span>
               <span className="runway-estimate__value runway-estimate__value--pessimistic">
                 {formatMonths(results.runway.pessimistic)}
               </span>
-              <span className="runway-estimate__desc">Min income, max expenses</span>
+              <span className="runway-estimate__desc">Lowest income, highest expenses</span>
             </div>
           </div>
+          <p className="runway-estimates__helper">
+            Best = your max income + min expenses. Worst = your min income + max expenses.
+          </p>
         </CardContent>
       </Card>
 
@@ -105,7 +160,7 @@ export function ResultsPage() {
       <Card>
         <CardHeader
           title="Monthly Cash Flow"
-          subtitle="What comes in vs what goes out"
+          subtitle="Income minus expenses each month"
         />
         <CardContent>
           <div className="cash-flow">
@@ -174,12 +229,12 @@ export function ResultsPage() {
 
       {/* Actions */}
       <div className="results-actions">
-        <Button variant="secondary" fullWidth onClick={() => navigate('/scenarios')}>
+        <button className="results-action-btn" onClick={() => navigate('/scenarios')}>
           Compare Another Scenario
-        </Button>
-        <Button variant="ghost" fullWidth onClick={() => navigate('/history')}>
+        </button>
+        <button className="results-action-btn results-action-btn--ghost" onClick={() => navigate('/history')}>
           View All History
-        </Button>
+        </button>
       </div>
     </div>
   );

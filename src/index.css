@@ -24,11 +24,11 @@
   --color-accent: #a78bfa;
   --color-accent-soft: rgba(167, 139, 250, 0.1);
 
-  /* Text hierarchy */
+  /* Text hierarchy - improved contrast for mobile readability */
   --color-text: #e8e6f2;
-  --color-text-secondary: #a09cb5;
-  --color-text-muted: #6b6780;
-  --color-text-subtle: #4a475c;
+  --color-text-secondary: #b5b2c7;
+  --color-text-muted: #8882a0;
+  --color-text-subtle: #5a566e;
 
   /* Borders - very subtle */
   --color-border: rgba(255, 255, 255, 0.06);

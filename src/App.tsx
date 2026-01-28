@@ -16,7 +16,7 @@ function App() {
   return (
     <AuthProvider>
       <AppDataProvider>
-        <BrowserRouter>
+        <BrowserRouter basename="/app">
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<WelcomePage />} />
