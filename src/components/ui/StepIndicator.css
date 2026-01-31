@@ -16,15 +16,14 @@
 }
 
 .step-indicator__dot {
-  width: 10px;
-  height: 10px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--color-surface-hover);
   border: 2px solid var(--color-border);
   transition:
     background var(--transition-fast),
     border-color var(--transition-fast),
-    transform var(--transition-fast),
     box-shadow var(--transition-fast);
   display: flex;
   align-items: center;
@@ -32,17 +31,12 @@
 }
 
 .step-indicator__dot--current {
-  width: 12px;
-  height: 12px;
   background: var(--color-primary);
   border-color: var(--color-primary);
   box-shadow: 0 0 12px var(--color-primary-glow);
-  transform: scale(1.1);
 }
 
 .step-indicator__dot--completed {
-  width: 18px;
-  height: 18px;
   background: var(--color-primary-muted);
   border-color: var(--color-primary-muted);
 }

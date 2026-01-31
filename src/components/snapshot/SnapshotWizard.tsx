@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion, type Variants, type Transition } from 'framer-motion';
 import type { Range, CreateSnapshotDTO } from '../../types';
 import { Button, Card, Input } from '../ui';
@@ -7,7 +7,6 @@ import { IncomeStep } from './IncomeStep';
 import { ExpensesStep } from './ExpensesStep';
 import { DebtsInvestmentsStep } from './DebtsInvestmentsStep';
 import { SummaryStep } from './SummaryStep';
-import { SLIDER_CONFIGS } from '../../constants';
 import './SnapshotWizard.css';
 
 interface SnapshotFormData {
@@ -22,16 +21,17 @@ interface SnapshotFormData {
   monthlyDebtPayment: Range;
 }
 
+// Empty initial state for new snapshots
 const initialFormData: SnapshotFormData = {
-  name: 'My Financial Snapshot',
-  primaryIncome: SLIDER_CONFIGS.income.defaultRange,
-  sideIncome: SLIDER_CONFIGS.sideIncome.defaultRange,
-  fixedCosts: SLIDER_CONFIGS.fixedCosts.defaultRange,
-  variableCosts: SLIDER_CONFIGS.variableCosts.defaultRange,
-  liquidSavings: SLIDER_CONFIGS.savings.default,
-  investments: SLIDER_CONFIGS.investments.default,
-  totalDebt: SLIDER_CONFIGS.debt.default,
-  monthlyDebtPayment: SLIDER_CONFIGS.debtPayment.defaultRange,
+  name: '',
+  primaryIncome: { min: 0, max: 0 },
+  sideIncome: { min: 0, max: 0 },
+  fixedCosts: { min: 0, max: 0 },
+  variableCosts: { min: 0, max: 0 },
+  liquidSavings: 0,
+  investments: 0,
+  totalDebt: 0,
+  monthlyDebtPayment: { min: 0, max: 0 },
 };
 
 const STEP_TITLES = ['Income', 'Expenses', 'Debts & Savings', 'Summary'];
@@ -47,6 +47,7 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
   const [direction, setDirection] = useState(0);
   const [formData, setFormData] = useState<SnapshotFormData>(initialFormData);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   // Check for reduced motion preference
   useEffect(() => {
@@ -60,6 +61,13 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
+
+  // Scroll content to top when step changes
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [currentStep]);
 
   const updateRange = (field: keyof SnapshotFormData) => (value: Range) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -184,7 +192,7 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
         </div>
 
         {/* Content */}
-        <div className="snapshot-wizard__content">
+        <div ref={contentRef} className="snapshot-wizard__content">
           <AnimatePresence mode="wait" custom={direction} initial={false}>
             <motion.div
               key={currentStep}
@@ -214,7 +222,7 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
                 />
               </div>
               <div className="snapshot-wizard__actions">
-                <Button variant="ghost" onClick={handleBack} disabled={isSaving}>
+                <Button variant="secondary" onClick={handleBack} disabled={isSaving}>
                   Back
                 </Button>
                 <Button onClick={handleSave} disabled={isSaving}>
@@ -225,7 +233,7 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
           ) : (
             <div className="snapshot-wizard__actions">
               {currentStep > 1 ? (
-                <Button variant="ghost" onClick={handleBack}>
+                <Button variant="secondary" onClick={handleBack}>
                   Back
                 </Button>
               ) : (
