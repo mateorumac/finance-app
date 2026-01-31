@@ -61,22 +61,6 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  const scrollToTop = () => {
-    // Smooth scroll coordinated with step transition
-    const scrollOptions: ScrollToOptions = {
-      top: 0,
-      behavior: prefersReducedMotion ? 'instant' : 'smooth',
-    };
-
-    // Try the app shell content container
-    const scrollContainer = document.querySelector('.app-shell__content');
-    if (scrollContainer) {
-      scrollContainer.scrollTo(scrollOptions);
-    }
-    // Also scroll window as fallback
-    window.scrollTo(scrollOptions);
-  };
-
   const updateRange = (field: keyof SnapshotFormData) => (value: Range) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
@@ -87,8 +71,6 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
 
   const goToStep = (step: number) => {
     if (step >= 1 && step <= TOTAL_STEPS) {
-      // Start scroll immediately - coordinates with exit animation
-      scrollToTop();
       setDirection(step > currentStep ? 1 : -1);
       setCurrentStep(step);
     }

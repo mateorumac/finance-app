@@ -17,7 +17,7 @@ function App() {
   return (
     <AuthProvider>
       <AppDataProvider>
-        <BrowserRouter basename="/app">
+        <BrowserRouter>
           <NavigationProvider>
             <Routes>
               {/* Public routes */}
