@@ -1,8 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-
-// Tab order for swipe navigation
-const TAB_ORDER = ['/snapshot', '/scenarios', '/history'] as const;
+import { useLocation } from 'react-router-dom';
+import { useNavigation, TAB_ORDER, type NavigationDirection } from '../context/NavigationContext';
 
 // Swipe detection thresholds
 const SWIPE_CONFIG = {
@@ -35,7 +33,7 @@ interface UseSwipeTabsOptions {
 
 export function useSwipeTabs(options: UseSwipeTabsOptions = {}) {
   const { disabled = false } = options;
-  const navigate = useNavigate();
+  const { navigateWithSwipe } = useNavigation();
   const location = useLocation();
   const swipeRef = useRef<SwipeState>({
     startX: 0,
@@ -66,25 +64,29 @@ export function useSwipeTabs(options: UseSwipeTabsOptions = {}) {
     return false;
   }, []);
 
-  // Navigate to adjacent tab
-  const navigateToTab = useCallback((direction: 'left' | 'right') => {
+  // Navigate to adjacent tab with swipe animation
+  const navigateToTab = useCallback((swipeDir: 'left' | 'right') => {
     const currentIndex = getCurrentTabIndex();
     if (currentIndex < 0) return;
 
     let nextIndex: number;
-    if (direction === 'left') {
-      // Swipe left = go to next tab (higher index)
+    let animationDirection: NavigationDirection;
+
+    if (swipeDir === 'left') {
+      // Swipe left = go to next tab (higher index) = slide left (direction: 1)
       nextIndex = currentIndex + 1;
+      animationDirection = 1;
     } else {
-      // Swipe right = go to previous tab (lower index)
+      // Swipe right = go to previous tab (lower index) = slide right (direction: -1)
       nextIndex = currentIndex - 1;
+      animationDirection = -1;
     }
 
-    // Check bounds
+    // Check bounds and navigate with swipe intent
     if (nextIndex >= 0 && nextIndex < TAB_ORDER.length) {
-      navigate(TAB_ORDER[nextIndex]);
+      navigateWithSwipe(TAB_ORDER[nextIndex], animationDirection);
     }
-  }, [getCurrentTabIndex, navigate]);
+  }, [getCurrentTabIndex, navigateWithSwipe]);
 
   // Pointer event handlers
   const handlePointerDown = useCallback((e: PointerEvent) => {

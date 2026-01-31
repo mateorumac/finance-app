@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
 import { Header } from './Header';
 import { BottomNav } from './BottomNav';
+import { AnimatedOutlet } from './AnimatedOutlet';
 import { useSwipeTabs } from '../../hooks';
 import './AppShell.css';
 
@@ -39,7 +39,7 @@ export function AppShell() {
         ref={swipeRef}
         className="app-shell__content"
       >
-        <Outlet />
+        <AnimatedOutlet />
       </main>
       <BottomNav />
     </div>

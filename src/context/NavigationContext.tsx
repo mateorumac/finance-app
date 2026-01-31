@@ -1,24 +1,28 @@
 import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 // Tab order for determining navigation direction
 export const TAB_ORDER = ['/snapshot', '/scenarios', '/history'] as const;
 
-type NavigationDirection = 1 | -1 | 0;
+export type NavigationDirection = 1 | -1 | 0;
+export type NavigationIntent = 'swipe' | 'nonSwipe';
 
 interface NavigationContextValue {
   direction: NavigationDirection;
-  setDirection: (dir: NavigationDirection) => void;
-  navigateWithDirection: (targetPath: string) => NavigationDirection;
+  intent: NavigationIntent;
   prefersReducedMotion: boolean;
+  navigateWithSwipe: (targetPath: string, swipeDirection: NavigationDirection) => void;
+  navigateNonSwipe: (targetPath: string) => void;
+  setNonSwipeIntent: () => void;
 }
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
 
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
   const [direction, setDirection] = useState<NavigationDirection>(0);
+  const [intent, setIntent] = useState<NavigationIntent>('nonSwipe');
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const location = useLocation();
+  const navigate = useNavigate();
 
   // Check for reduced motion preference
   useEffect(() => {
@@ -33,31 +37,34 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  // Get tab index from path
-  const getTabIndex = useCallback((path: string): number => {
-    return TAB_ORDER.findIndex(tab => path === tab || path.startsWith(tab + '/'));
+  // Navigate with swipe intent (horizontal slide animation)
+  const navigateWithSwipe = useCallback((targetPath: string, swipeDirection: NavigationDirection) => {
+    setIntent('swipe');
+    setDirection(swipeDirection);
+    navigate(targetPath);
+  }, [navigate]);
+
+  // Navigate with non-swipe intent (fade animation)
+  const navigateNonSwipe = useCallback((targetPath: string) => {
+    setIntent('nonSwipe');
+    setDirection(0);
+    navigate(targetPath);
+  }, [navigate]);
+
+  // Set non-swipe intent (for NavLink clicks that use their own navigation)
+  const setNonSwipeIntent = useCallback(() => {
+    setIntent('nonSwipe');
+    setDirection(0);
   }, []);
-
-  // Calculate direction based on current and target paths
-  const navigateWithDirection = useCallback((targetPath: string): NavigationDirection => {
-    const currentIndex = getTabIndex(location.pathname);
-    const targetIndex = getTabIndex(targetPath);
-
-    if (currentIndex < 0 || targetIndex < 0 || currentIndex === targetIndex) {
-      return 0;
-    }
-
-    const dir: NavigationDirection = targetIndex > currentIndex ? 1 : -1;
-    setDirection(dir);
-    return dir;
-  }, [location.pathname, getTabIndex]);
 
   const value = useMemo(() => ({
     direction,
-    setDirection,
-    navigateWithDirection,
+    intent,
     prefersReducedMotion,
-  }), [direction, navigateWithDirection, prefersReducedMotion]);
+    navigateWithSwipe,
+    navigateNonSwipe,
+    setNonSwipeIntent,
+  }), [direction, intent, prefersReducedMotion, navigateWithSwipe, navigateNonSwipe, setNonSwipeIntent]);
 
   return (
     <NavigationContext.Provider value={value}>

@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useNavigation } from '../../context/NavigationContext';
 import './BottomNav.css';
 
 const navItems = [
@@ -38,12 +39,15 @@ const navItems = [
 ];
 
 export function BottomNav() {
+  const { setNonSwipeIntent } = useNavigation();
+
   return (
     <nav className="bottom-nav">
       {navItems.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
+          onClick={setNonSwipeIntent}
           className={({ isActive }) =>
             `bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`
           }
