@@ -1,5 +1,6 @@
-import { useAuth } from '../../context/AuthContext';
-import './Header.css';
+import { useAuth } from "../../context/AuthContext";
+import logo from "../../assets/logo-icon-text-transparent.png";
+import "./Header.css";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -8,7 +9,7 @@ export function Header() {
     <header className="header">
       <div className="header__content">
         <div className="header__brand">
-          <span className="header__logo">Easeful</span>
+          <img src={logo} alt="Easeful" className="header__logo-image" />
         </div>
 
         {user && (

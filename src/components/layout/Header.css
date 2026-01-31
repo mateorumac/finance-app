@@ -24,7 +24,13 @@
 .header__brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+}
+
+.header__logo-image {
+  height: 24px;
+  width: auto;
+  display: block;
+  user-select: none;
 }
 
 .header__logo {
@@ -87,5 +93,9 @@
 
   .header__user-name {
     display: block;
+  }
+
+  .header__logo-image {
+    height: 26px;
   }
 }

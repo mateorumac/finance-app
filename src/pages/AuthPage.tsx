@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, Input } from '../components/ui';
+import logoIcon from '../assets/logo.png';
 import './AuthPage.css';
 
 type AuthMode = 'login' | 'signup';
@@ -18,7 +19,8 @@ export function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/snapshot';
+  const from =
+    (location.state as { from?: { pathname: string } })?.from?.pathname || '/snapshot';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,9 +50,20 @@ export function AuthPage() {
     <div className="auth">
       <div className="auth__content">
         <div className="auth__header">
+          <img
+            src={logoIcon}
+            alt="Easeful"
+            className="auth__logo"
+            width={56}
+            height={56}
+            loading="eager"
+            decoding="async"
+          />
+
           <h1 className="auth__title">
             {mode === 'login' ? 'Welcome back' : 'Create your account'}
           </h1>
+
           <p className="auth__subtitle">
             {mode === 'login'
               ? 'Pick up where you left off'
@@ -102,7 +115,7 @@ export function AuthPage() {
 
         <p className="auth__toggle">
           {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-          <button onClick={toggleMode} className="auth__toggle-btn">
+          <button onClick={toggleMode} className="auth__toggle-btn" type="button">
             {mode === 'login' ? 'Sign up' : 'Sign in'}
           </button>
         </p>

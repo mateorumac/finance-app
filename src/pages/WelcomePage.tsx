@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui';
-import './WelcomePage.css';
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { Button } from "../components/ui";
+import "./WelcomePage.css";
+import logoIcon from "../assets/logo.png";
 
 export function WelcomePage() {
   const navigate = useNavigate();
@@ -9,9 +10,9 @@ export function WelcomePage() {
 
   const handleGetStarted = () => {
     if (isAuthenticated) {
-      navigate('/snapshot');
+      navigate("/snapshot");
     } else {
-      navigate('/auth');
+      navigate("/auth");
     }
   };
 
@@ -19,7 +20,19 @@ export function WelcomePage() {
     <div className="welcome">
       <div className="welcome__content">
         <div className="welcome__hero">
-          <h1 className="welcome__title">Easeful</h1>
+          <div className="welcome__brand">
+            <img
+              src={logoIcon}
+              alt="Easeful"
+              className="welcome__brand-icon"
+              width={40}
+              height={40}
+              loading="eager"
+              decoding="async"
+            />
+            <h1 className="welcome__title">Easeful</h1>
+          </div>
+
           <p className="welcome__subtitle">
             Financial clarity for life's big decisions
           </p>
