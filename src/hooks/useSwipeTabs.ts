@@ -9,15 +9,14 @@ const SWIPE_CONFIG = {
   maxDuration: 500,           // Maximum swipe duration (ms)
 } as const;
 
-// Elements that should not trigger swipe navigation
+// Only block swipe on actual interactive form elements
+// Swipe works over all other content (text, cards, divs, etc.)
 const INTERACTIVE_SELECTORS = [
   'input',
   'textarea',
   'select',
   'button',
   '[data-no-swipe="true"]',
-  '.range-slider__slider',
-  '.range-slider__number-input',
 ];
 
 interface SwipeState {
