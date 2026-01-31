@@ -8,7 +8,7 @@ export function Header() {
     <header className="header">
       <div className="header__content">
         <div className="header__brand">
-          <span className="header__logo">Runway</span>
+          <span className="header__logo">Easeful</span>
         </div>
 
         {user && (

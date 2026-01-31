@@ -19,7 +19,7 @@ export function WelcomePage() {
     <div className="welcome">
       <div className="welcome__content">
         <div className="welcome__hero">
-          <h1 className="welcome__title">Runway</h1>
+          <h1 className="welcome__title">Easeful</h1>
           <p className="welcome__subtitle">
             Financial clarity for life's big decisions
           </p>
