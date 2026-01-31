@@ -1,0 +1,294 @@
+/* ============================================
+   SnapshotWizard - 4-step financial snapshot wizard
+   ============================================ */
+
+.snapshot-wizard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  min-height: 100%;
+}
+
+.snapshot-wizard__card {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  /* Fixed height to prevent layout jumping */
+  min-height: 580px;
+  height: auto;
+}
+
+/* ========== Header ========== */
+
+.snapshot-wizard__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.snapshot-wizard__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* ========== Content ========== */
+
+.snapshot-wizard__content {
+  flex: 1;
+  padding: 1.25rem 1.5rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Ensure content area has consistent height */
+  min-height: 320px;
+}
+
+.snapshot-wizard__step {
+  height: 100%;
+}
+
+/* ========== Footer ========== */
+
+.snapshot-wizard__footer {
+  padding: 1rem 1.5rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.snapshot-wizard__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.snapshot-wizard__name-input {
+  margin-bottom: 1rem;
+}
+
+/* ========== Wizard Step Styles ========== */
+
+.wizard-step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.wizard-step__intro {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.wizard-step__intro p {
+  margin: 0;
+}
+
+.wizard-step__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wizard-step__optional {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--color-border);
+  position: relative;
+}
+
+.wizard-step__optional-label {
+  position: absolute;
+  top: -0.5rem;
+  left: 0;
+  background: var(--color-surface);
+  padding: 0 0.5rem 0 0;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.wizard-step__section {
+  margin-top: 0.5rem;
+}
+
+.wizard-step__section:first-child {
+  margin-top: 0;
+}
+
+.wizard-step__section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.5rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ========== Summary Step Styles ========== */
+
+.wizard-step--summary {
+  gap: 1rem;
+}
+
+.summary-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.summary-section {
+  padding: 0.75rem;
+  background: var(--color-surface-elevated);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.summary-section--highlight {
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.08) 0%,
+    rgba(139, 92, 246, 0.04) 100%
+  );
+  border-color: var(--color-primary-muted);
+}
+
+.summary-section--runway {
+  background: linear-gradient(
+    135deg,
+    rgba(110, 231, 183, 0.08) 0%,
+    rgba(110, 231, 183, 0.04) 100%
+  );
+  border-color: rgba(110, 231, 183, 0.3);
+}
+
+.summary-section__title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.5rem 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.25rem 0;
+  gap: 0.75rem;
+}
+
+.summary-row--total {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.summary-row--large {
+  padding: 0.5rem 0;
+}
+
+.summary-row__label {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.summary-row--total .summary-row__label {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.summary-row--large .summary-row__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.summary-row__value {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.summary-row--total .summary-row__value {
+  font-weight: 600;
+}
+
+.summary-row--large .summary-row__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.summary-row__value--positive {
+  color: #6ee7b7;
+}
+
+.summary-row__value--negative {
+  color: #fca5a5;
+}
+
+.summary-runway {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0;
+  text-align: center;
+}
+
+.summary-runway__value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+.summary-runway__label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+/* ========== Responsive ========== */
+
+@media (min-width: 480px) {
+  .snapshot-wizard {
+    padding: 1.5rem;
+  }
+
+  .snapshot-wizard__card {
+    min-height: 620px;
+  }
+
+  .snapshot-wizard__header {
+    padding: 1.5rem 2rem 1.25rem;
+  }
+
+  .snapshot-wizard__content {
+    padding: 1.5rem 2rem;
+  }
+
+  .snapshot-wizard__footer {
+    padding: 1.25rem 2rem 1.5rem;
+  }
+}
+
+/* ========== Reduced Motion ========== */
+
+@media (prefers-reduced-motion: reduce) {
+  .snapshot-wizard__step {
+    animation: none;
+  }
+}

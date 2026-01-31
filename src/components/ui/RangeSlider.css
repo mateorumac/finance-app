@@ -28,6 +28,46 @@
   text-align: right;
 }
 
+/* ========== Mode Toggle (Range / Exact) ========== */
+
+.range-slider__mode-toggle {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  padding: 0.125rem;
+  background: var(--color-surface-elevated);
+  border-radius: var(--radius-md);
+  width: fit-content;
+}
+
+.range-slider__mode-btn {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--radius-md) - 2px);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.range-slider__mode-btn:hover {
+  color: var(--color-text-secondary);
+}
+
+.range-slider__mode-btn--active {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.range-slider__mode-btn--active:hover {
+  color: var(--color-text);
+}
+
 /* ========== Number Inputs (Mobile-first) ========== */
 
 .range-slider__inputs {

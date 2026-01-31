@@ -1,0 +1,61 @@
+/* ============================================
+   StepIndicator - Progress through wizard steps
+   ============================================ */
+
+.step-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.step-indicator__dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.step-indicator__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-surface-hover);
+  border: 2px solid var(--color-border);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-indicator__dot--current {
+  width: 12px;
+  height: 12px;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 12px var(--color-primary-glow);
+  transform: scale(1.1);
+}
+
+.step-indicator__dot--completed {
+  width: 18px;
+  height: 18px;
+  background: var(--color-primary-muted);
+  border-color: var(--color-primary-muted);
+}
+
+.step-indicator__check {
+  width: 10px;
+  height: 10px;
+  color: var(--color-text);
+}
+
+.step-indicator__text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+}

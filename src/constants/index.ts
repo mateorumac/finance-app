@@ -29,54 +29,54 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   stressZoneMonths: 3,
 };
 
-// Slider configurations
+// Slider configurations - generous limits to accommodate all income levels
 export const SLIDER_CONFIGS = {
   income: {
     min: 0,
-    max: 25000,
+    max: 50000,
     step: 100,
     defaultRange: { min: 3000, max: 5000 },
   },
   sideIncome: {
     min: 0,
-    max: 10000,
-    step: 50,
+    max: 25000,
+    step: 100,
     defaultRange: { min: 0, max: 500 },
   },
   fixedCosts: {
     min: 0,
-    max: 10000,
-    step: 50,
+    max: 30000,
+    step: 100,
     defaultRange: { min: 1500, max: 2000 },
   },
   variableCosts: {
     min: 0,
-    max: 5000,
-    step: 50,
+    max: 20000,
+    step: 100,
     defaultRange: { min: 500, max: 1000 },
   },
   savings: {
     min: 0,
-    max: 500000,
+    max: 1000000,
     step: 1000,
     default: 10000,
   },
   investments: {
     min: 0,
-    max: 1000000,
+    max: 2000000,
     step: 1000,
     default: 0,
   },
   debt: {
     min: 0,
-    max: 200000,
+    max: 500000,
     step: 1000,
     default: 0,
   },
   debtPayment: {
     min: 0,
-    max: 3000,
-    step: 25,
+    max: 10000,
+    step: 50,
     defaultRange: { min: 0, max: 0 },
   },
 };

@@ -3,6 +3,8 @@ import type { Range } from '../../types';
 import { formatCurrency, CURRENCY_CONFIG } from '../../constants';
 import './RangeSlider.css';
 
+type InputMode = 'range' | 'exact';
+
 interface RangeSliderProps {
   label: string;
   value: Range;
@@ -13,6 +15,7 @@ interface RangeSliderProps {
   helpText?: string;
   formatValue?: (value: number) => string;
   currencySymbol?: string;
+  allowModeToggle?: boolean;
 }
 
 export function RangeSlider({
@@ -25,10 +28,19 @@ export function RangeSlider({
   helpText,
   formatValue = formatCurrency,
   currencySymbol = CURRENCY_CONFIG.symbol,
+  allowModeToggle = true,
 }: RangeSliderProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [minInputValue, setMinInputValue] = useState(value.min.toString());
   const [maxInputValue, setMaxInputValue] = useState(value.max.toString());
+
+  // Determine mode based on whether min equals max
+  const [mode, setMode] = useState<InputMode>(
+    value.min === value.max && value.min > 0 ? 'exact' : 'range'
+  );
+  const [exactInputValue, setExactInputValue] = useState(
+    value.min === value.max ? value.min.toString() : ((value.min + value.max) / 2).toString()
+  );
 
   // Sync input values when prop value changes from external sources
   useEffect(() => {
@@ -39,21 +51,46 @@ export function RangeSlider({
     setMaxInputValue(value.max.toString());
   }, [value.max]);
 
+  useEffect(() => {
+    if (mode === 'exact') {
+      setExactInputValue(value.min.toString());
+    }
+  }, [value.min, mode]);
+
   const getPercent = useCallback(
     (val: number) => ((val - min) / (max - min)) * 100,
     [min, max]
   );
 
-  // Round value to nearest step
   const roundToStep = (val: number): number => {
     return Math.round(val / step) * step;
   };
 
-  // Clamp value within bounds
   const clamp = (val: number, minVal: number, maxVal: number): number => {
     return Math.max(minVal, Math.min(maxVal, val));
   };
 
+  const handleModeToggle = () => {
+    const newMode = mode === 'range' ? 'exact' : 'range';
+    setMode(newMode);
+
+    if (newMode === 'exact') {
+      // Switch to exact: use average of current range
+      const avg = roundToStep((value.min + value.max) / 2);
+      const clamped = clamp(avg, min, max);
+      onChange({ min: clamped, max: clamped });
+      setExactInputValue(clamped.toString());
+    } else {
+      // Switch to range: create a spread around current value
+      const current = value.min;
+      const spread = Math.max(step * 10, current * 0.1);
+      const newMin = roundToStep(clamp(current - spread, min, max - step));
+      const newMax = roundToStep(clamp(current + spread, min + step, max));
+      onChange({ min: newMin, max: newMax });
+    }
+  };
+
+  // Range mode handlers
   const handleMinSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMin = Math.min(Number(e.target.value), value.max - step);
     onChange({ ...value, min: newMin });
@@ -96,14 +133,32 @@ export function RangeSlider({
     setMaxInputValue(clamped.toString());
   };
 
-  const handleInputKeyDown = (e: React.KeyboardEvent, isMin: boolean) => {
+  // Exact mode handlers
+  const handleExactSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = Number(e.target.value);
+    onChange({ min: val, max: val });
+  };
+
+  const handleExactInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setExactInputValue(e.target.value);
+  };
+
+  const handleExactInputBlur = () => {
+    const parsed = parseFloat(exactInputValue.replace(/[^0-9.-]/g, ''));
+    if (isNaN(parsed)) {
+      setExactInputValue(value.min.toString());
+      return;
+    }
+    const rounded = roundToStep(parsed);
+    const clamped = clamp(rounded, min, max);
+    onChange({ min: clamped, max: clamped });
+    setExactInputValue(clamped.toString());
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent, handler: () => void) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (isMin) {
-        handleMinInputBlur();
-      } else {
-        handleMaxInputBlur();
-      }
+      handler();
       (e.target as HTMLInputElement).blur();
     }
   };
@@ -116,97 +171,166 @@ export function RangeSlider({
       <div className="range-slider__header">
         <label className="range-slider__label">{label}</label>
         <span className="range-slider__values">
-          {formatValue(value.min)} – {formatValue(value.max)}
+          {mode === 'exact' || value.min === value.max
+            ? formatValue(value.min)
+            : `${formatValue(value.min)} – ${formatValue(value.max)}`}
         </span>
       </div>
 
-      {/* Number inputs - side by side grid */}
-      <div className="range-slider__inputs">
-        <div className="range-slider__input-group">
-          <span className="range-slider__input-label">Min</span>
-          <div className="range-slider__number-wrapper">
-            <span className="range-slider__currency">{currencySymbol}</span>
+      {allowModeToggle && (
+        <div className="range-slider__mode-toggle">
+          <button
+            type="button"
+            className={`range-slider__mode-btn ${mode === 'range' ? 'range-slider__mode-btn--active' : ''}`}
+            onClick={() => mode !== 'range' && handleModeToggle()}
+          >
+            Range
+          </button>
+          <button
+            type="button"
+            className={`range-slider__mode-btn ${mode === 'exact' ? 'range-slider__mode-btn--active' : ''}`}
+            onClick={() => mode !== 'exact' && handleModeToggle()}
+          >
+            Exact
+          </button>
+        </div>
+      )}
+
+      {mode === 'range' ? (
+        <>
+          <div className="range-slider__inputs">
+            <div className="range-slider__input-group">
+              <span className="range-slider__input-label">Min</span>
+              <div className="range-slider__number-wrapper">
+                <span className="range-slider__currency">{currencySymbol}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={minInputValue}
+                  onChange={handleMinInputChange}
+                  onBlur={handleMinInputBlur}
+                  onKeyDown={(e) => handleInputKeyDown(e, handleMinInputBlur)}
+                  onFocus={(e) => e.target.select()}
+                  className="range-slider__number-input"
+                  aria-label={`${label} minimum value`}
+                />
+              </div>
+            </div>
+            <div className="range-slider__input-group">
+              <span className="range-slider__input-label">Max</span>
+              <div className="range-slider__number-wrapper">
+                <span className="range-slider__currency">{currencySymbol}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={maxInputValue}
+                  onChange={handleMaxInputChange}
+                  onBlur={handleMaxInputBlur}
+                  onKeyDown={(e) => handleInputKeyDown(e, handleMaxInputBlur)}
+                  onFocus={(e) => e.target.select()}
+                  className="range-slider__number-input"
+                  aria-label={`${label} maximum value`}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="range-slider__track-container">
+            <div className="range-slider__track">
+              <div
+                className="range-slider__range"
+                style={{
+                  left: `${minPercent}%`,
+                  width: `${maxPercent - minPercent}%`,
+                }}
+              />
+            </div>
+
             <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={minInputValue}
-              onChange={handleMinInputChange}
-              onBlur={handleMinInputBlur}
-              onKeyDown={(e) => handleInputKeyDown(e, true)}
-              onFocus={(e) => e.target.select()}
-              className="range-slider__number-input"
-              aria-label={`${label} minimum value`}
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={value.min}
+              onChange={handleMinSliderChange}
+              onMouseDown={() => setIsDragging(true)}
+              onMouseUp={() => setIsDragging(false)}
+              onTouchStart={() => setIsDragging(true)}
+              onTouchEnd={() => setIsDragging(false)}
+              className="range-slider__slider range-slider__slider--min"
+              aria-label={`${label} minimum slider`}
+            />
+            <input
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={value.max}
+              onChange={handleMaxSliderChange}
+              onMouseDown={() => setIsDragging(true)}
+              onMouseUp={() => setIsDragging(false)}
+              onTouchStart={() => setIsDragging(true)}
+              onTouchEnd={() => setIsDragging(false)}
+              className="range-slider__slider range-slider__slider--max"
+              aria-label={`${label} maximum slider`}
             />
           </div>
-        </div>
-        <div className="range-slider__input-group">
-          <span className="range-slider__input-label">Max</span>
-          <div className="range-slider__number-wrapper">
-            <span className="range-slider__currency">{currencySymbol}</span>
+        </>
+      ) : (
+        <>
+          <div className="range-slider__inputs range-slider__inputs--single">
+            <div className="range-slider__input-group">
+              <span className="range-slider__input-label">Value</span>
+              <div className="range-slider__number-wrapper">
+                <span className="range-slider__currency">{currencySymbol}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={exactInputValue}
+                  onChange={handleExactInputChange}
+                  onBlur={handleExactInputBlur}
+                  onKeyDown={(e) => handleInputKeyDown(e, handleExactInputBlur)}
+                  onFocus={(e) => e.target.select()}
+                  className="range-slider__number-input"
+                  aria-label={`${label} value`}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="range-slider__track-container range-slider__track-container--single">
+            <div className="range-slider__track">
+              <div
+                className="range-slider__range"
+                style={{
+                  left: '0%',
+                  width: `${minPercent}%`,
+                }}
+              />
+            </div>
+
             <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={maxInputValue}
-              onChange={handleMaxInputChange}
-              onBlur={handleMaxInputBlur}
-              onKeyDown={(e) => handleInputKeyDown(e, false)}
-              onFocus={(e) => e.target.select()}
-              className="range-slider__number-input"
-              aria-label={`${label} maximum value`}
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={value.min}
+              onChange={handleExactSliderChange}
+              onMouseDown={() => setIsDragging(true)}
+              onMouseUp={() => setIsDragging(false)}
+              onTouchStart={() => setIsDragging(true)}
+              onTouchEnd={() => setIsDragging(false)}
+              className="range-slider__slider"
+              aria-label={label}
             />
           </div>
-        </div>
-      </div>
-
-      <div className="range-slider__track-container">
-        <div className="range-slider__track">
-          <div
-            className="range-slider__range"
-            style={{
-              left: `${minPercent}%`,
-              width: `${maxPercent - minPercent}%`,
-            }}
-          />
-        </div>
-
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value.min}
-          onChange={handleMinSliderChange}
-          onMouseDown={() => setIsDragging(true)}
-          onMouseUp={() => setIsDragging(false)}
-          onTouchStart={() => setIsDragging(true)}
-          onTouchEnd={() => setIsDragging(false)}
-          className="range-slider__slider range-slider__slider--min"
-          aria-label={`${label} minimum slider`}
-        />
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value.max}
-          onChange={handleMaxSliderChange}
-          onMouseDown={() => setIsDragging(true)}
-          onMouseUp={() => setIsDragging(false)}
-          onTouchStart={() => setIsDragging(true)}
-          onTouchEnd={() => setIsDragging(false)}
-          className="range-slider__slider range-slider__slider--max"
-          aria-label={`${label} maximum slider`}
-        />
-      </div>
+        </>
+      )}
 
       {helpText && <p className="range-slider__help">{helpText}</p>}
-
-      <div className="range-slider__bounds">
-        <span>{formatValue(min)}</span>
-        <span>{formatValue(max)}</span>
-      </div>
     </div>
   );
 }
@@ -236,17 +360,14 @@ export function SingleSlider({
 }: SingleSliderProps) {
   const [inputValue, setInputValue] = useState(value.toString());
 
-  // Sync input value when prop value changes
   useEffect(() => {
     setInputValue(value.toString());
   }, [value]);
 
-  // Round value to nearest step
   const roundToStep = (val: number): number => {
     return Math.round(val / step) * step;
   };
 
-  // Clamp value within bounds
   const clamp = (val: number, minVal: number, maxVal: number): number => {
     return Math.max(minVal, Math.min(maxVal, val));
   };
@@ -282,7 +403,6 @@ export function SingleSlider({
         <span className="range-slider__values">{formatValue(value)}</span>
       </div>
 
-      {/* Single number input */}
       <div className="range-slider__inputs range-slider__inputs--single">
         <div className="range-slider__input-group">
           <span className="range-slider__input-label">Value</span>
@@ -328,11 +448,6 @@ export function SingleSlider({
       </div>
 
       {helpText && <p className="range-slider__help">{helpText}</p>}
-
-      <div className="range-slider__bounds">
-        <span>{formatValue(min)}</span>
-        <span>{formatValue(max)}</span>
-      </div>
     </div>
   );
 }
