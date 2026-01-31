@@ -6,7 +6,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1rem;
   min-height: 100%;
 }
 
@@ -27,7 +26,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
-  padding: 1.25rem 1.5rem 1rem;
+  padding: 1.25rem 1.25rem 1rem;
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
 }
@@ -43,7 +42,7 @@
 
 .snapshot-wizard__content {
   flex: 1;
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem;
   overflow-x: hidden;
   overflow-y: auto;
   /* Ensure content area has consistent height */
@@ -57,7 +56,7 @@
 /* ========== Footer ========== */
 
 .snapshot-wizard__footer {
-  padding: 1rem 1.5rem 1.25rem;
+  padding: 1rem 1.25rem 1.25rem;
   border-top: 1px solid var(--color-border);
   flex-shrink: 0;
 }
@@ -264,24 +263,20 @@
 /* ========== Responsive ========== */
 
 @media (min-width: 480px) {
-  .snapshot-wizard {
-    padding: 1.5rem;
-  }
-
   .snapshot-wizard__card {
     min-height: 620px;
   }
 
   .snapshot-wizard__header {
-    padding: 1.5rem 2rem 1.25rem;
+    padding: 1.5rem 1.5rem 1.25rem;
   }
 
   .snapshot-wizard__content {
-    padding: 1.5rem 2rem;
+    padding: 1.5rem;
   }
 
   .snapshot-wizard__footer {
-    padding: 1.25rem 2rem 1.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 }
 

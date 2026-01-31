@@ -115,8 +115,8 @@ export function RangeSlider({
       setMinInputValue(value.min.toString());
       return;
     }
-    const rounded = roundToStep(parsed);
-    const clamped = clamp(rounded, min, value.max - step);
+    // Allow any value - only clamp to bounds, don't snap to step
+    const clamped = clamp(parsed, min, value.max - 1);
     onChange({ ...value, min: clamped });
     setMinInputValue(clamped.toString());
   };
@@ -127,8 +127,8 @@ export function RangeSlider({
       setMaxInputValue(value.max.toString());
       return;
     }
-    const rounded = roundToStep(parsed);
-    const clamped = clamp(rounded, value.min + step, max);
+    // Allow any value - only clamp to bounds, don't snap to step
+    const clamped = clamp(parsed, value.min + 1, max);
     onChange({ ...value, max: clamped });
     setMaxInputValue(clamped.toString());
   };
@@ -149,8 +149,8 @@ export function RangeSlider({
       setExactInputValue(value.min.toString());
       return;
     }
-    const rounded = roundToStep(parsed);
-    const clamped = clamp(rounded, min, max);
+    // Allow any value - only clamp to bounds, don't snap to step
+    const clamped = clamp(parsed, min, max);
     onChange({ min: clamped, max: clamped });
     setExactInputValue(clamped.toString());
   };
@@ -176,6 +176,8 @@ export function RangeSlider({
             : `${formatValue(value.min)} – ${formatValue(value.max)}`}
         </span>
       </div>
+
+      {helpText && <p className="range-slider__help">{helpText}</p>}
 
       {allowModeToggle && (
         <div className="range-slider__mode-toggle">
@@ -329,8 +331,6 @@ export function RangeSlider({
           </div>
         </>
       )}
-
-      {helpText && <p className="range-slider__help">{helpText}</p>}
     </div>
   );
 }
@@ -364,10 +364,6 @@ export function SingleSlider({
     setInputValue(value.toString());
   }, [value]);
 
-  const roundToStep = (val: number): number => {
-    return Math.round(val / step) * step;
-  };
-
   const clamp = (val: number, minVal: number, maxVal: number): number => {
     return Math.max(minVal, Math.min(maxVal, val));
   };
@@ -382,8 +378,8 @@ export function SingleSlider({
       setInputValue(value.toString());
       return;
     }
-    const rounded = roundToStep(parsed);
-    const clamped = clamp(rounded, min, max);
+    // Allow any value - only clamp to bounds, don't snap to step
+    const clamped = clamp(parsed, min, max);
     onChange(clamped);
     setInputValue(clamped.toString());
   };
@@ -402,6 +398,8 @@ export function SingleSlider({
         <label className="range-slider__label">{label}</label>
         <span className="range-slider__values">{formatValue(value)}</span>
       </div>
+
+      {helpText && <p className="range-slider__help">{helpText}</p>}
 
       <div className="range-slider__inputs range-slider__inputs--single">
         <div className="range-slider__input-group">
@@ -446,8 +444,6 @@ export function SingleSlider({
           aria-label={label}
         />
       </div>
-
-      {helpText && <p className="range-slider__help">{helpText}</p>}
     </div>
   );
 }
