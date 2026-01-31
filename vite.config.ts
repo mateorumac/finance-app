@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Runway Calculator',
-        short_name: 'Runway',
-        description: 'Calculate your financial runway for life decisions',
+        name: 'Easeful',
+        short_name: 'Easeful',
+        description: 'Financial clarity for life decisions',
         theme_color: '#0f0f14',
         background_color: '#0f0f14',
         display: 'standalone',
@@ -40,6 +40,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['**/og-image.png']
       }
     })
   ],
