@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion, type Variants, type Transition } from 'framer-motion';
 import type { Range, CreateSnapshotDTO } from '../../types';
 import { Button, Card, Input } from '../ui';
@@ -47,6 +47,7 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
   const [direction, setDirection] = useState(0);
   const [formData, setFormData] = useState<SnapshotFormData>(initialFormData);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   // Check for reduced motion preference
   useEffect(() => {
@@ -71,6 +72,13 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
 
   const goToStep = (step: number) => {
     if (step >= 1 && step <= TOTAL_STEPS) {
+      // Smooth scroll content to top, coordinated with step transition
+      if (contentRef.current) {
+        contentRef.current.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? 'instant' : 'smooth',
+        });
+      }
       setDirection(step > currentStep ? 1 : -1);
       setCurrentStep(step);
     }
@@ -184,7 +192,7 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
         </div>
 
         {/* Content */}
-        <div className="snapshot-wizard__content">
+        <div ref={contentRef} className="snapshot-wizard__content">
           <AnimatePresence mode="wait" custom={direction} initial={false}>
             <motion.div
               key={currentStep}
