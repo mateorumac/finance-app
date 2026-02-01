@@ -95,3 +95,34 @@
   color: var(--color-text-secondary);
   position: relative;
 }
+
+/* ========== Responsive ========== */
+
+/* Extra small devices - compact cards */
+@media (max-width: 400px) {
+  .card--padding-sm {
+    padding: 0.75rem;
+  }
+
+  .card--padding-md {
+    padding: 1rem;
+  }
+
+  .card--padding-lg {
+    padding: 1.25rem;
+  }
+
+  .card-header {
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-header__title {
+    font-size: 1rem;
+  }
+
+  .card-header__subtitle {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+  }
+}

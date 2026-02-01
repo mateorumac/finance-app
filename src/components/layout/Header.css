@@ -89,11 +89,11 @@
 /* Extra small devices */
 @media (max-width: 400px) {
   .header__content {
-    padding: 0.5rem 0.75rem;
+    padding: 0.625rem 0.75rem;
   }
 
   .header__logo-image {
-    height: 20px;
+    height: 22px;
   }
 
   .header__logout {
