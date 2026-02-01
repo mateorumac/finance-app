@@ -115,8 +115,8 @@ export function RangeSlider({
       setMinInputValue(value.min.toString());
       return;
     }
-    // Allow any value - only clamp to bounds, don't snap to step
-    const clamped = clamp(parsed, min, value.max - 1);
+    // Clamp to slider bounds only - don't constrain to current max
+    const clamped = clamp(parsed, min, max);
     onChange({ ...value, min: clamped });
     setMinInputValue(clamped.toString());
   };
@@ -127,8 +127,8 @@ export function RangeSlider({
       setMaxInputValue(value.max.toString());
       return;
     }
-    // Allow any value - only clamp to bounds, don't snap to step
-    const clamped = clamp(parsed, value.min + 1, max);
+    // Clamp to slider bounds only - don't constrain to current min
+    const clamped = clamp(parsed, min, max);
     onChange({ ...value, max: clamped });
     setMaxInputValue(clamped.toString());
   };
