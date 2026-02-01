@@ -1,11 +1,13 @@
 /* ============================================
-   SnapshotPage - Wizard container layout
+   SnapshotPage - Fixed-height wizard container
+   No page scroll - only wizard content scrolls
    ============================================ */
 
 .snapshot-page {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .snapshot-page__header {
@@ -33,7 +35,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding-bottom: 1.5rem;
+  min-height: 0; /* Allow flex child to shrink below content size */
+  overflow: hidden;
 }
 
 /* ========== Responsive ========== */
@@ -49,9 +52,5 @@
 
   .snapshot-page__header p {
     font-size: 0.875rem;
-  }
-
-  .snapshot-page__wizard {
-    padding-bottom: 2rem;
   }
 }

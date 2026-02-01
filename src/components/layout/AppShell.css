@@ -1,12 +1,14 @@
 /* ============================================
    AppShell - Main layout container
+   Fixed height layout for internal page scrolling
    ============================================ */
 
 .app-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--color-background);
 
   /* Subtle gradient background */
@@ -16,16 +18,15 @@
 
 .app-shell__content {
   flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: 1.25rem;
   padding-bottom: calc(1.5rem + 80px); /* Account for bottom nav + safe area */
   max-width: 520px;
   width: 100%;
   margin: 0 auto;
-  overflow-y: auto;
-
-  /* Smooth scroll */
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
+  min-height: 0; /* Allow flex child to shrink */
+  overflow: hidden;
 
   /* Allow vertical scrolling but enable horizontal swipe detection */
   touch-action: pan-y;
@@ -34,7 +35,7 @@
 @media (min-width: 768px) {
   .app-shell__content {
     padding: 2rem;
-    padding-bottom: 2rem;
+    padding-bottom: calc(2rem + 80px);
     max-width: 560px;
   }
 }

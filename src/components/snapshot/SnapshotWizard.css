@@ -48,12 +48,12 @@
   padding: 1.25rem;
   overflow-x: hidden;
   overflow-y: auto;
-  /* Ensure content area has consistent height */
-  min-height: 320px;
+  min-height: 0; /* Allow flex child to shrink */
+  -webkit-overflow-scrolling: touch;
 }
 
 .snapshot-wizard__step {
-  height: 100%;
+  /* Step content flows naturally */
 }
 
 /* ========== Footer ========== */
@@ -266,10 +266,6 @@
 /* ========== Responsive ========== */
 
 @media (min-width: 480px) {
-  .snapshot-wizard__card {
-    min-height: 620px;
-  }
-
   .snapshot-wizard__header {
     padding: 1.5rem 1.5rem 1.25rem;
   }
