@@ -16,7 +16,7 @@ const INTERACTIVE_SELECTORS = [
   'textarea',
   'select',
   'button',
-  '[data-no-swipe="true"]',
+  '[data-no-tab-swipe="true"]',
 ];
 
 interface SwipeState {

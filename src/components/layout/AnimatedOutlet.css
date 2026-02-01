@@ -3,12 +3,15 @@
    ============================================ */
 
 .animated-page {
-  /* Ensure full height and prevent horizontal overflow */
-  min-height: 100%;
+  /* Fill available height for proper flex child sizing */
+  height: 100%;
   width: 100%;
 
   /* Prevent content from causing horizontal scroll during animation */
   overflow-x: hidden;
+
+  /* Allow vertical scroll gestures, let JS handle horizontal swipe */
+  touch-action: pan-y;
 
   /* Hardware acceleration for smoother animations */
   will-change: transform, opacity;
