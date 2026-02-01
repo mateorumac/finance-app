@@ -32,6 +32,15 @@
   touch-action: pan-y;
 }
 
+/* Extra small devices - tighter padding */
+@media (max-width: 400px) {
+  .app-shell__content {
+    padding: 0.75rem;
+    padding-bottom: calc(1rem + 72px);
+  }
+}
+
+/* Larger screens - more breathing room */
 @media (min-width: 768px) {
   .app-shell__content {
     padding: 2rem;

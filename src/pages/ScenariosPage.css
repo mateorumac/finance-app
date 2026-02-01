@@ -7,29 +7,49 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding-bottom: 2rem;
+  padding-bottom: 1.5rem;
 }
 
 .scenarios-page__header {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.25rem;
 }
 
 .scenarios-page__header h1 {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   font-weight: 600;
   color: var(--color-text);
-  margin: 0 0 0.375rem 0;
+  margin: 0 0 0.25rem 0;
   letter-spacing: -0.01em;
 }
 
 .scenarios-page__header p {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--color-text-muted);
   margin: 0;
 }
 
 .scenarios-page__header strong {
   color: var(--color-text-secondary);
+}
+
+/* Extra small devices */
+@media (max-width: 400px) {
+  .scenarios-page {
+    padding-bottom: 1rem;
+  }
+
+  .scenarios-page__header {
+    margin-bottom: 1rem;
+  }
+
+  .scenarios-page__header h1 {
+    font-size: 1.25rem;
+    margin-bottom: 0.125rem;
+  }
+
+  .scenarios-page__header p {
+    font-size: 0.75rem;
+  }
 }
 
 .scenarios-page__empty {

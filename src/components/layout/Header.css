@@ -16,7 +16,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.25rem;
+  padding: 0.75rem 1rem;
   max-width: 600px;
   margin: 0 auto;
 }
@@ -86,6 +86,24 @@
   background: var(--color-surface);
 }
 
+/* Extra small devices */
+@media (max-width: 400px) {
+  .header__content {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .header__logo-image {
+    height: 20px;
+  }
+
+  .header__logout {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    min-height: 32px;
+  }
+}
+
+/* Larger screens */
 @media (min-width: 768px) {
   .header__content {
     padding: 1rem 2rem;
