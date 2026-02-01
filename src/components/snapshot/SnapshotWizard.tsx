@@ -97,7 +97,15 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
   };
 
   const handleSave = async () => {
-    await onSave(formData);
+    const dataToSave = { ...formData };
+    if (!dataToSave.name.trim()) {
+      const now = new Date();
+      const day = now.getDate().toString().padStart(2, '0');
+      const month = now.toLocaleString('en-US', { month: 'short' });
+      const year = now.getFullYear();
+      dataToSave.name = `Snapshot — ${day} ${month} ${year}`;
+    }
+    await onSave(dataToSave);
   };
 
   // Animation variants
