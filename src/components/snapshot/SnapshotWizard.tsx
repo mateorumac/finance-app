@@ -193,57 +193,59 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
 
         {/* Content */}
         <div ref={contentRef} className="snapshot-wizard__content">
-          <AnimatePresence mode="wait" custom={direction} initial={false}>
-            <motion.div
-              key={currentStep}
-              custom={direction}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={transition}
-              className="snapshot-wizard__step"
-            >
-              {renderStep()}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+          <div className="snapshot-wizard__content-inner">
+            <AnimatePresence mode="wait" custom={direction} initial={false}>
+              <motion.div
+                key={currentStep}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={transition}
+                className="snapshot-wizard__step"
+              >
+                {renderStep()}
+              </motion.div>
+            </AnimatePresence>
 
-        {/* Footer */}
-        <div className="snapshot-wizard__footer">
-          {currentStep === TOTAL_STEPS ? (
-            <>
-              <div className="snapshot-wizard__name-input">
-                <Input
-                  label="Snapshot Name"
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="e.g., January 2024"
-                />
-              </div>
-              <div className="snapshot-wizard__actions">
-                <Button variant="secondary" onClick={handleBack} disabled={isSaving}>
-                  Back
-                </Button>
-                <Button onClick={handleSave} disabled={isSaving}>
-                  {isSaving ? 'Saving...' : 'Save & Continue'}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="snapshot-wizard__actions">
-              {currentStep > 1 ? (
-                <Button variant="secondary" onClick={handleBack}>
-                  Back
-                </Button>
+            {/* Footer - inside scrollable content */}
+            <div className="snapshot-wizard__footer">
+              {currentStep === TOTAL_STEPS ? (
+                <>
+                  <div className="snapshot-wizard__name-input">
+                    <Input
+                      label="Snapshot Name"
+                      value={formData.name}
+                      onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="e.g., January 2024"
+                    />
+                  </div>
+                  <div className="snapshot-wizard__actions">
+                    <Button variant="secondary" onClick={handleBack} disabled={isSaving}>
+                      Back
+                    </Button>
+                    <Button onClick={handleSave} disabled={isSaving}>
+                      {isSaving ? 'Saving...' : 'Save & Continue'}
+                    </Button>
+                  </div>
+                </>
               ) : (
-                <div />
+                <div className="snapshot-wizard__actions">
+                  {currentStep > 1 ? (
+                    <Button variant="secondary" onClick={handleBack}>
+                      Back
+                    </Button>
+                  ) : (
+                    <div />
+                  )}
+                  <Button onClick={handleNext}>
+                    {currentStep === 3 ? 'Review' : 'Next'}
+                  </Button>
+                </div>
               )}
-              <Button onClick={handleNext}>
-                {currentStep === 3 ? 'Review' : 'Next'}
-              </Button>
             </div>
-          )}
+          </div>
         </div>
       </Card>
     </div>
