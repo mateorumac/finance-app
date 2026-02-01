@@ -40,9 +40,10 @@ const TOTAL_STEPS = 4;
 interface SnapshotWizardProps {
   onSave: (data: CreateSnapshotDTO) => Promise<void>;
   isSaving?: boolean;
+  existingNames?: string[];
 }
 
-export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps) {
+export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }: SnapshotWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [direction, setDirection] = useState(0);
   const [formData, setFormData] = useState<SnapshotFormData>(initialFormData);
@@ -103,7 +104,16 @@ export function SnapshotWizard({ onSave, isSaving = false }: SnapshotWizardProps
       const day = now.getDate().toString().padStart(2, '0');
       const month = now.toLocaleString('en-US', { month: 'short' });
       const year = now.getFullYear();
-      dataToSave.name = `Snapshot — ${day} ${month} ${year}`;
+      const baseName = `Snapshot — ${day} ${month} ${year}`;
+
+      // Find unique name by checking existing names
+      let candidateName = baseName;
+      let suffix = 2;
+      while (existingNames.includes(candidateName)) {
+        candidateName = `${baseName} (${suffix})`;
+        suffix++;
+      }
+      dataToSave.name = candidateName;
     }
     await onSave(dataToSave);
   };

@@ -7,8 +7,9 @@ import './SnapshotPage.css';
 
 export function SnapshotPage() {
   const [isSaving, setIsSaving] = useState(false);
-  const { createSnapshot } = useAppData();
+  const { createSnapshot, snapshots } = useAppData();
   const navigate = useNavigate();
+  const existingNames = snapshots.map(s => s.name);
 
   const handleSave = async (data: CreateSnapshotDTO) => {
     setIsSaving(true);
@@ -30,7 +31,7 @@ export function SnapshotPage() {
       </div>
 
       <div className="snapshot-page__wizard">
-        <SnapshotWizard onSave={handleSave} isSaving={isSaving} />
+        <SnapshotWizard onSave={handleSave} isSaving={isSaving} existingNames={existingNames} />
       </div>
     </div>
   );
