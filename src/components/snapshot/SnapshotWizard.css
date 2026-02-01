@@ -50,6 +50,7 @@
   overflow-y: auto;
   min-height: 0; /* Allow flex child to shrink */
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y; /* Allow vertical scroll, let JS handle horizontal swipe */
 }
 
 .snapshot-wizard__step {
