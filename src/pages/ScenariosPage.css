@@ -197,8 +197,99 @@
   margin-bottom: 1.5rem;
 }
 
+.custom-scenario-form__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.custom-scenario-form__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+  margin-top: -0.25rem;
+  margin-right: -0.5rem;
+}
+
+.custom-scenario-form__close:hover {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
 .custom-scenario-fields {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* ========== Floating Action Button ========== */
+
+.scenarios-fab {
+  position: fixed;
+  bottom: calc(var(--fab-gap) + env(safe-area-inset-bottom, 0px));
+  right: var(--page-padding-x);
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-muted) 100%
+  );
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow:
+    0 4px 16px rgba(139, 124, 247, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+  z-index: 50;
+}
+
+.scenarios-fab:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 6px 24px rgba(139, 124, 247, 0.5),
+    0 3px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.scenarios-fab:active {
+  transform: scale(0.97);
+}
+
+.scenarios-fab svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* FAB responsive adjustments */
+@media (max-width: 400px) {
+  .scenarios-fab {
+    width: 3rem;
+    height: 3rem;
+    bottom: calc(var(--fab-gap) + env(safe-area-inset-bottom, 0px));
+    right: var(--page-padding-x-sm);
+  }
+
+  .scenarios-fab svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 }

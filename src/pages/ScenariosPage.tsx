@@ -14,6 +14,7 @@ export function ScenariosPage() {
   const { snapshots, activeSnapshotId, createScenario, getScenariosForSnapshot } = useAppData();
 
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
+  const [showCustomForm, setShowCustomForm] = useState(false);
   const [customName, setCustomName] = useState('Custom Scenario');
   const [customIncome, setCustomIncome] = useState<Range>({ min: 0, max: 0 });
   const [customSideIncome, setCustomSideIncome] = useState<Range>({ min: 0, max: 500 });
@@ -21,6 +22,16 @@ export function ScenariosPage() {
 
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
+
+  const handleOpenCustomForm = () => {
+    setSelectedType('custom');
+    setShowCustomForm(true);
+  };
+
+  const handleCloseCustomForm = () => {
+    setShowCustomForm(false);
+    setSelectedType(null);
+  };
 
   const handleCreateScenario = async () => {
     if (!activeSnapshotId) return;
@@ -109,7 +120,7 @@ export function ScenariosPage() {
           <Card
             padding="md"
             className={`scenario-type-card ${selectedType === 'stay' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => setSelectedType('stay')}
+            onClick={() => { setSelectedType('stay'); setShowCustomForm(false); }}
           >
             <h3>Stay at Job</h3>
             <p>Keep current income, see your runway if nothing changes</p>
@@ -118,25 +129,26 @@ export function ScenariosPage() {
           <Card
             padding="md"
             className={`scenario-type-card ${selectedType === 'quit' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => setSelectedType('quit')}
+            onClick={() => { setSelectedType('quit'); setShowCustomForm(false); }}
           >
             <h3>Quit Job</h3>
             <p>Zero out primary income, see how long savings last</p>
           </Card>
-
-          <Card
-            padding="md"
-            className={`scenario-type-card ${selectedType === 'custom' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => setSelectedType('custom')}
-          >
-            <h3>Custom</h3>
-            <p>Set your own income levels for a specific situation</p>
-          </Card>
         </div>
 
-        {selectedType === 'custom' && (
+        {showCustomForm && (
           <Card padding="lg" className="custom-scenario-form">
-            <CardHeader title="Custom Scenario Details" />
+            <div className="custom-scenario-form__header">
+              <CardHeader title="Custom Scenario" />
+              <button
+                type="button"
+                className="custom-scenario-form__close"
+                onClick={handleCloseCustomForm}
+                aria-label="Close custom form"
+              >
+                ×
+              </button>
+            </div>
             <div className="custom-scenario-fields">
               <Input
                 label="Scenario Name"
@@ -177,6 +189,30 @@ export function ScenariosPage() {
           </Button>
         )}
       </section>
+
+      {/* FAB for custom scenario creation */}
+      {!showCustomForm && (
+        <button
+          type="button"
+          className="scenarios-fab"
+          onClick={handleOpenCustomForm}
+          aria-label="Create custom scenario"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

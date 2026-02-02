@@ -93,6 +93,11 @@
 
   /* Spacing */
   --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Layout dimensions */
+  --page-padding-x: 1rem;
+  --page-padding-x-sm: 0.75rem;
+  --fab-gap: 1rem; /* offset from viewport bottom: ~5rem nav height + 1rem gap */
 }
 
 /* ========== Reset ========== */
