@@ -45,7 +45,6 @@ interface SnapshotWizardProps {
 
 export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }: SnapshotWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
-  const [direction, setDirection] = useState(0);
   const [formData, setFormData] = useState<SnapshotFormData>(initialFormData);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -80,7 +79,6 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
           behavior: prefersReducedMotion ? 'instant' : 'smooth',
         });
       }
-      setDirection(step > currentStep ? 1 : -1);
       setCurrentStep(step);
     }
   };
@@ -118,32 +116,32 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
     await onSave(dataToSave);
   };
 
-  // Animation variants
-  const slideVariants: Variants = {
-    enter: (dir: number) => ({
-      x: dir > 0 ? 50 : -50,
+  // Animation variants - calm fade + subtle scale, coordinated with scroll
+  const stepVariants: Variants = {
+    enter: {
       opacity: 0,
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
+      scale: 0.985,
     },
-    exit: (dir: number) => ({
-      x: dir > 0 ? -50 : 50,
+    center: {
+      opacity: 1,
+      scale: 1,
+    },
+    exit: {
       opacity: 0,
-    }),
+      scale: 0.985,
+    },
   };
 
-  const fadeVariants: Variants = {
+  const reducedMotionVariants: Variants = {
     enter: { opacity: 0 },
     center: { opacity: 1 },
     exit: { opacity: 0 },
   };
 
-  const variants = prefersReducedMotion ? fadeVariants : slideVariants;
+  const variants = prefersReducedMotion ? reducedMotionVariants : stepVariants;
   const transition: Transition = prefersReducedMotion
     ? { duration: 0.15, ease: 'easeOut' }
-    : { duration: 0.25, ease: [0.25, 0.1, 0.25, 1] as const };
+    : { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const };
 
   const renderStep = () => {
     switch (currentStep) {
@@ -212,10 +210,9 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
         {/* Content */}
         <div ref={contentRef} className="snapshot-wizard__content">
           <div className="snapshot-wizard__content-inner">
-            <AnimatePresence mode="wait" custom={direction} initial={false}>
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={currentStep}
-                custom={direction}
                 variants={variants}
                 initial="enter"
                 animate="center"
