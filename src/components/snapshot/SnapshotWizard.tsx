@@ -228,13 +228,16 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
             <div className="snapshot-wizard__footer">
               {currentStep === TOTAL_STEPS ? (
                 <>
-                  <div className="snapshot-wizard__name-input">
+                  <div className="snapshot-wizard__name-input snapshot-wizard__name-input--final">
                     <Input
                       label="Snapshot Name"
                       value={formData.name}
                       onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="e.g., January 2024"
+                      placeholder="Give this snapshot a name (optional)"
                     />
+                    <p className="snapshot-wizard__name-hint">
+                      e.g. "current situation", "before quitting", "after raise"
+                    </p>
                   </div>
                   <div className="snapshot-wizard__actions">
                     <Button variant="secondary" onClick={handleBack} disabled={isSaving}>
