@@ -134,8 +134,15 @@
   background: transparent;
   border: none;
   outline: none;
+  box-shadow: none;
   font-variant-numeric: tabular-nums;
   caret-color: var(--color-text);
+}
+
+.range-slider__number-input:focus,
+.range-slider__number-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .range-slider__number-input::placeholder {
