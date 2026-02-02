@@ -255,7 +255,7 @@ export function SingleSlider({
   onChange,
   min,
   max,
-  step = 1,
+  step: _step = 1,
   helpText,
   formatValue = formatCurrency,
   currencySymbol = CURRENCY_CONFIG.symbol,
