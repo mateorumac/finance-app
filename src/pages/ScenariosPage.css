@@ -191,6 +191,57 @@
   line-height: 1.4;
 }
 
+/* ========== Scenario Adjustments (inline inputs for selected type) ========== */
+
+.scenario-adjustments {
+  margin-bottom: 1.5rem;
+}
+
+/* Expense reduction presets */
+.expense-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.expense-presets__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.expense-presets__options {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.expense-preset {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.expense-preset:hover {
+  background: var(--color-surface-hover);
+  border-color: rgba(139, 124, 247, 0.3);
+}
+
+.expense-preset--selected {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
 /* ========== Custom Scenario Form ========== */
 
 .custom-scenario-form {

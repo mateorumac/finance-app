@@ -41,7 +41,7 @@ export interface Scenario {
   snapshotId: string;
   createdAt: string;
   name: string;
-  type: 'stay' | 'quit' | 'reduce' | 'custom';
+  type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'custom';
   description?: string;
 
   // Adjustments override snapshot values (null = use snapshot value)

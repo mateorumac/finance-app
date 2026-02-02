@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
@@ -7,7 +7,7 @@ import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
 import './ScenariosPage.css';
 
-type ScenarioType = 'stay' | 'quit' | 'custom';
+type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'custom';
 
 export function ScenariosPage() {
   const navigate = useNavigate();
@@ -20,8 +20,26 @@ export function ScenariosPage() {
   const [customSideIncome, setCustomSideIncome] = useState<Range>({ min: 0, max: 500 });
   const [isCreating, setIsCreating] = useState(false);
 
+  // New scenario inputs
+  const [quitSideIncome, setQuitSideIncome] = useState<Range>({ min: 500, max: 1500 });
+  const [expenseReduction, setExpenseReduction] = useState(20); // percentage
+  const [newIncome, setNewIncome] = useState<Range>({ min: 3000, max: 4000 });
+
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
+
+  // Initialize new income based on current income (with a modest increase)
+  useEffect(() => {
+    if (activeSnapshot) {
+      const currentMin = activeSnapshot.primaryIncome.min;
+      const currentMax = activeSnapshot.primaryIncome.max;
+      // Default to ~20% increase
+      setNewIncome({
+        min: Math.round(currentMin * 1.2 / 100) * 100,
+        max: Math.round(currentMax * 1.2 / 100) * 100,
+      });
+    }
+  }, [activeSnapshot]);
 
   const handleOpenCustomForm = () => {
     setSelectedType('custom');
@@ -34,7 +52,7 @@ export function ScenariosPage() {
   };
 
   const handleCreateScenario = async () => {
-    if (!activeSnapshotId) return;
+    if (!activeSnapshotId || !activeSnapshot) return;
 
     setIsCreating(true);
     try {
@@ -44,6 +62,50 @@ export function ScenariosPage() {
         scenarioData = createStayScenario(activeSnapshotId);
       } else if (selectedType === 'quit') {
         scenarioData = createQuitScenario(activeSnapshotId);
+      } else if (selectedType === 'quit-side') {
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          name: 'Quit Job + Side Income',
+          type: 'quit-side',
+          adjustments: {
+            primaryIncome: { min: 0, max: 0 },
+            sideIncome: quitSideIncome,
+            fixedCosts: null,
+            variableCosts: null,
+          },
+        };
+      } else if (selectedType === 'reduce') {
+        // Apply percentage reduction to both fixed and variable costs
+        const reductionFactor = 1 - expenseReduction / 100;
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          name: `Reduce Expenses (${expenseReduction}%)`,
+          type: 'reduce',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: {
+              min: Math.round(activeSnapshot.fixedCosts.min * reductionFactor),
+              max: Math.round(activeSnapshot.fixedCosts.max * reductionFactor),
+            },
+            variableCosts: {
+              min: Math.round(activeSnapshot.variableCosts.min * reductionFactor),
+              max: Math.round(activeSnapshot.variableCosts.max * reductionFactor),
+            },
+          },
+        };
+      } else if (selectedType === 'raise') {
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          name: 'New Job / Raise',
+          type: 'raise',
+          adjustments: {
+            primaryIncome: newIncome,
+            sideIncome: null,
+            fixedCosts: null,
+            variableCosts: null,
+          },
+        };
       } else {
         scenarioData = {
           snapshotId: activeSnapshotId,
@@ -123,7 +185,7 @@ export function ScenariosPage() {
             onClick={() => { setSelectedType('stay'); setShowCustomForm(false); }}
           >
             <h3>Stay at Job</h3>
-            <p>Keep current income, see your runway if nothing changes</p>
+            <p>Keep current income, see your runway if nothing changes.</p>
           </Card>
 
           <Card
@@ -132,9 +194,85 @@ export function ScenariosPage() {
             onClick={() => { setSelectedType('quit'); setShowCustomForm(false); }}
           >
             <h3>Quit Job</h3>
-            <p>Zero out primary income, see how long savings last</p>
+            <p>Leave your job and see how long your savings can support you.</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className={`scenario-type-card ${selectedType === 'quit-side' ? 'scenario-type-card--selected' : ''}`}
+            onClick={() => { setSelectedType('quit-side'); setShowCustomForm(false); }}
+          >
+            <h3>Quit Job + Side Income</h3>
+            <p>Leave your job, but keep a part-time or side income.</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className={`scenario-type-card ${selectedType === 'reduce' ? 'scenario-type-card--selected' : ''}`}
+            onClick={() => { setSelectedType('reduce'); setShowCustomForm(false); }}
+          >
+            <h3>Reduce Expenses</h3>
+            <p>See how cutting your expenses affects your financial runway.</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className={`scenario-type-card ${selectedType === 'raise' ? 'scenario-type-card--selected' : ''}`}
+            onClick={() => { setSelectedType('raise'); setShowCustomForm(false); }}
+          >
+            <h3>New Job / Raise</h3>
+            <p>Test how a higher income would change your financial outlook.</p>
           </Card>
         </div>
+
+        {/* Inline adjustments for scenarios that need them */}
+        {selectedType === 'quit-side' && (
+          <Card padding="md" className="scenario-adjustments">
+            <RangeSlider
+              label="Expected Side Income"
+              value={quitSideIncome}
+              onChange={setQuitSideIncome}
+              min={SLIDER_CONFIGS.sideIncome.min}
+              max={SLIDER_CONFIGS.sideIncome.max}
+              step={SLIDER_CONFIGS.sideIncome.step}
+              helpText="Part-time, freelance, or other income you'd keep"
+            />
+          </Card>
+        )}
+
+        {selectedType === 'reduce' && (
+          <Card padding="md" className="scenario-adjustments">
+            <div className="expense-presets">
+              <span className="expense-presets__label">Reduce expenses by</span>
+              <div className="expense-presets__options">
+                {[10, 20, 30].map((percent) => (
+                  <button
+                    key={percent}
+                    type="button"
+                    className={`expense-preset ${expenseReduction === percent ? 'expense-preset--selected' : ''}`}
+                    onClick={() => setExpenseReduction(percent)}
+                  >
+                    {percent}%
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {selectedType === 'raise' && (
+          <Card padding="md" className="scenario-adjustments">
+            <RangeSlider
+              label="New Monthly Income"
+              value={newIncome}
+              onChange={setNewIncome}
+              min={SLIDER_CONFIGS.income.min}
+              max={SLIDER_CONFIGS.income.max}
+              step={SLIDER_CONFIGS.income.step}
+              helpText="Your expected income after the raise or new job"
+            />
+          </Card>
+        )}
 
         {showCustomForm && (
           <Card padding="lg" className="custom-scenario-form">
