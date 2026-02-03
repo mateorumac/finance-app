@@ -20,10 +20,16 @@ export function ScenariosPage() {
   const [customSideIncome, setCustomSideIncome] = useState<Range>({ min: 0, max: 500 });
   const [isCreating, setIsCreating] = useState(false);
 
-  // New scenario inputs
+  // Modal state for scenarios with required input
+  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | null>(null);
+
+  // Scenario inputs
   const [quitSideIncome, setQuitSideIncome] = useState<Range>({ min: 500, max: 1500 });
   const [expenseReduction, setExpenseReduction] = useState(20); // percentage
   const [newIncome, setNewIncome] = useState<Range>({ min: 3000, max: 4000 });
+
+  // Scenarios that require input configuration
+  const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise'];
 
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
@@ -49,6 +55,28 @@ export function ScenariosPage() {
   const handleCloseCustomForm = () => {
     setShowCustomForm(false);
     setSelectedType(null);
+  };
+
+  const handleScenarioSelect = (type: ScenarioType) => {
+    setShowCustomForm(false);
+    if (scenariosWithInput.includes(type)) {
+      // Open modal for scenarios requiring input
+      setConfigModalType(type as 'quit-side' | 'reduce' | 'raise');
+      setSelectedType(type);
+    } else {
+      // Direct selection for simple scenarios
+      setConfigModalType(null);
+      setSelectedType(type);
+    }
+  };
+
+  const handleCloseConfigModal = () => {
+    setConfigModalType(null);
+    setSelectedType(null);
+  };
+
+  const handleConfigModalCreate = () => {
+    handleCreateScenario();
   };
 
   const handleCreateScenario = async () => {
@@ -182,7 +210,7 @@ export function ScenariosPage() {
           <Card
             padding="md"
             className={`scenario-type-card ${selectedType === 'stay' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => { setSelectedType('stay'); setShowCustomForm(false); }}
+            onClick={() => handleScenarioSelect('stay')}
           >
             <h3>Stay at Job</h3>
             <p>Keep current income, see your runway if nothing changes.</p>
@@ -191,7 +219,7 @@ export function ScenariosPage() {
           <Card
             padding="md"
             className={`scenario-type-card ${selectedType === 'quit' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => { setSelectedType('quit'); setShowCustomForm(false); }}
+            onClick={() => handleScenarioSelect('quit')}
           >
             <h3>Quit Job</h3>
             <p>Leave your job and see how long your savings can support you.</p>
@@ -199,8 +227,8 @@ export function ScenariosPage() {
 
           <Card
             padding="md"
-            className={`scenario-type-card ${selectedType === 'quit-side' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => { setSelectedType('quit-side'); setShowCustomForm(false); }}
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('quit-side')}
           >
             <h3>Quit Job + Side Income</h3>
             <p>Leave your job, but keep a part-time or side income.</p>
@@ -208,8 +236,8 @@ export function ScenariosPage() {
 
           <Card
             padding="md"
-            className={`scenario-type-card ${selectedType === 'reduce' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => { setSelectedType('reduce'); setShowCustomForm(false); }}
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('reduce')}
           >
             <h3>Reduce Expenses</h3>
             <p>See how cutting your expenses affects your financial runway.</p>
@@ -217,62 +245,13 @@ export function ScenariosPage() {
 
           <Card
             padding="md"
-            className={`scenario-type-card ${selectedType === 'raise' ? 'scenario-type-card--selected' : ''}`}
-            onClick={() => { setSelectedType('raise'); setShowCustomForm(false); }}
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('raise')}
           >
             <h3>New Job / Raise</h3>
             <p>Test how a higher income would change your financial outlook.</p>
           </Card>
         </div>
-
-        {/* Inline adjustments for scenarios that need them */}
-        {selectedType === 'quit-side' && (
-          <Card padding="md" className="scenario-adjustments">
-            <RangeSlider
-              label="Expected Side Income"
-              value={quitSideIncome}
-              onChange={setQuitSideIncome}
-              min={SLIDER_CONFIGS.sideIncome.min}
-              max={SLIDER_CONFIGS.sideIncome.max}
-              step={SLIDER_CONFIGS.sideIncome.step}
-              helpText="Part-time, freelance, or other income you'd keep"
-            />
-          </Card>
-        )}
-
-        {selectedType === 'reduce' && (
-          <Card padding="md" className="scenario-adjustments">
-            <div className="expense-presets">
-              <span className="expense-presets__label">Reduce expenses by</span>
-              <div className="expense-presets__options">
-                {[10, 20, 30].map((percent) => (
-                  <button
-                    key={percent}
-                    type="button"
-                    className={`expense-preset ${expenseReduction === percent ? 'expense-preset--selected' : ''}`}
-                    onClick={() => setExpenseReduction(percent)}
-                  >
-                    {percent}%
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Card>
-        )}
-
-        {selectedType === 'raise' && (
-          <Card padding="md" className="scenario-adjustments">
-            <RangeSlider
-              label="New Monthly Income"
-              value={newIncome}
-              onChange={setNewIncome}
-              min={SLIDER_CONFIGS.income.min}
-              max={SLIDER_CONFIGS.income.max}
-              step={SLIDER_CONFIGS.income.step}
-              helpText="Your expected income after the raise or new job"
-            />
-          </Card>
-        )}
 
         {showCustomForm && (
           <Card padding="lg" className="custom-scenario-form">
@@ -316,7 +295,8 @@ export function ScenariosPage() {
           </Card>
         )}
 
-        {selectedType && (
+        {/* Show button only for simple scenarios (no input required) */}
+        {selectedType && !scenariosWithInput.includes(selectedType) && !showCustomForm && (
           <Button
             size="lg"
             fullWidth
@@ -329,7 +309,7 @@ export function ScenariosPage() {
       </section>
 
       {/* FAB for custom scenario creation */}
-      {!showCustomForm && (
+      {!showCustomForm && !configModalType && (
         <button
           type="button"
           className="scenarios-fab"
@@ -350,6 +330,100 @@ export function ScenariosPage() {
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
         </button>
+      )}
+
+      {/* Configuration Modal for scenarios with required input */}
+      {configModalType && (
+        <div className="scenario-modal__backdrop" onClick={handleCloseConfigModal}>
+          <div
+            className="scenario-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            {configModalType === 'quit-side' && (
+              <>
+                <h2 className="scenario-modal__title">Quit Job + Side Income</h2>
+                <p className="scenario-modal__description">
+                  Leave your job, but keep a part-time or side income.
+                </p>
+                <div className="scenario-modal__content">
+                  <RangeSlider
+                    label="Expected Side Income"
+                    value={quitSideIncome}
+                    onChange={setQuitSideIncome}
+                    min={SLIDER_CONFIGS.sideIncome.min}
+                    max={SLIDER_CONFIGS.sideIncome.max}
+                    step={SLIDER_CONFIGS.sideIncome.step}
+                    helpText="Part-time, freelance, or other income you'd keep"
+                  />
+                </div>
+              </>
+            )}
+
+            {configModalType === 'reduce' && (
+              <>
+                <h2 className="scenario-modal__title">Reduce Expenses</h2>
+                <p className="scenario-modal__description">
+                  See how cutting your expenses affects your financial runway.
+                </p>
+                <div className="scenario-modal__content">
+                  <div className="expense-presets">
+                    <span className="expense-presets__label">Reduce expenses by</span>
+                    <div className="expense-presets__options">
+                      {[10, 20, 30].map((percent) => (
+                        <button
+                          key={percent}
+                          type="button"
+                          className={`expense-preset ${expenseReduction === percent ? 'expense-preset--selected' : ''}`}
+                          onClick={() => setExpenseReduction(percent)}
+                        >
+                          {percent}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {configModalType === 'raise' && (
+              <>
+                <h2 className="scenario-modal__title">New Job / Raise</h2>
+                <p className="scenario-modal__description">
+                  Test how a higher income would change your financial outlook.
+                </p>
+                <div className="scenario-modal__content">
+                  <RangeSlider
+                    label="New Monthly Income"
+                    value={newIncome}
+                    onChange={setNewIncome}
+                    min={SLIDER_CONFIGS.income.min}
+                    max={SLIDER_CONFIGS.income.max}
+                    step={SLIDER_CONFIGS.income.step}
+                    helpText="Your expected income after the raise or new job"
+                  />
+                </div>
+              </>
+            )}
+
+            <div className="scenario-modal__actions">
+              <button
+                type="button"
+                className="scenario-modal__btn scenario-modal__btn--cancel"
+                onClick={handleCloseConfigModal}
+              >
+                Cancel
+              </button>
+              <Button
+                onClick={handleConfigModalCreate}
+                disabled={isCreating}
+              >
+                {isCreating ? 'Creating...' : 'Calculate Results'}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
