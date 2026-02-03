@@ -115,11 +115,6 @@ export function HistoryPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [menuOpenId]);
 
-  const handleDeleteSnapshotClick = (id: string, name: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setDeleteTarget({ type: 'snapshot', id, name });
-  };
-
   const handleDeleteScenarioClick = (id: string, name: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setDeleteTarget({ type: 'scenario', id, name });
