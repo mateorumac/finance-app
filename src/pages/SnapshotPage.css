@@ -8,6 +8,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  touch-action: pan-y; /* Allow vertical scroll, let JS handle horizontal swipe */
 }
 
 .snapshot-page__header {
@@ -46,6 +47,8 @@
   align-items: center;
   overflow-y: auto;
   padding-top: 1rem;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y; /* Allow vertical scroll, let JS handle horizontal swipe */
 }
 
 /* ========== Snapshot View ========== */
