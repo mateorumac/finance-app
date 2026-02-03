@@ -358,7 +358,11 @@
   justify-content: center;
   padding: 1rem;
   z-index: 1000;
-  animation: scenario-modal-fade-in 0.2s ease-out;
+  animation: scenario-modal-fade-in 0.2s ease-out forwards;
+}
+
+.scenario-modal__backdrop--closing {
+  animation: scenario-modal-fade-out 0.2s ease-in forwards;
 }
 
 @keyframes scenario-modal-fade-in {
@@ -370,6 +374,15 @@
   }
 }
 
+@keyframes scenario-modal-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .scenario-modal {
   width: 100%;
   max-width: 344px;
@@ -378,7 +391,11 @@
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: var(--shadow-xl);
-  animation: scenario-modal-slide-in 0.2s ease-out;
+  animation: scenario-modal-slide-in 0.2s ease-out forwards;
+}
+
+.scenario-modal--closing {
+  animation: scenario-modal-slide-out 0.2s ease-in forwards;
 }
 
 @keyframes scenario-modal-slide-in {
@@ -389,6 +406,17 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes scenario-modal-slide-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.5rem);
   }
 }
 

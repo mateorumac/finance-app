@@ -22,6 +22,7 @@ export function ScenariosPage() {
 
   // Modal state for scenarios with required input
   const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'custom' | null>(null);
+  const [isModalClosing, setIsModalClosing] = useState(false);
 
   // Scenario inputs
   const [quitSideIncome, setQuitSideIncome] = useState<Range>({ min: 500, max: 1500 });
@@ -65,8 +66,12 @@ export function ScenariosPage() {
   };
 
   const handleCloseConfigModal = () => {
-    setConfigModalType(null);
-    setSelectedType(null);
+    setIsModalClosing(true);
+    setTimeout(() => {
+      setConfigModalType(null);
+      setSelectedType(null);
+      setIsModalClosing(false);
+    }, 200); // Match animation duration
   };
 
   const handleConfigModalCreate = () => {
@@ -286,9 +291,12 @@ export function ScenariosPage() {
 
       {/* Configuration Modal for scenarios with required input - rendered via portal */}
       {configModalType && createPortal(
-        <div className="scenario-modal__backdrop" onClick={handleCloseConfigModal}>
+        <div
+          className={`scenario-modal__backdrop${isModalClosing ? ' scenario-modal__backdrop--closing' : ''}`}
+          onClick={handleCloseConfigModal}
+        >
           <div
-            className="scenario-modal"
+            className={`scenario-modal${isModalClosing ? ' scenario-modal--closing' : ''}`}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
