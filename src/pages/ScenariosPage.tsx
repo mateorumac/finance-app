@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
-import { Button, Card, CardHeader, RangeSlider, Input } from '../components/ui';
+import { Button, Card, RangeSlider, Input } from '../components/ui';
 import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
 import './ScenariosPage.css';
@@ -14,14 +15,13 @@ export function ScenariosPage() {
   const { snapshots, activeSnapshotId, createScenario, getScenariosForSnapshot } = useAppData();
 
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
-  const [showCustomForm, setShowCustomForm] = useState(false);
   const [customName, setCustomName] = useState('Custom Scenario');
   const [customIncome, setCustomIncome] = useState<Range>({ min: 0, max: 0 });
   const [customSideIncome, setCustomSideIncome] = useState<Range>({ min: 0, max: 500 });
   const [isCreating, setIsCreating] = useState(false);
 
   // Modal state for scenarios with required input
-  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | null>(null);
+  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'custom' | null>(null);
 
   // Scenario inputs
   const [quitSideIncome, setQuitSideIncome] = useState<Range>({ min: 500, max: 1500 });
@@ -47,18 +47,12 @@ export function ScenariosPage() {
     }
   }, [activeSnapshot]);
 
-  const handleOpenCustomForm = () => {
+  const handleOpenCustomModal = () => {
     setSelectedType('custom');
-    setShowCustomForm(true);
-  };
-
-  const handleCloseCustomForm = () => {
-    setShowCustomForm(false);
-    setSelectedType(null);
+    setConfigModalType('custom');
   };
 
   const handleScenarioSelect = (type: ScenarioType) => {
-    setShowCustomForm(false);
     if (scenariosWithInput.includes(type)) {
       // Open modal for scenarios requiring input
       setConfigModalType(type as 'quit-side' | 'reduce' | 'raise');
@@ -253,50 +247,8 @@ export function ScenariosPage() {
           </Card>
         </div>
 
-        {showCustomForm && (
-          <Card padding="lg" className="custom-scenario-form">
-            <div className="custom-scenario-form__header">
-              <CardHeader title="Custom Scenario" />
-              <button
-                type="button"
-                className="custom-scenario-form__close"
-                onClick={handleCloseCustomForm}
-                aria-label="Close custom form"
-              >
-                ×
-              </button>
-            </div>
-            <div className="custom-scenario-fields">
-              <Input
-                label="Scenario Name"
-                value={customName}
-                onChange={(e) => setCustomName(e.target.value)}
-                placeholder="e.g., Part-time + Freelance"
-              />
-              <RangeSlider
-                label="New Primary Income"
-                value={customIncome}
-                onChange={setCustomIncome}
-                min={SLIDER_CONFIGS.income.min}
-                max={SLIDER_CONFIGS.income.max}
-                step={SLIDER_CONFIGS.income.step}
-                helpText="What would your job income become?"
-              />
-              <RangeSlider
-                label="Side Income"
-                value={customSideIncome}
-                onChange={setCustomSideIncome}
-                min={SLIDER_CONFIGS.sideIncome.min}
-                max={SLIDER_CONFIGS.sideIncome.max}
-                step={SLIDER_CONFIGS.sideIncome.step}
-                helpText="Any additional income you expect"
-              />
-            </div>
-          </Card>
-        )}
-
         {/* Show button only for simple scenarios (no input required) */}
-        {selectedType && !scenariosWithInput.includes(selectedType) && !showCustomForm && (
+        {selectedType && !scenariosWithInput.includes(selectedType) && (
           <Button
             size="lg"
             fullWidth
@@ -309,11 +261,11 @@ export function ScenariosPage() {
       </section>
 
       {/* FAB for custom scenario creation */}
-      {!showCustomForm && !configModalType && (
+      {!configModalType && (
         <button
           type="button"
           className="scenarios-fab"
-          onClick={handleOpenCustomForm}
+          onClick={handleOpenCustomModal}
           aria-label="Create custom scenario"
         >
           <svg
@@ -332,8 +284,8 @@ export function ScenariosPage() {
         </button>
       )}
 
-      {/* Configuration Modal for scenarios with required input */}
-      {configModalType && (
+      {/* Configuration Modal for scenarios with required input - rendered via portal */}
+      {configModalType && createPortal(
         <div className="scenario-modal__backdrop" onClick={handleCloseConfigModal}>
           <div
             className="scenario-modal"
@@ -407,6 +359,41 @@ export function ScenariosPage() {
               </>
             )}
 
+            {configModalType === 'custom' && (
+              <>
+                <h2 className="scenario-modal__title">Custom Scenario</h2>
+                <p className="scenario-modal__description">
+                  Create your own scenario with custom income adjustments.
+                </p>
+                <div className="scenario-modal__content">
+                  <Input
+                    label="Scenario Name"
+                    value={customName}
+                    onChange={(e) => setCustomName(e.target.value)}
+                    placeholder="e.g., Part-time + Freelance"
+                  />
+                  <RangeSlider
+                    label="Primary Income"
+                    value={customIncome}
+                    onChange={setCustomIncome}
+                    min={SLIDER_CONFIGS.income.min}
+                    max={SLIDER_CONFIGS.income.max}
+                    step={SLIDER_CONFIGS.income.step}
+                    helpText="What would your job income become?"
+                  />
+                  <RangeSlider
+                    label="Side Income"
+                    value={customSideIncome}
+                    onChange={setCustomSideIncome}
+                    min={SLIDER_CONFIGS.sideIncome.min}
+                    max={SLIDER_CONFIGS.sideIncome.max}
+                    step={SLIDER_CONFIGS.sideIncome.step}
+                    helpText="Any additional income you expect"
+                  />
+                </div>
+              </>
+            )}
+
             <div className="scenario-modal__actions">
               <button
                 type="button"
@@ -423,7 +410,8 @@ export function ScenariosPage() {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
