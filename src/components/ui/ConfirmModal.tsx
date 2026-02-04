@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import './ConfirmModal.css';
 
 interface ConfirmModalProps {
@@ -56,7 +57,7 @@ export function ConfirmModal({
     }
   };
 
-  return (
+  return createPortal(
     <div className="confirm-modal__backdrop" onClick={handleBackdropClick}>
       <div
         ref={modalRef}
@@ -90,6 +91,7 @@ export function ConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
