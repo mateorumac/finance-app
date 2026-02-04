@@ -7,7 +7,7 @@ import {
   calculateRunway,
   determineZone,
 } from '../../utils/calculations';
-import { formatCurrency, DEFAULT_THRESHOLDS } from '../../constants';
+import { formatCurrency, formatMonths, DEFAULT_THRESHOLDS } from '../../constants';
 import { Card, CardHeader, CardContent } from './Card';
 import './ScenarioHealthCard.css';
 
@@ -466,14 +466,21 @@ function buildRiskTimeline(
 function buildSafeTimeline(
   availableFunds: number,
   realisticCashFlow: number,
-  comfortBufferAmount: number
+  comfortBufferAmount: number,
+  realisticRunway: number
 ): TimelineMilestone[] {
   const timeline: TimelineMilestone[] = [];
 
-  // Today - SAFE with indefinite runway
+  // Today - SAFE with runway info
+  // Show "Indefinite runway" only when runway is truly infinite (cash flow >= 0)
+  // Otherwise show actual runway (e.g., "3.3 years runway")
+  const runwayText = realisticRunway === Infinity
+    ? 'Indefinite runway'
+    : `${formatMonths(realisticRunway)} runway (realistic)`;
+
   timeline.push({
     label: 'Today',
-    description: 'SAFE — Indefinite runway',
+    description: `SAFE — ${runwayText}`,
     type: 'today',
     zone: 'safe',
   });
@@ -636,7 +643,7 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
 
   // Build timeline based on mode
   const timeline = isSafeMode
-    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount)
+    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway)
     : buildRiskTimeline(
         currentZone,
         realisticRunway,

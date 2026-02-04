@@ -120,6 +120,47 @@ export function ResultsPage() {
         </Card>
       )}
 
+      {/* Scenario Health - Timeline and What-ifs */}
+      <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />
+
+      {/* Zone Explanation */}
+      <Card padding="lg">
+        <CardHeader title="What This Means" />
+        <CardContent>
+          <div className="zone-explanation">
+            {results.zone === 'safe' && (
+              <p>
+                You have a solid financial cushion.
+                {isInfinite
+                  ? " Your income covers your expenses, so you're building wealth over time."
+                  : ` With ${formatMonths(runwayRealistic)} of runway, you have time to make decisions without pressure.`}
+              </p>
+            )}
+            {results.zone === 'caution' && (
+              <p>
+                Your finances are manageable but could use attention.
+                With {formatMonths(runwayRealistic)} of runway, you have some buffer
+                but should avoid major unexpected expenses.
+              </p>
+            )}
+            {results.zone === 'stress' && (
+              <p>
+                Your financial runway is limited.
+                With only {formatMonths(runwayRealistic)} of buffer, consider
+                ways to increase income or reduce expenses before making big changes.
+              </p>
+            )}
+            {results.zone === 'critical' && (
+              <p>
+                Your finances need immediate attention.
+                With {formatMonths(runwayRealistic)} of runway, focus on
+                stabilizing before making any risky decisions.
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Runway Details */}
       <Card>
         <CardHeader
@@ -188,47 +229,6 @@ export function ResultsPage() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Zone Explanation */}
-      <Card padding="lg">
-        <CardHeader title="What This Means" />
-        <CardContent>
-          <div className="zone-explanation">
-            {results.zone === 'safe' && (
-              <p>
-                You have a solid financial cushion.
-                {isInfinite
-                  ? " Your income covers your expenses, so you're building wealth over time."
-                  : ` With ${formatMonths(runwayRealistic)} of runway, you have time to make decisions without pressure.`}
-              </p>
-            )}
-            {results.zone === 'caution' && (
-              <p>
-                Your finances are manageable but could use attention.
-                With {formatMonths(runwayRealistic)} of runway, you have some buffer
-                but should avoid major unexpected expenses.
-              </p>
-            )}
-            {results.zone === 'stress' && (
-              <p>
-                Your financial runway is limited.
-                With only {formatMonths(runwayRealistic)} of buffer, consider
-                ways to increase income or reduce expenses before making big changes.
-              </p>
-            )}
-            {results.zone === 'critical' && (
-              <p>
-                Your finances need immediate attention.
-                With {formatMonths(runwayRealistic)} of runway, focus on
-                stabilizing before making any risky decisions.
-              </p>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Scenario Health - Timeline and What-ifs */}
-      <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />
 
       {/* Actions */}
       <div className="results-actions">
