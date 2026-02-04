@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
-import { Card, CardHeader, CardContent } from '../components/ui';
+import { Card, CardHeader, CardContent, ScenarioHealthCard } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
 import { formatCurrency, formatMonths, ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
@@ -226,6 +226,9 @@ export function ResultsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Scenario Health - Timeline and What-ifs */}
+      <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />
 
       {/* Actions */}
       <div className="results-actions">
