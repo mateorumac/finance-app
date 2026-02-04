@@ -48,7 +48,7 @@ export function AuthPage() {
 
   return (
     <div className="auth">
-      <div className="auth__content">
+      <div className="auth__content page-content">
         <div className="auth__header">
           <img
             src={logoIcon}

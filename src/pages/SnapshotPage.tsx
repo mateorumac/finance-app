@@ -124,13 +124,15 @@ export function SnapshotPage() {
   if (mode === 'view' && activeSnapshot) {
     return (
       <div className="snapshot-page">
-        <div className="snapshot-page__header">
-          <h1>Your Financial Snapshot</h1>
-          <p>This is your current financial state.</p>
-        </div>
+        <div className="page-content">
+          <div className="snapshot-page__header">
+            <h1>Your Financial Snapshot</h1>
+            <p>This is your current financial state.</p>
+          </div>
 
-        <div className="snapshot-page__content">
-          <SnapshotView snapshot={activeSnapshot} onCreateNew={handleCreateNew} />
+          <div className="snapshot-page__content">
+            <SnapshotView snapshot={activeSnapshot} onCreateNew={handleCreateNew} />
+          </div>
         </div>
       </div>
     );
@@ -139,13 +141,15 @@ export function SnapshotPage() {
   // CREATE mode
   return (
     <div className="snapshot-page">
-      <div className="snapshot-page__header">
-        <h1>Your Financial Snapshot</h1>
-        <p>Build a picture of your current financial situation.</p>
-      </div>
+      <div className="page-content">
+        <div className="snapshot-page__header">
+          <h1>Your Financial Snapshot</h1>
+          <p>Build a picture of your current financial situation.</p>
+        </div>
 
-      <div className="snapshot-page__wizard">
-        <SnapshotWizard onSave={handleSave} isSaving={isSaving} existingNames={existingNames} />
+        <div className="snapshot-page__wizard">
+          <SnapshotWizard onSave={handleSave} isSaving={isSaving} existingNames={existingNames} />
+        </div>
       </div>
     </div>
   );

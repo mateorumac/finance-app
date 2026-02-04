@@ -41,13 +41,15 @@ export function ResultsPage() {
   if (!scenario || !snapshot || !results) {
     return (
       <div className="results-page">
-        <div className="results-page__empty">
-          <h2>Scenario Not Found</h2>
-          <p>The scenario you're looking for doesn't exist.</p>
-          <button className="back-button" onClick={() => navigate('/scenarios')}>
-            <ArrowLeftIcon />
-            <span>Back to Scenarios</span>
-          </button>
+        <div className="page-content">
+          <div className="results-page__empty">
+            <h2>Scenario Not Found</h2>
+            <p>The scenario you're looking for doesn't exist.</p>
+            <button className="back-button" onClick={() => navigate('/scenarios')}>
+              <ArrowLeftIcon />
+              <span>Back to Scenarios</span>
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -60,7 +62,8 @@ export function ResultsPage() {
 
   return (
     <div className="results-page">
-      <div className="results-page__header">
+      <div className="page-content">
+        <div className="results-page__header">
         <button
           className="back-button back-button--icon"
           onClick={() => navigate('/scenarios')}
@@ -230,14 +233,15 @@ export function ResultsPage() {
         </CardContent>
       </Card>
 
-      {/* Actions */}
-      <div className="results-actions">
-        <button className="results-action-btn" onClick={() => navigate('/scenarios')}>
-          Compare Another Scenario
-        </button>
-        <button className="results-action-btn results-action-btn--ghost" onClick={() => navigate('/history')}>
-          View All History
-        </button>
+        {/* Actions */}
+        <div className="results-actions">
+          <button className="results-action-btn" onClick={() => navigate('/scenarios')}>
+            Compare Another Scenario
+          </button>
+          <button className="results-action-btn results-action-btn--ghost" onClick={() => navigate('/history')}>
+            View All History
+          </button>
+        </div>
       </div>
     </div>
   );

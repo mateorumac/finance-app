@@ -176,10 +176,12 @@ export function HistoryPage() {
   if (snapshots.length === 0) {
     return (
       <div className="history-page">
-        <div className="history-page__empty">
-          <h2>No History Yet</h2>
-          <p>Create your first financial snapshot to get started.</p>
-          <Button onClick={() => navigate('/snapshot')}>Create Snapshot</Button>
+        <div className="page-content">
+          <div className="history-page__empty">
+            <h2>No History Yet</h2>
+            <p>Create your first financial snapshot to get started.</p>
+            <Button onClick={() => navigate('/snapshot')}>Create Snapshot</Button>
+          </div>
         </div>
       </div>
     );
@@ -187,12 +189,13 @@ export function HistoryPage() {
 
   return (
     <div className="history-page">
-      <div className="history-page__header">
-        <h1>History</h1>
-        <p>Your financial snapshots and scenarios</p>
-      </div>
+      <div className="page-content">
+        <div className="history-page__header">
+          <h1>History</h1>
+          <p>Your financial snapshots and scenarios</p>
+        </div>
 
-      <div className="history-list">
+        <div className="history-list">
         {snapshots.map((snapshot, index) => {
           const snapshotScenarios = getScenariosForSnapshot(snapshot.id);
           const isActive = snapshot.id === activeSnapshotId;
@@ -310,16 +313,17 @@ export function HistoryPage() {
         })}
       </div>
 
-      {snapshots.length === 1 && (
-        <p className="history-page__sparse-hint">
-          Create a new snapshot when something changes in your income, expenses, or plans.
-        </p>
-      )}
+        {snapshots.length === 1 && (
+          <p className="history-page__sparse-hint">
+            Create a new snapshot when something changes in your income, expenses, or plans.
+          </p>
+        )}
 
-      <div className="history-page__actions">
-        <Button fullWidth onClick={() => navigate('/snapshot')}>
-          Create New Snapshot
-        </Button>
+        <div className="history-page__actions">
+          <Button fullWidth onClick={() => navigate('/snapshot')}>
+            Create New Snapshot
+          </Button>
+        </div>
       </div>
 
       {/* Delete Confirmation Modal */}

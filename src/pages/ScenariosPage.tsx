@@ -213,10 +213,12 @@ export function ScenariosPage() {
   if (!activeSnapshot) {
     return (
       <div className="scenarios-page">
-        <div className="scenarios-page__empty">
-          <h2>No Snapshot Found</h2>
-          <p>Create a financial snapshot first to start comparing scenarios.</p>
-          <Button onClick={() => navigate('/snapshot')}>Create Snapshot</Button>
+        <div className="page-content">
+          <div className="scenarios-page__empty">
+            <h2>No Snapshot Found</h2>
+            <p>Create a financial snapshot first to start comparing scenarios.</p>
+            <Button onClick={() => navigate('/snapshot')}>Create Snapshot</Button>
+          </div>
         </div>
       </div>
     );
@@ -224,23 +226,24 @@ export function ScenariosPage() {
 
   return (
     <div className={`scenarios-page${showFloatingCTA ? ' scenarios-page--with-cta' : ''}`}>
-      <div className="scenarios-page__header">
-        <h1>Compare Scenarios</h1>
-        <p>
-          Based on: <strong>{activeSnapshot.name}</strong>
-        </p>
-      </div>
+      <div className="page-content">
+        <div className="scenarios-page__header">
+          <h1>Compare Scenarios</h1>
+          <p>
+            Based on: <strong>{activeSnapshot.name}</strong>
+          </p>
+        </div>
 
-      {/* Snapshot comparison banner - shown when 2+ snapshots exist */}
-      {previousSnapshot && activeSnapshot && (
-        <MonthlyCheckIn
-          currentSnapshot={activeSnapshot}
-          previousSnapshot={previousSnapshot}
-        />
-      )}
+        {/* Snapshot comparison banner - shown when 2+ snapshots exist */}
+        {previousSnapshot && activeSnapshot && (
+          <MonthlyCheckIn
+            currentSnapshot={activeSnapshot}
+            previousSnapshot={previousSnapshot}
+          />
+        )}
 
-      {existingScenarios.length > 0 && (
-        <section className="scenarios-section">
+        {existingScenarios.length > 0 && (
+          <section className="scenarios-section">
           <h2 className="scenarios-section__title">Your Scenarios</h2>
           <div className="scenarios-list">
             {recentScenarios.map(scenario => (
@@ -342,7 +345,8 @@ export function ScenariosPage() {
             <p>See how a large one-time purchase affects your safety buffer and runway.</p>
           </Card>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* FAB for custom scenario creation - hidden when floating CTA is visible */}
       {!configModalType && !showFloatingCTA && (

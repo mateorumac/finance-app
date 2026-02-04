@@ -18,7 +18,7 @@ export function WelcomePage() {
 
   return (
     <div className="welcome">
-      <div className="welcome__content">
+      <div className="welcome__content page-content">
         <div className="welcome__hero">
           <div className="welcome__brand">
             <img
