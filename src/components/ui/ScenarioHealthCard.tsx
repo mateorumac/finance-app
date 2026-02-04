@@ -92,6 +92,25 @@ function IconCheck({ className }: { className?: string }) {
   );
 }
 
+// Shield icon for break-even margin
+function IconShield({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M8 14s5-2.5 5-6.5V4L8 2 3 4v3.5C3 11.5 8 14 8 14z" />
+    </svg>
+  );
+}
+
 // Zone labels for display
 const ZONE_LABEL: Record<ZoneType, string> = {
   safe: 'SAFE',
@@ -129,18 +148,16 @@ const COMFORT_BUFFER_MONTHS = DEFAULT_THRESHOLDS.stress;
 const WHATIF_ROUNDING = 50;
 
 /**
- * Minimum what-if stress test amount for safe mode: €300/month
- * Rationale: Even if cash flow is very high, we want a meaningful
- * stress test that represents a real-world income loss scenario.
+ * Minimum what-if stress test amount for risk mode: €300/month
  */
 const MIN_STRESS_TEST_AMOUNT = 300;
 
 /**
- * Maximum what-if amount cap: €2000/month
- * Rationale: Prevents unrealistically large what-if amounts that
- * wouldn't be actionable or meaningful.
+ * Stress test multiplier for SAFE mode: 25% of monthly expenses
+ * Rationale: A 25% expense shock is meaningful but not catastrophic,
+ * representing scenarios like unexpected repairs, medical costs, etc.
  */
-const MAX_WHATIF_AMOUNT = 2000;
+const STRESS_TEST_EXPENSE_MULTIPLIER = 0.25;
 
 /**
  * Round value to nearest step (e.g., nearest 50)
@@ -163,6 +180,16 @@ interface WhatIfResult {
   zone: ZoneType;
   label: string;
   runway?: number;
+}
+
+/**
+ * SAFE-mode resilience check item
+ * Different structure from risk-mode what-ifs
+ */
+interface ResilienceCheck {
+  label: string;
+  description: string;
+  type: 'margin' | 'stress';
 }
 
 /**
@@ -200,6 +227,38 @@ function simulateSavingsOverTime(
   }
 
   return { lowestSavings, monthBelowBuffer, savingsAt12Months };
+}
+
+/**
+ * Simulate stress scenario: find when comfort buffer breaks
+ * with a fixed negative cash flow (shock simulation)
+ */
+function simulateStressScenario(
+  availableFunds: number,
+  stressCashFlow: number, // negative value
+  comfortBuffer: number,
+  horizonMonths: number = TIMELINE_HORIZON_MONTHS
+): {
+  monthBelowBuffer: number | null;
+  monthDepleted: number | null;
+} {
+  let monthBelowBuffer: number | null = null;
+  let monthDepleted: number | null = null;
+
+  for (let month = 1; month <= horizonMonths; month++) {
+    const savings = availableFunds + month * stressCashFlow;
+
+    if (monthBelowBuffer === null && savings < comfortBuffer) {
+      monthBelowBuffer = month;
+    }
+
+    if (monthDepleted === null && savings <= 0) {
+      monthDepleted = month;
+      break; // No need to continue after depletion
+    }
+  }
+
+  return { monthBelowBuffer, monthDepleted };
 }
 
 /**
@@ -242,22 +301,6 @@ function calculateMonthDepleted(
 
   if (monthsUntilDepleted > TIMELINE_HORIZON_MONTHS) return null;
   return Math.floor(monthsUntilDepleted);
-}
-
-/**
- * Calculate what-if stress test amount for safe mode
- * Rule: max(MIN_STRESS_TEST_AMOUNT, roundToNearest(cashFlow * 2, 50))
- * Capped at MAX_WHATIF_AMOUNT
- */
-function calculateStressTestAmount(realisticCashFlow: number): number {
-  if (realisticCashFlow <= 0) return MIN_STRESS_TEST_AMOUNT;
-
-  const amount = Math.max(
-    MIN_STRESS_TEST_AMOUNT,
-    roundToNearest(realisticCashFlow * 2, WHATIF_ROUNDING)
-  );
-
-  return Math.min(amount, MAX_WHATIF_AMOUNT);
 }
 
 /**
@@ -321,59 +364,6 @@ function calculateExpenseReductionWhatIf(
 
   return {
     condition: `If expenses drop ${formatCurrency(roundedReduction)}/month`,
-    zone: newZone,
-    label: ZONE_LABEL[newZone],
-    runway: newRunway === Infinity ? undefined : Math.round(newRunway),
-  };
-}
-
-/**
- * Calculate what-if scenario for income drop (safe mode resilience check)
- */
-function calculateIncomeDropWhatIf(
-  adjusted: Snapshot,
-  incomeDrop: number
-): WhatIfResult | null {
-  // Reduce primary income (main income source)
-  const withReducedIncome: Snapshot = {
-    ...adjusted,
-    primaryIncome: {
-      min: Math.max(0, adjusted.primaryIncome.min - incomeDrop),
-      max: Math.max(0, adjusted.primaryIncome.max - incomeDrop),
-    },
-  };
-
-  const newRunway = calculateRunway(withReducedIncome, 'realistic');
-  const newZone = determineZone(newRunway);
-
-  return {
-    condition: `If income drops ${formatCurrency(incomeDrop)}/month`,
-    zone: newZone,
-    label: ZONE_LABEL[newZone],
-    runway: newRunway === Infinity ? undefined : Math.round(newRunway),
-  };
-}
-
-/**
- * Calculate what-if scenario for expense increase (safe mode resilience check)
- */
-function calculateExpenseIncreaseWhatIf(
-  adjusted: Snapshot,
-  expenseIncrease: number
-): WhatIfResult | null {
-  const withIncreasedExpenses: Snapshot = {
-    ...adjusted,
-    variableCosts: {
-      min: adjusted.variableCosts.min + expenseIncrease,
-      max: adjusted.variableCosts.max + expenseIncrease,
-    },
-  };
-
-  const newRunway = calculateRunway(withIncreasedExpenses, 'realistic');
-  const newZone = determineZone(newRunway);
-
-  return {
-    condition: `If expenses rise ${formatCurrency(expenseIncrease)}/month`,
     zone: newZone,
     label: ZONE_LABEL[newZone],
     runway: newRunway === Infinity ? undefined : Math.round(newRunway),
@@ -561,38 +551,70 @@ function buildRiskWhatIfs(
 }
 
 /**
- * Build what-ifs for SAFE mode (resilience checks)
- * Shows stress test scenarios: income drop, expense rise
+ * Build resilience checks for SAFE mode
+ *
+ * Check A - Break-even margin (robustness):
+ *   Shows how much cash flow can drop before leaving SAFE zone.
+ *   X = roundToNearest(realisticCashFlow, 50)
+ *
+ * Check B - Stress test (shock simulation):
+ *   Shows what happens if cash flow becomes negative by a fixed amount.
+ *   Y = roundToNearest(realisticExpenses * 0.25, 50)
+ *   Simulates month-by-month to find when comfort buffer breaks.
  */
-function buildSafeWhatIfs(adjusted: Snapshot): WhatIfResult[] {
-  const whatIfs: WhatIfResult[] = [];
-  const realisticCashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
-  const stressTestAmount = calculateStressTestAmount(realisticCashFlow);
+function buildSafeResilienceChecks(
+  realisticCashFlow: number,
+  realisticExpenses: number,
+  availableFunds: number,
+  comfortBufferAmount: number
+): ResilienceCheck[] {
+  const checks: ResilienceCheck[] = [];
 
-  // Income drop what-if
-  const incomeDropWhatIf = calculateIncomeDropWhatIf(adjusted, stressTestAmount);
-  if (incomeDropWhatIf) {
-    whatIfs.push(incomeDropWhatIf);
+  // Check A: Break-even margin
+  // For SAFE scenarios, cash flow is >= 0
+  // The margin is how much can be lost before leaving SAFE
+  const breakEvenMargin = roundToNearest(Math.max(0, realisticCashFlow), WHATIF_ROUNDING);
+
+  checks.push({
+    label: 'Break-even margin',
+    description: breakEvenMargin > 0
+      ? `You can lose up to ${formatCurrency(breakEvenMargin)}/month before you leave SAFE.`
+      : 'You are at break-even. Any income loss will reduce your zone.',
+    type: 'margin',
+  });
+
+  // Check B: Stress test
+  // Y = 25% of monthly expenses, rounded to nearest 50
+  const stressAmount = roundToNearest(
+    realisticExpenses * STRESS_TEST_EXPENSE_MULTIPLIER,
+    WHATIF_ROUNDING
+  );
+
+  // Ensure minimum stress test of €100
+  const effectiveStress = Math.max(stressAmount, 100);
+
+  // Simulate with negative cash flow of -Y
+  const stressCashFlow = -effectiveStress;
+  const stressSimulation = simulateStressScenario(
+    availableFunds,
+    stressCashFlow,
+    comfortBufferAmount
+  );
+
+  let stressDescription: string;
+  if (stressSimulation.monthBelowBuffer !== null) {
+    stressDescription = `If cash flow becomes −${formatCurrency(effectiveStress)}/month, comfort buffer breaks in Month ${stressSimulation.monthBelowBuffer}.`;
+  } else {
+    stressDescription = `If cash flow becomes −${formatCurrency(effectiveStress)}/month, comfort buffer not breached in 5 years.`;
   }
 
-  // Expense rise what-if
-  const expenseRiseWhatIf = calculateExpenseIncreaseWhatIf(adjusted, stressTestAmount);
-  if (expenseRiseWhatIf) {
-    whatIfs.push(expenseRiseWhatIf);
-  }
+  checks.push({
+    label: 'Stress test',
+    description: stressDescription,
+    type: 'stress',
+  });
 
-  return whatIfs;
-}
-
-/**
- * Get appropriate what-if section title based on mode and count
- * - 1 item: "Sensitivity"
- * - 2+ items safe mode: "Resilience checks"
- * - 2+ items risk mode: "What could improve this"
- */
-function getWhatIfTitle(isSafeMode: boolean, count: number): string {
-  if (count === 1) return 'Sensitivity';
-  return isSafeMode ? 'Resilience checks' : 'What could improve this';
+  return checks;
 }
 
 export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardProps) {
@@ -623,18 +645,19 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
         comfortBufferAmount
       );
 
-  // Build what-ifs based on mode
+  // Build what-ifs (risk mode) or resilience checks (safe mode)
   const whatIfs = isSafeMode
-    ? buildSafeWhatIfs(adjusted)
+    ? [] // Safe mode uses resilience checks instead
     : buildRiskWhatIfs(adjusted, scenario.type);
+
+  const resilienceChecks = isSafeMode
+    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount)
+    : [];
 
   // Get subtitle based on mode
   const subtitle = isSafeMode
     ? 'Stability and resilience over time (based on your realistic case)'
     : 'How this scenario evolves over time (based on your realistic case)';
-
-  // Get what-if section title
-  const whatIfTitle = getWhatIfTitle(isSafeMode, whatIfs.length);
 
   return (
     <Card className="scenario-health">
@@ -671,10 +694,30 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
           ))}
         </div>
 
-        {/* What-ifs / Resilience checks */}
-        {whatIfs.length > 0 && (
+        {/* SAFE mode: Resilience checks */}
+        {isSafeMode && resilienceChecks.length > 0 && (
           <div className="scenario-health__whatifs">
-            <div className="scenario-health__whatifs-title">{whatIfTitle}</div>
+            <div className="scenario-health__whatifs-title">Resilience checks</div>
+            {resilienceChecks.map((check, index) => (
+              <div key={index} className="scenario-health__resilience-check">
+                <div className="scenario-health__resilience-header">
+                  {check.type === 'margin' ? (
+                    <IconShield className="scenario-health__icon scenario-health__icon--safe" />
+                  ) : (
+                    <IconWarning className="scenario-health__icon scenario-health__icon--caution" />
+                  )}
+                  <span className="scenario-health__resilience-label">{check.label}</span>
+                </div>
+                <p className="scenario-health__resilience-desc">{check.description}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* RISK mode: What-ifs */}
+        {!isSafeMode && whatIfs.length > 0 && (
+          <div className="scenario-health__whatifs">
+            <div className="scenario-health__whatifs-title">What could improve this</div>
             {whatIfs.map((whatIf, index) => (
               <div key={index} className="scenario-health__whatif">
                 <span className="scenario-health__whatif-condition">
