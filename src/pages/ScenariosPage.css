@@ -45,53 +45,89 @@
   }
 
   .scenarios-page__header {
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
   }
 
   .scenarios-page__header h1 {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     margin-bottom: 0.125rem;
   }
 
   .scenarios-page__header p {
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
   }
 
   .scenarios-section {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
   }
 
   .scenarios-section__title {
-    font-size: 0.75rem;
-    margin-bottom: 0.75rem;
+    font-size: 0.6875rem;
+    margin-bottom: 0.5rem;
   }
 
   .scenarios-list {
+    gap: 0.375rem;
+  }
+
+  /* Scenario card with View Results button */
+  .scenario-card {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .scenario-card__content {
     gap: 0.5rem;
   }
 
-  .scenario-types {
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-
-  .scenario-type-card h3 {
-    font-size: 0.875rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .scenario-type-card p {
+  .scenario-card__content .btn {
+    white-space: nowrap;
+    padding: 0.375rem 0.75rem;
     font-size: 0.75rem;
-    line-height: 1.35;
+    min-height: 32px;
+    flex-shrink: 0;
+  }
+
+  .scenario-card__info {
+    min-width: 0;
   }
 
   .scenario-card__info h3 {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     margin-bottom: 0.125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .scenario-card__type {
+    font-size: 0.625rem;
+  }
+
+  /* Scenario type cards */
+  .scenario-types {
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .scenario-type-card {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .scenario-type-card h3 {
+    font-size: 0.8125rem;
+    margin-bottom: 0.125rem;
+  }
+
+  .scenario-type-card p {
     font-size: 0.6875rem;
+    line-height: 1.35;
+  }
+
+  /* View all button */
+  .scenarios-view-all {
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
   }
 }
 
@@ -126,6 +162,22 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0 0 1rem 0;
+}
+
+/* ========== Scenario Category Headers ========== */
+
+.scenario-category__title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 1.25rem 0 0.75rem 0;
+  padding-left: 0.125rem;
+}
+
+.scenario-category__title:first-of-type {
+  margin-top: 0;
 }
 
 /* ========== Existing Scenarios List ========== */
@@ -592,6 +644,62 @@
   transform: scale(0.98);
 }
 
+/* ========== Scenario Input Groups (for move/buy modals) ========== */
+
+.scenario-input-group {
+  margin-bottom: 1.25rem;
+}
+
+.scenario-input-group:last-child {
+  margin-bottom: 0;
+}
+
+.scenario-input-group__label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.scenario-input-group__help {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin: 0 0 0.5rem 0;
+  line-height: 1.4;
+}
+
+.scenario-input-group__input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  -moz-appearance: textfield;
+}
+
+.scenario-input-group__input::-webkit-outer-spin-button,
+.scenario-input-group__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.scenario-input-group__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-glow);
+}
+
+.scenario-input-group__input::placeholder {
+  color: var(--color-text-muted);
+}
+
 /* Responsive modal */
 @media (max-width: 400px) {
   .scenario-modal {
@@ -619,5 +727,23 @@
   .scenario-modal__btn--cancel {
     font-size: 0.875rem;
     min-height: 44px;
+  }
+
+  .scenario-category__title {
+    font-size: 0.625rem;
+    margin: 1rem 0 0.5rem 0;
+  }
+
+  .scenario-input-group {
+    margin-bottom: 1rem;
+  }
+
+  .scenario-input-group__label {
+    font-size: 0.8125rem;
+  }
+
+  .scenario-input-group__input {
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9375rem;
   }
 }

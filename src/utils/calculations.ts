@@ -20,12 +20,31 @@ export function getRangeValue(range: Range, estimate: EstimateType): number {
  * Apply scenario adjustments to snapshot values
  */
 export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapshot {
+  // Start with base adjustments
+  let fixedCosts = scenario.adjustments.fixedCosts ?? snapshot.fixedCosts;
+
+  // Apply monthly expense change (for move/buy scenarios)
+  if (scenario.adjustments.monthlyExpenseChange) {
+    const change = scenario.adjustments.monthlyExpenseChange;
+    fixedCosts = {
+      min: fixedCosts.min + change,
+      max: fixedCosts.max + change,
+    };
+  }
+
+  // Apply one-time savings adjustment
+  let liquidSavings = snapshot.liquidSavings;
+  if (scenario.adjustments.savingsAdjustment) {
+    liquidSavings = Math.max(0, liquidSavings - scenario.adjustments.savingsAdjustment);
+  }
+
   return {
     ...snapshot,
     primaryIncome: scenario.adjustments.primaryIncome ?? snapshot.primaryIncome,
     sideIncome: scenario.adjustments.sideIncome ?? snapshot.sideIncome,
-    fixedCosts: scenario.adjustments.fixedCosts ?? snapshot.fixedCosts,
+    fixedCosts,
     variableCosts: scenario.adjustments.variableCosts ?? snapshot.variableCosts,
+    liquidSavings,
   };
 }
 

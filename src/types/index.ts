@@ -41,7 +41,7 @@ export interface Scenario {
   snapshotId: string;
   createdAt: string;
   name: string;
-  type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'custom';
+  type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
   description?: string;
 
   // Adjustments override snapshot values (null = use snapshot value)
@@ -50,6 +50,10 @@ export interface Scenario {
     sideIncome: Range | null;
     fixedCosts: Range | null;
     variableCosts: Range | null;
+    // One-time deduction from savings (for move/buy scenarios)
+    savingsAdjustment?: number;
+    // Monthly expense change (positive = more expensive, negative = cheaper)
+    monthlyExpenseChange?: number;
   };
 }
 

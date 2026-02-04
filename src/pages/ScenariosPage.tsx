@@ -8,7 +8,7 @@ import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
 import './ScenariosPage.css';
 
-type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'custom';
+type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
 
 export function ScenariosPage() {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export function ScenariosPage() {
   const [isCreating, setIsCreating] = useState(false);
 
   // Modal state for scenarios with required input
-  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'custom' | null>(null);
+  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | null>(null);
   const [isModalClosing, setIsModalClosing] = useState(false);
 
   // Scenario inputs
@@ -29,8 +29,16 @@ export function ScenariosPage() {
   const [expenseReduction, setExpenseReduction] = useState(20); // percentage
   const [newIncome, setNewIncome] = useState<Range>({ min: 3000, max: 4000 });
 
+  // Move scenario inputs
+  const [moveUpfrontCost, setMoveUpfrontCost] = useState(5000);
+  const [moveMonthlyCostChange, setMoveMonthlyCostChange] = useState(0);
+
+  // Buy scenario inputs
+  const [buyUpfrontCost, setBuyUpfrontCost] = useState(10000);
+  const [buyMonthlyCostChange, setBuyMonthlyCostChange] = useState(0);
+
   // Scenarios that require input configuration
-  const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise'];
+  const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise', 'move', 'buy'];
 
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
@@ -66,7 +74,7 @@ export function ScenariosPage() {
   const handleScenarioSelect = (type: ScenarioType) => {
     if (scenariosWithInput.includes(type)) {
       // Open modal for scenarios requiring input
-      setConfigModalType(type as 'quit-side' | 'reduce' | 'raise');
+      setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy');
       setSelectedType(type);
     } else {
       // Direct selection for simple scenarios
@@ -116,7 +124,7 @@ export function ScenariosPage() {
         const reductionFactor = 1 - expenseReduction / 100;
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: `Reduce Expenses (${expenseReduction}%)`,
+          name: `Cut expenses (${expenseReduction}%)`,
           type: 'reduce',
           adjustments: {
             primaryIncome: null,
@@ -141,6 +149,34 @@ export function ScenariosPage() {
             sideIncome: null,
             fixedCosts: null,
             variableCosts: null,
+          },
+        };
+      } else if (selectedType === 'move') {
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          name: 'Move to a new place',
+          type: 'move',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: null,
+            variableCosts: null,
+            savingsAdjustment: moveUpfrontCost,
+            monthlyExpenseChange: moveMonthlyCostChange,
+          },
+        };
+      } else if (selectedType === 'buy') {
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          name: 'Buy something big',
+          type: 'buy',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: null,
+            variableCosts: null,
+            savingsAdjustment: buyUpfrontCost,
+            monthlyExpenseChange: buyMonthlyCostChange,
           },
         };
       } else {
@@ -224,6 +260,8 @@ export function ScenariosPage() {
       <section className="scenarios-section">
         <h2 className="scenarios-section__title">Create New Scenario</h2>
 
+        {/* Work & Income category */}
+        <h3 className="scenario-category__title">Work & Income</h3>
         <div className="scenario-types">
           <Card
             padding="md"
@@ -255,19 +293,41 @@ export function ScenariosPage() {
           <Card
             padding="md"
             className="scenario-type-card"
+            onClick={() => handleScenarioSelect('raise')}
+          >
+            <h3>New Job / Raise</h3>
+            <p>Test how a higher income would change your financial outlook.</p>
+          </Card>
+        </div>
+
+        {/* Life Decisions category */}
+        <h3 className="scenario-category__title">Life Decisions</h3>
+        <div className="scenario-types">
+          <Card
+            padding="md"
+            className="scenario-type-card"
             onClick={() => handleScenarioSelect('reduce')}
           >
-            <h3>Reduce Expenses</h3>
+            <h3>Cut monthly expenses</h3>
             <p>See how cutting your expenses affects your financial runway.</p>
           </Card>
 
           <Card
             padding="md"
             className="scenario-type-card"
-            onClick={() => handleScenarioSelect('raise')}
+            onClick={() => handleScenarioSelect('move')}
           >
-            <h3>New Job / Raise</h3>
-            <p>Test how a higher income would change your financial outlook.</p>
+            <h3>Move to a new place</h3>
+            <p>Test how a move changes your monthly costs and runway.</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('buy')}
+          >
+            <h3>Buy something big</h3>
+            <p>See how a large one-time purchase affects your safety buffer and runway.</p>
           </Card>
         </div>
       </section>
@@ -344,7 +404,7 @@ export function ScenariosPage() {
 
             {configModalType === 'reduce' && (
               <>
-                <h2 className="scenario-modal__title">Reduce Expenses</h2>
+                <h2 className="scenario-modal__title">Cut monthly expenses</h2>
                 <p className="scenario-modal__description">
                   See how cutting your expenses affects your financial runway.
                 </p>
@@ -363,6 +423,75 @@ export function ScenariosPage() {
                         </button>
                       ))}
                     </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {configModalType === 'move' && (
+              <>
+                <h2 className="scenario-modal__title">Move to a new place</h2>
+                <p className="scenario-modal__description">
+                  Test how a move changes your monthly costs and runway.
+                </p>
+                <div className="scenario-modal__content">
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">Upfront moving cost</label>
+                    <p className="scenario-input-group__help">One-time cost paid from your savings</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={moveUpfrontCost}
+                      onChange={(e) => setMoveUpfrontCost(Math.max(0, Number(e.target.value)))}
+                      min={0}
+                      step={100}
+                    />
+                  </div>
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">Monthly cost change</label>
+                    <p className="scenario-input-group__help">Negative = cheaper, positive = more expensive</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={moveMonthlyCostChange}
+                      onChange={(e) => setMoveMonthlyCostChange(Number(e.target.value))}
+                      step={50}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {configModalType === 'buy' && (
+              <>
+                <h2 className="scenario-modal__title">Buy something big</h2>
+                <p className="scenario-modal__description">
+                  See how a large one-time purchase affects your safety buffer and runway.
+                </p>
+                <div className="scenario-modal__content">
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">Upfront purchase cost</label>
+                    <p className="scenario-input-group__help">One-time cost paid from your savings</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={buyUpfrontCost}
+                      onChange={(e) => setBuyUpfrontCost(Math.max(0, Number(e.target.value)))}
+                      min={0}
+                      step={100}
+                    />
+                  </div>
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">Monthly cost change</label>
+                    <p className="scenario-input-group__help">Ongoing costs like insurance or maintenance</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={buyMonthlyCostChange}
+                      onChange={(e) => setBuyMonthlyCostChange(Math.max(0, Number(e.target.value)))}
+                      min={0}
+                      step={10}
+                    />
                   </div>
                 </div>
               </>
