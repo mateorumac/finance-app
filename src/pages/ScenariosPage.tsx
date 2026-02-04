@@ -35,6 +35,16 @@ export function ScenariosPage() {
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
 
+  // Show only 2 most recent scenarios (assume array is chronological, take last 2)
+  const recentScenarios = existingScenarios.slice(-2).reverse();
+  const hasMoreScenarios = existingScenarios.length > 2;
+
+  // Floating CTA should show for simple scenarios (stay/quit) when no modal is open
+  const showFloatingCTA = selectedType !== null &&
+    !scenariosWithInput.includes(selectedType) &&
+    selectedType !== 'custom' &&
+    configModalType === null;
+
   // Initialize new income based on current income (with a modest increase)
   useEffect(() => {
     if (activeSnapshot) {
@@ -173,7 +183,7 @@ export function ScenariosPage() {
   }
 
   return (
-    <div className="scenarios-page">
+    <div className={`scenarios-page${showFloatingCTA ? ' scenarios-page--with-cta' : ''}`}>
       <div className="scenarios-page__header">
         <h1>Compare Scenarios</h1>
         <p>
@@ -185,7 +195,7 @@ export function ScenariosPage() {
         <section className="scenarios-section">
           <h2 className="scenarios-section__title">Your Scenarios</h2>
           <div className="scenarios-list">
-            {existingScenarios.map(scenario => (
+            {recentScenarios.map(scenario => (
               <Card key={scenario.id} padding="md" className="scenario-card">
                 <div className="scenario-card__content">
                   <div className="scenario-card__info">
@@ -199,6 +209,15 @@ export function ScenariosPage() {
               </Card>
             ))}
           </div>
+          {hasMoreScenarios && (
+            <button
+              type="button"
+              className="scenarios-view-all"
+              onClick={() => navigate('/history')}
+            >
+              View all scenarios
+            </button>
+          )}
         </section>
       )}
 
@@ -251,22 +270,10 @@ export function ScenariosPage() {
             <p>Test how a higher income would change your financial outlook.</p>
           </Card>
         </div>
-
-        {/* Show button only for simple scenarios (no input required) */}
-        {selectedType && !scenariosWithInput.includes(selectedType) && (
-          <Button
-            size="lg"
-            fullWidth
-            onClick={handleCreateScenario}
-            disabled={isCreating}
-          >
-            {isCreating ? 'Creating...' : 'Calculate Results'}
-          </Button>
-        )}
       </section>
 
-      {/* FAB for custom scenario creation */}
-      {!configModalType && (
+      {/* FAB for custom scenario creation - hidden when floating CTA is visible */}
+      {!configModalType && !showFloatingCTA && (
         <button
           type="button"
           className="scenarios-fab"
@@ -287,6 +294,20 @@ export function ScenariosPage() {
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
         </button>
+      )}
+
+      {/* Floating CTA for simple scenarios (stay/quit) */}
+      {showFloatingCTA && (
+        <div className="scenarios-floating-cta">
+          <button
+            type="button"
+            className="scenarios-floating-cta__btn"
+            onClick={handleCreateScenario}
+            disabled={isCreating}
+          >
+            {isCreating ? 'Creating...' : 'Calculate Results'}
+          </button>
+        </div>
       )}
 
       {/* Configuration Modal for scenarios with required input - rendered via portal */}
