@@ -44,11 +44,11 @@ function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
 
   return (
     <Card className="snapshot-view" padding="none">
-      {/* Meta header */}
-      <div className="snapshot-view__meta">
-        <span className="snapshot-view__name">{snapshot.name}</span>
-        <span className="snapshot-view__date">Created {formatDate(snapshot.createdAt)}</span>
-      </div>
+        {/* Meta header */}
+        <div className="snapshot-view__meta">
+          <span className="snapshot-view__name">{snapshot.name}</span>
+          <span className="snapshot-view__date">Created {formatDate(snapshot.createdAt)}</span>
+        </div>
 
       {/* Summary rows */}
       <div className="snapshot-view__summary">

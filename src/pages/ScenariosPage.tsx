@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
 import { Button, Card, RangeSlider, Input } from '../components/ui';
+import { MonthlyCheckIn } from '../components/snapshot';
 import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
 import './ScenariosPage.css';
@@ -42,6 +43,9 @@ export function ScenariosPage() {
 
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
+
+  // Find the previous snapshot for the check-in banner (newest first, so index 1 is previous)
+  const previousSnapshot = snapshots.length > 1 ? snapshots[1] : null;
 
   // Show only 2 most recent scenarios (assume array is chronological, take last 2)
   const recentScenarios = existingScenarios.slice(-2).reverse();
@@ -226,6 +230,14 @@ export function ScenariosPage() {
           Based on: <strong>{activeSnapshot.name}</strong>
         </p>
       </div>
+
+      {/* Snapshot comparison banner - shown when 2+ snapshots exist */}
+      {previousSnapshot && activeSnapshot && (
+        <MonthlyCheckIn
+          currentSnapshot={activeSnapshot}
+          previousSnapshot={previousSnapshot}
+        />
+      )}
 
       {existingScenarios.length > 0 && (
         <section className="scenarios-section">
