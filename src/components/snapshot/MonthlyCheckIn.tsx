@@ -25,7 +25,6 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
   // Calculate values for previous snapshot
   const previousRunway = calculateRunway(previousSnapshot, 'realistic');
   const previousCashFlow = calculateMonthlyCashFlow(previousSnapshot, 'realistic');
-  const previousZone = determineZone(previousRunway);
 
   // --- Cash flow ---
   // Dot: green if improved, orange if declined, current zone color if stable
