@@ -73,15 +73,22 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
   const runwaySummary = formatRunwaySummary(currentRunway, previousRunway);
   const zoneSummary = formatZoneSummary(currentZone, previousZone);
 
+  // Determine which values actually changed (for selective bolding)
+  const cashFlowChanged = Math.abs(currentCashFlow - previousCashFlow) >= 1;
+  const runwayChanged =
+    (currentRunway === Infinity) !== (previousRunway === Infinity) ||
+    (currentRunway !== Infinity && previousRunway !== Infinity && Math.abs(currentRunway - previousRunway) >= 0.1);
+  const zoneChanged = currentZone !== previousZone;
+
   return (
     <div className="snapshot-banner">
-      <span className="snapshot-banner__label">Since your last snapshot</span>
+      <span className="snapshot-banner__label">Compared to last snapshot</span>
       <span className="snapshot-banner__summary">
-        {cashFlowSummary}
-        <span className="snapshot-banner__dot">·</span>
-        {runwaySummary}
-        <span className="snapshot-banner__dot">·</span>
-        {zoneSummary}
+        {cashFlowChanged ? <strong>{cashFlowSummary}</strong> : cashFlowSummary}
+        <span className="snapshot-banner__dot">&middot;</span>
+        {runwayChanged ? <strong>{runwaySummary}</strong> : runwaySummary}
+        <span className="snapshot-banner__dot">&middot;</span>
+        {zoneChanged ? <strong>{zoneSummary}</strong> : zoneSummary}
       </span>
     </div>
   );
