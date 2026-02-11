@@ -132,9 +132,9 @@
     gap: 0.25rem;
   }
 
-  .history-scenario__delete {
-    width: 14px;
-    height: 14px;
+  .history-scenario__action-btn {
+    width: 16px;
+    height: 16px;
     font-size: 0.8125rem;
   }
 
@@ -490,9 +490,15 @@
   color: var(--color-text);
 }
 
-.history-scenario__delete {
-  width: 18px;
-  height: 18px;
+.history-scenario__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.history-scenario__action-btn {
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -506,7 +512,11 @@
   transition: color var(--transition-fast);
 }
 
-.history-scenario__delete:hover {
+.history-scenario__action-btn:hover {
+  color: var(--color-primary);
+}
+
+.history-scenario__action-btn--delete:hover {
   color: var(--color-critical);
 }
 

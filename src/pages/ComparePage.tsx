@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
-import { Card, CardContent } from '../components/ui';
+import { Card, CardContent, CardHeader } from '../components/ui';
 import {
   calculateScenarioResults,
   applyAdjustments,
@@ -9,7 +9,7 @@ import {
   calculateMonthlyCashFlow,
 } from '../utils/calculations';
 import { formatCurrency, formatMonths, ZONE_COLORS } from '../constants';
-import type { Scenario, CalculationResults } from '../types';
+import type { Scenario, CalculationResults, ZoneType } from '../types';
 import './ComparePage.css';
 
 function ArrowLeftIcon() {
@@ -50,29 +50,69 @@ function ChevronDownIcon() {
 /** Timeline horizon for lowest savings simulation */
 const TIMELINE_HORIZON_MONTHS = 60;
 
-/**
- * Simulate savings month-by-month to find the lowest point.
- * Reuses the same logic pattern as ScenarioHealthCard's simulateSavingsOverTime.
- */
-function findLowestSavings(
-  availableFunds: number,
-  monthlyCashFlow: number
-): number {
-  // If cash flow is positive, savings only grow — lowest is today
-  if (monthlyCashFlow >= 0) return availableFunds;
+/* ============================================
+   Timeline simulation — richer than before
+   ============================================ */
 
-  let lowest = availableFunds;
-  for (let month = 1; month <= TIMELINE_HORIZON_MONTHS; month++) {
-    const savings = availableFunds + month * monthlyCashFlow;
-    if (savings < lowest) lowest = savings;
-    if (savings <= 0) break;
-  }
-  return Math.max(0, lowest);
+interface TimelineData {
+  lowestSavings: number;
+  /** Month when savings start declining (first negative delta). null = never declines */
+  monthDeclineStarts: number | null;
+  /** Month when lowest savings point occurs */
+  monthOfLowest: number;
+  /** Month when savings hit 0. null = never depleted within horizon */
+  monthDepleted: number | null;
 }
 
 /**
- * Build the deterministic summary sentence comparing two results.
+ * Simulate savings month-by-month.
+ * Same linear projection as ScenarioHealthCard's simulateSavingsOverTime.
  */
+function simulateTimeline(
+  availableFunds: number,
+  monthlyCashFlow: number
+): TimelineData {
+  // Positive cash flow — savings only grow
+  if (monthlyCashFlow >= 0) {
+    return {
+      lowestSavings: availableFunds,
+      monthDeclineStarts: null,
+      monthOfLowest: 0,
+      monthDepleted: null,
+    };
+  }
+
+  let lowest = availableFunds;
+  let monthOfLowest = 0;
+  let monthDepleted: number | null = null;
+
+  for (let month = 1; month <= TIMELINE_HORIZON_MONTHS; month++) {
+    const savings = availableFunds + month * monthlyCashFlow;
+
+    if (savings < lowest) {
+      lowest = savings;
+      monthOfLowest = month;
+    }
+
+    if (savings <= 0) {
+      monthDepleted = month;
+      break;
+    }
+  }
+
+  return {
+    lowestSavings: Math.max(0, lowest),
+    // With constant negative cash flow, decline starts at month 1
+    monthDeclineStarts: 1,
+    monthOfLowest,
+    monthDepleted,
+  };
+}
+
+/* ============================================
+   Summary & insight builders
+   ============================================ */
+
 function buildSummary(
   resultsA: CalculationResults,
   resultsB: CalculationResults
@@ -85,14 +125,12 @@ function buildSummary(
   const cashDiff = Math.abs(cashFlowB - cashFlowA);
   const runwayDiff = runwayB - runwayA;
 
-  // Both infinite — no meaningful trade-off
   if (runwayA === Infinity && runwayB === Infinity) {
     if (cashDiff === 0) return 'Both scenarios have identical cash flow and indefinite runway.';
     const more = cashFlowB > cashFlowA;
     return `This decision ${more ? 'adds' : 'trades'} ${formatCurrency(cashDiff)}/month in cash flow with no change to your indefinite runway.`;
   }
 
-  // One is infinite
   if (runwayA === Infinity && runwayB !== Infinity) {
     return `This decision trades ${formatCurrency(cashDiff)}/month stability for ${Math.round(runwayB)} months of runway.`;
   }
@@ -100,7 +138,6 @@ function buildSummary(
     return `This decision gains indefinite runway with ${formatCurrency(cashDiff)}/month more stability.`;
   }
 
-  // Both finite
   const absDiff = Math.abs(runwayDiff);
   if (runwayDiff < 0) {
     return `This decision trades ${formatCurrency(cashDiff)}/month stability for ${Math.round(absDiff)} fewer months of runway.`;
@@ -108,23 +145,62 @@ function buildSummary(
   if (runwayDiff > 0) {
     return `This decision adds ${Math.round(absDiff)} months of runway with a ${formatCurrency(cashDiff)}/month change in cash flow.`;
   }
-  // Same runway
   if (cashDiff === 0) return 'Both scenarios have identical projections.';
   return `This decision shifts ${formatCurrency(cashDiff)}/month in cash flow with no change to your ${Math.round(runwayA)}-month runway.`;
 }
+
+/**
+ * PART 3 — Structural insight: one deterministic sentence derived from
+ * runway direction + cash flow sign of Scenario B relative to A.
+ */
+function buildInsight(
+  resultsA: CalculationResults,
+  resultsB: CalculationResults
+): string {
+  const cashA = resultsA.monthlyCashFlow.realistic;
+  const cashB = resultsB.monthlyCashFlow.realistic;
+  const runA = resultsA.runway.realistic;
+  const runB = resultsB.runway.realistic;
+
+  const runwayShorter = runB < runA;
+  const runwayLonger = runB > runA;
+  const cashWorse = cashB < cashA;
+  const cashBetter = cashB > cashA;
+
+  if (runwayShorter && cashWorse) {
+    return 'This scenario increases burn rate and reduces time buffer.';
+  }
+  if (runwayLonger && cashBetter) {
+    return 'This scenario strengthens financial resilience.';
+  }
+  if (runwayShorter && cashBetter) {
+    return 'This scenario trades time buffer for stronger monthly cash flow.';
+  }
+  if (runwayLonger && cashWorse) {
+    return 'This scenario trades stability for flexibility.';
+  }
+  // Equal runway or equal cash flow
+  if (runwayShorter) return 'This scenario reduces your time buffer.';
+  if (runwayLonger) return 'This scenario extends your time buffer.';
+  if (cashWorse) return 'This scenario reduces monthly cash flow.';
+  if (cashBetter) return 'This scenario improves monthly cash flow.';
+  return 'Both scenarios project identical outcomes.';
+}
+
+/* ============================================
+   Main component
+   ============================================ */
 
 export function ComparePage() {
   const { scenarioId } = useParams<{ scenarioId: string }>();
   const navigate = useNavigate();
   const { scenarios, activeSnapshotId, getSnapshot } = useAppData();
 
-  // Filter scenarios for the active snapshot
   const availableScenarios = useMemo(
     () => (activeSnapshotId ? scenarios.filter(s => s.snapshotId === activeSnapshotId) : []),
     [scenarios, activeSnapshotId]
   );
 
-  // Default: left = first "stay" scenario, right = the scenarioId from URL
   const defaultLeftId = useMemo(() => {
     const stay = availableScenarios.find(s => s.type === 'stay');
     return stay?.id ?? availableScenarios[0]?.id ?? '';
@@ -137,12 +213,10 @@ export function ComparePage() {
     defaultRightId && defaultRightId !== defaultLeftId ? defaultRightId : ''
   );
 
-  // Resolve scenarios
   const leftScenario = availableScenarios.find(s => s.id === leftId);
   const rightScenario = availableScenarios.find(s => s.id === rightId);
   const snapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : undefined;
 
-  // Calculate results
   const leftResults = useMemo(() => {
     if (!snapshot || !leftScenario) return null;
     return calculateScenarioResults(snapshot, leftScenario);
@@ -153,32 +227,37 @@ export function ComparePage() {
     return calculateScenarioResults(snapshot, rightScenario);
   }, [snapshot, rightScenario]);
 
-  // Lowest savings for each side
-  const leftLowest = useMemo(() => {
+  const leftTimeline = useMemo(() => {
     if (!snapshot || !leftScenario) return null;
     const adjusted = applyAdjustments(snapshot, leftScenario);
     const funds = calculateAvailableFunds(adjusted);
     const cashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
-    return findLowestSavings(funds, cashFlow);
+    return simulateTimeline(funds, cashFlow);
   }, [snapshot, leftScenario]);
 
-  const rightLowest = useMemo(() => {
+  const rightTimeline = useMemo(() => {
     if (!snapshot || !rightScenario) return null;
     const adjusted = applyAdjustments(snapshot, rightScenario);
     const funds = calculateAvailableFunds(adjusted);
     const cashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
-    return findLowestSavings(funds, cashFlow);
+    return simulateTimeline(funds, cashFlow);
   }, [snapshot, rightScenario]);
 
-  // Summary
   const summary = useMemo(() => {
     if (!leftResults || !rightResults) return null;
     return buildSummary(leftResults, rightResults);
   }, [leftResults, rightResults]);
 
-  // Filter out opposing scenario from each dropdown
+  const insight = useMemo(() => {
+    if (!leftResults || !rightResults) return null;
+    return buildInsight(leftResults, rightResults);
+  }, [leftResults, rightResults]);
+
   const leftOptions = availableScenarios.filter(s => s.id !== rightId);
   const rightOptions = availableScenarios.filter(s => s.id !== leftId);
+
+  const bothReady =
+    leftResults && rightResults && leftScenario && rightScenario && leftTimeline && rightTimeline;
 
   if (!snapshot || availableScenarios.length < 2) {
     return (
@@ -231,27 +310,69 @@ export function ComparePage() {
           />
         </div>
 
-        {/* Comparison columns */}
-        {leftResults && rightResults && leftScenario && rightScenario ? (
+        {bothReady ? (
           <>
+            {/* PART 1 — Existing comparison columns */}
             <div className="compare-page__columns">
               <CompareColumn
                 scenario={leftScenario}
                 results={leftResults}
-                lowestSavings={leftLowest!}
+                lowestSavings={leftTimeline.lowestSavings}
               />
               <CompareColumn
                 scenario={rightScenario}
                 results={rightResults}
-                lowestSavings={rightLowest!}
+                lowestSavings={rightTimeline.lowestSavings}
               />
             </div>
 
-            {/* Summary sentence */}
+            {/* PART 2 — Delta indicators */}
+            <DeltaIndicators
+              leftResults={leftResults}
+              rightResults={rightResults}
+              leftLowest={leftTimeline.lowestSavings}
+              rightLowest={rightTimeline.lowestSavings}
+            />
+
+            {/* PART 2 — Risk Over Time */}
+            <Card className="compare-page__risk-section">
+              <CardHeader
+                title="Risk Over Time"
+                subtitle="How each scenario evolves over 5 years"
+              />
+              <CardContent>
+                {/* Break-even timeline comparison */}
+                <BreakEvenTable
+                  leftName={leftScenario.name}
+                  rightName={rightScenario.name}
+                  leftTimeline={leftTimeline}
+                  rightTimeline={rightTimeline}
+                />
+
+                {/* Mini timeline bars */}
+                <div className="compare-timelines">
+                  <MiniTimeline
+                    label={leftScenario.name}
+                    zone={leftResults.zone}
+                    timeline={leftTimeline}
+                  />
+                  <MiniTimeline
+                    label={rightScenario.name}
+                    zone={rightResults.zone}
+                    timeline={rightTimeline}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Summary + insight */}
             {summary && (
               <Card className="compare-page__summary">
                 <CardContent>
                   <p className="compare-page__summary-text">{summary}</p>
+                  {insight && (
+                    <p className="compare-page__insight-text">{insight}</p>
+                  )}
                 </CardContent>
               </Card>
             )}
@@ -267,7 +388,7 @@ export function ComparePage() {
 }
 
 /* ============================================
-   Scenario Selector
+   Scenario Selector (custom dropdown)
    ============================================ */
 
 function ScenarioSelect({
@@ -281,32 +402,68 @@ function ScenarioSelect({
   options: Scenario[];
   onChange: (id: string) => void;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Close on click outside
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
+
+  const selectedName = options.find(s => s.id === value)?.name;
+
   return (
-    <div className="compare-select">
+    <div className="compare-select" ref={wrapperRef}>
       <span className="compare-select__label">{label}</span>
-      <div className="compare-select__wrapper">
-        <select
-          className="compare-select__input"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          <option value="" disabled>
-            Choose scenario…
-          </option>
-          {options.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+      <button
+        type="button"
+        className={`compare-select__trigger ${isOpen ? 'compare-select__trigger--open' : ''}`}
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+      >
+        <span className={`compare-select__text ${!selectedName ? 'compare-select__text--placeholder' : ''}`}>
+          {selectedName ?? 'Choose scenario…'}
+        </span>
         <ChevronDownIcon />
-      </div>
+      </button>
+      {isOpen && (
+        <div className="compare-select__dropdown" role="listbox">
+          {options.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              role="option"
+              aria-selected={s.id === value}
+              className={`compare-select__option ${s.id === value ? 'compare-select__option--selected' : ''}`}
+              onClick={() => {
+                onChange(s.id);
+                setIsOpen(false);
+              }}
+            >
+              {s.name}
+              {s.id === value && (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 /* ============================================
-   Compare Column
+   Compare Column (unchanged from Part 1)
    ============================================ */
 
 function CompareColumn({
@@ -324,10 +481,8 @@ function CompareColumn({
 
   return (
     <div className="compare-col">
-      {/* Scenario name */}
       <div className="compare-col__name">{scenario.name}</div>
 
-      {/* Zone badge */}
       <div
         className="compare-col__zone"
         style={{
@@ -339,7 +494,6 @@ function CompareColumn({
         {results.zone.toUpperCase()}
       </div>
 
-      {/* Metrics */}
       <div className="compare-col__metrics">
         <div className="compare-col__metric">
           <span className="compare-col__metric-label">Runway</span>
@@ -364,6 +518,234 @@ function CompareColumn({
             {formatCurrency(lowestSavings)}
           </span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================
+   Delta Indicators
+   ============================================ */
+
+function DeltaIndicators({
+  leftResults,
+  rightResults,
+  leftLowest,
+  rightLowest,
+}: {
+  leftResults: CalculationResults;
+  rightResults: CalculationResults;
+  leftLowest: number;
+  rightLowest: number;
+}) {
+  const runwayA = leftResults.runway.realistic;
+  const runwayB = rightResults.runway.realistic;
+  const cashA = leftResults.monthlyCashFlow.realistic;
+  const cashB = rightResults.monthlyCashFlow.realistic;
+
+  const runwayDiff = runwayB - runwayA;
+  const cashDiff = cashB - cashA;
+  const lowestDiff = rightLowest - leftLowest;
+
+  function formatRunwayDelta(diff: number): string {
+    if (runwayA === Infinity && runwayB === Infinity) return 'Same';
+    if (runwayA === Infinity) return `−${formatMonths(runwayA)}`; // lost infinity
+    if (runwayB === Infinity) return '+Indefinite';
+    if (diff === 0) return 'Same';
+    const sign = diff > 0 ? '+' : '';
+    const rounded = Math.round(Math.abs(diff));
+    return `${sign}${diff > 0 ? '' : '−'}${rounded} mo`;
+  }
+
+  function formatCashDelta(diff: number): string {
+    if (diff === 0) return 'Same';
+    const sign = diff > 0 ? '+' : '';
+    return `${sign}${formatCurrency(diff)}/mo`;
+  }
+
+  function formatLowestDelta(diff: number): string {
+    if (diff === 0) return 'Same';
+    const sign = diff > 0 ? '+' : '';
+    return `${sign}${formatCurrency(diff)}`;
+  }
+
+  type DeltaDirection = 'positive' | 'negative' | 'neutral';
+
+  function runwayDirection(): DeltaDirection {
+    if (runwayDiff > 0) return 'positive';
+    if (runwayDiff < 0) return 'negative';
+    return 'neutral';
+  }
+
+  function cashDirection(): DeltaDirection {
+    if (cashDiff > 0) return 'positive';
+    if (cashDiff < 0) return 'negative';
+    return 'neutral';
+  }
+
+  function lowestDirection(): DeltaDirection {
+    if (lowestDiff > 0) return 'positive';
+    if (lowestDiff < 0) return 'negative';
+    return 'neutral';
+  }
+
+  return (
+    <div className="compare-deltas">
+      <DeltaBadge
+        label="Runway"
+        value={formatRunwayDelta(runwayDiff)}
+        direction={runwayDirection()}
+      />
+      <DeltaBadge
+        label="Cash Flow"
+        value={formatCashDelta(cashDiff)}
+        direction={cashDirection()}
+      />
+      <DeltaBadge
+        label="Lowest Savings"
+        value={formatLowestDelta(lowestDiff)}
+        direction={lowestDirection()}
+      />
+    </div>
+  );
+}
+
+function DeltaBadge({
+  label,
+  value,
+  direction,
+}: {
+  label: string;
+  value: string;
+  direction: 'positive' | 'negative' | 'neutral';
+}) {
+  return (
+    <div className={`compare-delta compare-delta--${direction}`}>
+      <span className="compare-delta__label">{label}</span>
+      <span className="compare-delta__value">{value}</span>
+    </div>
+  );
+}
+
+/* ============================================
+   Break-even Timeline Table
+   ============================================ */
+
+function BreakEvenTable({
+  leftName,
+  rightName,
+  leftTimeline,
+  rightTimeline,
+}: {
+  leftName: string;
+  rightName: string;
+  leftTimeline: TimelineData;
+  rightTimeline: TimelineData;
+}) {
+  function monthLabel(month: number | null): string {
+    if (month === null) return 'Never';
+    if (month === 0) return 'Now';
+    return `Month ${month}`;
+  }
+
+  const rows: { label: string; left: string; right: string }[] = [
+    {
+      label: 'Savings start declining',
+      left: monthLabel(leftTimeline.monthDeclineStarts),
+      right: monthLabel(rightTimeline.monthDeclineStarts),
+    },
+    {
+      label: 'Lowest savings point',
+      left: leftTimeline.monthOfLowest === 0 ? 'Now' : `Month ${leftTimeline.monthOfLowest}`,
+      right: rightTimeline.monthOfLowest === 0 ? 'Now' : `Month ${rightTimeline.monthOfLowest}`,
+    },
+    {
+      label: 'Runway ends',
+      left: monthLabel(leftTimeline.monthDepleted),
+      right: monthLabel(rightTimeline.monthDepleted),
+    },
+  ];
+
+  return (
+    <div className="compare-breakeven">
+      {/* Header row */}
+      <div className="compare-breakeven__row compare-breakeven__row--header">
+        <span className="compare-breakeven__cell compare-breakeven__cell--label" />
+        <span className="compare-breakeven__cell compare-breakeven__cell--name">{leftName}</span>
+        <span className="compare-breakeven__cell compare-breakeven__cell--name">{rightName}</span>
+      </div>
+      {rows.map((row) => (
+        <div key={row.label} className="compare-breakeven__row">
+          <span className="compare-breakeven__cell compare-breakeven__cell--label">{row.label}</span>
+          <span className="compare-breakeven__cell">{row.left}</span>
+          <span className="compare-breakeven__cell">{row.right}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ============================================
+   Mini Timeline Bar
+   ============================================ */
+
+function MiniTimeline({
+  label,
+  zone,
+  timeline,
+}: {
+  label: string;
+  zone: ZoneType;
+}) {
+  const zoneColors = ZONE_COLORS[zone];
+  const horizon = TIMELINE_HORIZON_MONTHS;
+
+  // Calculate marker positions as percentages
+  const lowestPct = (timeline.monthOfLowest / horizon) * 100;
+  const depletedPct = timeline.monthDepleted
+    ? (timeline.monthDepleted / horizon) * 100
+    : null;
+
+  // The "filled" portion: how far the scenario sustains (depleted or full horizon)
+  const filledPct = depletedPct ?? 100;
+
+  return (
+    <div className="compare-mini-tl">
+      <span className="compare-mini-tl__label">{label}</span>
+      <div className="compare-mini-tl__track">
+        {/* Filled bar */}
+        <div
+          className="compare-mini-tl__fill"
+          style={{
+            width: `${filledPct}%`,
+            background: zoneColors.border,
+          }}
+        />
+
+        {/* Lowest savings marker (only if decline happens) */}
+        {timeline.monthDeclineStarts !== null && lowestPct > 0 && (
+          <div
+            className="compare-mini-tl__marker compare-mini-tl__marker--lowest"
+            style={{ left: `${lowestPct}%` }}
+            title={`Lowest savings at month ${timeline.monthOfLowest}`}
+          />
+        )}
+
+        {/* Depleted marker */}
+        {depletedPct !== null && (
+          <div
+            className="compare-mini-tl__marker compare-mini-tl__marker--end"
+            style={{ left: `${depletedPct}%` }}
+            title={`Runway ends at month ${timeline.monthDepleted}`}
+          />
+        )}
+
+        {/* Start dot */}
+        <div className="compare-mini-tl__marker compare-mini-tl__marker--start" />
+      </div>
+      <div className="compare-mini-tl__legend">
+        <span>0</span>
+        <span>{horizon} mo</span>
       </div>
     </div>
   );

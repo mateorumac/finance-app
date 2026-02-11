@@ -290,13 +290,30 @@ export function HistoryPage() {
                         }}
                       >
                         <span className="history-scenario__name">{scenario.name}</span>
-                        <button
-                          className="history-scenario__delete"
-                          onClick={(e) => handleDeleteScenarioClick(scenario.id, scenario.name, e)}
-                          aria-label="Delete scenario"
-                        >
-                          ×
-                        </button>
+                        <div className="history-scenario__actions">
+                          <button
+                            className="history-scenario__action-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/compare/${scenario.id}`);
+                            }}
+                            aria-label="Compare scenario"
+                            title="Compare"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <line x1="18" y1="20" x2="18" y2="10" />
+                              <line x1="12" y1="20" x2="12" y2="4" />
+                              <line x1="6" y1="20" x2="6" y2="14" />
+                            </svg>
+                          </button>
+                          <button
+                            className="history-scenario__action-btn history-scenario__action-btn--delete"
+                            onClick={(e) => handleDeleteScenarioClick(scenario.id, scenario.name, e)}
+                            aria-label="Delete scenario"
+                          >
+                            ×
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>

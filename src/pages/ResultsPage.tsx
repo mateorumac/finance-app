@@ -235,11 +235,11 @@ export function ResultsPage() {
 
         {/* Actions */}
         <div className="results-actions">
-          <button className="results-action-btn" onClick={() => navigate('/scenarios')}>
-            Compare Another Scenario
+          <button className="results-action-btn" onClick={() => navigate(`/compare/${scenarioId}`)}>
+            Compare This Scenario
           </button>
-          <button className="results-action-btn results-action-btn--ghost" onClick={() => navigate('/history')}>
-            View All History
+          <button className="results-action-btn results-action-btn--ghost" onClick={() => navigate('/scenarios')}>
+            Try Another Scenario
           </button>
         </div>
       </div>
