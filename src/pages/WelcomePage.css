@@ -19,9 +19,11 @@
   );
 }
 
-.welcome__content {
+.welcome__content.page-content {
   max-width: 380px;
   width: 100%;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .welcome__hero {
