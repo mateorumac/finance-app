@@ -10,6 +10,7 @@ import {
   ScenariosPage,
   ResultsPage,
   HistoryPage,
+  ComparePage,
 } from './pages';
 import './App.css';
 
@@ -31,6 +32,7 @@ function App() {
                   <Route path="/scenarios" element={<ScenariosPage />} />
                   <Route path="/results/:scenarioId" element={<ResultsPage />} />
                   <Route path="/history" element={<HistoryPage />} />
+                  <Route path="/compare/:scenarioId?" element={<ComparePage />} />
                 </Route>
               </Route>
 

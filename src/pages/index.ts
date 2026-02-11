@@ -4,3 +4,4 @@ export { SnapshotPage } from './SnapshotPage';
 export { ScenariosPage } from './ScenariosPage';
 export { ResultsPage } from './ResultsPage';
 export { HistoryPage } from './HistoryPage';
+export { ComparePage } from './ComparePage';
