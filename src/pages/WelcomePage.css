@@ -182,6 +182,32 @@
   line-height: 1.5;
 }
 
+/* Welcome CTA - subtle glass depth (no layout/color changes) */
+.welcome__content > .btn--primary {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 8px 23px rgba(8, 9, 20, 0.26),
+    inset 0 -10px 16px rgba(27, 23, 64, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.welcome__content > .btn--primary::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 1px;
+  height: 52%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
 /* ========== Responsive ========== */
 
 /* Extra small devices */
