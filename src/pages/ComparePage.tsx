@@ -231,46 +231,6 @@ function buildSummary(
   return `This decision shifts ${formatCurrency(cashDiff)}/month in cash flow with no change to your ${Math.round(runwayA)}-month runway.`;
 }
 
-/**
- * PART 5 — Structural interpretation: derives from impact level + direction.
- */
-function buildInsight(
-  resultsA: CalculationResults,
-  resultsB: CalculationResults
-): string {
-  const impact = getImpactLevel(resultsA, resultsB);
-  const cashA = resultsA.monthlyCashFlow.realistic;
-  const cashB = resultsB.monthlyCashFlow.realistic;
-  const runA = resultsA.runway.realistic;
-  const runB = resultsB.runway.realistic;
-
-  const runwayShorter = runB < runA;
-  const runwayLonger = runB > runA;
-  const cashWorse = cashB < cashA;
-  const cashBetter = cashB > cashA;
-
-  // Impact-aware phrasing
-  const prefix = impact === 'minor' ? 'A small shift' : impact === 'moderate' ? 'A noticeable shift' : 'A fundamental change';
-
-  if (runwayShorter && cashWorse) {
-    return `${prefix} — increases burn rate and reduces time buffer.`;
-  }
-  if (runwayLonger && cashBetter) {
-    return `${prefix} — strengthens overall financial resilience.`;
-  }
-  if (runwayShorter && cashBetter) {
-    return `${prefix} — trades time buffer for stronger monthly cash flow.`;
-  }
-  if (runwayLonger && cashWorse) {
-    return `${prefix} — trades stability for flexibility.`;
-  }
-  if (runwayShorter) return `${prefix} — reduces your time buffer.`;
-  if (runwayLonger) return `${prefix} — extends your time buffer.`;
-  if (cashWorse) return `${prefix} — reduces monthly cash flow.`;
-  if (cashBetter) return `${prefix} — improves monthly cash flow.`;
-  return 'Both scenarios project identical outcomes.';
-}
-
 /* ============================================
    Main component
    ============================================ */
@@ -330,11 +290,6 @@ export function ComparePage() {
   const summary = useMemo(() => {
     if (!leftResults || !rightResults) return null;
     return buildSummary(leftResults, rightResults);
-  }, [leftResults, rightResults]);
-
-  const insight = useMemo(() => {
-    if (!leftResults || !rightResults) return null;
-    return buildInsight(leftResults, rightResults);
   }, [leftResults, rightResults]);
 
   const impactLevel = useMemo(() => {
@@ -483,14 +438,11 @@ export function ComparePage() {
               </div>
             )}
 
-            {/* Summary + insight */}
+            {/* Summary */}
             {summary && (
               <Card className="compare-page__summary">
                 <CardContent>
                   <p className="compare-page__summary-text">{summary}</p>
-                  {insight && !symmetric && (
-                    <p className="compare-page__insight-text">{insight}</p>
-                  )}
                 </CardContent>
               </Card>
             )}
@@ -792,7 +744,7 @@ function BreakEvenTable({
 
   return (
     <div className="compare-breakeven">
-      {/* Header row */}
+      {/* Header row (hidden on small screens via CSS) */}
       <div className="compare-breakeven__row compare-breakeven__row--header">
         <span className="compare-breakeven__cell compare-breakeven__cell--label" />
         <span className="compare-breakeven__cell compare-breakeven__cell--name">{leftName}</span>
@@ -801,8 +753,12 @@ function BreakEvenTable({
       {rows.map((row) => (
         <div key={row.label} className="compare-breakeven__row">
           <span className="compare-breakeven__cell compare-breakeven__cell--label">{row.label}</span>
-          <span className="compare-breakeven__cell">{row.left}</span>
-          <span className="compare-breakeven__cell">{row.right}</span>
+          <span className="compare-breakeven__cell">
+            <span className="compare-breakeven__cell-name">{leftName}:</span> {row.left}
+          </span>
+          <span className="compare-breakeven__cell">
+            <span className="compare-breakeven__cell-name">{rightName}:</span> {row.right}
+          </span>
         </div>
       ))}
     </div>

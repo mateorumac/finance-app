@@ -228,10 +228,13 @@ export function ScenariosPage() {
     <div className={`scenarios-page${showFloatingCTA ? ' scenarios-page--with-cta' : ''}`}>
       <div className="page-content">
         <div className="scenarios-page__header">
-          <h1>Compare Scenarios</h1>
-          <p>
-            Based on: <strong>{activeSnapshot.name}</strong>
-          </p>
+          <div className="scenarios-page__title-row">
+            <h1>Decision Lab</h1>
+            <span className="scenarios-page__snapshot-pill">
+              Snapshot: {activeSnapshot.name}
+            </span>
+          </div>
+          <p>Model different choices and see how they change your runway.</p>
         </div>
 
         {/* Snapshot comparison banner - shown when 2+ snapshots exist */}
