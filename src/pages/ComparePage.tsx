@@ -110,6 +110,88 @@ function simulateTimeline(
 }
 
 /* ============================================
+   Impact Level + Risk Symmetry (PART 1 & 2)
+   ============================================ */
+
+type ImpactLevel = 'minor' | 'moderate' | 'structural';
+
+function getImpactLevel(
+  resultsA: CalculationResults,
+  resultsB: CalculationResults
+): ImpactLevel {
+  const runA = resultsA.runway.realistic;
+  const runB = resultsB.runway.realistic;
+  const cashA = resultsA.monthlyCashFlow.realistic;
+  const cashB = resultsB.monthlyCashFlow.realistic;
+
+  // Runway difference (finite values)
+  const runwayDiff =
+    runA === Infinity && runB === Infinity
+      ? 0
+      : runA === Infinity || runB === Infinity
+        ? Infinity
+        : Math.abs(runB - runA);
+
+  // Cash flow % delta relative to A (baseline)
+  const cashFlowPctDelta =
+    cashA === 0 ? (cashB === 0 ? 0 : 100) : Math.abs(((cashB - cashA) / Math.abs(cashA)) * 100);
+
+  // Structural: >6 months OR >25%
+  if (runwayDiff > 6 || cashFlowPctDelta > 25) return 'structural';
+  // Moderate: 2-6 months OR 10-25%
+  if (runwayDiff >= 2 || cashFlowPctDelta >= 10) return 'moderate';
+  // Minor: <2 months AND <10%
+  return 'minor';
+}
+
+function getImpactLabel(level: ImpactLevel): string {
+  switch (level) {
+    case 'minor': return 'Minor Change';
+    case 'moderate': return 'Moderate Shift';
+    case 'structural': return 'Structural Difference';
+  }
+}
+
+function getImpactExplanation(level: ImpactLevel): string {
+  switch (level) {
+    case 'minor': return 'Small adjustments with minimal effect on your financial position.';
+    case 'moderate': return 'Noticeable changes that shift your financial trajectory.';
+    case 'structural': return 'Significant shift that fundamentally changes your financial outlook.';
+  }
+}
+
+function isRiskSymmetric(
+  resultsA: CalculationResults,
+  resultsB: CalculationResults,
+  lowestA: number,
+  lowestB: number
+): boolean {
+  return (
+    resultsA.runway.realistic === Infinity &&
+    resultsB.runway.realistic === Infinity &&
+    resultsA.zone === resultsB.zone &&
+    lowestA === lowestB
+  );
+}
+
+/* ============================================
+   Cash flow % delta (PART 4)
+   ============================================ */
+
+function getCashFlowPctDelta(cashA: number, cashB: number): number | null {
+  if (cashA === 0) return null;
+  const pct = ((cashB - cashA) / Math.abs(cashA)) * 100;
+  // Only meaningful if >5%
+  return Math.abs(pct) > 5 ? pct : null;
+}
+
+function formatCashFlowPct(pct: number): string {
+  const sign = pct > 0 ? '+' : '';
+  const rounded = Math.round(Math.abs(pct));
+  return `${sign}${pct < 0 ? '−' : ''}${rounded}% ${pct > 0 ? 'improvement' : 'reduction'} in monthly surplus`;
+}
+
+/* ============================================
    Summary & insight builders
    ============================================ */
 
@@ -150,13 +232,13 @@ function buildSummary(
 }
 
 /**
- * PART 3 — Structural insight: one deterministic sentence derived from
- * runway direction + cash flow sign of Scenario B relative to A.
+ * PART 5 — Structural interpretation: derives from impact level + direction.
  */
 function buildInsight(
   resultsA: CalculationResults,
   resultsB: CalculationResults
 ): string {
+  const impact = getImpactLevel(resultsA, resultsB);
   const cashA = resultsA.monthlyCashFlow.realistic;
   const cashB = resultsB.monthlyCashFlow.realistic;
   const runA = resultsA.runway.realistic;
@@ -167,23 +249,25 @@ function buildInsight(
   const cashWorse = cashB < cashA;
   const cashBetter = cashB > cashA;
 
+  // Impact-aware phrasing
+  const prefix = impact === 'minor' ? 'A small shift' : impact === 'moderate' ? 'A noticeable shift' : 'A fundamental change';
+
   if (runwayShorter && cashWorse) {
-    return 'This scenario increases burn rate and reduces time buffer.';
+    return `${prefix} — increases burn rate and reduces time buffer.`;
   }
   if (runwayLonger && cashBetter) {
-    return 'This scenario strengthens financial resilience.';
+    return `${prefix} — strengthens overall financial resilience.`;
   }
   if (runwayShorter && cashBetter) {
-    return 'This scenario trades time buffer for stronger monthly cash flow.';
+    return `${prefix} — trades time buffer for stronger monthly cash flow.`;
   }
   if (runwayLonger && cashWorse) {
-    return 'This scenario trades stability for flexibility.';
+    return `${prefix} — trades stability for flexibility.`;
   }
-  // Equal runway or equal cash flow
-  if (runwayShorter) return 'This scenario reduces your time buffer.';
-  if (runwayLonger) return 'This scenario extends your time buffer.';
-  if (cashWorse) return 'This scenario reduces monthly cash flow.';
-  if (cashBetter) return 'This scenario improves monthly cash flow.';
+  if (runwayShorter) return `${prefix} — reduces your time buffer.`;
+  if (runwayLonger) return `${prefix} — extends your time buffer.`;
+  if (cashWorse) return `${prefix} — reduces monthly cash flow.`;
+  if (cashBetter) return `${prefix} — improves monthly cash flow.`;
   return 'Both scenarios project identical outcomes.';
 }
 
@@ -253,6 +337,24 @@ export function ComparePage() {
     return buildInsight(leftResults, rightResults);
   }, [leftResults, rightResults]);
 
+  const impactLevel = useMemo(() => {
+    if (!leftResults || !rightResults) return null;
+    return getImpactLevel(leftResults, rightResults);
+  }, [leftResults, rightResults]);
+
+  const symmetric = useMemo(() => {
+    if (!leftResults || !rightResults || !leftTimeline || !rightTimeline) return false;
+    return isRiskSymmetric(leftResults, rightResults, leftTimeline.lowestSavings, rightTimeline.lowestSavings);
+  }, [leftResults, rightResults, leftTimeline, rightTimeline]);
+
+  const cashFlowPct = useMemo(() => {
+    if (!leftResults || !rightResults) return null;
+    return getCashFlowPctDelta(
+      leftResults.monthlyCashFlow.realistic,
+      rightResults.monthlyCashFlow.realistic
+    );
+  }, [leftResults, rightResults]);
+
   const leftOptions = availableScenarios.filter(s => s.id !== rightId);
   const rightOptions = availableScenarios.filter(s => s.id !== leftId);
 
@@ -312,7 +414,7 @@ export function ComparePage() {
 
         {bothReady ? (
           <>
-            {/* PART 1 — Existing comparison columns */}
+            {/* Comparison columns */}
             <div className="compare-page__columns">
               <CompareColumn
                 scenario={leftScenario}
@@ -326,22 +428,22 @@ export function ComparePage() {
               />
             </div>
 
-            {/* PART 2 — Delta indicators */}
+            {/* Delta indicators */}
             <DeltaIndicators
               leftResults={leftResults}
               rightResults={rightResults}
               leftLowest={leftTimeline.lowestSavings}
               rightLowest={rightTimeline.lowestSavings}
+              cashFlowPct={cashFlowPct}
             />
 
-            {/* PART 2 — Risk Over Time */}
+            {/* Risk Over Time */}
             <Card className="compare-page__risk-section">
               <CardHeader
                 title="Risk Over Time"
                 subtitle="How each scenario evolves over 5 years"
               />
               <CardContent>
-                {/* Break-even timeline comparison */}
                 <BreakEvenTable
                   leftName={leftScenario.name}
                   rightName={rightScenario.name}
@@ -349,28 +451,44 @@ export function ComparePage() {
                   rightTimeline={rightTimeline}
                 />
 
-                {/* Mini timeline bars */}
                 <div className="compare-timelines">
                   <MiniTimeline
                     label={leftScenario.name}
                     zone={leftResults.zone}
                     timeline={leftTimeline}
+                    otherTimeline={rightTimeline}
+                    isBaseline
                   />
                   <MiniTimeline
                     label={rightScenario.name}
                     zone={rightResults.zone}
                     timeline={rightTimeline}
+                    otherTimeline={leftTimeline}
                   />
                 </div>
               </CardContent>
             </Card>
+
+            {/* Impact Level + Risk Symmetry */}
+            {impactLevel && (
+              <div className="compare-impact">
+                <div className={`compare-impact__badge compare-impact__badge--${impactLevel}`}>
+                  {getImpactLabel(impactLevel)}
+                </div>
+                <p className="compare-impact__explanation">
+                  {symmetric
+                    ? 'Financial structure remains unchanged. This is an optimization decision.'
+                    : getImpactExplanation(impactLevel)}
+                </p>
+              </div>
+            )}
 
             {/* Summary + insight */}
             {summary && (
               <Card className="compare-page__summary">
                 <CardContent>
                   <p className="compare-page__summary-text">{summary}</p>
-                  {insight && (
+                  {insight && !symmetric && (
                     <p className="compare-page__insight-text">{insight}</p>
                   )}
                 </CardContent>
@@ -532,11 +650,13 @@ function DeltaIndicators({
   rightResults,
   leftLowest,
   rightLowest,
+  cashFlowPct,
 }: {
   leftResults: CalculationResults;
   rightResults: CalculationResults;
   leftLowest: number;
   rightLowest: number;
+  cashFlowPct: number | null;
 }) {
   const runwayA = leftResults.runway.realistic;
   const runwayB = rightResults.runway.realistic;
@@ -600,6 +720,7 @@ function DeltaIndicators({
         label="Cash Flow"
         value={formatCashDelta(cashDiff)}
         direction={cashDirection()}
+        annotation={cashFlowPct !== null ? formatCashFlowPct(cashFlowPct) : undefined}
       />
       <DeltaBadge
         label="Lowest Savings"
@@ -614,15 +735,18 @@ function DeltaBadge({
   label,
   value,
   direction,
+  annotation,
 }: {
   label: string;
   value: string;
   direction: 'positive' | 'negative' | 'neutral';
+  annotation?: string;
 }) {
   return (
     <div className={`compare-delta compare-delta--${direction}`}>
       <span className="compare-delta__label">{label}</span>
       <span className="compare-delta__value">{value}</span>
+      {annotation && <span className="compare-delta__annotation">{annotation}</span>}
     </div>
   );
 }
@@ -693,27 +817,51 @@ function MiniTimeline({
   label,
   zone,
   timeline,
+  otherTimeline,
+  isBaseline,
 }: {
   label: string;
   zone: ZoneType;
+  timeline: TimelineData;
+  otherTimeline: TimelineData;
+  isBaseline?: boolean;
 }) {
   const zoneColors = ZONE_COLORS[zone];
   const horizon = TIMELINE_HORIZON_MONTHS;
 
-  // Calculate marker positions as percentages
   const lowestPct = (timeline.monthOfLowest / horizon) * 100;
   const depletedPct = timeline.monthDepleted
     ? (timeline.monthDepleted / horizon) * 100
     : null;
-
-  // The "filled" portion: how far the scenario sustains (depleted or full horizon)
   const filledPct = depletedPct ?? 100;
+
+  // Delta label: compare depleted months between scenarios
+  const thisDepleted = timeline.monthDepleted;
+  const otherDepleted = otherTimeline.monthDepleted;
+  let deltaLabel: string | null = null;
+  if (thisDepleted === null && otherDepleted === null) {
+    deltaLabel = null; // both infinite, no label needed
+  } else if (thisDepleted === null && otherDepleted !== null) {
+    deltaLabel = `+${otherDepleted} mo longer`;
+  } else if (thisDepleted !== null && otherDepleted === null) {
+    deltaLabel = `${thisDepleted} mo shorter`;
+  } else if (thisDepleted !== null && otherDepleted !== null) {
+    const diff = otherDepleted - thisDepleted;
+    if (diff !== 0) {
+      deltaLabel = diff > 0 ? `${diff} mo shorter` : `+${Math.abs(diff)} mo longer`;
+    }
+  }
 
   return (
     <div className="compare-mini-tl">
-      <span className="compare-mini-tl__label">{label}</span>
+      <div className="compare-mini-tl__header">
+        <span className="compare-mini-tl__label">{label}</span>
+        {isBaseline && <span className="compare-mini-tl__baseline-tag">Baseline</span>}
+        {deltaLabel && !isBaseline && (
+          <span className="compare-mini-tl__delta-tag">{deltaLabel}</span>
+        )}
+      </div>
       <div className="compare-mini-tl__track">
-        {/* Filled bar */}
         <div
           className="compare-mini-tl__fill"
           style={{
@@ -722,7 +870,6 @@ function MiniTimeline({
           }}
         />
 
-        {/* Lowest savings marker (only if decline happens) */}
         {timeline.monthDeclineStarts !== null && lowestPct > 0 && (
           <div
             className="compare-mini-tl__marker compare-mini-tl__marker--lowest"
@@ -731,7 +878,6 @@ function MiniTimeline({
           />
         )}
 
-        {/* Depleted marker */}
         {depletedPct !== null && (
           <div
             className="compare-mini-tl__marker compare-mini-tl__marker--end"
@@ -740,7 +886,6 @@ function MiniTimeline({
           />
         )}
 
-        {/* Start dot */}
         <div className="compare-mini-tl__marker compare-mini-tl__marker--start" />
       </div>
       <div className="compare-mini-tl__legend">

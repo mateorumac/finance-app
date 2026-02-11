@@ -7,7 +7,6 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding-bottom: 1.5rem;
   transition: padding-bottom var(--transition-normal);
 }
 
