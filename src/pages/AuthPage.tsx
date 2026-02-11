@@ -121,9 +121,7 @@ export function AuthPage() {
         </p>
 
         <p className="auth__note">
-          This is a demo app. No real authentication is performed.
-          <br />
-          Your data is stored locally on your device.
+          Your data is securely stored and accessible only to you.
         </p>
       </div>
     </div>

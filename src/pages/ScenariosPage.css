@@ -5,6 +5,7 @@
 .scenarios-page {
   height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   transition: padding-bottom var(--transition-normal);
@@ -16,7 +17,7 @@
 }
 
 .scenarios-page__header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .scenarios-page__title-row {
@@ -24,14 +25,16 @@
   align-items: center;
   gap: 1rem;
   margin-bottom: 0.375rem;
+  min-width: 0;
 }
 
 .scenarios-page__header h1 {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: var(--color-text);
   margin: 0;
   letter-spacing: -0.01em;
+  min-width: 0;
 }
 
 .scenarios-page__snapshot-pill {
@@ -52,10 +55,10 @@
 }
 
 .scenarios-page__header p {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   color: var(--color-text-secondary);
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 /* Extra small devices */
@@ -65,7 +68,7 @@
   }
 
   .scenarios-page__header {
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
   }
 
   .scenarios-page__title-row {
@@ -78,7 +81,7 @@
   }
 
   .scenarios-page__header p {
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
   }
 
   .scenarios-section {
@@ -91,23 +94,23 @@
   }
 
   .scenarios-list {
-    gap: 0.375rem;
+    gap: 0.5rem;
   }
 
   /* Scenario card with View Results button */
   .scenario-card {
-    padding: 0.625rem 0.75rem;
+    padding: 0.75rem;
   }
 
   .scenario-card__content {
-    gap: 0.5rem;
+    gap: 0.625rem;
   }
 
   .scenario-card__content .btn {
     white-space: nowrap;
-    padding: 0.375rem 0.75rem;
-    font-size: 0.75rem;
-    min-height: 32px;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    min-height: 36px;
     flex-shrink: 0;
   }
 
@@ -129,12 +132,12 @@
 
   /* Scenario type cards */
   .scenario-types {
-    gap: 0.375rem;
-    margin-bottom: 0.75rem;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
   }
 
   .scenario-type-card {
-    padding: 0.625rem 0.75rem;
+    padding: 0.75rem;
   }
 
   .scenario-type-card h3 {
@@ -176,11 +179,12 @@
 /* ========== Sections ========== */
 
 .scenarios-section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+  min-width: 0;
 }
 
 .scenarios-section__title {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-text-muted);
   text-transform: uppercase;
@@ -209,7 +213,8 @@
 .scenarios-list {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.625rem;
+  min-width: 0;
 }
 
 /* View all scenarios button */
@@ -237,17 +242,25 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
+}
+
+.scenario-card__info {
+  min-width: 0;
 }
 
 .scenario-card__info h3 {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text);
   margin: 0 0 0.25rem 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .scenario-card__type {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   color: var(--color-text-muted);
   text-transform: capitalize;
 }
@@ -257,8 +270,9 @@
 .scenario-types {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  gap: 0.625rem;
+  margin-bottom: 1.25rem;
+  min-width: 0;
 }
 
 .scenario-type-card {
@@ -267,6 +281,7 @@
     border-color var(--transition-normal),
     background var(--transition-normal),
     box-shadow var(--transition-normal);
+  min-width: 0;
 }
 
 .scenario-type-card:hover {
@@ -280,14 +295,14 @@
 }
 
 .scenario-type-card h3 {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text);
   margin: 0 0 0.375rem 0;
 }
 
 .scenario-type-card p {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
   margin: 0;
   line-height: 1.4;
@@ -435,15 +450,15 @@
 /* FAB responsive adjustments */
 @media (max-width: 400px) {
   .scenarios-fab {
-    width: 3rem;
-    height: 3rem;
+    width: 2.875rem;
+    height: 2.875rem;
     bottom: calc(var(--fab-gap) + env(safe-area-inset-bottom, 0px));
     right: var(--page-padding-x-sm);
   }
 
   .scenarios-fab svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.125rem;
+    height: 1.125rem;
   }
 }
 
@@ -493,6 +508,7 @@
   transition:
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
+  min-width: 0;
 }
 
 .scenarios-floating-cta__btn:hover {
@@ -527,6 +543,55 @@
 
   .scenarios-page--with-cta {
     padding-bottom: 5rem;
+  }
+}
+
+/* Match Snapshot larger-screen expansion breakpoint */
+@media (min-width: 480px) {
+  .scenarios-page__header {
+    margin-bottom: 1.5rem;
+  }
+
+  .scenarios-page__header h1 {
+    font-size: 1.375rem;
+  }
+
+  .scenarios-page__header p {
+    font-size: 0.8125rem;
+  }
+
+  .scenarios-section {
+    margin-bottom: 2rem;
+  }
+
+  .scenarios-section__title {
+    font-size: 0.8125rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .scenarios-list {
+    gap: 0.75rem;
+  }
+
+  .scenario-types {
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .scenario-card__info h3 {
+    font-size: 0.9375rem;
+  }
+
+  .scenario-card__type {
+    font-size: 0.75rem;
+  }
+
+  .scenario-type-card h3 {
+    font-size: 0.9375rem;
+  }
+
+  .scenario-type-card p {
+    font-size: 0.8125rem;
   }
 }
 

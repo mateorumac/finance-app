@@ -77,7 +77,7 @@ export function WelcomePage() {
         </Button>
 
         <p className="welcome__privacy">
-          Your data stays on your device. No account required to start.
+          Designed to help you think clearly.
         </p>
       </div>
     </div>
