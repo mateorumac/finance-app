@@ -3,7 +3,11 @@
    ============================================ */
 
 .welcome {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
   display: flex;
   align-items: center;
@@ -12,6 +16,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overscroll-behavior: none;
+  contain: paint;
   background: var(--color-background);
 
   /* Subtle gradient glow from top */
@@ -25,7 +31,7 @@
 .welcome::before {
   content: "";
   position: absolute;
-  inset: -12%;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
