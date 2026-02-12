@@ -1,14 +1,9 @@
-/* ============================================
-   SnapshotPage - Fixed-height wizard container
-   No page scroll - only wizard content scrolls
-   ============================================ */
-
 .snapshot-page {
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  touch-action: pan-y; /* Allow vertical scroll, let JS handle horizontal swipe */
+  touch-action: pan-y; 
 }
 
 .snapshot-page__header {
@@ -27,7 +22,7 @@
 
 .snapshot-page__header p {
   font-size: 0.75rem;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   margin: 0;
   line-height: 1.4;
 }

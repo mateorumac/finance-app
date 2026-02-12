@@ -1,11 +1,4 @@
-/* ============================================
-   AuthPage - Simple, trustworthy, calm
-   ============================================ */
-
 .auth {
-  height: 100vh;
-  height: 100svh;
-  height: 100dvh;
   min-height: 100vh;
   min-height: 100svh;
   min-height: 100dvh;
@@ -15,9 +8,7 @@
   padding: 2rem 1.5rem;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   overscroll-behavior: none;
-  contain: paint;
   background: var(--color-background);
 
   /* Subtle gradient */
@@ -161,7 +152,7 @@
 .auth__note {
   text-align: center;
   font-size: 0.75rem;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   margin: 2rem 0 0 0;
   line-height: 1.6;
 }
