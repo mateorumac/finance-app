@@ -9,7 +9,7 @@ import {
   calculateMonthlyCashFlow,
 } from "../utils/calculations";
 import { formatCurrency, formatMonths, ZONE_COLORS } from "../constants";
-import type { Scenario, CalculationResults } from "../types";
+import type { Scenario, CalculationResults, ZoneType } from "../types";
 import "./ComparePage.css";
 
 function ArrowLeftIcon() {
@@ -181,20 +181,20 @@ function getImpactExplanation(
         const runA = resultsA.runway.realistic;
         const runB = resultsB.runway.realistic;
 
-        // Priority 1: cash flow turns negative
         if (cashA >= 0 && cashB < 0) {
-          return "Cash flow turns negative: savings will decline every month.";
+          return "Cash flow turns negative, so savings will decline each month.";
         }
-        // Priority 2: loses indefinite buffer
         if (runA === Infinity && runB !== Infinity) {
-          return `Runway shifts from indefinite to ${Math.round(runB)} months.`;
+          return `Runway drops from indefinite to ${Math.round(runB)} months.`;
         }
-        // Priority 3: recovery takes over 12 months
+        if (runA !== Infinity && runB === Infinity) {
+          return "This option upgrades your runway to indefinite.";
+        }
         if (recoveryMonths != null && recoveryMonths > 12) {
-          return `Recovery takes over a year (~${recoveryMonths} months) to rebuild savings.`;
+          return `Rebuilding savings would take over a year (~${recoveryMonths} months).`;
         }
       }
-      return "Significant shift that fundamentally changes your financial outlook.";
+      return "A fundamental shift in your financial position.";
     }
   }
 }
@@ -239,16 +239,19 @@ function buildSummary(
 
   // Infinite to finite
   if (runwayA === Infinity && runwayB !== Infinity) {
-    return `This decision moves you from indefinite safety to a ${Math.round(runwayB)}-month runway.`;
+    const months = Math.round(runwayB);
+    const article = [8, 11, 18].includes(months) ? "an" : "a";
+    return `This shifts you from indefinite safety to ${article} ${months}-month runway.`;
   }
 
   // Finite to infinite
   if (runwayB === Infinity && runwayA !== Infinity) {
-    return `This decision gains indefinite runway with ${formatCurrency(cashDiff)}/month more stability.`;
+    return `This gives you indefinite runway with ${formatCurrency(cashDiff)}/month more stability.`;
   }
 
   // Both finite: recovery-vs-runway relationship
   const roundedRunway = Math.round(runwayB);
+  const runwayArticle = [8, 11, 18].includes(roundedRunway) ? "an" : "a";
 
   if (
     recoveryMonths != null &&
@@ -257,11 +260,6 @@ function buildSummary(
   ) {
     const diff = Math.abs(recoveryMonths - roundedRunway);
 
-    // No runway buffer at all
-    if (roundedRunway === 0) {
-      return "There is no safety buffer in this scenario. Any unexpected cost would have immediate impact.";
-    }
-
     // Recovery shorter than runway
     if (recoveryMonths < roundedRunway) {
       return `Rebuilding takes about ${recoveryMonths} months, well within your ${roundedRunway}-month runway.`;
@@ -269,17 +267,17 @@ function buildSummary(
 
     // Nearly aligned (within 1 month)
     if (diff <= 1) {
-      return `Recovery and runway are roughly aligned at ${roundedRunway} months. There is little margin for the unexpected.`;
+      return `Recovery and runway are roughly aligned at ${roundedRunway} months, leaving little margin for surprises.`;
     }
 
     // Recovery moderately longer (up to 2x)
     const ratio = recoveryMonths / roundedRunway;
     if (ratio <= 2) {
-      return `You have ${roundedRunway} months of runway, but recovery takes ${recoveryMonths} months. The buffer is tight.`;
+      return `You have ${runwayArticle} ${roundedRunway}-month runway, but recovery takes ${recoveryMonths} months — the buffer is tight.`;
     }
 
     // Recovery significantly longer (over 2x)
-    return `You have ${roundedRunway} months of runway, but rebuilding takes roughly ${Math.round(ratio)} times longer.`;
+    return `You have ${runwayArticle} ${roundedRunway}-month runway, but rebuilding takes roughly ${Math.round(ratio)}x longer.`;
   }
 
   // Both finite, no meaningful recovery data: runway tradeoff
@@ -287,13 +285,13 @@ function buildSummary(
   const absDiff = Math.abs(runwayDiff);
 
   if (runwayDiff < 0) {
-    return `You gain ${formatCurrency(cashDiff)}/month in cash flow, but lose ${Math.round(absDiff)} months of runway.`;
+    return `Cash flow improves by ${formatCurrency(cashDiff)}/month, but runway shortens by ${Math.round(absDiff)} months.`;
   }
   if (runwayDiff > 0) {
-    return `This decision adds ${Math.round(absDiff)} months of runway with a ${formatCurrency(cashDiff)}/month shift in cash flow.`;
+    return `This adds ${Math.round(absDiff)} months of runway with a ${formatCurrency(cashDiff)}/month shift in cash flow.`;
   }
   if (cashDiff === 0) return "Both scenarios have identical projections.";
-  return `Cash flow shifts by ${formatCurrency(cashDiff)}/month with no change to your ${Math.round(runwayA)}-month runway.`;
+  return `Cash flow shifts by ${formatCurrency(cashDiff)}/month with no change to your ${roundedRunway}-month runway.`;
 }
 
 /* ============================================
@@ -452,7 +450,14 @@ export function ComparePage() {
         </div>
 
         {bothReady ? (
-          <>
+          <div
+            className="compare-page__results"
+            style={{
+              "--compare-accent": ZONE_COLORS[rightResults.zone].text,
+              "--compare-accent-bg": ZONE_COLORS[rightResults.zone].bg,
+              "--compare-accent-border": ZONE_COLORS[rightResults.zone].border,
+            } as React.CSSProperties}
+          >
             {/* Comparison columns */}
             <div className="compare-page__columns">
               <CompareColumn
@@ -534,7 +539,7 @@ export function ComparePage() {
                 </CardContent>
               </Card>
             )}
-          </>
+          </div>
         ) : (
           <div className="compare-page__prompt">
             <p>Select two different scenarios above to compare them.</p>
@@ -949,22 +954,26 @@ function BufferStrength({
   let description: string;
   let barPct: number;
   let tone: "positive" | "negative";
+  let inlineLabel: string;
 
   if (bothInfinite) {
     label = "Full buffer preserved";
     description = `${scenarioName} maintains the same indefinite runway.`;
     barPct = 100;
     tone = "positive";
+    inlineLabel = "Stable";
   } else if (baselineInfinite) {
     label = "Buffer collapse";
     description = `${scenarioName} moves from indefinite to ${formatMonths(scenarioRunway)}.`;
-    barPct = 15; // visual minimum to show the bar
+    barPct = 15;
     tone = "negative";
+    inlineLabel = formatMonths(scenarioRunway);
   } else if (scenarioInfinite) {
     label = "Structural upgrade";
     description = `${scenarioName} gains indefinite runway from ${formatMonths(baselineRunway)}.`;
     barPct = 100;
     tone = "positive";
+    inlineLabel = "Indefinite";
   } else {
     const ratio = scenarioRunway / baselineRunway;
     const pct = Math.round(ratio * 100);
@@ -978,7 +987,11 @@ function BufferStrength({
       tone = "negative";
     }
     description = `${scenarioName} has ${formatMonths(scenarioRunway)} vs ${formatMonths(baselineRunway)} baseline.`;
+    inlineLabel = formatMonths(scenarioRunway);
   }
+
+  // Place label inside the fill when there's enough room (≥35%), outside otherwise
+  const labelInside = barPct >= 35;
 
   return (
     <div className="buffer-strength">
@@ -988,11 +1001,25 @@ function BufferStrength({
           {label}
         </span>
       </div>
-      <div className="buffer-strength__track">
+      <div
+        className="buffer-strength__track"
+        style={{ "--fill-width": `${barPct}%` } as React.CSSProperties}
+      >
         <div
           className={`buffer-strength__fill buffer-strength__fill--${tone}`}
           style={{ width: `${barPct}%` }}
-        />
+        >
+          {labelInside && (
+            <span className="buffer-strength__inline-label buffer-strength__inline-label--inside">
+              {inlineLabel}
+            </span>
+          )}
+        </div>
+        {!labelInside && (
+          <span className="buffer-strength__inline-label buffer-strength__inline-label--outside">
+            {inlineLabel}
+          </span>
+        )}
       </div>
       <p className="buffer-strength__desc">{description}</p>
     </div>
