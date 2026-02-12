@@ -469,14 +469,12 @@ export function ComparePage() {
                     label={leftScenario.name}
                     zone={leftResults.zone}
                     timeline={leftTimeline}
-                    otherTimeline={rightTimeline}
                     isBaseline
                   />
                   <MiniTimeline
                     label={rightScenario.name}
                     zone={rightResults.zone}
                     timeline={rightTimeline}
-                    otherTimeline={leftTimeline}
                   />
                 </div>
               </CardContent>
@@ -929,48 +927,111 @@ function BreakEvenTable({
 }
 
 /* ============================================
-   Mini Timeline Bar
+   Mini Timeline Bar — milestone markers
    ============================================ */
+
+/** Small inline SVG marker icons */
+function DeclineIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+      <path d="M5 2.5 L5 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M3 5.5 L5 7.5 L7 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LowestIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+      <path d="M5 1.5 L8 5 L5 8.5 L2 5 Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.25" />
+    </svg>
+  );
+}
+
+function RecoveryIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+      <path d="M3 7 L5 3 L7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function MiniTimeline({
   label,
   zone,
   timeline,
-  otherTimeline,
   isBaseline,
 }: {
   label: string;
   zone: ZoneType;
   timeline: TimelineData;
-  otherTimeline: TimelineData;
   isBaseline?: boolean;
 }) {
   const zoneColors = ZONE_COLORS[zone];
   const horizon = TIMELINE_HORIZON_MONTHS;
 
-  const lowestPct = (timeline.monthOfLowest / horizon) * 100;
   const depletedPct = timeline.monthDepleted
-    ? (timeline.monthDepleted / horizon) * 100
+    ? Math.min((timeline.monthDepleted / horizon) * 100, 100)
     : null;
   const filledPct = depletedPct ?? 100;
 
-  // Delta label: compare depleted months between scenarios
-  const thisDepleted = timeline.monthDepleted;
-  const otherDepleted = otherTimeline.monthDepleted;
-  let deltaLabel: string | null = null;
-  if (thisDepleted === null && otherDepleted === null) {
-    deltaLabel = null; // both infinite, no label needed
-  } else if (thisDepleted === null && otherDepleted !== null) {
-    deltaLabel = `+${otherDepleted} mo longer`;
-  } else if (thisDepleted !== null && otherDepleted === null) {
-    deltaLabel = `${thisDepleted} mo shorter`;
-  } else if (thisDepleted !== null && otherDepleted !== null) {
-    const diff = otherDepleted - thisDepleted;
-    if (diff !== 0) {
-      deltaLabel =
-        diff > 0 ? `${diff} mo shorter` : `+${Math.abs(diff)} mo longer`;
-    }
+  // Runway pill label
+  const runwayPill = timeline.monthDepleted
+    ? `Ends at month ${timeline.monthDepleted}`
+    : "Stable across 5 years";
+
+  // Build milestone markers with collision handling
+  type Marker = { month: number; pct: number; type: "decline" | "lowest" | "recovery" };
+  const markers: Marker[] = [];
+
+  if (timeline.monthDeclineStarts !== null) {
+    markers.push({
+      month: timeline.monthDeclineStarts,
+      pct: Math.min((timeline.monthDeclineStarts / horizon) * 100, 100),
+      type: "decline",
+    });
   }
+
+  if (timeline.monthOfLowest > 0) {
+    markers.push({
+      month: timeline.monthOfLowest,
+      pct: Math.min((timeline.monthOfLowest / horizon) * 100, 100),
+      type: "lowest",
+    });
+  }
+
+  if (timeline.monthRecoveryBegins !== null) {
+    markers.push({
+      month: timeline.monthRecoveryBegins,
+      pct: Math.min((timeline.monthRecoveryBegins / horizon) * 100, 100),
+      type: "recovery",
+    });
+  }
+
+  // Detect collisions: markers at the same month get vertical offsets
+  function getVerticalOffset(marker: Marker): number {
+    const sameMonth = markers.filter((m) => m.month === marker.month);
+    if (sameMonth.length <= 1) return 0;
+    const idx = sameMonth.indexOf(marker);
+    // First marker above track, second below
+    return idx === 0 ? -8 : 8;
+  }
+
+  const markerIcon = (type: "decline" | "lowest" | "recovery") => {
+    switch (type) {
+      case "decline": return <DeclineIcon />;
+      case "lowest": return <LowestIcon />;
+      case "recovery": return <RecoveryIcon />;
+    }
+  };
+
+  const markerColor = (type: "decline" | "lowest" | "recovery") => {
+    switch (type) {
+      case "decline": return "var(--color-text-secondary)";
+      case "lowest": return "var(--color-caution)";
+      case "recovery": return "var(--color-safe, var(--color-primary))";
+    }
+  };
 
   return (
     <div className="compare-mini-tl">
@@ -979,9 +1040,9 @@ function MiniTimeline({
         {isBaseline && (
           <span className="compare-mini-tl__baseline-tag">Baseline</span>
         )}
-        {deltaLabel && !isBaseline && (
-          <span className="compare-mini-tl__delta-tag">{deltaLabel}</span>
-        )}
+        <span className={`compare-mini-tl__runway-pill${timeline.monthDepleted ? " compare-mini-tl__runway-pill--finite" : ""}`}>
+          {runwayPill}
+        </span>
       </div>
       <div className="compare-mini-tl__track">
         <div
@@ -992,23 +1053,20 @@ function MiniTimeline({
           }}
         />
 
-        {timeline.monthDeclineStarts !== null && lowestPct > 0 && (
+        {markers.map((m) => (
           <div
-            className="compare-mini-tl__marker compare-mini-tl__marker--lowest"
-            style={{ left: `${lowestPct}%` }}
-            title={`Lowest savings at month ${timeline.monthOfLowest}`}
-          />
-        )}
-
-        {depletedPct !== null && (
-          <div
-            className="compare-mini-tl__marker compare-mini-tl__marker--end"
-            style={{ left: `${depletedPct}%` }}
-            title={`Runway ends at month ${timeline.monthDepleted}`}
-          />
-        )}
-
-        <div className="compare-mini-tl__marker compare-mini-tl__marker--start" />
+            key={m.type}
+            className={`compare-mini-tl__marker compare-mini-tl__marker--${m.type}`}
+            style={{
+              left: `${m.pct}%`,
+              color: markerColor(m.type),
+              transform: `translate(-50%, calc(-50% + ${getVerticalOffset(m)}px))`,
+            }}
+            title={`${m.type === "decline" ? "Decline starts" : m.type === "lowest" ? "Lowest point" : "Recovery begins"} at month ${m.month}`}
+          >
+            {markerIcon(m.type)}
+          </div>
+        ))}
       </div>
       <div className="compare-mini-tl__legend">
         <span>0</span>
