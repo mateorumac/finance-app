@@ -502,6 +502,53 @@
   vertical-align: bottom;
 }
 
+/* ========== Decision Impact ========== */
+
+.decision-impact {
+  margin-bottom: 1rem;
+}
+
+.decision-impact__axis {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.decision-impact__track {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.decision-impact__marker {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--compare-accent, var(--color-caution));
+  border: 2px solid var(--color-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  transition: left 250ms ease-out;
+}
+
+.decision-impact__labels {
+  display: flex;
+  justify-content: space-between;
+}
+
+.decision-impact__label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+}
+
 /* ========== Buffer Strength ========== */
 
 .buffer-strength {
@@ -725,6 +772,16 @@
   }
 
   .compare-breakeven__cell--name {
+    font-size: 0.625rem;
+  }
+
+  /* Decision Impact */
+  .decision-impact__marker {
+    width: 16px;
+    height: 16px;
+  }
+
+  .decision-impact__label {
     font-size: 0.625rem;
   }
 

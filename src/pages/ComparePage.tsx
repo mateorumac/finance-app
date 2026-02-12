@@ -480,6 +480,14 @@ export function ComparePage() {
               rightLowest={rightTimeline.lowestSavings}
             />
 
+            {/* Decision Impact */}
+            <DecisionImpact
+              resultsA={leftResults}
+              resultsB={rightResults}
+              timelineA={leftTimeline}
+              timelineB={rightTimeline}
+            />
+
             {/* Risk Over Time */}
             <Card className="compare-page__risk-section">
               <CardHeader
@@ -929,6 +937,101 @@ function BreakEvenTable({
         </div>
       ))}
     </div>
+  );
+}
+
+/* ============================================
+   Decision Impact — horizontal axis indicator
+   ============================================ */
+
+function computeImpactScore(
+  resultsA: CalculationResults,
+  resultsB: CalculationResults,
+  timelineA: TimelineData,
+  timelineB: TimelineData,
+): number {
+  const runA = resultsA.runway.realistic;
+  const runB = resultsB.runway.realistic;
+  const cashA = resultsA.monthlyCashFlow.realistic;
+  const cashB = resultsB.monthlyCashFlow.realistic;
+
+  let score = 0;
+
+  // 1. Runway shift
+  if (runA === Infinity && runB !== Infinity) {
+    // Lost indefinite safety
+    score += 0.6;
+  } else if (runA !== Infinity && runB === Infinity) {
+    // Gained indefinite — very low impact (positive)
+    score += 0.05;
+  } else if (runA !== Infinity && runB !== Infinity && runA > 0) {
+    const ratio = runB / runA;
+    if (ratio < 0.5) score += 0.5;
+    else if (ratio < 0.75) score += 0.3;
+    else if (ratio < 0.9) score += 0.15;
+    else if (ratio > 1.1) score += 0.05;
+  }
+
+  // 2. Cash flow direction change
+  if (cashA >= 0 && cashB < 0) {
+    score += 0.25;
+  } else if (cashA < 0 && cashB >= 0) {
+    score += 0.0; // improvement
+  } else if (cashA !== 0) {
+    const cashRatio = Math.abs((cashB - cashA) / Math.abs(cashA));
+    if (cashRatio > 0.5) score += 0.15;
+    else if (cashRatio > 0.25) score += 0.08;
+  }
+
+  // 3. Savings floor drop
+  const floorA = timelineA.lowestSavings;
+  const floorB = timelineB.lowestSavings;
+  if (floorA > 0) {
+    const floorRatio = floorB / floorA;
+    if (floorRatio < 0.3) score += 0.15;
+    else if (floorRatio < 0.6) score += 0.08;
+  } else if (floorA === 0 && floorB === 0) {
+    // both hit zero, no additional shift
+  }
+
+  return Math.max(0, Math.min(score, 1));
+}
+
+function DecisionImpact({
+  resultsA,
+  resultsB,
+  timelineA,
+  timelineB,
+}: {
+  resultsA: CalculationResults;
+  resultsB: CalculationResults;
+  timelineA: TimelineData;
+  timelineB: TimelineData;
+}) {
+  const score = computeImpactScore(resultsA, resultsB, timelineA, timelineB);
+  const pct = Math.max(5, Math.min(score * 100, 95));
+
+  return (
+    <Card className="decision-impact">
+      <CardHeader
+        title="Decision Impact"
+        subtitle="Overall shift from baseline stability"
+      />
+      <CardContent>
+        <div className="decision-impact__axis">
+          <div className="decision-impact__track">
+            <div
+              className="decision-impact__marker"
+              style={{ left: `${pct}%` }}
+            />
+          </div>
+          <div className="decision-impact__labels">
+            <span className="decision-impact__label">Baseline</span>
+            <span className="decision-impact__label">Higher Risk</span>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
