@@ -168,35 +168,53 @@ export function ResultsPage() {
       <Card>
         <CardHeader
           title="Runway Estimates"
-          subtitle="How long your savings will last in each scenario"
+          subtitle={results.runway.optimistic === results.runway.realistic && results.runway.realistic === results.runway.pessimistic
+            ? undefined
+            : "How long your savings will last in each scenario"}
         />
         <CardContent>
-          <div className="runway-estimates">
-            <div className="runway-estimate">
-              <span className="runway-estimate__label">Best Case</span>
-              <span className="runway-estimate__value runway-estimate__value--optimistic">
-                {formatMonths(results.runway.optimistic)}
-              </span>
-              <span className="runway-estimate__desc">Highest income, lowest expenses</span>
-            </div>
-            <div className="runway-estimate runway-estimate--highlight">
-              <span className="runway-estimate__label">Realistic</span>
-              <span className="runway-estimate__value">
+          {results.runway.optimistic === results.runway.realistic && results.runway.realistic === results.runway.pessimistic ? (
+            <div className="runway-unified">
+              <span className="runway-unified__value">
                 {formatMonths(results.runway.realistic)}
               </span>
-              <span className="runway-estimate__desc">Median of your ranges</span>
+              <p className="runway-unified__desc">
+                Your savings are sustainable across all scenarios.
+              </p>
+              <p className="runway-unified__note">
+                This result is consistent in best, realistic and worst case projections.
+              </p>
             </div>
-            <div className="runway-estimate">
-              <span className="runway-estimate__label">Worst Case</span>
-              <span className="runway-estimate__value runway-estimate__value--pessimistic">
-                {formatMonths(results.runway.pessimistic)}
-              </span>
-              <span className="runway-estimate__desc">Lowest income, highest expenses</span>
-            </div>
-          </div>
-          <p className="runway-estimates__helper">
-            Best = your max income + min expenses. Worst = your min income + max expenses.
-          </p>
+          ) : (
+            <>
+              <div className="runway-estimates">
+                <div className="runway-estimate">
+                  <span className="runway-estimate__label">Best Case</span>
+                  <span className="runway-estimate__value runway-estimate__value--optimistic">
+                    {formatMonths(results.runway.optimistic)}
+                  </span>
+                  <span className="runway-estimate__desc">Highest income, lowest expenses</span>
+                </div>
+                <div className="runway-estimate runway-estimate--highlight">
+                  <span className="runway-estimate__label">Realistic</span>
+                  <span className="runway-estimate__value">
+                    {formatMonths(results.runway.realistic)}
+                  </span>
+                  <span className="runway-estimate__desc">Median of your ranges</span>
+                </div>
+                <div className="runway-estimate">
+                  <span className="runway-estimate__label">Worst Case</span>
+                  <span className="runway-estimate__value runway-estimate__value--pessimistic">
+                    {formatMonths(results.runway.pessimistic)}
+                  </span>
+                  <span className="runway-estimate__desc">Lowest income, highest expenses</span>
+                </div>
+              </div>
+              <p className="runway-estimates__helper">
+                Best = your max income + min expenses. Worst = your min income + max expenses.
+              </p>
+            </>
+          )}
         </CardContent>
       </Card>
 

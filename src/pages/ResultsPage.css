@@ -282,6 +282,39 @@
   line-height: 1.4;
 }
 
+/* ========== Runway Unified (all scenarios equal) ========== */
+
+.card-header:has(+ .card-content > .runway-unified) {
+  margin-bottom: 0.375rem;
+}
+
+.runway-unified {
+  padding: 0 0 0.5rem;
+}
+
+.runway-unified__value {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-safe);
+  margin-bottom: 0.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.runway-unified__desc {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 0.5rem 0;
+  line-height: 1.5;
+}
+
+.runway-unified__note {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
 /* ========== Cash Flow ========== */
 
 .cash-flow {
@@ -502,6 +535,22 @@
     font-size: 0.6875rem;
     margin-top: 0.75rem;
     padding-top: 0.625rem;
+  }
+
+  .runway-unified {
+    padding: 0.75rem 0 0.25rem;
+  }
+
+  .runway-unified__value {
+    font-size: 1.5rem;
+  }
+
+  .runway-unified__desc {
+    font-size: 0.875rem;
+  }
+
+  .runway-unified__note {
+    font-size: 0.6875rem;
   }
 
   .cash-flow {

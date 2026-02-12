@@ -464,6 +464,8 @@ export function ComparePage() {
                   rightTimeline={rightTimeline}
                 />
 
+                <TimelineLegend />
+
                 <div className="compare-timelines">
                   <MiniTimeline
                     label={leftScenario.name}
@@ -927,32 +929,48 @@ function BreakEvenTable({
 }
 
 /* ============================================
-   Mini Timeline Bar — milestone markers
+   Mini Timeline — icons, legend, phases
    ============================================ */
 
 /** Small inline SVG marker icons */
-function DeclineIcon() {
+function DeclineIcon({ size = 10 }: { size?: number }) {
   return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-      <path d="M5 2.5 L5 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M3 5.5 L5 7.5 L7 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none">
+      <circle cx="5" cy="5" r="3" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.15" />
     </svg>
   );
 }
 
-function LowestIcon() {
+function LowestIcon({ size = 10 }: { size?: number }) {
   return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none">
       <path d="M5 1.5 L8 5 L5 8.5 L2 5 Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.25" />
     </svg>
   );
 }
 
-function RecoveryIcon() {
+function RecoveryIcon({ size = 10 }: { size?: number }) {
   return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none">
       <path d="M3 7 L5 3 L7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+/** Compact inline legend row */
+function TimelineLegend() {
+  return (
+    <div className="compare-tl-legend">
+      <span className="compare-tl-legend__item" style={{ color: "var(--color-text-secondary)" }}>
+        <DeclineIcon size={8} /> Decline
+      </span>
+      <span className="compare-tl-legend__item" style={{ color: "var(--color-stress)" }}>
+        <LowestIcon size={8} /> Lowest
+      </span>
+      <span className="compare-tl-legend__item" style={{ color: "var(--color-safe, var(--color-primary))" }}>
+        <RecoveryIcon size={8} /> Recovery
+      </span>
+    </div>
   );
 }
 
@@ -970,50 +988,63 @@ function MiniTimeline({
   const zoneColors = ZONE_COLORS[zone];
   const horizon = TIMELINE_HORIZON_MONTHS;
 
-  const depletedPct = timeline.monthDepleted
-    ? Math.min((timeline.monthDepleted / horizon) * 100, 100)
-    : null;
-  const filledPct = depletedPct ?? 100;
+  function toPct(month: number): number {
+    return Math.min((month / horizon) * 100, 100);
+  }
 
-  // Runway pill label
-  const runwayPill = timeline.monthDepleted
-    ? `Ends at month ${timeline.monthDepleted}`
-    : "Stable across 5 years";
+  const depletedPct = timeline.monthDepleted ? toPct(timeline.monthDepleted) : null;
+
+  // Runway pill: avoid redundancy when lowest == depleted
+  let runwayPill: string;
+  let runwayPillFinite = false;
+  if (timeline.monthDepleted) {
+    if (timeline.monthOfLowest === timeline.monthDepleted) {
+      runwayPill = `Lowest at month ${timeline.monthDepleted}`;
+    } else {
+      runwayPill = `Ends at month ${timeline.monthDepleted}`;
+    }
+    runwayPillFinite = true;
+  } else {
+    runwayPill = "Stable across 5 years";
+  }
+
+  // Phase segments
+  const declineStart = timeline.monthDeclineStarts;
+  const lowestMonth = timeline.monthOfLowest;
+  const recoveryMonth = timeline.monthRecoveryBegins;
+
+  // Phase A: 0 → decline start (or full bar if no decline)
+  const phaseAEnd = declineStart !== null ? toPct(declineStart) : 100;
+
+  // Phase B: decline start → lowest
+  const phaseBStart = declineStart !== null ? toPct(declineStart) : 0;
+  const phaseBEnd = lowestMonth > 0 ? toPct(lowestMonth) : phaseBStart;
+
+  // Phase C: lowest → recovery (or lowest → end if no recovery)
+  const phaseCStart = phaseBEnd;
+  const phaseCEnd = recoveryMonth !== null
+    ? toPct(recoveryMonth)
+    : depletedPct ?? 100;
+  const hasRecovery = recoveryMonth !== null;
 
   // Build milestone markers with collision handling
   type Marker = { month: number; pct: number; type: "decline" | "lowest" | "recovery" };
   const markers: Marker[] = [];
 
-  if (timeline.monthDeclineStarts !== null) {
-    markers.push({
-      month: timeline.monthDeclineStarts,
-      pct: Math.min((timeline.monthDeclineStarts / horizon) * 100, 100),
-      type: "decline",
-    });
+  if (declineStart !== null) {
+    markers.push({ month: declineStart, pct: toPct(declineStart), type: "decline" });
+  }
+  if (lowestMonth > 0) {
+    markers.push({ month: lowestMonth, pct: toPct(lowestMonth), type: "lowest" });
+  }
+  if (recoveryMonth !== null) {
+    markers.push({ month: recoveryMonth, pct: toPct(recoveryMonth), type: "recovery" });
   }
 
-  if (timeline.monthOfLowest > 0) {
-    markers.push({
-      month: timeline.monthOfLowest,
-      pct: Math.min((timeline.monthOfLowest / horizon) * 100, 100),
-      type: "lowest",
-    });
-  }
-
-  if (timeline.monthRecoveryBegins !== null) {
-    markers.push({
-      month: timeline.monthRecoveryBegins,
-      pct: Math.min((timeline.monthRecoveryBegins / horizon) * 100, 100),
-      type: "recovery",
-    });
-  }
-
-  // Detect collisions: markers at the same month get vertical offsets
   function getVerticalOffset(marker: Marker): number {
     const sameMonth = markers.filter((m) => m.month === marker.month);
     if (sameMonth.length <= 1) return 0;
     const idx = sameMonth.indexOf(marker);
-    // First marker above track, second below
     return idx === 0 ? -8 : 8;
   }
 
@@ -1028,7 +1059,7 @@ function MiniTimeline({
   const markerColor = (type: "decline" | "lowest" | "recovery") => {
     switch (type) {
       case "decline": return "var(--color-text-secondary)";
-      case "lowest": return "var(--color-caution)";
+      case "lowest": return "var(--color-stress)";
       case "recovery": return "var(--color-safe, var(--color-primary))";
     }
   };
@@ -1040,19 +1071,39 @@ function MiniTimeline({
         {isBaseline && (
           <span className="compare-mini-tl__baseline-tag">Baseline</span>
         )}
-        <span className={`compare-mini-tl__runway-pill${timeline.monthDepleted ? " compare-mini-tl__runway-pill--finite" : ""}`}>
+        <span className={`compare-mini-tl__runway-pill${runwayPillFinite ? " compare-mini-tl__runway-pill--finite" : ""}`}>
           {runwayPill}
         </span>
       </div>
       <div className="compare-mini-tl__track">
-        <div
-          className="compare-mini-tl__fill"
-          style={{
-            width: `${filledPct}%`,
-            background: zoneColors.border,
-          }}
-        />
+        {/* Phase segments (clipped to track shape) */}
+        <div className="compare-mini-tl__phases">
+          {/* Phase A: stable / pre-decline */}
+          {phaseAEnd > 0 && (
+            <div
+              className="compare-mini-tl__phase compare-mini-tl__phase--stable"
+              style={{ left: "0%", width: `${phaseAEnd}%`, background: zoneColors.border }}
+            />
+          )}
 
+          {/* Phase B: declining (decline start → lowest) */}
+          {phaseBEnd > phaseBStart && (
+            <div
+              className="compare-mini-tl__phase compare-mini-tl__phase--decline"
+              style={{ left: `${phaseBStart}%`, width: `${phaseBEnd - phaseBStart}%` }}
+            />
+          )}
+
+          {/* Phase C: rebuild or continued decline */}
+          {phaseCEnd > phaseCStart && (
+            <div
+              className={`compare-mini-tl__phase ${hasRecovery ? "compare-mini-tl__phase--rebuild" : "compare-mini-tl__phase--fading"}`}
+              style={{ left: `${phaseCStart}%`, width: `${phaseCEnd - phaseCStart}%` }}
+            />
+          )}
+        </div>
+
+        {/* Milestone markers (above clip wrapper) */}
         {markers.map((m) => (
           <div
             key={m.type}

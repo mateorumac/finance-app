@@ -490,6 +490,29 @@
   vertical-align: bottom;
 }
 
+/* ========== Timeline Legend ========== */
+
+.compare-tl-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.compare-tl-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.compare-tl-legend__item svg {
+  display: block;
+  flex-shrink: 0;
+}
+
 /* ========== Mini Timeline Bars ========== */
 
 .compare-timelines {
@@ -548,11 +571,12 @@
 }
 
 .compare-mini-tl__runway-pill--finite {
-  color: var(--color-caution);
-  background: rgba(255, 193, 77, 0.08);
-  border-color: rgba(255, 193, 77, 0.2);
+  color: var(--color-stress);
+  background: var(--color-stress-bg);
+  border-color: var(--color-stress);
 }
 
+/* Track */
 .compare-mini-tl__track {
   position: relative;
   height: 10px;
@@ -562,21 +586,46 @@
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
-.compare-mini-tl__fill {
+/* Phase clip wrapper (clips segments to track shape) */
+.compare-mini-tl__phases {
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  border-radius: var(--radius-full);
-  transition: width var(--transition-normal);
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
-/* Milestone markers (SVG icons) */
+/* Phase segments */
+.compare-mini-tl__phase {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transition: width var(--transition-normal), left var(--transition-normal);
+}
+
+.compare-mini-tl__phase--decline {
+  background: rgba(255, 193, 77, 0.35);
+}
+
+.compare-mini-tl__phase--rebuild {
+  background: rgba(139, 124, 247, 0.2);
+}
+
+.compare-mini-tl__phase--fading {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+/* Milestone markers (SVG icons) — overflow visible above track */
 .compare-mini-tl__marker {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -591,7 +640,7 @@
   display: block;
 }
 
-/* Legend */
+/* Month legend */
 .compare-mini-tl__legend {
   display: flex;
   justify-content: space-between;
@@ -746,7 +795,17 @@
     font-size: 0.625rem;
   }
 
-  /* Timeline bars: prevent any overflow */
+  /* Timeline legend */
+  .compare-tl-legend {
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .compare-tl-legend__item {
+    font-size: 0.625rem;
+  }
+
+  /* Timeline bars */
   .compare-mini-tl__header {
     flex-wrap: wrap;
     gap: 0.25rem;
