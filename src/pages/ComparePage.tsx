@@ -1,16 +1,16 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useAppData } from '../context/AppDataContext';
-import { Card, CardContent, CardHeader } from '../components/ui';
+import { useState, useMemo, useRef, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useAppData } from "../context/AppDataContext";
+import { Card, CardContent, CardHeader } from "../components/ui";
 import {
   calculateScenarioResults,
   applyAdjustments,
   calculateAvailableFunds,
   calculateMonthlyCashFlow,
-} from '../utils/calculations';
-import { formatCurrency, formatMonths, ZONE_COLORS } from '../constants';
-import type { Scenario, CalculationResults, ZoneType } from '../types';
-import './ComparePage.css';
+} from "../utils/calculations";
+import { formatCurrency, formatMonths, ZONE_COLORS } from "../constants";
+import type { Scenario, CalculationResults, ZoneType } from "../types";
+import "./ComparePage.css";
 
 function ArrowLeftIcon() {
   return (
@@ -72,7 +72,7 @@ interface TimelineData {
  */
 function simulateTimeline(
   availableFunds: number,
-  monthlyCashFlow: number
+  monthlyCashFlow: number,
 ): TimelineData {
   // Positive cash flow — savings only grow
   if (monthlyCashFlow >= 0) {
@@ -117,11 +117,11 @@ function simulateTimeline(
    Impact Level + Risk Symmetry (PART 1 & 2)
    ============================================ */
 
-type ImpactLevel = 'minor' | 'moderate' | 'structural';
+type ImpactLevel = "minor" | "moderate" | "structural";
 
 function getImpactLevel(
   resultsA: CalculationResults,
-  resultsB: CalculationResults
+  resultsB: CalculationResults,
 ): ImpactLevel {
   const runA = resultsA.runway.realistic;
   const runB = resultsB.runway.realistic;
@@ -138,21 +138,28 @@ function getImpactLevel(
 
   // Cash flow % delta relative to A (baseline)
   const cashFlowPctDelta =
-    cashA === 0 ? (cashB === 0 ? 0 : 100) : Math.abs(((cashB - cashA) / Math.abs(cashA)) * 100);
+    cashA === 0
+      ? cashB === 0
+        ? 0
+        : 100
+      : Math.abs(((cashB - cashA) / Math.abs(cashA)) * 100);
 
   // Structural: >6 months OR >25%
-  if (runwayDiff > 6 || cashFlowPctDelta > 25) return 'structural';
+  if (runwayDiff > 6 || cashFlowPctDelta > 25) return "structural";
   // Moderate: 2-6 months OR 10-25%
-  if (runwayDiff >= 2 || cashFlowPctDelta >= 10) return 'moderate';
+  if (runwayDiff >= 2 || cashFlowPctDelta >= 10) return "moderate";
   // Minor: <2 months AND <10%
-  return 'minor';
+  return "minor";
 }
 
 function getImpactLabel(level: ImpactLevel): string {
   switch (level) {
-    case 'minor': return 'Minor Change';
-    case 'moderate': return 'Moderate Shift';
-    case 'structural': return 'Structural Difference';
+    case "minor":
+      return "Minor Change";
+    case "moderate":
+      return "Moderate Shift";
+    case "structural":
+      return "Structural Difference";
   }
 }
 
@@ -163,9 +170,11 @@ function getImpactExplanation(
   recoveryMonths?: number | null,
 ): string {
   switch (level) {
-    case 'minor': return 'Small adjustments with minimal effect on your financial position.';
-    case 'moderate': return 'Noticeable changes that shift your financial trajectory.';
-    case 'structural': {
+    case "minor":
+      return "Small adjustments with minimal effect on your financial position.";
+    case "moderate":
+      return "Noticeable changes that shift your financial trajectory.";
+    case "structural": {
       if (resultsA && resultsB) {
         const cashA = resultsA.monthlyCashFlow.realistic;
         const cashB = resultsB.monthlyCashFlow.realistic;
@@ -174,7 +183,7 @@ function getImpactExplanation(
 
         // Priority 1: cash flow turns negative
         if (cashA >= 0 && cashB < 0) {
-          return 'Cash flow turns negative: savings will decline every month.';
+          return "Cash flow turns negative: savings will decline every month.";
         }
         // Priority 2: loses indefinite buffer
         if (runA === Infinity && runB !== Infinity) {
@@ -185,7 +194,7 @@ function getImpactExplanation(
           return `Recovery takes over a year (~${recoveryMonths} months) to rebuild savings.`;
         }
       }
-      return 'Significant shift that fundamentally changes your financial outlook.';
+      return "Significant shift that fundamentally changes your financial outlook.";
     }
   }
 }
@@ -194,7 +203,7 @@ function isRiskSymmetric(
   resultsA: CalculationResults,
   resultsB: CalculationResults,
   lowestA: number,
-  lowestB: number
+  lowestB: number,
 ): boolean {
   return (
     resultsA.runway.realistic === Infinity &&
@@ -227,7 +236,7 @@ function buildSummary(
     runwayB !== Infinity &&
     recoveryMonths > runwayB
   ) {
-    return `Recovery takes ~${recoveryMonths} months, but runway is only ${Math.round(runwayB)} months. Savings may not fully recover.`;
+    return `You have ${Math.round(runwayB)} months of runway, but rebuilding takes roughly ${Math.round(recoveryMonths / runwayB)} times longer.`;
   }
 
   // Priority 2: infinite → finite trade
@@ -237,9 +246,10 @@ function buildSummary(
 
   // Both infinite
   if (runwayA === Infinity && runwayB === Infinity) {
-    if (cashDiff === 0) return 'Both scenarios have identical cash flow and indefinite runway.';
+    if (cashDiff === 0)
+      return "Both scenarios have identical cash flow and indefinite runway.";
     const better = cashFlowB > cashFlowA;
-    return `Both runways stay indefinite. Cash flow ${better ? 'improves' : 'drops'} by ${formatCurrency(cashDiff)}/month.`;
+    return `Both runways stay indefinite. Cash flow ${better ? "improves" : "drops"} by ${formatCurrency(cashDiff)}/month.`;
   }
 
   // Finite → infinite gain
@@ -257,7 +267,7 @@ function buildSummary(
   if (runwayDiff > 0) {
     return `This decision adds ${Math.round(absDiff)} months of runway with a ${formatCurrency(cashDiff)}/month shift in cash flow.`;
   }
-  if (cashDiff === 0) return 'Both scenarios have identical projections.';
+  if (cashDiff === 0) return "Both scenarios have identical projections.";
   return `Cash flow shifts by ${formatCurrency(cashDiff)}/month with no change to your ${Math.round(runwayA)}-month runway.`;
 }
 
@@ -271,24 +281,27 @@ export function ComparePage() {
   const { scenarios, activeSnapshotId, getSnapshot } = useAppData();
 
   const availableScenarios = useMemo(
-    () => (activeSnapshotId ? scenarios.filter(s => s.snapshotId === activeSnapshotId) : []),
-    [scenarios, activeSnapshotId]
+    () =>
+      activeSnapshotId
+        ? scenarios.filter((s) => s.snapshotId === activeSnapshotId)
+        : [],
+    [scenarios, activeSnapshotId],
   );
 
   const defaultLeftId = useMemo(() => {
-    const stay = availableScenarios.find(s => s.type === 'stay');
-    return stay?.id ?? availableScenarios[0]?.id ?? '';
+    const stay = availableScenarios.find((s) => s.type === "stay");
+    return stay?.id ?? availableScenarios[0]?.id ?? "";
   }, [availableScenarios]);
 
-  const defaultRightId = scenarioId ?? '';
+  const defaultRightId = scenarioId ?? "";
 
   const [leftId, setLeftId] = useState<string>(defaultLeftId);
   const [rightId, setRightId] = useState<string>(
-    defaultRightId && defaultRightId !== defaultLeftId ? defaultRightId : ''
+    defaultRightId && defaultRightId !== defaultLeftId ? defaultRightId : "",
   );
 
-  const leftScenario = availableScenarios.find(s => s.id === leftId);
-  const rightScenario = availableScenarios.find(s => s.id === rightId);
+  const leftScenario = availableScenarios.find((s) => s.id === leftId);
+  const rightScenario = availableScenarios.find((s) => s.id === rightId);
   const snapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : undefined;
 
   const leftResults = useMemo(() => {
@@ -305,7 +318,7 @@ export function ComparePage() {
     if (!snapshot || !leftScenario) return null;
     const adjusted = applyAdjustments(snapshot, leftScenario);
     const funds = calculateAvailableFunds(adjusted);
-    const cashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
+    const cashFlow = calculateMonthlyCashFlow(adjusted, "realistic");
     return simulateTimeline(funds, cashFlow);
   }, [snapshot, leftScenario]);
 
@@ -313,16 +326,19 @@ export function ComparePage() {
     if (!snapshot || !rightScenario) return null;
     const adjusted = applyAdjustments(snapshot, rightScenario);
     const funds = calculateAvailableFunds(adjusted);
-    const cashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
+    const cashFlow = calculateMonthlyCashFlow(adjusted, "realistic");
     return simulateTimeline(funds, cashFlow);
   }, [snapshot, rightScenario]);
 
   const summary = useMemo(() => {
     if (!leftResults || !rightResults) return null;
     const cashA = leftResults.monthlyCashFlow.realistic;
-    const recMonths = leftTimeline && rightTimeline && cashA > 0
-      ? Math.round((leftTimeline.lowestSavings - rightTimeline.lowestSavings) / cashA)
-      : null;
+    const recMonths =
+      leftTimeline && rightTimeline && cashA > 0
+        ? Math.round(
+            (leftTimeline.lowestSavings - rightTimeline.lowestSavings) / cashA,
+          )
+        : null;
     return buildSummary(leftResults, rightResults, recMonths);
   }, [leftResults, rightResults, leftTimeline, rightTimeline]);
 
@@ -332,15 +348,26 @@ export function ComparePage() {
   }, [leftResults, rightResults]);
 
   const symmetric = useMemo(() => {
-    if (!leftResults || !rightResults || !leftTimeline || !rightTimeline) return false;
-    return isRiskSymmetric(leftResults, rightResults, leftTimeline.lowestSavings, rightTimeline.lowestSavings);
+    if (!leftResults || !rightResults || !leftTimeline || !rightTimeline)
+      return false;
+    return isRiskSymmetric(
+      leftResults,
+      rightResults,
+      leftTimeline.lowestSavings,
+      rightTimeline.lowestSavings,
+    );
   }, [leftResults, rightResults, leftTimeline, rightTimeline]);
 
-  const leftOptions = availableScenarios.filter(s => s.id !== rightId);
-  const rightOptions = availableScenarios.filter(s => s.id !== leftId);
+  const leftOptions = availableScenarios.filter((s) => s.id !== rightId);
+  const rightOptions = availableScenarios.filter((s) => s.id !== leftId);
 
   const bothReady =
-    leftResults && rightResults && leftScenario && rightScenario && leftTimeline && rightTimeline;
+    leftResults &&
+    rightResults &&
+    leftScenario &&
+    rightScenario &&
+    leftTimeline &&
+    rightTimeline;
 
   if (!snapshot || availableScenarios.length < 2) {
     return (
@@ -348,8 +375,14 @@ export function ComparePage() {
         <div className="page-content">
           <div className="compare-page__empty">
             <h2>Not enough scenarios</h2>
-            <p>You need at least two scenarios to compare. Create more scenarios first.</p>
-            <button className="back-button" onClick={() => navigate('/scenarios')}>
+            <p>
+              You need at least two scenarios to compare. Create more scenarios
+              first.
+            </p>
+            <button
+              className="back-button"
+              onClick={() => navigate("/scenarios")}
+            >
               <ArrowLeftIcon />
               <span>Back to Scenarios</span>
             </button>
@@ -452,18 +485,26 @@ export function ComparePage() {
             {/* Impact Level + Risk Symmetry */}
             {impactLevel && (
               <div className="compare-impact">
-                <div className={`compare-impact__badge compare-impact__badge--${impactLevel}`}>
+                <div
+                  className={`compare-impact__badge compare-impact__badge--${impactLevel}`}
+                >
                   {getImpactLabel(impactLevel)}
                 </div>
                 <p className="compare-impact__explanation">
                   {symmetric
-                    ? 'Financial structure remains unchanged. This is an optimization decision.'
+                    ? "Financial structure remains unchanged. This is an optimization decision."
                     : getImpactExplanation(
                         impactLevel,
                         leftResults,
                         rightResults,
-                        leftTimeline && rightTimeline && leftResults.monthlyCashFlow.realistic > 0
-                          ? Math.round((leftTimeline.lowestSavings - rightTimeline.lowestSavings) / leftResults.monthlyCashFlow.realistic)
+                        leftTimeline &&
+                          rightTimeline &&
+                          leftResults.monthlyCashFlow.realistic > 0
+                          ? Math.round(
+                              (leftTimeline.lowestSavings -
+                                rightTimeline.lowestSavings) /
+                                leftResults.monthlyCashFlow.realistic,
+                            )
                           : null,
                       )}
                 </p>
@@ -511,28 +552,33 @@ function ScenarioSelect({
   useEffect(() => {
     if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
-  const selectedName = options.find(s => s.id === value)?.name;
+  const selectedName = options.find((s) => s.id === value)?.name;
 
   return (
     <div className="compare-select" ref={wrapperRef}>
       <span className="compare-select__label">{label}</span>
       <button
         type="button"
-        className={`compare-select__trigger ${isOpen ? 'compare-select__trigger--open' : ''}`}
+        className={`compare-select__trigger ${isOpen ? "compare-select__trigger--open" : ""}`}
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
       >
-        <span className={`compare-select__text ${!selectedName ? 'compare-select__text--placeholder' : ''}`}>
-          {selectedName ?? 'Choose scenario…'}
+        <span
+          className={`compare-select__text ${!selectedName ? "compare-select__text--placeholder" : ""}`}
+        >
+          {selectedName ?? "Choose scenario…"}
         </span>
         <ChevronDownIcon />
       </button>
@@ -544,7 +590,7 @@ function ScenarioSelect({
               type="button"
               role="option"
               aria-selected={s.id === value}
-              className={`compare-select__option ${s.id === value ? 'compare-select__option--selected' : ''}`}
+              className={`compare-select__option ${s.id === value ? "compare-select__option--selected" : ""}`}
               onClick={() => {
                 onChange(s.id);
                 setIsOpen(false);
@@ -552,7 +598,16 @@ function ScenarioSelect({
             >
               {s.name}
               {s.id === value && (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
               )}
@@ -587,11 +642,13 @@ function CompareColumn({
 
       <div
         className="compare-col__zone"
-        style={{
-          '--zone-bg': zoneColors.bg,
-          '--zone-text': zoneColors.text,
-          '--zone-border': zoneColors.border,
-        } as React.CSSProperties}
+        style={
+          {
+            "--zone-bg": zoneColors.bg,
+            "--zone-text": zoneColors.text,
+            "--zone-border": zoneColors.border,
+          } as React.CSSProperties
+        }
       >
         {results.zone.toUpperCase()}
       </div>
@@ -607,15 +664,17 @@ function CompareColumn({
           <span className="compare-col__metric-label">Monthly Cash Flow</span>
           <span
             className={`compare-col__metric-value ${
-              cashFlow >= 0 ? 'positive' : 'negative'
+              cashFlow >= 0 ? "positive" : "negative"
             }`}
           >
-            {cashFlow >= 0 ? '+' : ''}
+            {cashFlow >= 0 ? "+" : ""}
             {formatCurrency(cashFlow)}
           </span>
         </div>
         <div className="compare-col__metric">
-          <span className="compare-col__metric-label">Lowest Savings Point</span>
+          <span className="compare-col__metric-label">
+            Lowest Savings Point
+          </span>
           <span className="compare-col__metric-value">
             {formatCurrency(lowestSavings)}
           </span>
@@ -649,31 +708,31 @@ function DeltaIndicators({
   // A) Runway Difference
   const bothInfinite = runwayA === Infinity && runwayB === Infinity;
 
-  let runwayDiffValue = '';
+  let runwayDiffValue = "";
   let runwayDiffSubtext: string | undefined;
-  let runwayDiffDirection: 'positive' | 'negative' | 'neutral' = 'neutral';
+  let runwayDiffDirection: "positive" | "negative" | "neutral" = "neutral";
 
   if (!bothInfinite) {
     if (runwayA !== Infinity && runwayB !== Infinity) {
       const diff = runwayB - runwayA;
       const rounded = Math.round(Math.abs(diff));
       if (diff === 0) {
-        runwayDiffValue = 'No change';
+        runwayDiffValue = "No change";
       } else if (diff > 0) {
         runwayDiffValue = `${rounded} months longer`;
-        runwayDiffDirection = 'positive';
+        runwayDiffDirection = "positive";
       } else {
         runwayDiffValue = `${rounded} months shorter`;
-        runwayDiffDirection = 'negative';
+        runwayDiffDirection = "negative";
       }
     } else if (runwayA === Infinity) {
       runwayDiffValue = `→ ${Math.round(runwayB)} months`;
-      runwayDiffSubtext = 'Safety becomes time-limited';
-      runwayDiffDirection = 'negative';
+      runwayDiffSubtext = "Safety becomes time-limited";
+      runwayDiffDirection = "negative";
     } else {
-      runwayDiffValue = 'Gains indefinite buffer';
-      runwayDiffSubtext = 'Runway becomes indefinite';
-      runwayDiffDirection = 'positive';
+      runwayDiffValue = "Gains indefinite buffer";
+      runwayDiffSubtext = "Runway becomes indefinite";
+      runwayDiffDirection = "positive";
     }
   }
 
@@ -683,22 +742,22 @@ function DeltaIndicators({
 
   let recoveryValue: string;
   let recoverySubtext: string;
-  let recoveryDirection: 'positive' | 'negative' | 'neutral' = 'neutral';
+  let recoveryDirection: "positive" | "negative" | "neutral" = "neutral";
   let recoveryWarning: string | undefined;
 
   if (baselineSurplus <= 0) {
-    recoveryValue = 'Not recoverable';
-    recoverySubtext = 'Baseline cash flow is not positive';
-    recoveryDirection = 'negative';
+    recoveryValue = "Not recoverable";
+    recoverySubtext = "Baseline cash flow is not positive";
+    recoveryDirection = "negative";
   } else if (recoveryGap <= 0) {
-    recoveryValue = 'No recovery';
+    recoveryValue = "No recovery";
     recoverySubtext = "Scenario doesn't dip below baseline";
-    recoveryDirection = 'positive';
+    recoveryDirection = "positive";
   } else {
     const recoveryMonths = Math.round(recoveryGap / baselineSurplus);
     recoveryValue = `~${recoveryMonths} months`;
-    recoverySubtext = 'Time to rebuild baseline buffer';
-    recoveryDirection = recoveryMonths > 6 ? 'negative' : 'neutral';
+    recoverySubtext = "Time to rebuild baseline buffer";
+    recoveryDirection = recoveryMonths > 6 ? "negative" : "neutral";
 
     if (runwayB !== Infinity && recoveryMonths > runwayB) {
       recoveryWarning = `Exceeds ${Math.round(runwayB)}-month runway`;
@@ -708,25 +767,27 @@ function DeltaIndicators({
   // Cash Flow delta — absolute difference, no percentages
   let cashFlowValue: string;
   let cashFlowSubtext: string | undefined;
-  let cashFlowDirection: 'positive' | 'negative' | 'neutral' = 'neutral';
+  let cashFlowDirection: "positive" | "negative" | "neutral" = "neutral";
 
   if (cashDiff === 0) {
-    cashFlowValue = 'No change';
+    cashFlowValue = "No change";
   } else {
     const absCashDiff = Math.abs(cashDiff);
     if (cashDiff < 0) {
       cashFlowValue = `${formatCurrency(absCashDiff)} less`;
       cashFlowSubtext = `Monthly stability drops by ${formatCurrency(absCashDiff)}`;
-      cashFlowDirection = 'negative';
+      cashFlowDirection = "negative";
     } else {
       cashFlowValue = `${formatCurrency(absCashDiff)} more`;
       cashFlowSubtext = `Monthly stability improves by ${formatCurrency(absCashDiff)}`;
-      cashFlowDirection = 'positive';
+      cashFlowDirection = "positive";
     }
   }
 
   return (
-    <div className={`compare-deltas${bothInfinite ? ' compare-deltas--two' : ''}`}>
+    <div
+      className={`compare-deltas${bothInfinite ? " compare-deltas--two" : ""}`}
+    >
       {!bothInfinite && (
         <DeltaBadge
           label="Runway Difference"
@@ -761,7 +822,7 @@ function DeltaBadge({
 }: {
   label: string;
   value: string;
-  direction: 'positive' | 'negative' | 'neutral';
+  direction: "positive" | "negative" | "neutral";
   annotation?: string;
   warning?: string;
 }) {
@@ -769,8 +830,14 @@ function DeltaBadge({
     <div className={`compare-delta compare-delta--${direction}`}>
       <span className="compare-delta__label">{label}</span>
       <span className="compare-delta__value">{value}</span>
-      {annotation && <span className="compare-delta__annotation">{annotation}</span>}
-      {warning && <span className="compare-delta__annotation compare-delta__annotation--warning">{warning}</span>}
+      {annotation && (
+        <span className="compare-delta__annotation">{annotation}</span>
+      )}
+      {warning && (
+        <span className="compare-delta__annotation compare-delta__annotation--warning">
+          {warning}
+        </span>
+      )}
     </div>
   );
 }
@@ -791,33 +858,40 @@ function BreakEvenTable({
   rightTimeline: TimelineData;
 }) {
   function monthLabel(month: number | null): string {
-    if (month === null) return 'Never';
-    if (month === 0) return 'Now';
+    if (month === null) return "Never";
+    if (month === 0) return "Now";
     return `Month ${month}`;
   }
 
   function recoveryLabel(timeline: TimelineData): string {
     // Never declined → no recovery needed
-    if (timeline.monthDeclineStarts === null) return 'Never';
+    if (timeline.monthDeclineStarts === null) return "Never";
     // Recovers at a specific month
-    if (timeline.monthRecoveryBegins !== null) return `Month ${timeline.monthRecoveryBegins}`;
+    if (timeline.monthRecoveryBegins !== null)
+      return `Month ${timeline.monthRecoveryBegins}`;
     // Declined but never recovers within projection
-    return 'No recovery in projection';
+    return "No recovery in projection";
   }
 
   const rows: { label: string; left: string; right: string }[] = [
     {
-      label: 'Savings start declining',
+      label: "Savings start declining",
       left: monthLabel(leftTimeline.monthDeclineStarts),
       right: monthLabel(rightTimeline.monthDeclineStarts),
     },
     {
-      label: 'Lowest savings point',
-      left: leftTimeline.monthOfLowest === 0 ? 'Now' : `Month ${leftTimeline.monthOfLowest}`,
-      right: rightTimeline.monthOfLowest === 0 ? 'Now' : `Month ${rightTimeline.monthOfLowest}`,
+      label: "Lowest savings point",
+      left:
+        leftTimeline.monthOfLowest === 0
+          ? "Now"
+          : `Month ${leftTimeline.monthOfLowest}`,
+      right:
+        rightTimeline.monthOfLowest === 0
+          ? "Now"
+          : `Month ${rightTimeline.monthOfLowest}`,
     },
     {
-      label: 'Recovery begins',
+      label: "Recovery begins",
       left: recoveryLabel(leftTimeline),
       right: recoveryLabel(rightTimeline),
     },
@@ -828,17 +902,25 @@ function BreakEvenTable({
       {/* Header row (hidden on small screens via CSS) */}
       <div className="compare-breakeven__row compare-breakeven__row--header">
         <span className="compare-breakeven__cell compare-breakeven__cell--label" />
-        <span className="compare-breakeven__cell compare-breakeven__cell--name">{leftName}</span>
-        <span className="compare-breakeven__cell compare-breakeven__cell--name">{rightName}</span>
+        <span className="compare-breakeven__cell compare-breakeven__cell--name">
+          {leftName}
+        </span>
+        <span className="compare-breakeven__cell compare-breakeven__cell--name">
+          {rightName}
+        </span>
       </div>
       {rows.map((row) => (
         <div key={row.label} className="compare-breakeven__row">
-          <span className="compare-breakeven__cell compare-breakeven__cell--label">{row.label}</span>
-          <span className="compare-breakeven__cell">
-            <span className="compare-breakeven__cell-name">{leftName}:</span> {row.left}
+          <span className="compare-breakeven__cell compare-breakeven__cell--label">
+            {row.label}
           </span>
           <span className="compare-breakeven__cell">
-            <span className="compare-breakeven__cell-name">{rightName}:</span> {row.right}
+            <span className="compare-breakeven__cell-name">{leftName}:</span>{" "}
+            {row.left}
+          </span>
+          <span className="compare-breakeven__cell">
+            <span className="compare-breakeven__cell-name">{rightName}:</span>{" "}
+            {row.right}
           </span>
         </div>
       ))}
@@ -885,7 +967,8 @@ function MiniTimeline({
   } else if (thisDepleted !== null && otherDepleted !== null) {
     const diff = otherDepleted - thisDepleted;
     if (diff !== 0) {
-      deltaLabel = diff > 0 ? `${diff} mo shorter` : `+${Math.abs(diff)} mo longer`;
+      deltaLabel =
+        diff > 0 ? `${diff} mo shorter` : `+${Math.abs(diff)} mo longer`;
     }
   }
 
@@ -893,7 +976,9 @@ function MiniTimeline({
     <div className="compare-mini-tl">
       <div className="compare-mini-tl__header">
         <span className="compare-mini-tl__label">{label}</span>
-        {isBaseline && <span className="compare-mini-tl__baseline-tag">Baseline</span>}
+        {isBaseline && (
+          <span className="compare-mini-tl__baseline-tag">Baseline</span>
+        )}
         {deltaLabel && !isBaseline && (
           <span className="compare-mini-tl__delta-tag">{deltaLabel}</span>
         )}
