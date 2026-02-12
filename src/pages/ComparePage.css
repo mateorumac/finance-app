@@ -307,10 +307,14 @@
 
 .compare-deltas {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.5rem;
   margin-bottom: 1rem;
   min-width: 0;
+}
+
+.compare-deltas:not(.compare-deltas--two) > .compare-delta:last-child {
+  grid-column: 1 / -1;
 }
 
 .compare-delta {
@@ -354,6 +358,10 @@
   color: var(--color-text-secondary);
 }
 
+.compare-deltas--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .compare-delta__annotation {
   font-size: 0.6875rem;
   font-weight: 500;
@@ -361,6 +369,11 @@
   text-align: center;
   line-height: 1.4;
   margin-top: 0.125rem;
+}
+
+.compare-delta__annotation--warning {
+  color: var(--color-stress);
+  font-weight: 600;
 }
 
 /* ========== Impact Level ========== */
@@ -662,14 +675,9 @@
     font-size: 0.6875rem;
   }
 
-  /* Deltas: mobile grid (2-up + full-width third) with clean vertical stacks */
+  /* Deltas: mobile grid */
   .compare-deltas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-  }
-
-  .compare-delta:nth-child(3) {
-    grid-column: 1 / -1;
   }
 
   .compare-delta {
@@ -679,6 +687,10 @@
     padding: 0.625rem;
     gap: 0.25rem;
     min-width: 0;
+  }
+
+  .compare-deltas:not(.compare-deltas--two) > .compare-delta:last-child {
+    align-items: center;
   }
 
   .compare-delta__label {
@@ -701,6 +713,12 @@
     text-overflow: ellipsis;
     overflow-wrap: normal;
     word-break: normal;
+  }
+
+  .compare-deltas:not(.compare-deltas--two) > .compare-delta:last-child .compare-delta__label,
+  .compare-deltas:not(.compare-deltas--two) > .compare-delta:last-child .compare-delta__value,
+  .compare-deltas:not(.compare-deltas--two) > .compare-delta:last-child .compare-delta__annotation {
+    text-align: center;
   }
 
   .compare-delta__annotation {

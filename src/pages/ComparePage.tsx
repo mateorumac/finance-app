@@ -62,6 +62,8 @@ interface TimelineData {
   monthOfLowest: number;
   /** Month when savings hit 0. null = never depleted within horizon */
   monthDepleted: number | null;
+  /** First month after lowest point where savings trend turns positive. null = never recovers */
+  monthRecoveryBegins: number | null;
 }
 
 /**
@@ -79,6 +81,7 @@ function simulateTimeline(
       monthDeclineStarts: null,
       monthOfLowest: 0,
       monthDepleted: null,
+      monthRecoveryBegins: null,
     };
   }
 
@@ -100,12 +103,13 @@ function simulateTimeline(
     }
   }
 
+  // With constant negative cash flow, savings never recover
   return {
     lowestSavings: Math.max(0, lowest),
-    // With constant negative cash flow, decline starts at month 1
     monthDeclineStarts: 1,
     monthOfLowest,
     monthDepleted,
+    monthRecoveryBegins: null,
   };
 }
 
@@ -614,60 +618,90 @@ function DeltaIndicators({
   const runwayB = rightResults.runway.realistic;
   const cashA = leftResults.monthlyCashFlow.realistic;
   const cashB = rightResults.monthlyCashFlow.realistic;
-
-  const runwayDiff = runwayB - runwayA;
   const cashDiff = cashB - cashA;
-  const lowestDiff = rightLowest - leftLowest;
 
-  function formatRunwayDelta(diff: number): string {
-    if (runwayA === Infinity && runwayB === Infinity) return 'Same';
-    if (runwayA === Infinity) return `−${formatMonths(runwayA)}`; // lost infinity
-    if (runwayB === Infinity) return '+Indefinite';
-    if (diff === 0) return 'Same';
-    const sign = diff > 0 ? '+' : '';
-    const rounded = Math.round(Math.abs(diff));
-    return `${sign}${diff > 0 ? '' : '−'}${rounded} mo`;
+  // A) Runway Difference
+  const bothInfinite = runwayA === Infinity && runwayB === Infinity;
+
+  let runwayDiffValue = '';
+  let runwayDiffSubtext: string | undefined;
+  let runwayDiffDirection: 'positive' | 'negative' | 'neutral' = 'neutral';
+
+  if (!bothInfinite) {
+    if (runwayA !== Infinity && runwayB !== Infinity) {
+      const diff = runwayB - runwayA;
+      const rounded = Math.round(Math.abs(diff));
+      if (diff === 0) {
+        runwayDiffValue = 'No change';
+      } else if (diff > 0) {
+        runwayDiffValue = `${rounded} months longer`;
+        runwayDiffDirection = 'positive';
+      } else {
+        runwayDiffValue = `${rounded} months shorter`;
+        runwayDiffDirection = 'negative';
+      }
+    } else if (runwayA === Infinity) {
+      runwayDiffValue = `→ ${Math.round(runwayB)} months`;
+      runwayDiffSubtext = 'Safety becomes time-limited';
+      runwayDiffDirection = 'negative';
+    } else {
+      runwayDiffValue = 'Gains indefinite buffer';
+      runwayDiffSubtext = 'Runway becomes indefinite';
+      runwayDiffDirection = 'positive';
+    }
   }
 
+  // B) Recovery to Baseline
+  const baselineSurplus = cashA;
+  const recoveryGap = leftLowest - rightLowest;
+
+  let recoveryValue: string;
+  let recoverySubtext: string;
+  let recoveryDirection: 'positive' | 'negative' | 'neutral' = 'neutral';
+  let recoveryWarning: string | undefined;
+
+  if (baselineSurplus <= 0) {
+    recoveryValue = 'Not recoverable';
+    recoverySubtext = 'Baseline cash flow is not positive';
+    recoveryDirection = 'negative';
+  } else if (recoveryGap <= 0) {
+    recoveryValue = 'No recovery needed';
+    recoverySubtext = "Scenario doesn't dip below baseline";
+    recoveryDirection = 'positive';
+  } else {
+    const recoveryMonths = Math.round(recoveryGap / baselineSurplus);
+    recoveryValue = `~${recoveryMonths} months`;
+    recoverySubtext = 'Time to rebuild baseline buffer';
+    recoveryDirection = recoveryMonths > 6 ? 'negative' : 'neutral';
+
+    if (runwayB !== Infinity && recoveryMonths > runwayB) {
+      recoveryWarning = `Exceeds ${Math.round(runwayB)}-month runway`;
+    }
+  }
+
+  // Cash Flow delta (unchanged)
   function formatCashDelta(diff: number): string {
     if (diff === 0) return 'Same';
     const sign = diff > 0 ? '+' : '';
     return `${sign}${formatCurrency(diff)}/mo`;
   }
 
-  function formatLowestDelta(diff: number): string {
-    if (diff === 0) return 'Same';
-    const sign = diff > 0 ? '+' : '';
-    return `${sign}${formatCurrency(diff)}`;
-  }
-
-  type DeltaDirection = 'positive' | 'negative' | 'neutral';
-
-  function runwayDirection(): DeltaDirection {
-    if (runwayDiff > 0) return 'positive';
-    if (runwayDiff < 0) return 'negative';
-    return 'neutral';
-  }
-
-  function cashDirection(): DeltaDirection {
+  function cashDirection(): 'positive' | 'negative' | 'neutral' {
     if (cashDiff > 0) return 'positive';
     if (cashDiff < 0) return 'negative';
     return 'neutral';
   }
 
-  function lowestDirection(): DeltaDirection {
-    if (lowestDiff > 0) return 'positive';
-    if (lowestDiff < 0) return 'negative';
-    return 'neutral';
-  }
-
   return (
-    <div className="compare-deltas">
-      <DeltaBadge
-        label="Runway"
-        value={formatRunwayDelta(runwayDiff)}
-        direction={runwayDirection()}
-      />
+    <div className={`compare-deltas${bothInfinite ? ' compare-deltas--two' : ''}`}>
+      {!bothInfinite && (
+        <DeltaBadge
+          label="Runway Difference"
+          value={runwayDiffValue}
+          direction={runwayDiffDirection}
+          annotation={runwayDiffSubtext}
+        />
+      )}
       <DeltaBadge
         label="Cash Flow"
         value={formatCashDelta(cashDiff)}
@@ -675,9 +709,11 @@ function DeltaIndicators({
         annotation={cashFlowPct !== null ? formatCashFlowPct(cashFlowPct) : undefined}
       />
       <DeltaBadge
-        label="Lowest Savings"
-        value={formatLowestDelta(lowestDiff)}
-        direction={lowestDirection()}
+        label="Recovery to Baseline"
+        value={recoveryValue}
+        direction={recoveryDirection}
+        annotation={recoverySubtext}
+        warning={recoveryWarning}
       />
     </div>
   );
@@ -688,17 +724,20 @@ function DeltaBadge({
   value,
   direction,
   annotation,
+  warning,
 }: {
   label: string;
   value: string;
   direction: 'positive' | 'negative' | 'neutral';
   annotation?: string;
+  warning?: string;
 }) {
   return (
     <div className={`compare-delta compare-delta--${direction}`}>
       <span className="compare-delta__label">{label}</span>
       <span className="compare-delta__value">{value}</span>
       {annotation && <span className="compare-delta__annotation">{annotation}</span>}
+      {warning && <span className="compare-delta__annotation compare-delta__annotation--warning">{warning}</span>}
     </div>
   );
 }
@@ -724,6 +763,15 @@ function BreakEvenTable({
     return `Month ${month}`;
   }
 
+  function recoveryLabel(timeline: TimelineData): string {
+    // Never declined → no recovery needed
+    if (timeline.monthDeclineStarts === null) return 'Never';
+    // Recovers at a specific month
+    if (timeline.monthRecoveryBegins !== null) return `Month ${timeline.monthRecoveryBegins}`;
+    // Declined but never recovers within projection
+    return 'No recovery in projection';
+  }
+
   const rows: { label: string; left: string; right: string }[] = [
     {
       label: 'Savings start declining',
@@ -736,9 +784,9 @@ function BreakEvenTable({
       right: rightTimeline.monthOfLowest === 0 ? 'Now' : `Month ${rightTimeline.monthOfLowest}`,
     },
     {
-      label: 'Runway ends',
-      left: monthLabel(leftTimeline.monthDepleted),
-      right: monthLabel(rightTimeline.monthDepleted),
+      label: 'Recovery begins',
+      left: recoveryLabel(leftTimeline),
+      right: recoveryLabel(rightTimeline),
     },
   ];
 
