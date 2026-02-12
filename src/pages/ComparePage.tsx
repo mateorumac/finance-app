@@ -156,11 +156,37 @@ function getImpactLabel(level: ImpactLevel): string {
   }
 }
 
-function getImpactExplanation(level: ImpactLevel): string {
+function getImpactExplanation(
+  level: ImpactLevel,
+  resultsA?: CalculationResults,
+  resultsB?: CalculationResults,
+  recoveryMonths?: number | null,
+): string {
   switch (level) {
     case 'minor': return 'Small adjustments with minimal effect on your financial position.';
     case 'moderate': return 'Noticeable changes that shift your financial trajectory.';
-    case 'structural': return 'Significant shift that fundamentally changes your financial outlook.';
+    case 'structural': {
+      if (resultsA && resultsB) {
+        const cashA = resultsA.monthlyCashFlow.realistic;
+        const cashB = resultsB.monthlyCashFlow.realistic;
+        const runA = resultsA.runway.realistic;
+        const runB = resultsB.runway.realistic;
+
+        // Priority 1: cash flow turns negative
+        if (cashA >= 0 && cashB < 0) {
+          return 'Cash flow turns negative: savings will decline every month.';
+        }
+        // Priority 2: loses indefinite buffer
+        if (runA === Infinity && runB !== Infinity) {
+          return `Runway shifts from indefinite to ${Math.round(runB)} months.`;
+        }
+        // Priority 3: recovery takes over 12 months
+        if (recoveryMonths != null && recoveryMonths > 12) {
+          return `Recovery takes over a year (~${recoveryMonths} months) to rebuild savings.`;
+        }
+      }
+      return 'Significant shift that fundamentally changes your financial outlook.';
+    }
   }
 }
 
@@ -179,29 +205,13 @@ function isRiskSymmetric(
 }
 
 /* ============================================
-   Cash flow % delta (PART 4)
-   ============================================ */
-
-function getCashFlowPctDelta(cashA: number, cashB: number): number | null {
-  if (cashA === 0) return null;
-  const pct = ((cashB - cashA) / Math.abs(cashA)) * 100;
-  // Only meaningful if >5%
-  return Math.abs(pct) > 5 ? pct : null;
-}
-
-function formatCashFlowPct(pct: number): string {
-  const sign = pct > 0 ? '+' : '';
-  const rounded = Math.round(Math.abs(pct));
-  return `${sign}${pct < 0 ? '−' : ''}${rounded}% ${pct > 0 ? 'improvement' : 'reduction'} in monthly surplus`;
-}
-
-/* ============================================
    Summary & insight builders
    ============================================ */
 
 function buildSummary(
   resultsA: CalculationResults,
-  resultsB: CalculationResults
+  resultsB: CalculationResults,
+  recoveryMonths: number | null,
 ): string {
   const cashFlowA = resultsA.monthlyCashFlow.realistic;
   const cashFlowB = resultsB.monthlyCashFlow.realistic;
@@ -209,30 +219,46 @@ function buildSummary(
   const runwayB = resultsB.runway.realistic;
 
   const cashDiff = Math.abs(cashFlowB - cashFlowA);
-  const runwayDiff = runwayB - runwayA;
 
+  // Priority 1: recovery exceeds runway — biggest risk
+  if (
+    recoveryMonths != null &&
+    recoveryMonths > 0 &&
+    runwayB !== Infinity &&
+    recoveryMonths > runwayB
+  ) {
+    return `Recovery takes ~${recoveryMonths} months, but runway is only ${Math.round(runwayB)} months. Savings may not fully recover.`;
+  }
+
+  // Priority 2: infinite → finite trade
+  if (runwayA === Infinity && runwayB !== Infinity) {
+    return `This decision moves you from indefinite safety to a ${Math.round(runwayB)}-month runway.`;
+  }
+
+  // Both infinite
   if (runwayA === Infinity && runwayB === Infinity) {
     if (cashDiff === 0) return 'Both scenarios have identical cash flow and indefinite runway.';
-    const more = cashFlowB > cashFlowA;
-    return `This decision ${more ? 'adds' : 'trades'} ${formatCurrency(cashDiff)}/month in cash flow with no change to your indefinite runway.`;
+    const better = cashFlowB > cashFlowA;
+    return `Both runways stay indefinite. Cash flow ${better ? 'improves' : 'drops'} by ${formatCurrency(cashDiff)}/month.`;
   }
 
-  if (runwayA === Infinity && runwayB !== Infinity) {
-    return `This decision trades ${formatCurrency(cashDiff)}/month stability for ${Math.round(runwayB)} months of runway.`;
-  }
+  // Finite → infinite gain
   if (runwayB === Infinity && runwayA !== Infinity) {
     return `This decision gains indefinite runway with ${formatCurrency(cashDiff)}/month more stability.`;
   }
 
+  // Both finite — tradeoff style without %
+  const runwayDiff = runwayB - runwayA;
   const absDiff = Math.abs(runwayDiff);
+
   if (runwayDiff < 0) {
-    return `This decision trades ${formatCurrency(cashDiff)}/month stability for ${Math.round(absDiff)} fewer months of runway.`;
+    return `You gain ${formatCurrency(cashDiff)}/month in cash flow, but lose ${Math.round(absDiff)} months of runway.`;
   }
   if (runwayDiff > 0) {
-    return `This decision adds ${Math.round(absDiff)} months of runway with a ${formatCurrency(cashDiff)}/month change in cash flow.`;
+    return `This decision adds ${Math.round(absDiff)} months of runway with a ${formatCurrency(cashDiff)}/month shift in cash flow.`;
   }
   if (cashDiff === 0) return 'Both scenarios have identical projections.';
-  return `This decision shifts ${formatCurrency(cashDiff)}/month in cash flow with no change to your ${Math.round(runwayA)}-month runway.`;
+  return `Cash flow shifts by ${formatCurrency(cashDiff)}/month with no change to your ${Math.round(runwayA)}-month runway.`;
 }
 
 /* ============================================
@@ -293,8 +319,12 @@ export function ComparePage() {
 
   const summary = useMemo(() => {
     if (!leftResults || !rightResults) return null;
-    return buildSummary(leftResults, rightResults);
-  }, [leftResults, rightResults]);
+    const cashA = leftResults.monthlyCashFlow.realistic;
+    const recMonths = leftTimeline && rightTimeline && cashA > 0
+      ? Math.round((leftTimeline.lowestSavings - rightTimeline.lowestSavings) / cashA)
+      : null;
+    return buildSummary(leftResults, rightResults, recMonths);
+  }, [leftResults, rightResults, leftTimeline, rightTimeline]);
 
   const impactLevel = useMemo(() => {
     if (!leftResults || !rightResults) return null;
@@ -305,14 +335,6 @@ export function ComparePage() {
     if (!leftResults || !rightResults || !leftTimeline || !rightTimeline) return false;
     return isRiskSymmetric(leftResults, rightResults, leftTimeline.lowestSavings, rightTimeline.lowestSavings);
   }, [leftResults, rightResults, leftTimeline, rightTimeline]);
-
-  const cashFlowPct = useMemo(() => {
-    if (!leftResults || !rightResults) return null;
-    return getCashFlowPctDelta(
-      leftResults.monthlyCashFlow.realistic,
-      rightResults.monthlyCashFlow.realistic
-    );
-  }, [leftResults, rightResults]);
 
   const leftOptions = availableScenarios.filter(s => s.id !== rightId);
   const rightOptions = availableScenarios.filter(s => s.id !== leftId);
@@ -393,7 +415,6 @@ export function ComparePage() {
               rightResults={rightResults}
               leftLowest={leftTimeline.lowestSavings}
               rightLowest={rightTimeline.lowestSavings}
-              cashFlowPct={cashFlowPct}
             />
 
             {/* Risk Over Time */}
@@ -437,7 +458,14 @@ export function ComparePage() {
                 <p className="compare-impact__explanation">
                   {symmetric
                     ? 'Financial structure remains unchanged. This is an optimization decision.'
-                    : getImpactExplanation(impactLevel)}
+                    : getImpactExplanation(
+                        impactLevel,
+                        leftResults,
+                        rightResults,
+                        leftTimeline && rightTimeline && leftResults.monthlyCashFlow.realistic > 0
+                          ? Math.round((leftTimeline.lowestSavings - rightTimeline.lowestSavings) / leftResults.monthlyCashFlow.realistic)
+                          : null,
+                      )}
                 </p>
               </div>
             )}
@@ -606,13 +634,11 @@ function DeltaIndicators({
   rightResults,
   leftLowest,
   rightLowest,
-  cashFlowPct,
 }: {
   leftResults: CalculationResults;
   rightResults: CalculationResults;
   leftLowest: number;
   rightLowest: number;
-  cashFlowPct: number | null;
 }) {
   const runwayA = leftResults.runway.realistic;
   const runwayB = rightResults.runway.realistic;
@@ -665,7 +691,7 @@ function DeltaIndicators({
     recoverySubtext = 'Baseline cash flow is not positive';
     recoveryDirection = 'negative';
   } else if (recoveryGap <= 0) {
-    recoveryValue = 'No recovery needed';
+    recoveryValue = 'No recovery';
     recoverySubtext = "Scenario doesn't dip below baseline";
     recoveryDirection = 'positive';
   } else {
@@ -679,17 +705,24 @@ function DeltaIndicators({
     }
   }
 
-  // Cash Flow delta (unchanged)
-  function formatCashDelta(diff: number): string {
-    if (diff === 0) return 'Same';
-    const sign = diff > 0 ? '+' : '';
-    return `${sign}${formatCurrency(diff)}/mo`;
-  }
+  // Cash Flow delta — absolute difference, no percentages
+  let cashFlowValue: string;
+  let cashFlowSubtext: string | undefined;
+  let cashFlowDirection: 'positive' | 'negative' | 'neutral' = 'neutral';
 
-  function cashDirection(): 'positive' | 'negative' | 'neutral' {
-    if (cashDiff > 0) return 'positive';
-    if (cashDiff < 0) return 'negative';
-    return 'neutral';
+  if (cashDiff === 0) {
+    cashFlowValue = 'No change';
+  } else {
+    const absCashDiff = Math.abs(cashDiff);
+    if (cashDiff < 0) {
+      cashFlowValue = `${formatCurrency(absCashDiff)} less`;
+      cashFlowSubtext = `Monthly stability drops by ${formatCurrency(absCashDiff)}`;
+      cashFlowDirection = 'negative';
+    } else {
+      cashFlowValue = `${formatCurrency(absCashDiff)} more`;
+      cashFlowSubtext = `Monthly stability improves by ${formatCurrency(absCashDiff)}`;
+      cashFlowDirection = 'positive';
+    }
   }
 
   return (
@@ -704,9 +737,9 @@ function DeltaIndicators({
       )}
       <DeltaBadge
         label="Cash Flow"
-        value={formatCashDelta(cashDiff)}
-        direction={cashDirection()}
-        annotation={cashFlowPct !== null ? formatCashFlowPct(cashFlowPct) : undefined}
+        value={cashFlowValue}
+        direction={cashFlowDirection}
+        annotation={cashFlowSubtext}
       />
       <DeltaBadge
         label="Recovery to Baseline"
