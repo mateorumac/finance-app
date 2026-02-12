@@ -64,7 +64,7 @@
 /* Extra small devices */
 @media (max-width: 400px) {
   .scenarios-page {
-    padding-bottom: 1rem;
+    padding-bottom: 0.5rem;
   }
 
   .scenarios-page__header {
@@ -136,6 +136,10 @@
     margin-bottom: 1rem;
   }
 
+  .scenario-types:last-child {
+    margin-bottom: 0;
+  }
+
   .scenario-type-card {
     padding: 0.75rem;
   }
@@ -181,6 +185,10 @@
 .scenarios-section {
   margin-bottom: 1.5rem;
   min-width: 0;
+}
+
+.scenarios-section:last-child {
+  margin-bottom: 0;
 }
 
 .scenarios-section__title {
@@ -542,7 +550,7 @@
   }
 
   .scenarios-page--with-cta {
-    padding-bottom: 5rem;
+    padding-bottom: 3rem;
   }
 }
 
@@ -562,6 +570,10 @@
 
   .scenarios-section {
     margin-bottom: 2rem;
+  }
+
+  .scenarios-section:last-child {
+    margin-bottom: 0;
   }
 
   .scenarios-section__title {

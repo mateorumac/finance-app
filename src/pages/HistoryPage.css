@@ -1,14 +1,10 @@
-/* ============================================
-   HistoryPage - Organized, accessible, clear
-   ============================================ */
-
 .history-page {
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding-bottom: 1.5rem;
+  padding-bottom: 1rem;
 }
 
 .history-page__header {
@@ -492,7 +488,7 @@
 
 @media (max-width: 400px) {
   .history-page {
-    padding-bottom: 1rem;
+    padding-bottom: 0.5rem;
   }
 
   .history-page__header {

@@ -1,14 +1,10 @@
-/* ============================================
-   ComparePage - Decision clarity, side by side
-   ============================================ */
-
 .compare-page {
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding-bottom: 2rem;
+  padding-bottom: 1rem;
 }
 
 /* ========== Header ========== */
@@ -618,7 +614,7 @@
 
 @media (max-width: 400px) {
   .compare-page {
-    padding-bottom: 1.5rem;
+    padding-bottom: 1rem;
   }
 
   .compare-page__header {
@@ -627,13 +623,11 @@
   }
 
   .compare-page__selectors {
-    grid-template-columns: 1fr;
     gap: 0.5rem;
     margin-bottom: 1rem;
   }
 
   .compare-page__columns {
-    grid-template-columns: 1fr;
     gap: 0.625rem;
     margin-bottom: 0.625rem;
   }
