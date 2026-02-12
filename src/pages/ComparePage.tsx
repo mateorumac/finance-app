@@ -9,7 +9,7 @@ import {
   calculateMonthlyCashFlow,
 } from "../utils/calculations";
 import { formatCurrency, formatMonths, ZONE_COLORS } from "../constants";
-import type { Scenario, CalculationResults, ZoneType } from "../types";
+import type { Scenario, CalculationResults } from "../types";
 import "./ComparePage.css";
 
 function ArrowLeftIcon() {
@@ -229,21 +229,6 @@ function buildSummary(
 
   const cashDiff = Math.abs(cashFlowB - cashFlowA);
 
-  // Priority 1: recovery exceeds runway — biggest risk
-  if (
-    recoveryMonths != null &&
-    recoveryMonths > 0 &&
-    runwayB !== Infinity &&
-    recoveryMonths > runwayB
-  ) {
-    return `You have ${Math.round(runwayB)} months of runway, but rebuilding takes roughly ${Math.round(recoveryMonths / runwayB)} times longer.`;
-  }
-
-  // Priority 2: infinite → finite trade
-  if (runwayA === Infinity && runwayB !== Infinity) {
-    return `This decision moves you from indefinite safety to a ${Math.round(runwayB)}-month runway.`;
-  }
-
   // Both infinite
   if (runwayA === Infinity && runwayB === Infinity) {
     if (cashDiff === 0)
@@ -252,12 +237,52 @@ function buildSummary(
     return `Both runways stay indefinite. Cash flow ${better ? "improves" : "drops"} by ${formatCurrency(cashDiff)}/month.`;
   }
 
-  // Finite → infinite gain
+  // Infinite to finite
+  if (runwayA === Infinity && runwayB !== Infinity) {
+    return `This decision moves you from indefinite safety to a ${Math.round(runwayB)}-month runway.`;
+  }
+
+  // Finite to infinite
   if (runwayB === Infinity && runwayA !== Infinity) {
     return `This decision gains indefinite runway with ${formatCurrency(cashDiff)}/month more stability.`;
   }
 
-  // Both finite — tradeoff style without %
+  // Both finite: recovery-vs-runway relationship
+  const roundedRunway = Math.round(runwayB);
+
+  if (
+    recoveryMonths != null &&
+    recoveryMonths > 0 &&
+    roundedRunway > 0
+  ) {
+    const diff = Math.abs(recoveryMonths - roundedRunway);
+
+    // No runway buffer at all
+    if (roundedRunway === 0) {
+      return "There is no safety buffer in this scenario. Any unexpected cost would have immediate impact.";
+    }
+
+    // Recovery shorter than runway
+    if (recoveryMonths < roundedRunway) {
+      return `Rebuilding takes about ${recoveryMonths} months, well within your ${roundedRunway}-month runway.`;
+    }
+
+    // Nearly aligned (within 1 month)
+    if (diff <= 1) {
+      return `Recovery and runway are roughly aligned at ${roundedRunway} months. There is little margin for the unexpected.`;
+    }
+
+    // Recovery moderately longer (up to 2x)
+    const ratio = recoveryMonths / roundedRunway;
+    if (ratio <= 2) {
+      return `You have ${roundedRunway} months of runway, but recovery takes ${recoveryMonths} months. The buffer is tight.`;
+    }
+
+    // Recovery significantly longer (over 2x)
+    return `You have ${roundedRunway} months of runway, but rebuilding takes roughly ${Math.round(ratio)} times longer.`;
+  }
+
+  // Both finite, no meaningful recovery data: runway tradeoff
   const runwayDiff = runwayB - runwayA;
   const absDiff = Math.abs(runwayDiff);
 
@@ -453,8 +478,8 @@ export function ComparePage() {
             {/* Risk Over Time */}
             <Card className="compare-page__risk-section">
               <CardHeader
-                title="Risk Over Time"
-                subtitle="How each scenario evolves over 5 years"
+                title="Financial Buffer"
+                subtitle="How your buffer changes under each choice"
               />
               <CardContent>
                 <BreakEvenTable
@@ -464,21 +489,11 @@ export function ComparePage() {
                   rightTimeline={rightTimeline}
                 />
 
-                <TimelineLegend />
-
-                <div className="compare-timelines">
-                  <MiniTimeline
-                    label={leftScenario.name}
-                    zone={leftResults.zone}
-                    timeline={leftTimeline}
-                    isBaseline
-                  />
-                  <MiniTimeline
-                    label={rightScenario.name}
-                    zone={rightResults.zone}
-                    timeline={rightTimeline}
-                  />
-                </div>
+                <BufferStrength
+                  baselineRunway={leftResults.runway.realistic}
+                  scenarioRunway={rightResults.runway.realistic}
+                  scenarioName={rightScenario.name}
+                />
               </CardContent>
             </Card>
 
@@ -863,16 +878,6 @@ function BreakEvenTable({
     return `Month ${month}`;
   }
 
-  function recoveryLabel(timeline: TimelineData): string {
-    // Never declined → no recovery needed
-    if (timeline.monthDeclineStarts === null) return "Never";
-    // Recovers at a specific month
-    if (timeline.monthRecoveryBegins !== null)
-      return `Month ${timeline.monthRecoveryBegins}`;
-    // Declined but never recovers within projection
-    return "No recovery in projection";
-  }
-
   const rows: { label: string; left: string; right: string }[] = [
     {
       label: "Savings start declining",
@@ -889,11 +894,6 @@ function BreakEvenTable({
         rightTimeline.monthOfLowest === 0
           ? "Now"
           : `Month ${rightTimeline.monthOfLowest}`,
-    },
-    {
-      label: "Recovery begins",
-      left: recoveryLabel(leftTimeline),
-      right: recoveryLabel(rightTimeline),
     },
   ];
 
@@ -929,200 +929,72 @@ function BreakEvenTable({
 }
 
 /* ============================================
-   Mini Timeline — icons, legend, phases
+   Buffer Strength — runway ratio visualization
    ============================================ */
 
-/** Small inline SVG marker icons */
-function DeclineIcon({ size = 10 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 10 10" fill="none">
-      <circle cx="5" cy="5" r="3" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.15" />
-    </svg>
-  );
-}
-
-function LowestIcon({ size = 10 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 10 10" fill="none">
-      <path d="M5 1.5 L8 5 L5 8.5 L2 5 Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.25" />
-    </svg>
-  );
-}
-
-function RecoveryIcon({ size = 10 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 10 10" fill="none">
-      <path d="M3 7 L5 3 L7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** Compact inline legend row */
-function TimelineLegend() {
-  return (
-    <div className="compare-tl-legend">
-      <span className="compare-tl-legend__item" style={{ color: "var(--color-text-secondary)" }}>
-        <DeclineIcon size={8} /> Decline
-      </span>
-      <span className="compare-tl-legend__item" style={{ color: "var(--color-stress)" }}>
-        <LowestIcon size={8} /> Lowest
-      </span>
-      <span className="compare-tl-legend__item" style={{ color: "var(--color-safe, var(--color-primary))" }}>
-        <RecoveryIcon size={8} /> Recovery
-      </span>
-    </div>
-  );
-}
-
-function MiniTimeline({
-  label,
-  zone,
-  timeline,
-  isBaseline,
+function BufferStrength({
+  baselineRunway,
+  scenarioRunway,
+  scenarioName,
 }: {
-  label: string;
-  zone: ZoneType;
-  timeline: TimelineData;
-  isBaseline?: boolean;
+  baselineRunway: number;
+  scenarioRunway: number;
+  scenarioName: string;
 }) {
-  const zoneColors = ZONE_COLORS[zone];
-  const horizon = TIMELINE_HORIZON_MONTHS;
+  const bothInfinite = baselineRunway === Infinity && scenarioRunway === Infinity;
+  const baselineInfinite = baselineRunway === Infinity && scenarioRunway !== Infinity;
+  const scenarioInfinite = baselineRunway !== Infinity && scenarioRunway === Infinity;
 
-  function toPct(month: number): number {
-    return Math.min((month / horizon) * 100, 100);
-  }
+  let label: string;
+  let description: string;
+  let barPct: number;
+  let tone: "positive" | "negative";
 
-  const depletedPct = timeline.monthDepleted ? toPct(timeline.monthDepleted) : null;
-
-  // Runway pill: avoid redundancy when lowest == depleted
-  let runwayPill: string;
-  let runwayPillFinite = false;
-  if (timeline.monthDepleted) {
-    if (timeline.monthOfLowest === timeline.monthDepleted) {
-      runwayPill = `Lowest at month ${timeline.monthDepleted}`;
-    } else {
-      runwayPill = `Ends at month ${timeline.monthDepleted}`;
-    }
-    runwayPillFinite = true;
+  if (bothInfinite) {
+    label = "Full buffer preserved";
+    description = `${scenarioName} maintains the same indefinite runway.`;
+    barPct = 100;
+    tone = "positive";
+  } else if (baselineInfinite) {
+    label = "Buffer collapse";
+    description = `${scenarioName} moves from indefinite to ${formatMonths(scenarioRunway)}.`;
+    barPct = 15; // visual minimum to show the bar
+    tone = "negative";
+  } else if (scenarioInfinite) {
+    label = "Structural upgrade";
+    description = `${scenarioName} gains indefinite runway from ${formatMonths(baselineRunway)}.`;
+    barPct = 100;
+    tone = "positive";
   } else {
-    runwayPill = "Stable across 5 years";
-  }
+    const ratio = scenarioRunway / baselineRunway;
+    const pct = Math.round(ratio * 100);
+    barPct = Math.max(5, Math.min(pct, 100));
 
-  // Phase segments
-  const declineStart = timeline.monthDeclineStarts;
-  const lowestMonth = timeline.monthOfLowest;
-  const recoveryMonth = timeline.monthRecoveryBegins;
-
-  // Phase A: 0 → decline start (or full bar if no decline)
-  const phaseAEnd = declineStart !== null ? toPct(declineStart) : 100;
-
-  // Phase B: decline start → lowest
-  const phaseBStart = declineStart !== null ? toPct(declineStart) : 0;
-  const phaseBEnd = lowestMonth > 0 ? toPct(lowestMonth) : phaseBStart;
-
-  // Phase C: lowest → recovery (or lowest → end if no recovery)
-  const phaseCStart = phaseBEnd;
-  const phaseCEnd = recoveryMonth !== null
-    ? toPct(recoveryMonth)
-    : depletedPct ?? 100;
-  const hasRecovery = recoveryMonth !== null;
-
-  // Build milestone markers with collision handling
-  type Marker = { month: number; pct: number; type: "decline" | "lowest" | "recovery" };
-  const markers: Marker[] = [];
-
-  if (declineStart !== null) {
-    markers.push({ month: declineStart, pct: toPct(declineStart), type: "decline" });
-  }
-  if (lowestMonth > 0) {
-    markers.push({ month: lowestMonth, pct: toPct(lowestMonth), type: "lowest" });
-  }
-  if (recoveryMonth !== null) {
-    markers.push({ month: recoveryMonth, pct: toPct(recoveryMonth), type: "recovery" });
-  }
-
-  function getVerticalOffset(marker: Marker): number {
-    const sameMonth = markers.filter((m) => m.month === marker.month);
-    if (sameMonth.length <= 1) return 0;
-    const idx = sameMonth.indexOf(marker);
-    return idx === 0 ? -8 : 8;
-  }
-
-  const markerIcon = (type: "decline" | "lowest" | "recovery") => {
-    switch (type) {
-      case "decline": return <DeclineIcon />;
-      case "lowest": return <LowestIcon />;
-      case "recovery": return <RecoveryIcon />;
+    if (ratio >= 1) {
+      label = `+${pct - 100}% stronger than baseline`;
+      tone = "positive";
+    } else {
+      label = `Reduced to ${pct}% of baseline`;
+      tone = "negative";
     }
-  };
-
-  const markerColor = (type: "decline" | "lowest" | "recovery") => {
-    switch (type) {
-      case "decline": return "var(--color-text-secondary)";
-      case "lowest": return "var(--color-stress)";
-      case "recovery": return "var(--color-safe, var(--color-primary))";
-    }
-  };
+    description = `${scenarioName} has ${formatMonths(scenarioRunway)} vs ${formatMonths(baselineRunway)} baseline.`;
+  }
 
   return (
-    <div className="compare-mini-tl">
-      <div className="compare-mini-tl__header">
-        <span className="compare-mini-tl__label">{label}</span>
-        {isBaseline && (
-          <span className="compare-mini-tl__baseline-tag">Baseline</span>
-        )}
-        <span className={`compare-mini-tl__runway-pill${runwayPillFinite ? " compare-mini-tl__runway-pill--finite" : ""}`}>
-          {runwayPill}
+    <div className="buffer-strength">
+      <div className="buffer-strength__header">
+        <span className="buffer-strength__title">Buffer Strength</span>
+        <span className={`buffer-strength__label buffer-strength__label--${tone}`}>
+          {label}
         </span>
       </div>
-      <div className="compare-mini-tl__track">
-        {/* Phase segments (clipped to track shape) */}
-        <div className="compare-mini-tl__phases">
-          {/* Phase A: stable / pre-decline */}
-          {phaseAEnd > 0 && (
-            <div
-              className="compare-mini-tl__phase compare-mini-tl__phase--stable"
-              style={{ left: "0%", width: `${phaseAEnd}%`, background: zoneColors.border }}
-            />
-          )}
-
-          {/* Phase B: declining (decline start → lowest) */}
-          {phaseBEnd > phaseBStart && (
-            <div
-              className="compare-mini-tl__phase compare-mini-tl__phase--decline"
-              style={{ left: `${phaseBStart}%`, width: `${phaseBEnd - phaseBStart}%` }}
-            />
-          )}
-
-          {/* Phase C: rebuild or continued decline */}
-          {phaseCEnd > phaseCStart && (
-            <div
-              className={`compare-mini-tl__phase ${hasRecovery ? "compare-mini-tl__phase--rebuild" : "compare-mini-tl__phase--fading"}`}
-              style={{ left: `${phaseCStart}%`, width: `${phaseCEnd - phaseCStart}%` }}
-            />
-          )}
-        </div>
-
-        {/* Milestone markers (above clip wrapper) */}
-        {markers.map((m) => (
-          <div
-            key={m.type}
-            className={`compare-mini-tl__marker compare-mini-tl__marker--${m.type}`}
-            style={{
-              left: `${m.pct}%`,
-              color: markerColor(m.type),
-              transform: `translate(-50%, calc(-50% + ${getVerticalOffset(m)}px))`,
-            }}
-            title={`${m.type === "decline" ? "Decline starts" : m.type === "lowest" ? "Lowest point" : "Recovery begins"} at month ${m.month}`}
-          >
-            {markerIcon(m.type)}
-          </div>
-        ))}
+      <div className="buffer-strength__track">
+        <div
+          className={`buffer-strength__fill buffer-strength__fill--${tone}`}
+          style={{ width: `${barPct}%` }}
+        />
       </div>
-      <div className="compare-mini-tl__legend">
-        <span>0</span>
-        <span>{horizon} mo</span>
-      </div>
+      <p className="buffer-strength__desc">{description}</p>
     </div>
   );
 }

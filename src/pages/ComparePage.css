@@ -490,167 +490,69 @@
   vertical-align: bottom;
 }
 
-/* ========== Timeline Legend ========== */
+/* ========== Buffer Strength ========== */
 
-.compare-tl-legend {
+.buffer-strength {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.buffer-strength__header {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin-bottom: 0.5rem;
 }
 
-.compare-tl-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.compare-tl-legend__item svg {
-  display: block;
-  flex-shrink: 0;
-}
-
-/* ========== Mini Timeline Bars ========== */
-
-.compare-timelines {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.compare-mini-tl {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  min-width: 0;
-}
-
-.compare-mini-tl__header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.compare-mini-tl__label {
+.buffer-strength__title {
   font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.compare-mini-tl__baseline-tag {
-  flex-shrink: 0;
-  font-size: 0.6875rem;
   font-weight: 500;
   color: var(--color-text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border);
+  letter-spacing: 0.03em;
 }
 
-.compare-mini-tl__runway-pill {
-  flex-shrink: 0;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border);
+.buffer-strength__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
-.compare-mini-tl__runway-pill--finite {
+.buffer-strength__label--positive {
+  color: var(--color-safe);
+}
+
+.buffer-strength__label--negative {
   color: var(--color-stress);
-  background: var(--color-stress-bg);
-  border-color: var(--color-stress);
 }
 
-/* Track */
-.compare-mini-tl__track {
-  position: relative;
-  height: 10px;
+.buffer-strength__track {
+  height: 6px;
   border-radius: var(--radius-full);
   background: var(--color-surface-elevated);
-  overflow: visible;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
-/* Phase clip wrapper (clips segments to track shape) */
-.compare-mini-tl__phases {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
   overflow: hidden;
+  margin-bottom: 0.5rem;
 }
 
-/* Phase segments */
-.compare-mini-tl__phase {
-  position: absolute;
-  top: 0;
+.buffer-strength__fill {
   height: 100%;
-  transition: width var(--transition-normal), left var(--transition-normal);
+  border-radius: inherit;
+  transition: width var(--transition-slow);
 }
 
-.compare-mini-tl__phase--decline {
-  background: rgba(255, 193, 77, 0.35);
+.buffer-strength__fill--positive {
+  background: var(--color-safe);
 }
 
-.compare-mini-tl__phase--rebuild {
-  background: rgba(139, 124, 247, 0.2);
+.buffer-strength__fill--negative {
+  background: var(--color-stress);
 }
 
-.compare-mini-tl__phase--fading {
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.06) 0px,
-    rgba(255, 255, 255, 0.06) 3px,
-    transparent 3px,
-    transparent 6px
-  );
-}
-
-/* Milestone markers (SVG icons) — overflow visible above track */
-.compare-mini-tl__marker {
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--color-surface);
-  border: 1.5px solid currentColor;
-}
-
-.compare-mini-tl__marker svg {
-  display: block;
-}
-
-/* Month legend */
-.compare-mini-tl__legend {
-  display: flex;
-  justify-content: space-between;
-  min-width: 0;
-}
-
-.compare-mini-tl__legend span {
-  font-size: 0.6875rem;
+.buffer-strength__desc {
+  font-size: 0.75rem;
   color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
+  margin: 0;
+  line-height: 1.4;
 }
 
 /* ========== Summary + Insight ========== */
@@ -795,48 +697,26 @@
     font-size: 0.625rem;
   }
 
-  /* Timeline legend */
-  .compare-tl-legend {
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+  /* Buffer strength */
+  .buffer-strength {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
   }
 
-  .compare-tl-legend__item {
-    font-size: 0.625rem;
-  }
-
-  /* Timeline bars */
-  .compare-mini-tl__header {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  .compare-mini-tl__label {
+  .buffer-strength__title {
     font-size: 0.6875rem;
   }
 
-  .compare-mini-tl__baseline-tag,
-  .compare-mini-tl__runway-pill {
-    font-size: 0.625rem;
+  .buffer-strength__label {
+    font-size: 0.75rem;
   }
 
-  .compare-mini-tl__track {
-    height: 8px;
-    max-width: 100%;
+  .buffer-strength__track {
+    height: 5px;
   }
 
-  .compare-mini-tl__marker {
-    width: 14px;
-    height: 14px;
-  }
-
-  .compare-mini-tl__marker svg {
-    width: 8px;
-    height: 8px;
-  }
-
-  .compare-mini-tl__legend span {
-    font-size: 0.625rem;
+  .buffer-strength__desc {
+    font-size: 0.6875rem;
   }
 
   .compare-page__summary-text {
@@ -929,18 +809,6 @@
   .compare-breakeven__cell,
   .compare-breakeven__cell--label {
     font-size: 0.875rem;
-  }
-
-  .compare-timelines {
-    gap: 1.125rem;
-  }
-
-  .compare-mini-tl__track {
-    height: 11px;
-  }
-
-  .compare-mini-tl__legend span {
-    font-size: 0.75rem;
   }
 
   .compare-impact {
