@@ -9,7 +9,7 @@ import {
   calculateMonthlyCashFlow,
 } from "../utils/calculations";
 import { formatCurrency, formatMonths, ZONE_COLORS } from "../constants";
-import type { Scenario, CalculationResults, ZoneType } from "../types";
+import type { Scenario, CalculationResults } from "../types";
 import "./ComparePage.css";
 
 function ArrowLeftIcon() {
