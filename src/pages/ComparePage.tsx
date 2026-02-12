@@ -232,26 +232,26 @@ function buildSummary(
   // Both infinite
   if (runwayA === Infinity && runwayB === Infinity) {
     if (cashDiff === 0)
-      return "Both scenarios have identical cash flow and indefinite runway.";
+      return "Both scenarios have identical cash flow and an indefinite buffer.";
     const better = cashFlowB > cashFlowA;
-    return `Both runways stay indefinite. Cash flow ${better ? "improves" : "drops"} by ${formatCurrency(cashDiff)}/month.`;
+    return `Both buffers stay indefinite. Cash flow ${better ? "improves" : "drops"} by ${formatCurrency(cashDiff)}/month.`;
   }
 
   // Infinite to finite
   if (runwayA === Infinity && runwayB !== Infinity) {
     const months = Math.round(runwayB);
     const article = [8, 11, 18].includes(months) ? "an" : "a";
-    return `This shifts you from indefinite safety to ${article} ${months}-month runway.`;
+    return `This shifts you from indefinite safety to ${article} ${months}-month buffer.`;
   }
 
   // Finite to infinite
   if (runwayB === Infinity && runwayA !== Infinity) {
-    return `This gives you indefinite runway with ${formatCurrency(cashDiff)}/month more stability.`;
+    return `This gives you an indefinite buffer with ${formatCurrency(cashDiff)}/month more stability.`;
   }
 
-  // Both finite: recovery-vs-runway relationship
+  // Both finite: recovery-vs-buffer relationship
   const roundedRunway = Math.round(runwayB);
-  const runwayArticle = [8, 11, 18].includes(roundedRunway) ? "an" : "a";
+  const bufferArticle = [8, 11, 18].includes(roundedRunway) ? "an" : "a";
 
   if (
     recoveryMonths != null &&
@@ -260,38 +260,38 @@ function buildSummary(
   ) {
     const diff = Math.abs(recoveryMonths - roundedRunway);
 
-    // Recovery shorter than runway
+    // Recovery shorter than buffer
     if (recoveryMonths < roundedRunway) {
-      return `Rebuilding takes about ${recoveryMonths} months, well within your ${roundedRunway}-month runway.`;
+      return `Rebuilding takes about ${recoveryMonths} months, well within your ${roundedRunway}-month buffer.`;
     }
 
     // Nearly aligned (within 1 month)
     if (diff <= 1) {
-      return `Recovery and runway are roughly aligned at ${roundedRunway} months, leaving little margin for surprises.`;
+      return `Recovery and buffer are roughly aligned at ${roundedRunway} months, leaving little margin for surprises.`;
     }
 
     // Recovery moderately longer (up to 2x)
     const ratio = recoveryMonths / roundedRunway;
     if (ratio <= 2) {
-      return `You have ${runwayArticle} ${roundedRunway}-month runway, but recovery takes ${recoveryMonths} months — the buffer is tight.`;
+      return `You have ${bufferArticle} ${roundedRunway}-month buffer, but recovery takes ${recoveryMonths} months — the margin is tight.`;
     }
 
     // Recovery significantly longer (over 2x)
-    return `You have ${runwayArticle} ${roundedRunway}-month runway, but rebuilding takes roughly ${Math.round(ratio)}x longer.`;
+    return `You have ${bufferArticle} ${roundedRunway}-month buffer, but rebuilding takes roughly ${Math.round(ratio)}x longer.`;
   }
 
-  // Both finite, no meaningful recovery data: runway tradeoff
+  // Both finite, no meaningful recovery data: buffer tradeoff
   const runwayDiff = runwayB - runwayA;
   const absDiff = Math.abs(runwayDiff);
 
   if (runwayDiff < 0) {
-    return `Cash flow improves by ${formatCurrency(cashDiff)}/month, but runway shortens by ${Math.round(absDiff)} months.`;
+    return `Cash flow improves by ${formatCurrency(cashDiff)}/month, but your buffer shortens by ${Math.round(absDiff)} months.`;
   }
   if (runwayDiff > 0) {
-    return `This adds ${Math.round(absDiff)} months of runway with a ${formatCurrency(cashDiff)}/month shift in cash flow.`;
+    return `This adds ${Math.round(absDiff)} months to your buffer with a ${formatCurrency(cashDiff)}/month shift in cash flow.`;
   }
   if (cashDiff === 0) return "Both scenarios have identical projections.";
-  return `Cash flow shifts by ${formatCurrency(cashDiff)}/month with no change to your ${roundedRunway}-month runway.`;
+  return `Cash flow shifts by ${formatCurrency(cashDiff)}/month with no change to your ${roundedRunway}-month buffer.`;
 }
 
 /* ============================================
@@ -502,15 +502,17 @@ export function ComparePage() {
               </CardContent>
             </Card>
 
-            {/* Impact Level + Risk Symmetry */}
+            {/* Insight card: impact + summary */}
             {impactLevel && (
-              <div className="compare-impact">
-                <div
-                  className={`compare-impact__badge compare-impact__badge--${impactLevel}`}
-                >
-                  {getImpactLabel(impactLevel)}
+              <Card className="compare-insight" padding="md">
+                <div className="compare-insight__top">
+                  <span
+                    className={`compare-impact__badge compare-impact__badge--${impactLevel}`}
+                  >
+                    {getImpactLabel(impactLevel)}
+                  </span>
                 </div>
-                <p className="compare-impact__explanation">
+                <p className="compare-insight__body">
                   {symmetric
                     ? "Financial structure remains unchanged. This is an optimization decision."
                     : getImpactExplanation(
@@ -528,15 +530,12 @@ export function ComparePage() {
                           : null,
                       )}
                 </p>
-              </div>
-            )}
-
-            {/* Summary */}
-            {summary && (
-              <Card className="compare-page__summary">
-                <CardContent>
-                  <p className="compare-page__summary-text">{summary}</p>
-                </CardContent>
+                {summary && (
+                  <>
+                    <div className="compare-insight__divider" />
+                    <p className="compare-insight__summary">{summary}</p>
+                  </>
+                )}
               </Card>
             )}
           </div>
@@ -956,9 +955,19 @@ function BufferStrength({
   let tone: "positive" | "negative";
   let inlineLabel: string;
 
+  // Short format for bar label: "8 mo", "1.5 yr", etc.
+  const shortMonths = (m: number) => {
+    if (m === Infinity) return "Indefinite";
+    if (m < 1) return "<1 mo";
+    if (m < 12) return `${Math.round(m)} mo`;
+    const y = m / 12;
+    if (y < 2) return `${Math.round(m)} mo`;
+    return `${y.toFixed(1)} yr`;
+  };
+
   if (bothInfinite) {
     label = "Full buffer preserved";
-    description = `${scenarioName} maintains the same indefinite runway.`;
+    description = `${scenarioName} maintains the same indefinite buffer.`;
     barPct = 100;
     tone = "positive";
     inlineLabel = "Stable";
@@ -967,10 +976,10 @@ function BufferStrength({
     description = `${scenarioName} moves from indefinite to ${formatMonths(scenarioRunway)}.`;
     barPct = 15;
     tone = "negative";
-    inlineLabel = formatMonths(scenarioRunway);
+    inlineLabel = shortMonths(scenarioRunway);
   } else if (scenarioInfinite) {
     label = "Structural upgrade";
-    description = `${scenarioName} gains indefinite runway from ${formatMonths(baselineRunway)}.`;
+    description = `${scenarioName} gains indefinite buffer from ${formatMonths(baselineRunway)}.`;
     barPct = 100;
     tone = "positive";
     inlineLabel = "Indefinite";
@@ -987,7 +996,7 @@ function BufferStrength({
       tone = "negative";
     }
     description = `${scenarioName} has ${formatMonths(scenarioRunway)} vs ${formatMonths(baselineRunway)} baseline.`;
-    inlineLabel = formatMonths(scenarioRunway);
+    inlineLabel = shortMonths(scenarioRunway);
   }
 
   // Place label inside the fill when there's enough room (≥35%), outside otherwise
@@ -997,7 +1006,7 @@ function BufferStrength({
     <div className="buffer-strength">
       <div className="buffer-strength__header">
         <span className="buffer-strength__title">Buffer Strength</span>
-        <span className={`buffer-strength__label buffer-strength__label--${tone}`}>
+        <span className={`buffer-strength__state buffer-strength__state--${tone}`}>
           {label}
         </span>
       </div>
