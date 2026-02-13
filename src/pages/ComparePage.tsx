@@ -30,6 +30,7 @@ function ArrowLeftIcon() {
   );
 }
 
+
 function ChevronDownIcon() {
   return (
     <svg
@@ -552,6 +553,7 @@ export function ComparePage() {
             <p>Select two different scenarios above to compare them.</p>
           </div>
         )}
+
       </div>
     </div>
   );

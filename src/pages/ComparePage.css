@@ -753,6 +753,11 @@
     font-size: 0.6875rem;
   }
 
+  .compare-page__header .back-button--icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
   /* Deltas: mobile grid */
   .compare-deltas {
     gap: 0.5rem;

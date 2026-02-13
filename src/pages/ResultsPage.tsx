@@ -277,6 +277,7 @@ export function ResultsPage() {
             Try Another Scenario
           </button>
         </div>
+
       </div>
     </div>
   );

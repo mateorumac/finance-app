@@ -33,6 +33,44 @@
   user-select: none;
 }
 
+/* ========== Actions group (export + profile) ========== */
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* ========== Export Button ========== */
+
+.header__export-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.header__export-btn:hover:not(:disabled) {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.header__export-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
 /* ========== Profile Button + Dropdown ========== */
 
 .header__profile-wrapper {
@@ -136,6 +174,7 @@
     height: 22px;
   }
 
+  .header__export-btn,
   .header__profile-btn {
     width: 34px;
     height: 34px;
@@ -159,6 +198,7 @@
     height: 26px;
   }
 
+  .header__export-btn,
   .header__profile-btn {
     width: 40px;
     height: 40px;

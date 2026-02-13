@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useAppData } from '../../context/AppDataContext';
+import { ExportModal } from '../ui';
 import logo from '../../assets/logo-icon-text-transparent.png';
 import './Header.css';
 
@@ -22,11 +24,75 @@ function ProfileIcon() {
   );
 }
 
+function ExportIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+    </svg>
+  );
+}
+
 export function Header() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
+  const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showExport, setShowExport] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Route-aware export context
+  const exportContext = useMemo(() => {
+    const path = location.pathname;
+
+    // /results/:scenarioId → single scenario
+    const resultsMatch = path.match(/^\/results\/(.+)$/);
+    if (resultsMatch) {
+      const scenario = getScenario(resultsMatch[1]);
+      if (scenario) {
+        const snapshot = getSnapshot(scenario.snapshotId);
+        if (snapshot) return { context: 'single' as const, snapshot, scenarios: [scenario] };
+      }
+    }
+
+    // /compare → compare mode, all scenarios for active snapshot
+    if (path.startsWith('/compare')) {
+      if (activeSnapshotId) {
+        const snapshot = getSnapshot(activeSnapshotId);
+        const scenarios = getScenariosForSnapshot(activeSnapshotId);
+        if (snapshot && scenarios.length > 0) {
+          return { context: 'compare' as const, snapshot, scenarios };
+        }
+      }
+    }
+
+    // Fallback: use active snapshot's scenarios
+    if (activeSnapshotId) {
+      const snapshot = getSnapshot(activeSnapshotId);
+      const scenarios = getScenariosForSnapshot(activeSnapshotId);
+      if (snapshot && scenarios.length > 0) {
+        return {
+          context: scenarios.length >= 2 ? 'compare' as const : 'single' as const,
+          snapshot,
+          scenarios,
+        };
+      }
+    }
+
+    return null;
+  }, [location.pathname, activeSnapshotId, getScenario, getSnapshot, getScenariosForSnapshot]);
 
   // Close menu on click outside
   useEffect(() => {
@@ -65,42 +131,65 @@ export function Header() {
   };
 
   return (
-    <header className="header">
-      <div className="header__content">
-        <div className="header__brand">
-          <img src={logo} alt="Easeful" className="header__logo-image" />
-        </div>
-
-        {user && (
-          <div className="header__profile-wrapper" ref={menuRef}>
-            <button
-              className={`header__profile-btn ${menuOpen ? 'header__profile-btn--active' : ''}`}
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Profile menu"
-              aria-expanded={menuOpen}
-            >
-              <ProfileIcon />
-            </button>
-
-            {menuOpen && (
-              <div className="header__menu">
-                <button
-                  className="header__menu-item"
-                  onClick={handleProfileClick}
-                >
-                  My Profile
-                </button>
-                <button
-                  className="header__menu-item header__menu-item--destructive"
-                  onClick={handleLogout}
-                >
-                  Log out
-                </button>
-              </div>
-            )}
+    <>
+      <header className="header">
+        <div className="header__content">
+          <div className="header__brand">
+            <img src={logo} alt="Easeful" className="header__logo-image" />
           </div>
-        )}
-      </div>
-    </header>
+
+          {user && (
+            <div className="header__actions">
+              <button
+                className="header__export-btn"
+                onClick={() => setShowExport(true)}
+                disabled={!exportContext}
+                aria-label="Export summary"
+              >
+                <ExportIcon />
+              </button>
+
+              <div className="header__profile-wrapper" ref={menuRef}>
+                <button
+                  className={`header__profile-btn ${menuOpen ? 'header__profile-btn--active' : ''}`}
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  aria-label="Profile menu"
+                  aria-expanded={menuOpen}
+                >
+                  <ProfileIcon />
+                </button>
+
+                {menuOpen && (
+                  <div className="header__menu">
+                    <button
+                      className="header__menu-item"
+                      onClick={handleProfileClick}
+                    >
+                      My Profile
+                    </button>
+                    <button
+                      className="header__menu-item header__menu-item--destructive"
+                      onClick={handleLogout}
+                    >
+                      Log out
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {exportContext && (
+        <ExportModal
+          isOpen={showExport}
+          context={exportContext.context}
+          snapshot={exportContext.snapshot}
+          scenarios={exportContext.scenarios}
+          onClose={() => setShowExport(false)}
+        />
+      )}
+    </>
   );
 }

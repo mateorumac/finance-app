@@ -492,6 +492,11 @@
     height: 40px;
   }
 
+  .results-page__header .back-button--icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
   .results-page .card {
     margin-bottom: 0.75rem;
   }
