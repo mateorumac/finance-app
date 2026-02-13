@@ -13,6 +13,7 @@ import {
   ComparePage,
   ProfilePage,
 } from './pages';
+import { AppUpdateBanner } from './components/ui/AppUpdateBanner';
 import './App.css';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
       <AppDataProvider>
         <BrowserRouter>
           <NavigationProvider>
+            <AppUpdateBanner />
             <Routes>
               {/* Public routes */}
               <Route path="/" element={<WelcomePage />} />

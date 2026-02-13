@@ -281,37 +281,52 @@
 
   .profile-page__header p {
     font-size: 0.75rem;
+    color: var(--color-text-muted);
   }
 
   .profile-user__avatar {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     font-size: 0.9375rem;
   }
 
   .profile-user__name {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
   }
 
   .profile-user__email {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
   }
 
   .profile-user__plan-badge {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .profile-user__since {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
   }
 
   .profile-subscription__plan-name {
     font-size: 0.875rem;
   }
 
-  .profile-subscription__label,
+  .profile-subscription__badge {
+    font-size: 0.6875rem;
+  }
+
+  .profile-subscription__label {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+
   .profile-subscription__value {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .profile-subscription__value--muted {
+    color: var(--color-text-muted);
   }
 
   .profile-support__row {
@@ -319,7 +334,9 @@
   }
 
   .profile-support__hint {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
   }
 
   .profile-page__logout {
@@ -328,7 +345,7 @@
 
   .profile-toast {
     bottom: 5rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     padding: 0.5rem 1rem;
   }
 }

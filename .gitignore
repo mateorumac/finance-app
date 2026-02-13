@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+public/version.json
 dist-ssr
 *.local
 
