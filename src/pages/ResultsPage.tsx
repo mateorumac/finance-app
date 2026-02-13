@@ -222,32 +222,49 @@ export function ResultsPage() {
       <Card>
         <CardHeader
           title="Monthly Cash Flow"
-          subtitle="Income minus expenses each month"
+          subtitle={results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic && results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic
+            ? undefined
+            : "Income minus expenses each month"}
         />
         <CardContent>
-          <div className="cash-flow">
-            <div className="cash-flow__row">
-              <span>Best Case</span>
-              <span className={results.monthlyCashFlow.optimistic >= 0 ? 'positive' : 'negative'}>
-                {results.monthlyCashFlow.optimistic >= 0 ? '+' : ''}
-                {formatCurrency(results.monthlyCashFlow.optimistic)}
-              </span>
-            </div>
-            <div className="cash-flow__row cash-flow__row--main">
-              <span>Realistic</span>
-              <span className={results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}>
+          {results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic && results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic ? (
+            <div className="cashflow-unified">
+              <span className={`cashflow-unified__value ${results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}`}>
                 {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
                 {formatCurrency(results.monthlyCashFlow.realistic)}
               </span>
+              <p className="cashflow-unified__desc">
+                Monthly result based on your exact inputs.
+              </p>
+              <p className="cashflow-unified__note">
+                No income or expense range applied.
+              </p>
             </div>
-            <div className="cash-flow__row">
-              <span>Worst Case</span>
-              <span className={results.monthlyCashFlow.pessimistic >= 0 ? 'positive' : 'negative'}>
-                {results.monthlyCashFlow.pessimistic >= 0 ? '+' : ''}
-                {formatCurrency(results.monthlyCashFlow.pessimistic)}
-              </span>
+          ) : (
+            <div className="cash-flow">
+              <div className="cash-flow__row">
+                <span>Best Case</span>
+                <span className={results.monthlyCashFlow.optimistic >= 0 ? 'positive' : 'negative'}>
+                  {results.monthlyCashFlow.optimistic >= 0 ? '+' : ''}
+                  {formatCurrency(results.monthlyCashFlow.optimistic)}
+                </span>
+              </div>
+              <div className="cash-flow__row cash-flow__row--main">
+                <span>Realistic</span>
+                <span className={results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}>
+                  {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
+                  {formatCurrency(results.monthlyCashFlow.realistic)}
+                </span>
+              </div>
+              <div className="cash-flow__row">
+                <span>Worst Case</span>
+                <span className={results.monthlyCashFlow.pessimistic >= 0 ? 'positive' : 'negative'}>
+                  {results.monthlyCashFlow.pessimistic >= 0 ? '+' : ''}
+                  {formatCurrency(results.monthlyCashFlow.pessimistic)}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
         </CardContent>
       </Card>
 

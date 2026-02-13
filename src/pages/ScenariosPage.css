@@ -458,15 +458,15 @@
 /* FAB responsive adjustments */
 @media (max-width: 400px) {
   .scenarios-fab {
-    width: 2.875rem;
-    height: 2.875rem;
+    width: 3.625rem;
+    height: 3.625rem;
     bottom: calc(var(--fab-gap) + env(safe-area-inset-bottom, 0px));
     right: var(--page-padding-x-sm);
   }
 
   .scenarios-fab svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
 }
 
