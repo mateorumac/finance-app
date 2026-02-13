@@ -941,9 +941,14 @@ function BreakEvenTable({
 }
 
 /* ============================================
-   Decision Impact — horizontal axis indicator
+   Decision Impact — symmetrical horizontal axis
    ============================================ */
 
+/**
+ * Returns a score in [-1, +1].
+ * Negative = improvement over baseline.
+ * Positive = more risk than baseline.
+ */
 function computeImpactScore(
   resultsA: CalculationResults,
   resultsB: CalculationResults,
@@ -957,44 +962,58 @@ function computeImpactScore(
 
   let score = 0;
 
-  // 1. Runway shift
+  // 1. Runway shift (signed)
   if (runA === Infinity && runB !== Infinity) {
-    // Lost indefinite safety
-    score += 0.6;
+    score += 0.6; // lost indefinite safety
   } else if (runA !== Infinity && runB === Infinity) {
-    // Gained indefinite — very low impact (positive)
-    score += 0.05;
+    score -= 0.6; // gained indefinite safety
   } else if (runA !== Infinity && runB !== Infinity && runA > 0) {
     const ratio = runB / runA;
+    // ratio < 1 = shorter runway (risk), ratio > 1 = longer (improvement)
     if (ratio < 0.5) score += 0.5;
     else if (ratio < 0.75) score += 0.3;
     else if (ratio < 0.9) score += 0.15;
-    else if (ratio > 1.1) score += 0.05;
+    else if (ratio > 2) score -= 0.4;
+    else if (ratio > 1.5) score -= 0.25;
+    else if (ratio > 1.1) score -= 0.1;
   }
 
-  // 2. Cash flow direction change
+  // 2. Cash flow direction change (signed)
   if (cashA >= 0 && cashB < 0) {
-    score += 0.25;
+    score += 0.25; // turned negative
   } else if (cashA < 0 && cashB >= 0) {
-    score += 0.0; // improvement
+    score -= 0.25; // turned positive
   } else if (cashA !== 0) {
-    const cashRatio = Math.abs((cashB - cashA) / Math.abs(cashA));
-    if (cashRatio > 0.5) score += 0.15;
-    else if (cashRatio > 0.25) score += 0.08;
+    const delta = (cashB - cashA) / Math.abs(cashA);
+    // delta > 0 = cash flow improved, delta < 0 = worsened
+    if (delta < -0.5) score += 0.15;
+    else if (delta < -0.25) score += 0.08;
+    else if (delta > 0.5) score -= 0.15;
+    else if (delta > 0.25) score -= 0.08;
   }
 
-  // 3. Savings floor drop
+  // 3. Savings floor shift (signed)
   const floorA = timelineA.lowestSavings;
   const floorB = timelineB.lowestSavings;
   if (floorA > 0) {
     const floorRatio = floorB / floorA;
     if (floorRatio < 0.3) score += 0.15;
     else if (floorRatio < 0.6) score += 0.08;
-  } else if (floorA === 0 && floorB === 0) {
-    // both hit zero, no additional shift
+    else if (floorRatio > 1.5) score -= 0.1;
+    else if (floorRatio > 1.2) score -= 0.05;
   }
 
-  return Math.max(0, Math.min(score, 1));
+  return Math.max(-1, Math.min(score, 1));
+}
+
+function getSeverityLabel(score: number): string {
+  if (score <= -0.5) return "Significant upgrade";
+  if (score <= -0.2) return "Moderate improvement";
+  if (score < -0.05) return "Slight improvement";
+  if (score <= 0.05) return "No structural change";
+  if (score < 0.2) return "Slight risk increase";
+  if (score < 0.5) return "Moderate risk increase";
+  return "Significant risk increase";
 }
 
 function DecisionImpact({
@@ -1009,7 +1028,11 @@ function DecisionImpact({
   timelineB: TimelineData;
 }) {
   const score = computeImpactScore(resultsA, resultsB, timelineA, timelineB);
-  const pct = Math.max(5, Math.min(score * 100, 95));
+  const posPct = Math.max(5, Math.min(50 + score * 45, 95));
+  const severityLabel = getSeverityLabel(score);
+
+  const labelAlign =
+    posPct < 20 ? "left" : posPct > 80 ? "right" : "center";
 
   return (
     <Card className="decision-impact">
@@ -1020,13 +1043,24 @@ function DecisionImpact({
       <CardContent>
         <div className="decision-impact__axis">
           <div className="decision-impact__track">
+            <div className="decision-impact__center-tick" />
             <div
-              className="decision-impact__marker"
-              style={{ left: `${pct}%` }}
-            />
+              className="decision-impact__pip"
+              style={{ left: `${posPct}%` }}
+            >
+              <span
+                className={`decision-impact__severity decision-impact__severity--${labelAlign}`}
+              >
+                {severityLabel}
+              </span>
+              <div className="decision-impact__marker" />
+            </div>
           </div>
           <div className="decision-impact__labels">
-            <span className="decision-impact__label">Baseline</span>
+            <span className="decision-impact__label">Stronger</span>
+            <span className="decision-impact__label decision-impact__label--center">
+              Baseline
+            </span>
             <span className="decision-impact__label">Higher Risk</span>
           </div>
         </div>

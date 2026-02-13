@@ -520,11 +520,61 @@
   border-radius: var(--radius-full);
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-top: 1.75rem; /* room for severity label above */
+}
+
+/* Subtle center tick at 50% */
+.decision-impact__center-tick {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateX(-0.5px);
+}
+
+/* Pip wrapper: positioned along the track, holds marker + label */
+.decision-impact__pip {
+  position: absolute;
+  top: 50%;
+  transform: translateX(-50%);
+  transition: left 250ms ease-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Severity label floats above marker */
+.decision-impact__severity {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--compare-accent, var(--color-text-secondary));
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  transition: left 250ms ease-out, right 250ms ease-out, transform 250ms ease-out;
+}
+
+.decision-impact__severity--center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.decision-impact__severity--left {
+  left: -9px; /* half marker width */
+  transform: none;
+}
+
+.decision-impact__severity--right {
+  right: -9px;
+  left: auto;
+  transform: none;
 }
 
 .decision-impact__marker {
-  position: absolute;
-  top: 50%;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -533,8 +583,7 @@
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08),
     0 2px 6px rgba(0, 0, 0, 0.3);
-  transform: translate(-50%, -50%);
-  transition: left 250ms ease-out;
+  transform: translateY(-50%);
 }
 
 .decision-impact__labels {
@@ -547,6 +596,11 @@
   font-weight: 500;
   color: var(--color-text-muted);
   letter-spacing: 0.02em;
+}
+
+.decision-impact__label--center {
+  color: var(--color-text-secondary);
+  font-weight: 400;
 }
 
 /* ========== Buffer Strength ========== */
@@ -776,9 +830,17 @@
   }
 
   /* Decision Impact */
+  .decision-impact__track {
+    margin-top: 1.5rem;
+  }
+
   .decision-impact__marker {
     width: 16px;
     height: 16px;
+  }
+
+  .decision-impact__severity {
+    font-size: 0.625rem;
   }
 
   .decision-impact__label {
