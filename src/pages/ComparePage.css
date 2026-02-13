@@ -899,6 +899,11 @@
     font-size: 0.875rem;
     line-height: 1.5;
   }
+
+  /* Back button in empty state */
+  .compare-page__empty .back-button {
+    padding: 0.625rem 1.25rem;
+  }
 }
 
 /* Match Snapshot larger-screen expansion breakpoint */
