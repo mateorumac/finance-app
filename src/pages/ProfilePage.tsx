@@ -34,7 +34,7 @@ function getInitials(name: string): string {
 
 function formatMemberSince(dateStr: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
 export function ProfilePage() {
@@ -85,7 +85,7 @@ export function ProfilePage() {
                 {user.name && user.email && (
                   <span className="profile-user__email">{user.email}</span>
                 )}
-                <span className="profile-user__plan">Free Plan</span>
+                <span className="profile-user__plan-badge">Free Plan</span>
                 {user.createdAt && (
                   <span className="profile-user__since">
                     Member since {formatMemberSince(user.createdAt)}
@@ -101,17 +101,13 @@ export function ProfilePage() {
           <CardHeader title="Subscription" />
           <CardContent>
             <div className="profile-subscription">
-              <div className="profile-subscription__row">
-                <span className="profile-subscription__label">Plan</span>
-                <span className="profile-subscription__value">Free</span>
-              </div>
-              <div className="profile-subscription__row">
-                <span className="profile-subscription__label">Status</span>
+              <div className="profile-subscription__top">
+                <span className="profile-subscription__plan-name">Free</span>
                 <span className="profile-subscription__badge profile-subscription__badge--active">
                   Active
                 </span>
               </div>
-              <div className="profile-subscription__row">
+              <div className="profile-subscription__detail">
                 <span className="profile-subscription__label">Next billing</span>
                 <span className="profile-subscription__value profile-subscription__value--muted">
                   No upcoming charges
@@ -167,7 +163,7 @@ export function ProfilePage() {
         {/* Section 4: Log Out */}
         <div className="profile-page__logout">
           <Button
-            variant="secondary"
+            variant="ghost"
             fullWidth
             onClick={() => setShowLogoutConfirm(true)}
             className="profile-logout-btn"
