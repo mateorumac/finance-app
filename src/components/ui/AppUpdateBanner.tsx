@@ -14,6 +14,12 @@ async function activateAndReload() {
   }
 
   const registration = await navigator.serviceWorker.getRegistration();
+
+  // If update() hasn't run yet or SW is still installing, trigger it now
+  if (!registration?.waiting && registration) {
+    await registration.update().catch(() => {});
+  }
+
   const waiting = registration?.waiting;
 
   if (waiting) {
@@ -24,10 +30,13 @@ async function activateAndReload() {
     };
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
-    // Tell the waiting worker to skipWaiting (workbox listens for this)
+    // Safety: reload anyway after 3s if controllerchange never fires
+    setTimeout(() => window.location.reload(), 3000);
+
+    // Tell the waiting worker to skipWaiting
     waiting.postMessage({ type: 'SKIP_WAITING' });
   } else {
-    // No waiting worker — just reload
+    // No waiting worker — just reload (SW may have already activated)
     window.location.reload();
   }
 }
