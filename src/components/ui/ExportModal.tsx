@@ -72,6 +72,8 @@ function RadioItem({ name, value, label, hint, checked, onChange }: RadioItemPro
   );
 }
 
+const EXIT_DURATION = 200; // ms — matches enter timing
+
 export function ExportModal({
   isOpen,
   context,
@@ -81,6 +83,8 @@ export function ExportModal({
 }: ExportModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   // Section toggles
   const [selSnapshot, setSelSnapshot] = useState(true);
@@ -95,6 +99,28 @@ export function ExportModal({
   const [selZone, setSelZone] = useState(true);
   const [appearance, setAppearance] = useState<PDFAppearance>('dark');
 
+  // Track mount/unmount with exit animation
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true);
+      setIsClosing(false);
+    } else if (mounted) {
+      // Was open, now closing — play exit animation
+      setIsClosing(true);
+      const timer = setTimeout(() => {
+        setMounted(false);
+        setIsClosing(false);
+      }, EXIT_DURATION);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Trigger close with animation
+  const handleClose = useCallback(() => {
+    if (isClosing) return;
+    onClose();
+  }, [isClosing, onClose]);
+
   // Reset state when modal opens with new scenarios
   useEffect(() => {
     if (isOpen) {
@@ -106,10 +132,10 @@ export function ExportModal({
 
   // Keyboard + scroll lock
   useEffect(() => {
-    if (!isOpen) return;
+    if (!mounted || isClosing) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
 
     document.body.style.overflow = 'hidden';
@@ -119,7 +145,7 @@ export function ExportModal({
       document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [mounted, isClosing, handleClose]);
 
   const toggleScenario = useCallback((id: string, checked: boolean) => {
     setSelScenarioIds(prev =>
@@ -158,7 +184,7 @@ export function ExportModal({
         appearance,
       });
 
-      onClose();
+      handleClose();
     } catch (err) {
       console.error('PDF generation failed:', err);
     } finally {
@@ -166,20 +192,22 @@ export function ExportModal({
     }
   };
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) onClose();
+    if (e.target === e.currentTarget) handleClose();
   };
 
   const showComparison = context === 'compare' || selScenarioIds.length >= 2;
   const showScenarioSubs = scenarios.length >= 2;
 
+  const closingClass = isClosing ? ' is-closing' : '';
+
   return createPortal(
-    <div className="export-modal__backdrop" onClick={handleBackdropClick}>
+    <div className={`export-modal__backdrop${closingClass}`} onClick={handleBackdropClick}>
       <div
         ref={modalRef}
-        className="export-modal"
+        className={`export-modal${closingClass}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-modal-title"
@@ -297,7 +325,7 @@ export function ExportModal({
         <div className="export-modal__actions">
           <button
             className="export-modal__btn export-modal__btn--cancel"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={isGenerating}
           >
             Cancel
