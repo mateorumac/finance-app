@@ -219,106 +219,108 @@ export function ExportModal({
           Choose what you want to include.
         </p>
 
-        <div className="export-modal__sections">
-          <CheckboxItem
-            id="exp-snapshot"
-            label="My Current Situation"
-            checked={selSnapshot}
-            onChange={setSelSnapshot}
-          />
-
-          {/* Scenarios */}
-          {showScenarioSubs ? (
-            <>
-              <div className="export-modal__group-label">Scenarios</div>
-              {scenarios.map(s => (
-                <CheckboxItem
-                  key={s.id}
-                  id={`exp-scenario-${s.id}`}
-                  label={s.name}
-                  checked={selScenarioIds.includes(s.id)}
-                  onChange={(checked) => toggleScenario(s.id, checked)}
-                  indent
-                />
-              ))}
-            </>
-          ) : scenarios.length === 1 ? (
+        <div className="export-modal__body">
+          <div className="export-modal__sections">
             <CheckboxItem
-              id="exp-scenario-single"
-              label={scenarios[0].name}
-              checked={selScenarioIds.includes(scenarios[0].id)}
-              onChange={(checked) => toggleScenario(scenarios[0].id, checked)}
+              id="exp-snapshot"
+              label="My Current Situation"
+              checked={selSnapshot}
+              onChange={setSelSnapshot}
             />
-          ) : null}
 
-          {showComparison && (
+            {/* Scenarios */}
+            {showScenarioSubs ? (
+              <>
+                <div className="export-modal__group-label">Scenarios</div>
+                {scenarios.map(s => (
+                  <CheckboxItem
+                    key={s.id}
+                    id={`exp-scenario-${s.id}`}
+                    label={s.name}
+                    checked={selScenarioIds.includes(s.id)}
+                    onChange={(checked) => toggleScenario(s.id, checked)}
+                    indent
+                  />
+                ))}
+              </>
+            ) : scenarios.length === 1 ? (
+              <CheckboxItem
+                id="exp-scenario-single"
+                label={scenarios[0].name}
+                checked={selScenarioIds.includes(scenarios[0].id)}
+                onChange={(checked) => toggleScenario(scenarios[0].id, checked)}
+              />
+            ) : null}
+
+            {showComparison && (
+              <CheckboxItem
+                id="exp-comparison"
+                label="Scenario Comparison"
+                checked={selComparison}
+                onChange={setSelComparison}
+              />
+            )}
+
             <CheckboxItem
-              id="exp-comparison"
-              label="Scenario Comparison"
-              checked={selComparison}
-              onChange={setSelComparison}
+              id="exp-outcomes"
+              label="Range of Outcomes"
+              checked={selOutcomes}
+              onChange={setSelOutcomes}
             />
-          )}
 
-          <CheckboxItem
-            id="exp-outcomes"
-            label="Range of Outcomes"
-            checked={selOutcomes}
-            onChange={setSelOutcomes}
-          />
+            {selOutcomes && (
+              <CheckboxItem
+                id="exp-worst"
+                label="Include worst case"
+                checked={selWorstCase}
+                onChange={setSelWorstCase}
+                indent
+                secondary
+              />
+            )}
 
-          {selOutcomes && (
             <CheckboxItem
-              id="exp-worst"
-              label="Include worst case"
-              checked={selWorstCase}
-              onChange={setSelWorstCase}
-              indent
-              secondary
+              id="exp-timeline"
+              label="Risk Timeline"
+              checked={selTimeline}
+              onChange={setSelTimeline}
             />
-          )}
 
-          <CheckboxItem
-            id="exp-timeline"
-            label="Risk Timeline"
-            checked={selTimeline}
-            onChange={setSelTimeline}
-          />
-
-          <CheckboxItem
-            id="exp-whatifs"
-            label="What Needs to Go Right"
-            checked={selWhatIfs}
-            onChange={setSelWhatIfs}
-          />
-
-          <CheckboxItem
-            id="exp-zone"
-            label="Zone Summary"
-            checked={selZone}
-            onChange={setSelZone}
-          />
-        </div>
-
-        <div className="export-modal__appearance">
-          <div className="export-modal__group-label">Appearance</div>
-          <div className="export-modal__radios">
-            <RadioItem
-              name="appearance"
-              value="dark"
-              label="Dark (App style)"
-              hint="Recommended"
-              checked={appearance === 'dark'}
-              onChange={(v) => setAppearance(v as PDFAppearance)}
+            <CheckboxItem
+              id="exp-whatifs"
+              label="What Needs to Go Right"
+              checked={selWhatIfs}
+              onChange={setSelWhatIfs}
             />
-            <RadioItem
-              name="appearance"
-              value="light"
-              label="Light (Print friendly)"
-              hint="Better for printing and saving ink."
-              checked={appearance === 'light'}
-              onChange={(v) => setAppearance(v as PDFAppearance)}
+
+            <CheckboxItem
+              id="exp-zone"
+              label="Zone Summary"
+              checked={selZone}
+              onChange={setSelZone}
             />
+          </div>
+
+          <div className="export-modal__appearance">
+            <div className="export-modal__group-label">Appearance</div>
+            <div className="export-modal__radios">
+              <RadioItem
+                name="appearance"
+                value="dark"
+                label="Dark (App style)"
+                hint="Recommended"
+                checked={appearance === 'dark'}
+                onChange={(v) => setAppearance(v as PDFAppearance)}
+              />
+              <RadioItem
+                name="appearance"
+                value="light"
+                label="Light (Print friendly)"
+                hint="Better for printing and saving ink."
+                checked={appearance === 'light'}
+                onChange={(v) => setAppearance(v as PDFAppearance)}
+              />
+            </div>
           </div>
         </div>
 
