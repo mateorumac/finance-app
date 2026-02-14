@@ -3,6 +3,35 @@ import './AppUpdateBanner.css';
 
 const POLL_INTERVAL = 60_000;
 
+/**
+ * Activate the waiting Service Worker and reload once it takes control.
+ * Falls back to a plain reload if no SW or no waiting worker is found.
+ */
+async function activateAndReload() {
+  if (!('serviceWorker' in navigator)) {
+    window.location.reload();
+    return;
+  }
+
+  const registration = await navigator.serviceWorker.getRegistration();
+  const waiting = registration?.waiting;
+
+  if (waiting) {
+    // Listen for the new SW to take control, then reload
+    const onControllerChange = () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+
+    // Tell the waiting worker to skipWaiting (workbox listens for this)
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+  } else {
+    // No waiting worker — just reload
+    window.location.reload();
+  }
+}
+
 function useAppUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -26,6 +55,12 @@ function useAppUpdate() {
       const data = await res.json();
       if (data.version && data.version !== currentVersion.current) {
         setUpdateAvailable(true);
+
+        // Trigger SW update check so the new SW installs and enters waiting
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          reg?.update().catch(() => {/* ignore */});
+        }
       }
     } catch {
       // offline or aborted — ignore
@@ -56,7 +91,7 @@ function useAppUpdate() {
   return {
     updateAvailable: updateAvailable && !dismissed,
     dismiss: () => setDismissed(true),
-    reload: () => window.location.reload(),
+    reload: activateAndReload,
   };
 }
 
