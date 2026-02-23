@@ -362,6 +362,51 @@
 
 /* ========== Responsive ========== */
 
+/* ========== PDF Generation Loader ========== */
+
+.pdf-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0f0f14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pdf-loader__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 42%,
+    rgba(139, 124, 247, 0.28) 0%,
+    transparent 70%
+  );
+  animation: pdf-glow-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes pdf-glow-breathe {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.06); }
+}
+
+.pdf-loader__msg {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  color: #b5b2c7;
+  letter-spacing: -0.01em;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+/* ========== Responsive ========== */
+
 @media (max-width: 400px) {
   .export-modal {
     padding: 1.25rem;

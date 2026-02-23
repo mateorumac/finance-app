@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import type { Snapshot, Scenario } from '../../types';
 import { calculateScenarioResults } from '../calculations';
-import { loadLogoAsBase64, paintPageBackground } from './pdfHelpers';
+import { loadLogoAsBase64 } from './pdfHelpers';
 import {
   renderHeader,
   renderSnapshotSection,
@@ -14,6 +14,7 @@ import {
   computeScenarioHealth,
 } from './pdfSections';
 import { PDF, type PDFAppearance } from './pdfStyles';
+import { renderDarkPDF } from './dark/renderDarkPDF';
 
 // ============================================
 // Export selections
@@ -43,15 +44,15 @@ export interface PDFExportOptions {
 // ============================================
 
 export async function generatePDF(options: PDFExportOptions): Promise<void> {
+  // Dark appearance uses the new HTML → html2canvas → jsPDF pipeline
+  if (options.appearance === 'dark') {
+    return renderDarkPDF(options);
+  }
+
   const { selections, snapshot, scenarios, context, appearance } = options;
 
   const doc = new jsPDF('p', 'mm', 'a4');
   doc.setFont(PDF.font.regular, 'normal');
-
-  // Paint background for dark mode
-  if (appearance === 'dark') {
-    paintPageBackground(doc, appearance);
-  }
 
   // Load logo
   const logoBase64 = await loadLogoAsBase64();

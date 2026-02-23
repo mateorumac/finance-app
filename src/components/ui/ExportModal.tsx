@@ -83,6 +83,7 @@ export function ExportModal({
 }: ExportModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [loaderLate, setLoaderLate] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -129,6 +130,16 @@ export function ExportModal({
       setIsGenerating(false);
     }
   }, [isOpen, scenarios, context]);
+
+  // Switch loader message after ~2.2s
+  useEffect(() => {
+    if (!isGenerating) {
+      setLoaderLate(false);
+      return;
+    }
+    const t = setTimeout(() => setLoaderLate(true), 2200);
+    return () => clearTimeout(t);
+  }, [isGenerating]);
 
   // Keyboard + scroll lock
   useEffect(() => {
@@ -204,6 +215,15 @@ export function ExportModal({
   const closingClass = isClosing ? ' is-closing' : '';
 
   return createPortal(
+    <>
+    {isGenerating && (
+      <div className="pdf-loader" aria-live="polite" aria-atomic="true">
+        <div className="pdf-loader__glow" />
+        <p className="pdf-loader__msg">
+          {loaderLate ? 'Finalizing your report\u2026' : 'Preparing your Decision Summary\u2026'}
+        </p>
+      </div>
+    )}
     <div className={`export-modal__backdrop${closingClass}`} onClick={handleBackdropClick}>
       <div
         ref={modalRef}
@@ -341,7 +361,8 @@ export function ExportModal({
           </button>
         </div>
       </div>
-    </div>,
+    </div>
+    </>,
     document.body
   );
 }
