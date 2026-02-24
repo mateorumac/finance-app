@@ -24,6 +24,14 @@ const ZONE_BG: Record<ZoneType, string> = {
   critical: "#2e1414",
 };
 
+// Zone order for comparison: lower index = financially stronger
+const ZONE_ORDER: Record<ZoneType, number> = {
+  safe: 0,
+  caution: 1,
+  stress: 2,
+  critical: 3,
+};
+
 const ZONE_EXPLANATION: Record<ZoneType, string> = {
   safe: "Your financial situation is stable. You have enough runway and positive or neutral cash flow to sustain this path comfortably.",
   caution:
@@ -463,6 +471,80 @@ interface ComparisonPageProps {
   totalPages: number;
 }
 
+function getComparisonConclusion(
+  a: ScenarioWithResults,
+  b: ScenarioWithResults,
+): string {
+  const runwayA = a.results.runway.realistic;
+  const runwayB = b.results.runway.realistic;
+  const cfA = a.results.monthlyCashFlow.realistic;
+  const cfB = b.results.monthlyCashFlow.realistic;
+  const zoneA = a.results.zone;
+  const zoneB = b.results.zone;
+
+  if (zoneA !== zoneB) {
+    const betterIsA = ZONE_ORDER[zoneA] < ZONE_ORDER[zoneB];
+    const better = betterIsA ? a.scenario.name : b.scenario.name;
+    const worse = betterIsA ? b.scenario.name : a.scenario.name;
+    const betterZone = betterIsA ? zoneA : zoneB;
+    const worseZone = betterIsA ? zoneB : zoneA;
+    return `"${better}" keeps you in the ${ZONE_LABEL[betterZone]} zone, while "${worse}" moves you to ${ZONE_LABEL[worseZone]}.`;
+  }
+
+  if (runwayA === Infinity && runwayB === Infinity) {
+    const stronger = cfA >= cfB ? a.scenario.name : b.scenario.name;
+    return `Both paths are financially sustainable. "${stronger}" maintains stronger monthly reserves over time.`;
+  }
+
+  if (runwayA === Infinity) {
+    return `"${a.scenario.name}" is financially sustainable indefinitely. "${b.scenario.name}" provides approximately ${formatMonths(runwayB)} of runway.`;
+  }
+
+  if (runwayB === Infinity) {
+    return `"${b.scenario.name}" is financially sustainable indefinitely. "${a.scenario.name}" provides approximately ${formatMonths(runwayA)} of runway.`;
+  }
+
+  const diff = Math.abs(runwayA - runwayB);
+  if (diff < 1) {
+    return `Runway is nearly identical. The monthly cash flow difference of ${formatCurrency(Math.round(Math.abs(cfA - cfB)))} is the primary differentiator.`;
+  }
+  const longer = runwayA > runwayB ? a.scenario.name : b.scenario.name;
+  return `"${longer}" extends financial stability by approximately ${formatMonths(Math.round(diff))} — a meaningful difference in planning horizon.`;
+}
+
+function CompactCard({ item }: { item: ScenarioWithResults }) {
+  const { scenario, results } = item;
+  const runway = results.runway.realistic;
+  const cashFlow = results.monthlyCashFlow.realistic;
+  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
+  const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
+  const cfSign = cashFlow >= 0 ? "+" : "\u2212";
+  const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+  const cfValueStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))} / mo`;
+
+  return (
+    <div className="dr-cmp-card">
+      <div
+        className="dr-cmp-card__bar"
+        style={{ background: ZONE_COLOR[results.zone] }}
+      />
+      <div className="dr-cmp-card__body">
+        <div className="dr-cmp-card__name">{scenario.name}</div>
+        <div className="dr-cmp-card__status">
+          <ZoneBadge zone={results.zone} />
+          <span className="dr-cmp-card__runway">{runwayStr} runway</span>
+        </div>
+        <div className="dr-cmp-card__cf">
+          <span className="dr-cmp-card__cf-label">{cfLabel}</span>
+          <span className="dr-cmp-card__cf-value" style={{ color: cfColor }}>
+            {cfValueStr}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ComparisonPage({
   a,
   b,
@@ -474,53 +556,73 @@ function ComparisonPage({
 }: ComparisonPageProps) {
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
-  const prose: string[] = [];
+  const cfA = a.results.monthlyCashFlow.realistic;
+  const cfB = b.results.monthlyCashFlow.realistic;
+  const zoneA = a.results.zone;
+  const zoneB = b.results.zone;
+
+  // ── Metric 1: Runway advantage ─────────────────────────────────────────────
+  let runwayVal: string;
+  let runwaySub: string;
+  let runwayMetricColor: string;
 
   if (runwayA === Infinity && runwayB === Infinity) {
-    prose.push(
-      "Both scenarios show indefinite runway — both are financially sustainable.",
-    );
+    runwayVal = "Equal";
+    runwaySub = "Both unlimited";
+    runwayMetricColor = ZONE_COLOR.safe;
   } else if (runwayA === Infinity) {
-    prose.push(
-      `"${a.scenario.name}" is financially sustainable. "${b.scenario.name}" provides approximately ${formatMonths(runwayB)} of runway.`,
-    );
+    runwayVal = "Indefinite";
+    runwaySub = a.scenario.name;
+    runwayMetricColor = ZONE_COLOR.safe;
   } else if (runwayB === Infinity) {
-    prose.push(
-      `"${b.scenario.name}" is financially sustainable. "${a.scenario.name}" provides approximately ${formatMonths(runwayA)} of runway.`,
-    );
+    runwayVal = "Indefinite";
+    runwaySub = b.scenario.name;
+    runwayMetricColor = ZONE_COLOR.safe;
   } else {
     const diff = Math.abs(runwayA - runwayB);
     if (diff < 1) {
-      prose.push(
-        `Both scenarios offer a similar runway of approximately ${formatMonths(runwayA)}.`,
-      );
+      runwayVal = "≈ Equal";
+      runwaySub = "Similar runway";
+      runwayMetricColor = "#8b7cf7";
     } else {
-      const longer = runwayA > runwayB ? a.scenario.name : b.scenario.name;
-      prose.push(
-        `"${longer}" extends financial stability approximately ${formatMonths(diff)} longer.`,
-      );
+      runwayVal = `+${formatMonths(Math.round(diff))}`;
+      runwaySub = runwayA > runwayB ? a.scenario.name : b.scenario.name;
+      runwayMetricColor = ZONE_COLOR.safe;
     }
   }
 
-  if (a.results.zone !== b.results.zone) {
-    prose.push(
-      `"${a.scenario.name}" is in the ${ZONE_LABEL[a.results.zone]} zone, while "${b.scenario.name}" is in the ${ZONE_LABEL[b.results.zone]} zone.`,
-    );
+  // ── Metric 2: Monthly cash flow advantage ──────────────────────────────────
+  const cfDiff = Math.abs(cfA - cfB);
+  let cfVal: string;
+  let cfSub: string;
+
+  if (cfDiff < 50) {
+    cfVal = "≈ Equal";
+    cfSub = "Similar monthly flow";
   } else {
-    prose.push(
-      `Both scenarios fall in the ${ZONE_LABEL[a.results.zone]} zone.`,
-    );
+    cfVal = `+ ${formatCurrency(Math.round(cfDiff))} / mo`;
+    cfSub = cfA > cfB ? a.scenario.name : b.scenario.name;
   }
 
-  const cfA = a.results.monthlyCashFlow.realistic;
-  const cfB = b.results.monthlyCashFlow.realistic;
-  const cfDiff = Math.abs(cfA - cfB);
-  if (cfDiff > 50) {
-    const better = cfA > cfB ? a.scenario.name : b.scenario.name;
-    prose.push(
-      `"${better}" shows a stronger monthly cash flow by approximately ${formatCurrency(Math.round(cfDiff))}.`,
-    );
+  // ── Metric 3: Financial zone ───────────────────────────────────────────────
+  let zoneVal: string;
+  let zoneSub: string;
+  let zoneMetricColor: string;
+
+  if (zoneA === zoneB) {
+    zoneVal = ZONE_LABEL[zoneA];
+    zoneSub = "Both scenarios";
+    zoneMetricColor = ZONE_COLOR[zoneA];
+  } else {
+    const betterIsA = ZONE_ORDER[zoneA] < ZONE_ORDER[zoneB];
+    const betterZone = betterIsA ? zoneA : zoneB;
+    const worseZone = betterIsA ? zoneB : zoneA;
+    zoneVal = ZONE_LABEL[betterZone];
+    zoneSub = `vs ${ZONE_LABEL[worseZone]}`;
+    zoneMetricColor = ZONE_COLOR[betterZone];
   }
+
+  const conclusion = getComparisonConclusion(a, b);
 
   return (
     <PageShell
@@ -531,19 +633,63 @@ function ComparisonPage({
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      <div className="dr-comparison-center">
-        <SectionHeading title="Scenario Comparison" />
-        <div className="dr-comparison-layout">
-          <div className="dr-comparison-prose">
-            {prose.map((text, i) => (
-              <p key={i}>{text}</p>
-            ))}
+      {/* 1. Title — same system as Scenarios */}
+      <div className="dr-section-heading">
+        <div className="dr-section-heading__bar" style={{ height: "22px" }} />
+        <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
+          Scenario Comparison
+        </span>
+      </div>
+      <p className="dr-scenarios-subtitle">
+        How these two paths differ in financial structure and outcome.
+      </p>
+
+      {/* 2. Side-by-side summary cards */}
+      <div className="dr-cmp-cards">
+        <CompactCard item={a} />
+        <CompactCard item={b} />
+      </div>
+
+      {/* 3. Difference metrics block */}
+      <div className="dr-cmp-metrics">
+        <div className="dr-cmp-metric">
+          <div
+            className="dr-cmp-metric__value"
+            style={{ color: runwayMetricColor }}
+          >
+            {runwayVal}
           </div>
-          <div className="dr-comparison-cards">
-            <ScenarioCard item={a} />
-            <ScenarioCard item={b} />
-          </div>
+          <div className="dr-cmp-metric__label">Runway advantage</div>
+          <div className="dr-cmp-metric__sub">{runwaySub}</div>
         </div>
+        <div className="dr-cmp-metric-sep" />
+        <div className="dr-cmp-metric">
+          <div
+            className="dr-cmp-metric__value"
+            style={{ color: ZONE_COLOR.safe }}
+          >
+            {cfVal}
+          </div>
+          <div className="dr-cmp-metric__label">Monthly advantage</div>
+          <div className="dr-cmp-metric__sub">{cfSub}</div>
+        </div>
+        <div className="dr-cmp-metric-sep" />
+        <div className="dr-cmp-metric">
+          <div
+            className="dr-cmp-metric__value"
+            style={{ color: zoneMetricColor }}
+          >
+            {zoneVal}
+          </div>
+          <div className="dr-cmp-metric__label">Financial zone</div>
+          <div className="dr-cmp-metric__sub">{zoneSub}</div>
+        </div>
+      </div>
+
+      {/* 4. Structural conclusion */}
+      <div className="dr-cmp-conclusion">
+        <div className="dr-cmp-conclusion__heading">Structural Shift</div>
+        <div className="dr-cmp-conclusion__text">{conclusion}</div>
       </div>
     </PageShell>
   );
