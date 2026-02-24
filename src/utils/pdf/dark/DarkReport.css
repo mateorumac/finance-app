@@ -447,14 +447,14 @@
 
 /* Zone badge — compact override for scenario cards (report indicator, not UI chip) */
 .dr-scenario-card__body .dr-zone-badge {
-  font-size: 9px;
-  padding: 2px 8px 2px 5px;
-  gap: 5px;
+  font-size: 10px;
+  padding: 2px 9px 2px 6px;
+  gap: 6px;
 }
 
 .dr-scenario-card__body .dr-zone-badge__dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 /* ── Scenario grid (CSS grid) ───────────────────────────── */
@@ -463,12 +463,12 @@
   font-size: 16px;
   color: #b5b2c7;
   line-height: 1.6;
-  margin: 0 0 26px;
+  margin: 0 0 30px;
 }
 
 .dr-scenario-grid {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   max-width: 880px;
   margin-left: auto;
   margin-right: auto;
@@ -489,18 +489,18 @@
 }
 
 .dr-scenario-card__body {
-  padding: 12px 16px 12px;
+  padding: 16px 20px 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
   flex: 1;
 }
 
 .dr-scenario-card__name {
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 700;
   color: #e8e6f2;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .dr-scenario-card__desc {
@@ -521,14 +521,14 @@
 }
 
 .dr-scenario-card__status-sep {
-  font-size: 8px;
+  font-size: 9px;
   color: #3a3a4a;
   line-height: 1;
   flex-shrink: 0;
 }
 
 .dr-scenario-card__runway-text {
-  font-size: 10px;
+  font-size: 11px;
   color: #8882a0;
   line-height: 1;
 }
@@ -537,27 +537,27 @@
 .dr-scenario-card__cashflow {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 7px;
+  margin-top: 12px;
 }
 
 .dr-scenario-card__cashflow-label {
-  font-size: 11px;
+  font-size: 12px;
   color: #8882a0;
   line-height: 1;
   flex-shrink: 0;
 }
 
 .dr-scenario-card__cashflow-value {
-  font-size: 21px;
+  font-size: 27px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
 /* C) Stability Snapshot — structured key:value indicator */
 .dr-scenario-card__stability {
-  font-size: 10px;
+  font-size: 12px;
   color: #7e7c96;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -565,10 +565,10 @@
 
 /* D) Interpretive insight sentence */
 .dr-scenario-card__insight {
-  font-size: 11px;
+  font-size: 13px;
   color: #8882a0;
   line-height: 1.5;
-  margin-top: 4px;
+  margin-top: 6px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;

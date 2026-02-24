@@ -390,9 +390,13 @@ function ScenariosPage({
   const cols = items.length <= 2 ? 1 : 2;
   const rows = cols === 1 ? items.length : items.length <= 4 ? 2 : 3;
 
+  // 3-row grids cap at 182px so they don't overflow the content area (682px);
+  // 1–2-row grids have room for taller, more spacious cards.
+  const rowHeight = rows >= 3 ? 182 : 200;
+
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: `repeat(${cols}, 1fr)`,
-    gridTemplateRows: `repeat(${rows}, 175px)`,
+    gridTemplateRows: `repeat(${rows}, ${rowHeight}px)`,
     // Narrower max-width for single-column so cards don't stretch edge-to-edge
     ...(cols === 1 && { maxWidth: "520px" }),
   };
@@ -406,12 +410,12 @@ function ScenariosPage({
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      {/* Inline heading: 22px scoped to this slide only; shared class stays at 18px */}
+      {/* Inline heading: 26px scoped to this slide only; shared class stays at 18px */}
       <div className="dr-section-heading">
-        <div className="dr-section-heading__bar" />
+        <div className="dr-section-heading__bar" style={{ height: "22px" }} />
         <span
           className="dr-section-heading__text"
-          style={{ fontSize: "22px" }}
+          style={{ fontSize: "26px" }}
         >
           Scenarios
         </span>
