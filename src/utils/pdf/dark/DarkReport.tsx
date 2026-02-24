@@ -263,6 +263,25 @@ interface ScenariosPageProps {
   totalPages: number;
 }
 
+// Derives a one-line stability indicator from existing scenario data
+function getStabilitySnapshot(
+  zone: ZoneType,
+  runway: number,
+  cashFlow: number,
+): string {
+  if (zone === "critical") return "Risk level: Critical";
+  if (zone === "stress")
+    return cashFlow < 0 ? "Savings depletion: Active" : "Risk level: High";
+  if (zone === "caution")
+    return cashFlow < 0
+      ? "Savings trajectory: Declining"
+      : "Risk level: Moderate";
+  // safe
+  if (runway === Infinity) return "Savings trajectory: Stable";
+  return `Comfort buffer: ${Math.round(runway)} months`;
+}
+
+// Derives a short strategic interpretation from existing scenario data
 function getScenarioInsight(
   zone: ZoneType,
   runway: number,
@@ -270,21 +289,22 @@ function getScenarioInsight(
 ): string {
   if (zone === "safe") {
     if (runway === Infinity && cashFlow > 0)
-      return "Income comfortably covers expenses — this path is financially sustainable.";
-    if (cashFlow > 0) return "Positive cash flow sustains this scenario comfortably.";
-    return "Assets provide strong coverage for this financial path.";
+      return "This path supports long-term financial stability.";
+    if (cashFlow > 0)
+      return "Positive cash flow sustains this scenario. Financial position remains resilient.";
+    return "Assets provide sufficient coverage. Monitoring trajectory is advised.";
   }
   if (zone === "caution") {
     if (cashFlow < 0)
-      return "Expenses outpace income — monitor closely and consider building a buffer.";
-    return "Financially viable, though a stronger buffer would improve stability.";
+      return "Expenses outpace income. Building a buffer will reduce long-term risk.";
+    return "Financially viable path. A stronger reserve would improve resilience.";
   }
   if (zone === "stress") {
     if (cashFlow < 0)
-      return "Cash flow is negative — adjustments are needed to extend runway.";
-    return "Limited runway ahead. Planning adjustments now is advisable.";
+      return "Cash flow is negative. Adjustments are needed to prevent savings depletion.";
+    return "Runway is constrained. Planning adjustments sooner will preserve options.";
   }
-  return "Immediate stabilization is required — runway is critically short.";
+  return "Immediate stabilization is required. Runway is critically short.";
 }
 
 function ScenarioCard({ item }: { item: ScenarioWithResults }) {
@@ -294,6 +314,8 @@ function ScenarioCard({ item }: { item: ScenarioWithResults }) {
   const cfSign = cashFlow >= 0 ? "+" : "";
   const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
+  const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
+  const cfValueStr = `${cfSign}${formatCurrency(Math.round(cashFlow))}`;
 
   const delta =
     baselineRunway !== undefined &&
@@ -302,6 +324,7 @@ function ScenarioCard({ item }: { item: ScenarioWithResults }) {
       ? runway - baselineRunway
       : null;
 
+  const stability = getStabilitySnapshot(results.zone, runway, cashFlow);
   const insight = getScenarioInsight(results.zone, runway, cashFlow);
 
   return (
@@ -311,10 +334,8 @@ function ScenarioCard({ item }: { item: ScenarioWithResults }) {
         style={{ background: ZONE_COLOR[results.zone] }}
       />
       <div className="dr-scenario-card__body">
-        {/* Title */}
+        {/* A) Header: name + status line */}
         <div className="dr-scenario-card__name">{scenario.name}</div>
-
-        {/* Status row: zone badge + runway */}
         <div className="dr-scenario-card__status-row">
           <ZoneBadge zone={results.zone} />
           <span className="dr-scenario-card__status-sep">•</span>
@@ -335,13 +356,21 @@ function ScenarioCard({ item }: { item: ScenarioWithResults }) {
           </span>
         </div>
 
-        {/* Net Monthly */}
-        <div className="dr-scenario-card__cashflow" style={{ color: cfColor }}>
-          {cfSign}
-          {formatCurrency(Math.round(cashFlow))} / mo
+        {/* B) Key Result: surplus/deficit label + colored value */}
+        <div className="dr-scenario-card__cashflow">
+          <span className="dr-scenario-card__cashflow-label">{cfLabel}</span>
+          <span
+            className="dr-scenario-card__cashflow-value"
+            style={{ color: cfColor }}
+          >
+            {cfValueStr}
+          </span>
         </div>
 
-        {/* Interpretive insight */}
+        {/* C) Stability Snapshot */}
+        <div className="dr-scenario-card__stability">{stability}</div>
+
+        {/* D) Interpretive Insight */}
         <div className="dr-scenario-card__insight">{insight}</div>
       </div>
     </div>
@@ -363,7 +392,7 @@ function ScenariosPage({
 
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: `repeat(${cols}, 1fr)`,
-    gridTemplateRows: `repeat(${rows}, 160px)`,
+    gridTemplateRows: `repeat(${rows}, 175px)`,
     // Narrower max-width for single-column so cards don't stretch edge-to-edge
     ...(cols === 1 && { maxWidth: "520px" }),
   };
@@ -377,9 +406,19 @@ function ScenariosPage({
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      <SectionHeading title="Scenarios" />
+      {/* Inline heading: 22px scoped to this slide only; shared class stays at 18px */}
+      <div className="dr-section-heading">
+        <div className="dr-section-heading__bar" />
+        <span
+          className="dr-section-heading__text"
+          style={{ fontSize: "22px" }}
+        >
+          Scenarios
+        </span>
+      </div>
       <p className="dr-scenarios-subtitle">
-        These scenarios illustrate how different decisions impact your financial runway.
+        These scenarios illustrate how different decisions impact your financial
+        runway.
       </p>
       <div className="dr-scenario-grid" style={gridStyle}>
         {items.map((item, i) => (

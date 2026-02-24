@@ -460,10 +460,10 @@
 /* ── Scenario grid (CSS grid) ───────────────────────────── */
 
 .dr-scenarios-subtitle {
-  font-size: 14px;
+  font-size: 16px;
   color: #b5b2c7;
   line-height: 1.6;
-  margin: 0 0 18px;
+  margin: 0 0 26px;
 }
 
 .dr-scenario-grid {
@@ -489,18 +489,18 @@
 }
 
 .dr-scenario-card__body {
-  padding: 12px 14px 10px;
+  padding: 12px 16px 12px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   flex: 1;
 }
 
 .dr-scenario-card__name {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   color: #e8e6f2;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .dr-scenario-card__desc {
@@ -533,19 +533,42 @@
   line-height: 1;
 }
 
-/* Net monthly value — prominent, colored by sign */
+/* B) Key Result — label + prominent colored value on one baseline */
 .dr-scenario-card__cashflow {
-  font-size: 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.dr-scenario-card__cashflow-label {
+  font-size: 11px;
+  color: #8882a0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.dr-scenario-card__cashflow-value {
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
 }
 
-/* Interpretive insight sentence */
-.dr-scenario-card__insight {
+/* C) Stability Snapshot — structured key:value indicator */
+.dr-scenario-card__stability {
   font-size: 10px;
+  color: #7e7c96;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+/* D) Interpretive insight sentence */
+.dr-scenario-card__insight {
+  font-size: 11px;
   color: #8882a0;
   line-height: 1.5;
+  margin-top: 4px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
