@@ -215,15 +215,16 @@
 
 .dr-cover__divider {
   width: 96px;
-  height: 1px;
-  background: rgba(139, 124, 247, 0.45);
+  height: 2px;
+  background: rgba(139, 124, 247, 0.5);
   margin-bottom: 20px;
 }
 
 .dr-cover__tagline {
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 500;
   color: #b5b2c7;
-  line-height: 1.7;
+  line-height: 1.6;
   max-width: 520px;
   margin-bottom: 16px;
 }
@@ -292,10 +293,10 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  max-width: 560px;
+  max-width: 680px;
   width: 100%;
   margin-bottom: 24px;
-  padding: 20px 0;
+  padding: 24px 0;
   border-top: 1px solid #2a2a3a;
   border-bottom: 1px solid #2a2a3a;
 }
@@ -304,54 +305,54 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex: 1;
-  padding: 0 14px;
+  padding: 0 20px;
 }
 
 .dr-cover__metric-block:first-child {
-  padding-left: 14px;
+  padding-left: 20px;
 }
 
 .dr-cover__metric-block:last-child {
-  padding-right: 14px;
+  padding-right: 20px;
 }
 
 .dr-cover__metric-sep {
   width: 1px;
-  height: 36px;
+  height: 48px;
   background: #2a2a3a;
   flex-shrink: 0;
   align-self: center;
 }
 
 .dr-cover__metric-block__label {
-  font-size: 9px;
-  color: #8882a0;
+  font-size: 10px;
+  color: #b5b2c7;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
   line-height: 1;
 }
 
 .dr-cover__metric-block__value {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
   color: #e8e6f2;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
-/* Financial Zone badge — enlarged to match the 22px visual height of sibling text values */
+/* Financial Zone badge — enlarged to match the 26px visual height of sibling text values */
 .dr-cover__metric-block .dr-zone-badge {
-  font-size: 14px;
-  padding: 4px 14px 4px 10px;
+  font-size: 16px;
+  padding: 5px 16px 5px 12px;
   border-radius: 24px;
-  gap: 7px;
+  gap: 8px;
 }
 
 .dr-cover__metric-block .dr-zone-badge__dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 
 /* ── Cover snapshot context line ─────────────────────────── */
@@ -382,7 +383,7 @@
 /* Detail table wrapper — centered, constrained width */
 .dr-cover__detail-table-wrap {
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
   text-align: left;
 }
 
@@ -1173,7 +1174,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 9px 0;
+  padding: 11px 0;
   border-bottom: 1px solid #2a2a3a;
 }
 
@@ -1182,12 +1183,12 @@
 }
 
 .dr-detail-row__label {
-  font-size: 12px;
+  font-size: 13px;
   color: #b5b2c7;
 }
 
 .dr-detail-row__value {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #e8e6f2;
 }
