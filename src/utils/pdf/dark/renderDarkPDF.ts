@@ -4,7 +4,7 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { DarkReport, type DarkReportProps, type PageSpec, type ScenarioWithResults } from './DarkReport';
 import type { PDFExportOptions } from '../pdfGenerator';
-import { loadLogoAsBase64, formatPDFDate } from '../pdfHelpers';
+import { loadLogoAsBase64, loadLogoTextAsBase64, formatPDFDate } from '../pdfHelpers';
 import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, determineZone } from '../../calculations';
 import { computeScenarioHealth } from '../pdfSections';
 
@@ -14,6 +14,10 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
   const chunks: T[][] = [];
   for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
   return chunks;
+}
+
+function midVal(r: { min: number; max: number }): number {
+  return (r.min + r.max) / 2;
 }
 
 // ─── Page list builder ────────────────────────────────────────────────────────
@@ -29,24 +33,33 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
     results:  calculateScenarioResults(snapshot, s),
   }));
 
-  // Baseline metrics (pure snapshot, no scenario adjustments) for the cover
+  // Baseline metrics for cover
   const baseRunway   = calculateRunway(snapshot, 'realistic');
   const baseCashFlow = calculateMonthlyCashFlow(snapshot, 'realistic');
   const baseZone     = determineZone(baseRunway);
 
+  // Snapshot detail values for cover
+  const income      = midVal(snapshot.primaryIncome) + midVal(snapshot.sideIncome);
+  const expenses    = midVal(snapshot.fixedCosts) + midVal(snapshot.variableCosts) + midVal(snapshot.monthlyDebtPayment);
+  const liquidAssets = snapshot.liquidSavings + snapshot.investments * 0.7;
+
   const pages: PageSpec[] = [];
 
-  // ── Cover (always present — includes snapshot metrics) ──────────────────
+  // ── Cover (always — includes all snapshot data) ──────────────────────────
   pages.push({
-    type:     'cover',
-    zone:     baseZone,
-    runway:   baseRunway,
-    cashFlow: baseCashFlow,
+    type:         'cover',
+    zone:         baseZone,
+    runway:       baseRunway,
+    cashFlow:     baseCashFlow,
+    income,
+    expenses,
+    liquidAssets,
+    totalDebt:    snapshot.totalDebt,
   });
 
-  // ── Scenarios (4 per page in 2×2 landscape grid) ────────────────────────
+  // ── Scenarios — up to 6 per page (3 rows × 2 cols in landscape) ─────────
   if (scenarioResults.length > 0) {
-    const chunks = chunkArray(scenarioResults, 4);
+    const chunks = chunkArray(scenarioResults, 6);
     chunks.forEach((chunk, idx) => {
       const pageLabel =
         chunks.length > 1 ? `Scenarios (${idx + 1}/${chunks.length})` : 'Scenarios';
@@ -56,25 +69,31 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
 
   // ── Comparison ──────────────────────────────────────────────────────────
   if (selections.comparison && scenarioResults.length >= 2) {
-    pages.push({
-      type: 'comparison',
-      a:    scenarioResults[0],
-      b:    scenarioResults[1],
-    });
+    pages.push({ type: 'comparison', a: scenarioResults[0], b: scenarioResults[1] });
   }
 
-  // ── Range of Outcomes ───────────────────────────────────────────────────
+  // ── Range of Outcomes — paginated to prevent clipping ───────────────────
+  // Estimated rows per page based on number of bars per scenario card.
+  // With worst case (3 bars): ~4 per page; without (2 bars): ~5 per page.
   if (selections.outcomes && scenarioResults.length > 0) {
-    pages.push({
-      type:         'outcomes',
-      items:        scenarioResults,
-      includeWorst: selections.includeWorstCase,
+    const OUTCOMES_PER_PAGE = selections.includeWorstCase ? 4 : 5;
+    const outcomeChunks = chunkArray(scenarioResults, OUTCOMES_PER_PAGE);
+    outcomeChunks.forEach((chunk, idx) => {
+      const pageLabel = outcomeChunks.length > 1
+        ? `Outcomes (${idx + 1}/${outcomeChunks.length})`
+        : 'Range of Outcomes';
+      pages.push({
+        type:         'outcomes',
+        items:        chunk,
+        includeWorst: selections.includeWorstCase,
+        pageLabel,
+      });
     });
   }
 
-  // ── Risk Timeline + What Needs to Go Right (smart merge) ────────────────
-  // When both are selected and have content → one combined landscape page.
-  // When only one is selected → its own page.
+  // ── Insights / Timeline / WhatIfs — smart merging ───────────────────────
+  let zoneHandled = false;
+
   if ((selections.riskTimeline || selections.whatIfs) && scenarioResults.length > 0) {
     const health = computeScenarioHealth(snapshot, scenarioResults[0].scenario);
     const hasWhatIfItems = health.isSafeMode
@@ -82,7 +101,7 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
       : health.whatIfs.length > 0;
 
     if (selections.riskTimeline && selections.whatIfs && hasWhatIfItems) {
-      // Both selected and both have content → combined page
+      // Both selected → two-column combined page
       pages.push({
         type:             'insights',
         milestones:       health.timeline,
@@ -90,6 +109,19 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
         resilienceChecks: health.resilienceChecks,
         isSafeMode:       health.isSafeMode,
       });
+      // Zone will be rendered on its own page below (if selected)
+
+    } else if (selections.riskTimeline && !selections.whatIfs && selections.zoneSummary && scenarioResults.length > 0) {
+      // Timeline only + zone selected → stack both on one page
+      const primary = scenarioResults[0];
+      pages.push({
+        type:       'timeline-zone',
+        milestones: health.timeline,
+        zone:       primary.results.zone,
+        runway:     primary.results.runway.realistic,
+      });
+      zoneHandled = true;
+
     } else {
       // Separate pages
       if (selections.riskTimeline) {
@@ -106,8 +138,8 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
     }
   }
 
-  // ── Zone Summary ────────────────────────────────────────────────────────
-  if (selections.zoneSummary && scenarioResults.length > 0) {
+  // ── Zone Summary (if not already embedded in timeline-zone) ─────────────
+  if (selections.zoneSummary && !zoneHandled && scenarioResults.length > 0) {
     const primary = scenarioResults[0];
     pages.push({
       type:   'zone',
@@ -135,31 +167,36 @@ function buildFilename(options: PDFExportOptions): string {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
-  const [logoBase64, date] = await Promise.all([
+  const [logoBase64, logoTextBase64, date] = await Promise.all([
     loadLogoAsBase64(),
+    loadLogoTextAsBase64(),
     Promise.resolve(formatPDFDate()),
   ]);
 
   const pageSpecs = buildPageList(options);
 
-  // 1. Create hidden off-screen container
+  // 1. Create hidden off-screen container.
+  //    Use top:-9999px (not left:-9999px) so getBoundingClientRect x is 0 —
+  //    html2canvas can have coordinate drift when the captured element sits at
+  //    a large negative x position.
   const container = document.createElement('div');
   container.style.cssText =
-    'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-9999;';
+    'position:fixed;left:0;top:-9999px;pointer-events:none;width:1123px;';
   document.body.appendChild(container);
 
   // 2. Render all pages as a React tree
   const reportProps: DarkReportProps = {
-    specs:        pageSpecs,
+    specs:           pageSpecs,
     logoBase64,
+    logoTextBase64,
     date,
-    snapshotName: options.snapshot.name,
+    snapshotName:    options.snapshot.name,
   };
 
   const root = createRoot(container);
   root.render(createElement(DarkReport, reportProps));
 
-  // 3. Wait for React paint (2× rAF + 200ms settle for fonts/images)
+  // 3. Wait for React paint (2× rAF + 200ms settle)
   await new Promise<void>(res =>
     requestAnimationFrame(() =>
       requestAnimationFrame(() => setTimeout(res, 200))
@@ -190,10 +227,8 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     isFirst = false;
   }
 
-  // 5. Clean up
+  // 5. Clean up and save
   root.unmount();
   document.body.removeChild(container);
-
-  // 6. Save
   doc.save(buildFilename(options));
 }

@@ -30,6 +30,30 @@ export async function loadLogoAsBase64(): Promise<string> {
 }
 
 /**
+ * Load the combined icon+text logo as a base64 data URL.
+ * Used in PDF page headers so icon and brand name are pre-aligned.
+ */
+export async function loadLogoTextAsBase64(): Promise<string> {
+  try {
+    const logoModule = await import('../../assets/logo-icon-text-transparent.png');
+    const url: string = logoModule.default;
+
+    if (url.startsWith('data:')) return url;
+
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Wrap text to fit within a given width. Returns array of lines.
  */
 export function wrapText(

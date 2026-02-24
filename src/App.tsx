@@ -13,6 +13,7 @@ import {
   ComparePage,
   ProfilePage,
 } from './pages';
+import { PdfPreviewPage } from './pages/PdfPreviewPage';
 import { AppUpdateBanner } from './components/ui/AppUpdateBanner';
 import './App.css';
 
@@ -39,6 +40,11 @@ function App() {
                   <Route path="/profile" element={<ProfilePage />} />
                 </Route>
               </Route>
+
+              {/* Dev-only PDF preview — tree-shaken from production */}
+              {import.meta.env.DEV && (
+                <Route path="/dev/pdf-preview" element={<PdfPreviewPage />} />
+              )}
 
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
