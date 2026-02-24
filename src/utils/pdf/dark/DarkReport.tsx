@@ -125,8 +125,8 @@ function PageShell({
 // ─── Cover page (landscape split — full snapshot on cover) ────────────────────
 
 interface CoverPageProps {
-  /** Icon-only logo for the large cover mark */
-  logoBase64: string;
+  /** Combined icon+text logo for the cover page */
+  logoTextBase64: string;
   date: string;
   snapshotName: string;
   zone: ZoneType;
@@ -139,7 +139,7 @@ interface CoverPageProps {
 }
 
 function CoverPage({
-  logoBase64,
+  logoTextBase64,
   date,
   snapshotName,
   zone,
@@ -171,61 +171,73 @@ function CoverPage({
   return (
     <div className="dr-page dr-page--bg-a">
       <div className="dr-cover">
-        {/* Left — brand identity */}
-        <div className="dr-cover__left">
-          {logoBase64 && (
-            <img
-              src={logoBase64}
-              alt=""
-              className="dr-cover__logo"
-              crossOrigin="anonymous"
-            />
-          )}
-          <div className="dr-cover__eyebrow">Easeful</div>
-          <div className="dr-cover__title">Decision Summary</div>
-          <div className="dr-cover__snapshot">{snapshotName}</div>
-          <div className="dr-cover__date">{date}</div>
-          <div className="dr-cover__divider" />
-          <div className="dr-cover__tagline">
-            Financial clarity for life decisions
+        {/* Logo — icon+text combined (central anchor) */}
+        {logoTextBase64 && (
+          <img
+            src={logoTextBase64}
+            alt="Easeful"
+            className="dr-cover__logo-text"
+            crossOrigin="anonymous"
+          />
+        )}
+
+        {/* Eyebrow */}
+        <div className="dr-cover__eyebrow">Decision Report</div>
+
+        {/* Hero title */}
+        <div className="dr-cover__title">Decision Summary</div>
+
+        {/* Supporting sentence */}
+        <div className="dr-cover__tagline">
+          A clear overview of your financial position and projected outcomes.
+        </div>
+
+        {/* Thin purple divider */}
+        <div className="dr-cover__divider" />
+
+        {/* Date */}
+        <div className="dr-cover__date">{date}</div>
+
+        {/* Hero metrics row */}
+        <div className="dr-cover__metric-trio">
+          <div className="dr-cover__metric-block">
+            <div className="dr-cover__metric-block__label">Financial Zone</div>
+            <ZoneBadge zone={zone} />
+          </div>
+          <div className="dr-cover__metric-sep" />
+          <div className="dr-cover__metric-block">
+            <div className="dr-cover__metric-block__label">Runway</div>
+            <div className="dr-cover__metric-block__value">{runwayStr}</div>
+          </div>
+          <div className="dr-cover__metric-sep" />
+          <div className="dr-cover__metric-block">
+            <div className="dr-cover__metric-block__label">Net Monthly</div>
+            <div
+              className="dr-cover__metric-block__value dr-cover__metric-block__value--lg"
+              style={{ color: cfColor }}
+            >
+              {cfStr}
+            </div>
           </div>
         </div>
 
-        {/* Right — snapshot metrics panel */}
-        <div className="dr-cover__right">
-          <div className="dr-cover__stats-card">
-            {/* Hero row — Zone / Runway / Net Monthly */}
-            <div className="dr-cover__hero-metrics">
-              <div className="dr-cover__hero-metric">
-                <div className="dr-cover__metric-label">Financial Zone</div>
-                <ZoneBadge zone={zone} />
-              </div>
-              <div className="dr-cover__hero-metric">
-                <div className="dr-cover__metric-label">Runway</div>
-                <div className="dr-cover__metric-value">{runwayStr}</div>
-              </div>
-              <div className="dr-cover__hero-metric">
-                <div className="dr-cover__metric-label">Net Monthly</div>
-                <div
-                  className="dr-cover__metric-value"
-                  style={{ color: cfColor }}
-                >
-                  {cfStr}
-                </div>
-              </div>
-            </div>
+        {/* Snapshot context */}
+        <div className="dr-cover__snapshot-ctx">
+          <span className="dr-cover__snapshot-ctx__label">
+            Based on your snapshot
+          </span>
+          <span className="dr-cover__snapshot-ctx__name">{snapshotName}</span>
+        </div>
 
-            <div className="dr-cover__stats-sep" />
-
-            {/* Detail table — Income / Expenses / Assets / Debt */}
-            <div className="dr-detail-table">
-              {detailRows.map((row, i) => (
-                <div key={i} className="dr-detail-row">
-                  <span className="dr-detail-row__label">{row.label}</span>
-                  <span className="dr-detail-row__value">{row.value}</span>
-                </div>
-              ))}
-            </div>
+        {/* Financial breakdown */}
+        <div className="dr-cover__detail-table-wrap">
+          <div className="dr-detail-table">
+            {detailRows.map((row, i) => (
+              <div key={i} className="dr-detail-row">
+                <span className="dr-detail-row__label">{row.label}</span>
+                <span className="dr-detail-row__value">{row.value}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -331,7 +343,7 @@ function ScenariosPage({
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: `repeat(${cols}, 1fr)`,
     gridTemplateRows: fill ? `repeat(${rows}, 1fr)` : "auto",
-    height: fill ? "calc(100% - 48px)" : "auto",
+    height: fill ? "calc(100% - 78px)" : "auto",
   };
 
   return (
@@ -344,6 +356,9 @@ function ScenariosPage({
       logoTextBase64={logoTextBase64}
     >
       <SectionHeading title="Scenarios" />
+      <p className="dr-scenarios-subtitle">
+        These scenarios illustrate how different decisions impact your financial runway.
+      </p>
       <div className="dr-scenario-grid" style={gridStyle}>
         {items.map((item, i) => (
           <ScenarioCard key={i} item={item} />
@@ -433,16 +448,18 @@ function ComparisonPage({
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      <SectionHeading title="Scenario Comparison" />
-      <div className="dr-comparison-layout">
-        <div className="dr-comparison-prose">
-          {prose.map((text, i) => (
-            <p key={i}>{text}</p>
-          ))}
-        </div>
-        <div className="dr-comparison-cards">
-          <ScenarioCard item={a} />
-          <ScenarioCard item={b} />
+      <div className="dr-comparison-center">
+        <SectionHeading title="Scenario Comparison" />
+        <div className="dr-comparison-layout">
+          <div className="dr-comparison-prose">
+            {prose.map((text, i) => (
+              <p key={i}>{text}</p>
+            ))}
+          </div>
+          <div className="dr-comparison-cards">
+            <ScenarioCard item={a} />
+            <ScenarioCard item={b} />
+          </div>
         </div>
       </div>
     </PageShell>
@@ -726,6 +743,8 @@ interface CombinedInsightsPageProps {
   whatIfs: WhatIfResult[];
   resilienceChecks: ResilienceCheck[];
   isSafeMode: boolean;
+  zone?: ZoneType;
+  runway?: number;
   bgVariant: BgVariant;
   logoTextBase64: string;
   snapshotName: string;
@@ -738,6 +757,8 @@ function CombinedInsightsPage({
   whatIfs,
   resilienceChecks,
   isSafeMode,
+  zone,
+  runway,
   bgVariant,
   logoTextBase64,
   snapshotName,
@@ -747,6 +768,14 @@ function CombinedInsightsPage({
   const whatIfTitle = isSafeMode
     ? "Resilience Checks"
     : "What Needs to Go Right";
+  const zoneColor = zone ? ZONE_COLOR[zone] : undefined;
+  const zoneBg = zone ? ZONE_BG[zone] : undefined;
+  const runwayStr =
+    runway !== undefined
+      ? runway === Infinity
+        ? "indefinite"
+        : formatMonths(runway)
+      : undefined;
   return (
     <PageShell
       bgVariant={bgVariant}
@@ -756,21 +785,38 @@ function CombinedInsightsPage({
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      <div className="dr-insights-grid">
-        <div className="dr-insights-col">
-          <div className="dr-insights-col__heading">Risk Timeline</div>
-          <MilestoneList milestones={milestones} />
-        </div>
-        <div className="dr-insights-col">
-          <div className="dr-insights-col__heading">{whatIfTitle}</div>
-          <div className="dr-split-content">
-            <WhatIfsList
-              whatIfs={whatIfs}
-              resilienceChecks={resilienceChecks}
-              isSafeMode={isSafeMode}
-            />
+      <div className="dr-insights-layout">
+        <div className="dr-insights-grid">
+          <div className="dr-insights-col">
+            <div className="dr-insights-col__heading">Risk Timeline</div>
+            <MilestoneList milestones={milestones} />
+          </div>
+          <div className="dr-insights-col">
+            <div className="dr-insights-col__heading">{whatIfTitle}</div>
+            <div className="dr-split-content">
+              <WhatIfsList
+                whatIfs={whatIfs}
+                resilienceChecks={resilienceChecks}
+                isSafeMode={isSafeMode}
+              />
+            </div>
           </div>
         </div>
+        {zone && zoneColor && zoneBg && runwayStr && (
+          <>
+            <div className="dr-tz-sep" />
+            <div
+              className="dr-tz-zone-row"
+              style={{ background: zoneBg, border: `1px solid ${zoneColor}` }}
+            >
+              <div className="dr-tz-zone-left">
+                <ZoneBadge zone={zone} />
+                <span className="dr-tz-zone-runway">{runwayStr} runway</span>
+              </div>
+              <p className="dr-tz-zone-explanation">{ZONE_EXPLANATION[zone]}</p>
+            </div>
+          </>
+        )}
       </div>
     </PageShell>
   );
@@ -935,6 +981,8 @@ export type PageSpec =
       whatIfs: WhatIfResult[];
       resilienceChecks: ResilienceCheck[];
       isSafeMode: boolean;
+      zone?: ZoneType;
+      runway?: number;
     }
   | {
       type: "timeline-zone";
@@ -948,9 +996,9 @@ export type PageSpec =
 
 export interface DarkReportProps {
   specs: PageSpec[];
-  /** Icon-only logo — used on the cover page large mark */
-  logoBase64: string;
-  /** Combined icon+text logo — used in every page header strip */
+  /** Icon-only logo — kept for caller compatibility, no longer rendered */
+  logoBase64?: string;
+  /** Combined icon+text logo — used on cover and every page header strip */
   logoTextBase64: string;
   date: string;
   snapshotName: string;
@@ -963,7 +1011,6 @@ function PageRenderer({
   bgVariant,
   pageNum,
   totalPages,
-  logoBase64,
   logoTextBase64,
   date,
   snapshotName,
@@ -972,7 +1019,6 @@ function PageRenderer({
   bgVariant: BgVariant;
   pageNum: number;
   totalPages: number;
-  logoBase64: string;
   logoTextBase64: string;
   date: string;
   snapshotName: string;
@@ -989,7 +1035,7 @@ function PageRenderer({
     case "cover":
       return (
         <CoverPage
-          logoBase64={logoBase64}
+          logoTextBase64={logoTextBase64}
           date={date}
           snapshotName={snapshotName}
           zone={spec.zone}
@@ -1039,6 +1085,8 @@ function PageRenderer({
           whatIfs={spec.whatIfs}
           resilienceChecks={spec.resilienceChecks}
           isSafeMode={spec.isSafeMode}
+          zone={spec.zone}
+          runway={spec.runway}
         />
       );
     case "timeline-zone":
@@ -1061,7 +1109,6 @@ function PageRenderer({
 
 export function DarkReport({
   specs,
-  logoBase64,
   logoTextBase64,
   date,
   snapshotName,
@@ -1075,7 +1122,6 @@ export function DarkReport({
             bgVariant={BG_CYCLE[i % 3]}
             pageNum={i + 1}
             totalPages={specs.length}
-            logoBase64={logoBase64}
             logoTextBase64={logoTextBase64}
             date={date}
             snapshotName={snapshotName}

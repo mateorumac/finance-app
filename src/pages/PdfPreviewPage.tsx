@@ -102,9 +102,6 @@ const MOCK_PAGES: PageSpec[] = [
     ],
     resilienceChecks: [],
     isSafeMode: false,
-  },
-  {
-    type: 'zone',
     zone: 'safe',
     runway: 18,
   },

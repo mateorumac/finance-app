@@ -101,15 +101,20 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
       : health.whatIfs.length > 0;
 
     if (selections.riskTimeline && selections.whatIfs && hasWhatIfItems) {
-      // Both selected → two-column combined page
+      // Both selected → two-column combined page; zone merged in at bottom if selected
+      const primary = scenarioResults[0];
       pages.push({
         type:             'insights',
         milestones:       health.timeline,
         whatIfs:          health.whatIfs,
         resilienceChecks: health.resilienceChecks,
         isSafeMode:       health.isSafeMode,
+        ...(selections.zoneSummary && {
+          zone:   primary.results.zone,
+          runway: primary.results.runway.realistic,
+        }),
       });
-      // Zone will be rendered on its own page below (if selected)
+      if (selections.zoneSummary) zoneHandled = true;
 
     } else if (selections.riskTimeline && !selections.whatIfs && selections.zoneSummary && scenarioResults.length > 0) {
       // Timeline only + zone selected → stack both on one page
