@@ -889,15 +889,6 @@ function OutcomeBar({
   );
 }
 
-// Thin top-border accent per zone — risk signal, no background tint
-function getZoneTopBorder(zone: ZoneType): string {
-  switch (zone) {
-    case "safe":     return "rgba(110, 231, 183, 0.45)";
-    case "caution":  return "rgba(252, 211, 77,  0.40)";
-    case "stress":   return "rgba(253, 186, 116, 0.38)";
-    case "critical": return "rgba(252, 165, 165, 0.38)";
-  }
-}
 
 // One-sentence executive interpretation based on spread magnitude and zone
 function getOutcomeInterpretation(
@@ -1008,7 +999,7 @@ function OutcomesPage({
             <div
               key={scenario.id}
               className={`dr-card dr-outcomes-card${isLastOdd ? " dr-outcomes-card--full" : ""}`}
-              style={{ borderTop: `3px solid ${getZoneTopBorder(results.zone)}` }}
+              style={{ borderTop: `3px solid ${ZONE_COLOR[results.zone]}` }}
             >
               <div className="dr-outcomes-card-header">
                 <div className="dr-outcomes-scenario-name">{scenario.name}</div>
@@ -1274,7 +1265,7 @@ function CombinedInsightsPage({
   const runwayStr =
     runway !== undefined
       ? runway === Infinity
-        ? "indefinite"
+        ? "Indefinite"
         : formatMonths(runway)
       : undefined;
   return (
@@ -1287,36 +1278,46 @@ function CombinedInsightsPage({
       logoTextBase64={logoTextBase64}
     >
       <div className="dr-insights-layout">
-        <div className="dr-insights-grid">
+        {/* Title — matches Scenarios/Comparison heading system exactly */}
+        <div className="dr-section-heading" style={{ marginBottom: 0 }}>
+          <div className="dr-section-heading__bar" style={{ height: "22px" }} />
+          <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
+            Financial Position
+          </span>
+        </div>
+        <p className="dr-scenarios-subtitle" style={{ margin: 0 }}>
+          A clear view of your financial stability and long-term flexibility.
+        </p>
+
+        {/* Supporting insights — fill available middle space */}
+        <div className="dr-insights-support">
           <div className="dr-insights-col">
             <div className="dr-insights-col__heading">Risk Timeline</div>
             <MilestoneList milestones={milestones} />
           </div>
           <div className="dr-insights-col">
             <div className="dr-insights-col__heading">{whatIfTitle}</div>
-            <div className="dr-split-content">
-              <WhatIfsList
-                whatIfs={whatIfs}
-                resilienceChecks={resilienceChecks}
-                isSafeMode={isSafeMode}
-              />
-            </div>
+            <WhatIfsList
+              whatIfs={whatIfs}
+              resilienceChecks={resilienceChecks}
+              isSafeMode={isSafeMode}
+            />
           </div>
         </div>
+
+        {/* Final Assessment — typographic verdict, no heavy fill */}
         {zone && zoneColor && zoneBg && runwayStr && (
-          <>
-            <div className="dr-tz-sep" />
-            <div
-              className="dr-tz-zone-row"
-              style={{ background: zoneBg, border: `1px solid ${zoneColor}` }}
-            >
-              <div className="dr-tz-zone-left">
-                <ZoneBadge zone={zone} />
-                <span className="dr-tz-zone-runway">{runwayStr} runway</span>
-              </div>
-              <p className="dr-tz-zone-explanation">{ZONE_EXPLANATION[zone]}</p>
+          <div
+            className="dr-verdict"
+            style={{ borderTop: `3px solid ${zoneColor}` }}
+          >
+            <div className="dr-verdict__eyebrow">Final Assessment</div>
+            <div className="dr-verdict__zone" style={{ color: zoneColor }}>
+              {ZONE_LABEL[zone]}
             </div>
-          </>
+            <div className="dr-verdict__runway">{runwayStr} runway</div>
+            <p className="dr-verdict__explanation">{ZONE_EXPLANATION[zone]}</p>
+          </div>
         )}
       </div>
     </PageShell>
@@ -1348,7 +1349,7 @@ function TimelineZonePage({
 }: TimelineZonePageProps) {
   const color = ZONE_COLOR[zone];
   const bg = ZONE_BG[zone];
-  const runwayStr = runway === Infinity ? "indefinite" : formatMonths(runway);
+  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
 
   return (
     <PageShell
@@ -1420,7 +1421,7 @@ function ZoneSummaryPage({
 }: ZoneSummaryPageProps) {
   const color = ZONE_COLOR[zone];
   const bg = ZONE_BG[zone];
-  const runwayStr = runway === Infinity ? "indefinite" : formatMonths(runway);
+  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
 
   return (
     <PageShell
