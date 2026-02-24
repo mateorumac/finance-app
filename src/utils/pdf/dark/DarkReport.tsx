@@ -461,6 +461,28 @@ function ScenariosPage({
 
 // ─── Comparison page ──────────────────────────────────────────────────────────
 
+// Wraps zone label words in the conclusion text with their zone color
+function colorizeZones(text: string): React.ReactNode {
+  const entries = Object.entries(ZONE_LABEL) as [ZoneType, string][];
+  const pattern = new RegExp(`(${entries.map(([, l]) => l).join("|")})`, "gi");
+  const parts = text.split(pattern);
+  const labelToZone: Record<string, ZoneType> = {};
+  for (const [zone, label] of entries) {
+    labelToZone[label.toLowerCase()] = zone;
+  }
+  return parts.map((part, i) => {
+    const zone = labelToZone[part.toLowerCase()];
+    if (zone) {
+      return (
+        <span key={i} style={{ color: ZONE_COLOR[zone], fontWeight: 700 }}>
+          {part}
+        </span>
+      );
+    }
+    return part;
+  });
+}
+
 interface ComparisonPageProps {
   a: ScenarioWithResults;
   b: ScenarioWithResults;
@@ -624,6 +646,52 @@ function ComparisonPage({
 
   const conclusion = getComparisonConclusion(a, b);
 
+  // ── Buffer band variables ──────────────────────────────────────────────────
+  const bufRunwayA = runwayA === Infinity ? "∞" : formatMonths(Math.round(runwayA));
+  const bufRunwayB = runwayB === Infinity ? "∞" : formatMonths(Math.round(runwayB));
+  const posSign = (v: number) => (v >= 0 ? "+" : "\u2212");
+  const bufCfA = `${posSign(cfA)} ${formatCurrency(Math.abs(Math.round(cfA)))}`;
+  const bufCfB = `${posSign(cfB)} ${formatCurrency(Math.abs(Math.round(cfB)))}`;
+  const cfAColor = cfA >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+  const cfBColor = cfB >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+
+  // Recovery to baseline: use baselineRunway delta if available, else zone labels
+  const baseA = a.baselineRunway;
+  const baseB = b.baselineRunway;
+  let recoveryColLabel: string;
+  let recoveryAVal: string;
+  let recoveryBVal: string;
+  let recoveryAColor: string;
+  let recoveryBColor: string;
+
+  if (
+    baseA !== undefined &&
+    baseA !== Infinity &&
+    runwayA !== Infinity
+  ) {
+    const deltaA = Math.round(runwayA - baseA);
+    const deltaB =
+      baseB !== undefined && baseB !== Infinity && runwayB !== Infinity
+        ? Math.round(runwayB - baseB)
+        : null;
+    recoveryColLabel = "Delta from baseline";
+    recoveryAVal = `${deltaA >= 0 ? "+" : ""}${deltaA} mo`;
+    recoveryAColor = deltaA >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+    recoveryBVal = deltaB !== null ? `${deltaB >= 0 ? "+" : ""}${deltaB} mo` : "—";
+    recoveryBColor =
+      deltaB !== null
+        ? deltaB >= 0
+          ? ZONE_COLOR.safe
+          : ZONE_COLOR.stress
+        : "#8882a0";
+  } else {
+    recoveryColLabel = "Financial zone";
+    recoveryAVal = ZONE_LABEL[zoneA];
+    recoveryBVal = ZONE_LABEL[zoneB];
+    recoveryAColor = ZONE_COLOR[zoneA];
+    recoveryBColor = ZONE_COLOR[zoneB];
+  }
+
   return (
     <PageShell
       bgVariant={bgVariant}
@@ -686,10 +754,66 @@ function ComparisonPage({
         </div>
       </div>
 
-      {/* 4. Structural conclusion */}
-      <div className="dr-cmp-conclusion">
-        <div className="dr-cmp-conclusion__heading">Structural Shift</div>
-        <div className="dr-cmp-conclusion__text">{conclusion}</div>
+      {/* 4. Financial Buffer Impact — analytical band */}
+      <div className="dr-cmp-buffer">
+        <div className="dr-cmp-buffer__col">
+          <div className="dr-cmp-buffer__label">Buffer Strength</div>
+          <div className="dr-cmp-buffer__comparison">
+            <span className="dr-cmp-buffer__value" style={{ color: "#c0bed2" }}>
+              {bufRunwayA}
+            </span>
+            <span className="dr-cmp-buffer__arrow">→</span>
+            <span
+              className="dr-cmp-buffer__value"
+              style={{
+                color:
+                  runwayB === Infinity || runwayB >= runwayA
+                    ? ZONE_COLOR.safe
+                    : ZONE_COLOR.stress,
+              }}
+            >
+              {bufRunwayB}
+            </span>
+          </div>
+        </div>
+        <div className="dr-cmp-buffer__col-sep" />
+        <div className="dr-cmp-buffer__col">
+          <div className="dr-cmp-buffer__label">Monthly Position</div>
+          <div className="dr-cmp-buffer__comparison">
+            <span className="dr-cmp-buffer__value" style={{ color: cfAColor }}>
+              {bufCfA}
+            </span>
+            <span className="dr-cmp-buffer__arrow">→</span>
+            <span className="dr-cmp-buffer__value" style={{ color: cfBColor }}>
+              {bufCfB}
+            </span>
+          </div>
+        </div>
+        <div className="dr-cmp-buffer__col-sep" />
+        <div className="dr-cmp-buffer__col">
+          <div className="dr-cmp-buffer__label">{recoveryColLabel}</div>
+          <div className="dr-cmp-buffer__comparison">
+            <span
+              className="dr-cmp-buffer__value"
+              style={{ color: recoveryAColor }}
+            >
+              {recoveryAVal}
+            </span>
+            <span className="dr-cmp-buffer__arrow">→</span>
+            <span
+              className="dr-cmp-buffer__value"
+              style={{ color: recoveryBColor }}
+            >
+              {recoveryBVal}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Structural Consequence — editorial statement */}
+      <div className="dr-cmp-statement">
+        <div className="dr-cmp-statement__eyebrow">Structural Consequence</div>
+        <div className="dr-cmp-statement__text">{colorizeZones(conclusion)}</div>
       </div>
     </PageShell>
   );

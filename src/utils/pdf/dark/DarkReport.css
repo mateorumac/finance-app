@@ -700,7 +700,7 @@
   border: 1px solid #2a2a3a;
   border-radius: 10px;
   padding: 28px 40px;
-  margin-bottom: 20px;
+  margin-bottom: 28px;
 }
 
 .dr-cmp-metric {
@@ -742,31 +742,90 @@
   margin: 0 20px;
 }
 
-/* Structural conclusion block */
-.dr-cmp-conclusion {
-  background: rgba(139, 124, 247, 0.08);
-  border: 1px solid rgba(139, 124, 247, 0.2);
-  border-radius: 10px;
-  padding: 18px 24px;
+/* Financial Buffer Impact — scaled analytical highlight band */
+.dr-cmp-buffer {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  border-top: 1px solid #2a2a3a;
+  border-bottom: 1px solid #2a2a3a;
+  padding: 24px 0;
+  margin-bottom: 32px;
 }
 
-.dr-cmp-conclusion__heading {
+.dr-cmp-buffer__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 36px;
+}
+
+.dr-cmp-buffer__col:first-child {
+  padding-left: 0;
+}
+
+.dr-cmp-buffer__col:last-child {
+  padding-right: 0;
+}
+
+.dr-cmp-buffer__col-sep {
+  width: 1px;
+  height: 64px;
+  background: #2a2a3a;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.dr-cmp-buffer__label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #8882a0;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  line-height: 1;
+}
+
+.dr-cmp-buffer__comparison {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-cmp-buffer__value {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.dr-cmp-buffer__arrow {
+  font-size: 13px;
+  color: #5a5870;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Structural Consequence — strong editorial closing statement */
+.dr-cmp-statement {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dr-cmp-statement__eyebrow {
   font-size: 9px;
   font-weight: 700;
   color: #8b7cf7;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   line-height: 1;
 }
 
-.dr-cmp-conclusion__text {
-  font-size: 15px;
+.dr-cmp-statement__text {
+  font-size: 19px;
   font-weight: 500;
   color: #e8e6f2;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 /* ── Outcomes page ──────────────────────────────────────── */
