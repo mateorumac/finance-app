@@ -151,8 +151,8 @@ function CoverPage({
   totalDebt,
 }: CoverPageProps) {
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
-  const cfSign = cashFlow >= 0 ? "+" : "";
-  const cfStr = `${cfSign}${formatCurrency(Math.round(cashFlow))} / mo`;
+  const cfSign = cashFlow >= 0 ? "+" : "\u2212";
+  const cfStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))} / mo`;
   const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
 
   const detailRows = [
