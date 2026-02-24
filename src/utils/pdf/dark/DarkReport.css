@@ -489,7 +489,7 @@
 }
 
 .dr-scenario-card__bar {
-  height: 4px;
+  height: 3px;
   flex-shrink: 0;
 }
 
@@ -634,7 +634,7 @@
 }
 
 .dr-cmp-card__bar {
-  height: 4px;
+  height: 3px;
   flex-shrink: 0;
 }
 
@@ -840,44 +840,110 @@
 
 /* ── Outcomes page ──────────────────────────────────────── */
 
-.dr-outcomes-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 740px;
+/* 2-column grid — matches Scenario slide layout */
+.dr-outcomes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 880px;
   margin-left: auto;
   margin-right: auto;
 }
 
+/* Odd last card spans full width */
+.dr-outcomes-card--full {
+  grid-column: 1 / -1;
+}
+
+/* Card base: padding scoped to outcomes grid */
+.dr-outcomes-grid > .dr-card {
+  padding: 16px 20px;
+}
+
+/* Card header: scenario name left, spread indicator right */
+.dr-outcomes-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
 .dr-outcomes-scenario-name {
-  font-size: 12px;
+  font-size: 17px;
   font-weight: 700;
   color: #e8e6f2;
-  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+/* Spread / volatility indicator */
+.dr-outcomes-spread {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dr-outcomes-spread__label {
+  font-size: 9px;
+  color: #8882a0;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
   line-height: 1;
 }
 
+.dr-outcomes-spread__value {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b5b2c7;
+  line-height: 1;
+}
+
+/* Bar rows */
 .dr-outcome-bar-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 6px;
 }
 
+.dr-outcome-bar-row--realistic {
+  margin-bottom: 8px;
+}
+
+/* Labels */
 .dr-outcome-bar-label {
-  font-size: 10px;
+  font-size: 12px;
   color: #8882a0;
-  width: 68px;
+  width: 72px;
   flex-shrink: 0;
   line-height: 1;
 }
 
+.dr-outcome-bar-label--realistic {
+  color: #c0bed2;
+  font-weight: 600;
+}
+
+/* Tracks — subtle repeating scale ticks + fill */
 .dr-outcome-bar-track {
   flex: 1;
   height: 5px;
-  background: #2a2a3a;
+  background:
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.05) 0,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 25%
+    ),
+    #2a2a3a;
   border-radius: 3px;
   overflow: hidden;
+}
+
+.dr-outcome-bar-track--realistic {
+  height: 7px;
 }
 
 .dr-outcome-bar-fill {
@@ -885,14 +951,39 @@
   border-radius: 3px;
 }
 
+/* Values */
 .dr-outcome-bar-value {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #e8e6f2;
-  width: 90px;
+  color: #8882a0;
+  width: 78px;
   text-align: right;
   flex-shrink: 0;
   line-height: 1;
+}
+
+.dr-outcome-bar-value--realistic {
+  font-size: 15px;
+  color: #e8e6f2;
+}
+
+/* Collapsed identical-values note */
+.dr-outcomes-identical-note {
+  font-size: 12px;
+  color: #9e9cb5;
+  line-height: 1.4;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* Micro interpretation — analytical one-liner */
+.dr-outcomes-interpretation {
+  font-size: 12px;
+  color: #9e9cb5;
+  line-height: 1.4;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #2a2a3a;
 }
 
 /* ── Split layout (standalone timeline / whatifs) ───────── */

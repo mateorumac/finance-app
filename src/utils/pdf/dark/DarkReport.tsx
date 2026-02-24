@@ -860,27 +860,73 @@ function OutcomeBar({
   months,
   maxMonths,
   color,
+  isRealistic = false,
 }: {
   label: string;
   months: number;
   maxMonths: number;
   color: string;
+  isRealistic?: boolean;
 }) {
   const pct =
     months === Infinity ? 100 : Math.min(100, (months / maxMonths) * 100);
-  const display = months === Infinity ? "∞" : formatMonths(months);
+  const display = months === Infinity ? "Indefinite" : formatMonths(months);
   return (
-    <div className="dr-outcome-bar-row">
-      <span className="dr-outcome-bar-label">{label}</span>
-      <div className="dr-outcome-bar-track">
+    <div className={`dr-outcome-bar-row${isRealistic ? " dr-outcome-bar-row--realistic" : ""}`}>
+      <span className={`dr-outcome-bar-label${isRealistic ? " dr-outcome-bar-label--realistic" : ""}`}>
+        {label}
+      </span>
+      <div className={`dr-outcome-bar-track${isRealistic ? " dr-outcome-bar-track--realistic" : ""}`}>
         <div
           className="dr-outcome-bar-fill"
-          style={{ width: `${pct}%`, background: color }}
+          style={{ width: `${pct}%`, background: color, opacity: isRealistic ? 1 : 0.5 }}
         />
       </div>
-      <span className="dr-outcome-bar-value">{display}</span>
+      <span className={`dr-outcome-bar-value${isRealistic ? " dr-outcome-bar-value--realistic" : ""}`}>
+        {display}
+      </span>
     </div>
   );
+}
+
+// Thin top-border accent per zone — risk signal, no background tint
+function getZoneTopBorder(zone: ZoneType): string {
+  switch (zone) {
+    case "safe":     return "rgba(110, 231, 183, 0.45)";
+    case "caution":  return "rgba(252, 211, 77,  0.40)";
+    case "stress":   return "rgba(253, 186, 116, 0.38)";
+    case "critical": return "rgba(252, 165, 165, 0.38)";
+  }
+}
+
+// One-sentence executive interpretation based on spread magnitude and zone
+function getOutcomeInterpretation(
+  optimistic: number,
+  realistic: number,
+  pessimistic: number,
+  zone: ZoneType,
+): string {
+  if (realistic === Infinity) return "Indefinitely sustainable under realistic conditions.";
+  if (pessimistic === Infinity) return "Stable even under conservative assumptions.";
+  const finiteOpt = optimistic === Infinity ? realistic * 1.5 : optimistic;
+  const spread = finiteOpt - pessimistic;
+  if (spread <= 3) return "Low volatility across projections. Outcomes are tightly clustered.";
+  if (zone === "safe") {
+    return spread <= 12
+      ? "Stable with moderate upside. Downside remains well-contained."
+      : "Strong upside potential with manageable downside exposure.";
+  }
+  if (zone === "caution") {
+    return spread <= 12
+      ? "Moderate variability. Buffer margin warrants ongoing attention."
+      : "Wide outcome range. Planning flexibility becomes a key advantage.";
+  }
+  if (zone === "stress") {
+    return spread <= 12
+      ? "Notable downside exposure. Buffer is constrained under pressure."
+      : "High downside risk with limited recovery margin.";
+  }
+  return "Extreme outcome range. Immediate planning attention is advised.";
 }
 
 function OutcomesPage({
@@ -902,6 +948,23 @@ function OutcomesPage({
     .filter((v) => v !== Infinity);
   const maxMonths = Math.max(...allFinite, 1);
 
+  // Sort by zone stability (safe first), then by spread tightness
+  const sorted = [...items].sort((a, b) => {
+    const zoneDiff = ZONE_ORDER[a.results.zone] - ZONE_ORDER[b.results.zone];
+    if (zoneDiff !== 0) return zoneDiff;
+    const sA =
+      a.results.runway.optimistic === Infinity
+        ? 999
+        : a.results.runway.optimistic - a.results.runway.pessimistic;
+    const sB =
+      b.results.runway.optimistic === Infinity
+        ? 999
+        : b.results.runway.optimistic - b.results.runway.pessimistic;
+    return sA - sB;
+  });
+
+  const isOddCount = sorted.length % 2 !== 0;
+
   return (
     <PageShell
       bgVariant={bgVariant}
@@ -911,33 +974,95 @@ function OutcomesPage({
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      <SectionHeading title="Range of Outcomes" />
-      <div className="dr-outcomes-list">
-        {items.map(({ scenario, results }) => (
-          <div key={scenario.id} className="dr-card">
-            <div className="dr-outcomes-scenario-name">{scenario.name}</div>
-            <OutcomeBar
-              label="Best case"
-              months={results.runway.optimistic}
-              maxMonths={maxMonths}
-              color={ZONE_COLOR.safe}
-            />
-            <OutcomeBar
-              label="Realistic"
-              months={results.runway.realistic}
-              maxMonths={maxMonths}
-              color="#8b7cf7"
-            />
-            {includeWorst && (
-              <OutcomeBar
-                label="Worst case"
-                months={results.runway.pessimistic}
-                maxMonths={maxMonths}
-                color={ZONE_COLOR.stress}
-              />
-            )}
-          </div>
-        ))}
+      <div className="dr-section-heading">
+        <div className="dr-section-heading__bar" style={{ height: "22px" }} />
+        <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
+          Range of Outcomes
+        </span>
+      </div>
+      <p className="dr-scenarios-subtitle">
+        Each scenario shows how your projected runway shifts across optimistic, realistic, and conservative conditions.
+      </p>
+      <div className="dr-outcomes-grid">
+        {sorted.map(({ scenario, results }, idx) => {
+          const { optimistic, realistic, pessimistic } = results.runway;
+          const isLastOdd = isOddCount && idx === sorted.length - 1;
+
+          // Show a single Realistic bar when all values are identical
+          const allIdentical =
+            optimistic === realistic &&
+            (!includeWorst || realistic === pessimistic);
+
+          const spreadRaw =
+            optimistic !== Infinity && pessimistic !== Infinity
+              ? Math.max(0, Math.round(optimistic - pessimistic))
+              : null;
+          const spreadDisplay =
+            spreadRaw === null
+              ? "Indefinite"
+              : spreadRaw === 0
+                ? "None"
+                : formatMonths(spreadRaw);
+
+          return (
+            <div
+              key={scenario.id}
+              className={`dr-card dr-outcomes-card${isLastOdd ? " dr-outcomes-card--full" : ""}`}
+              style={{ borderTop: `3px solid ${getZoneTopBorder(results.zone)}` }}
+            >
+              <div className="dr-outcomes-card-header">
+                <div className="dr-outcomes-scenario-name">{scenario.name}</div>
+                <div className="dr-outcomes-spread">
+                  <span className="dr-outcomes-spread__label">Spread</span>
+                  <span className="dr-outcomes-spread__value">{spreadDisplay}</span>
+                </div>
+              </div>
+
+              {allIdentical ? (
+                <>
+                  <OutcomeBar
+                    label="Realistic"
+                    months={realistic}
+                    maxMonths={maxMonths}
+                    color="#8b7cf7"
+                    isRealistic
+                  />
+                  <div className="dr-outcomes-identical-note">
+                    Best and worst case are identical under current assumptions.
+                  </div>
+                </>
+              ) : (
+                <>
+                  <OutcomeBar
+                    label="Best case"
+                    months={optimistic}
+                    maxMonths={maxMonths}
+                    color={ZONE_COLOR.safe}
+                  />
+                  <OutcomeBar
+                    label="Realistic"
+                    months={realistic}
+                    maxMonths={maxMonths}
+                    color="#8b7cf7"
+                    isRealistic
+                  />
+                  {includeWorst && (
+                    <OutcomeBar
+                      label="Worst case"
+                      months={pessimistic}
+                      maxMonths={maxMonths}
+                      color={ZONE_COLOR.stress}
+                    />
+                  )}
+                </>
+              )}
+
+              <div className="dr-outcomes-interpretation">
+                {getOutcomeInterpretation(optimistic, realistic, pessimistic, results.zone)}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </PageShell>
   );

@@ -73,10 +73,10 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
   }
 
   // ── Range of Outcomes — paginated to prevent clipping ───────────────────
-  // Estimated rows per page based on number of bars per scenario card.
-  // With worst case (3 bars): ~4 per page; without (2 bars): ~5 per page.
+  // 2-column grid layout: landscape page gives ~596px of card area.
+  // Card height ~143px (3 bars) or ~126px (2 bars) → 3 or 4 rows per page.
   if (selections.outcomes && scenarioResults.length > 0) {
-    const OUTCOMES_PER_PAGE = selections.includeWorstCase ? 4 : 5;
+    const OUTCOMES_PER_PAGE = selections.includeWorstCase ? 6 : 8;
     const outcomeChunks = chunkArray(scenarioResults, OUTCOMES_PER_PAGE);
     outcomeChunks.forEach((chunk, idx) => {
       const pageLabel = outcomeChunks.length > 1
