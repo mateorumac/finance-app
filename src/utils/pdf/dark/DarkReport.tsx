@@ -647,8 +647,8 @@ function ComparisonPage({
   const conclusion = getComparisonConclusion(a, b);
 
   // ── Buffer band variables ──────────────────────────────────────────────────
-  const bufRunwayA = runwayA === Infinity ? "∞" : formatMonths(Math.round(runwayA));
-  const bufRunwayB = runwayB === Infinity ? "∞" : formatMonths(Math.round(runwayB));
+  const bufRunwayA = runwayA === Infinity ? "Indefinite" : formatMonths(Math.round(runwayA));
+  const bufRunwayB = runwayB === Infinity ? "Indefinite" : formatMonths(Math.round(runwayB));
   const posSign = (v: number) => (v >= 0 ? "+" : "\u2212");
   const bufCfA = `${posSign(cfA)} ${formatCurrency(Math.abs(Math.round(cfA)))}`;
   const bufCfB = `${posSign(cfB)} ${formatCurrency(Math.abs(Math.round(cfB)))}`;
