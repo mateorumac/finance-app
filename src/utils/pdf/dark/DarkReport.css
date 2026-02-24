@@ -700,7 +700,7 @@
   border: 1px solid #2a2a3a;
   border-radius: 10px;
   padding: 28px 40px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .dr-cmp-metric {
@@ -749,24 +749,18 @@
   background: #1c1c28;
   border: 1px solid #2a2a3a;
   border-radius: 10px;
-  padding: 24px 32px;
-  margin-bottom: 32px;
+  padding: 26px 32px;
+  margin-bottom: 36px;
 }
 
+/* Columns are equal flex thirds; content is centered within each */
 .dr-cmp-buffer__col {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 0 32px;
-}
-
-.dr-cmp-buffer__col:first-child {
-  padding-left: 0;
-}
-
-.dr-cmp-buffer__col:last-child {
-  padding-right: 0;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
 }
 
 .dr-cmp-buffer__col-sep {
@@ -774,12 +768,12 @@
   height: 56px;
   background: #2a2a3a;
   flex-shrink: 0;
+  margin: 0 16px;
 }
 
 .dr-cmp-buffer__label {
   font-size: 9px;
   font-weight: 700;
-  /* stronger contrast — same level as secondary text */
   color: #b5b2c7;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -799,11 +793,18 @@
   line-height: 1;
 }
 
-.dr-cmp-buffer__arrow {
-  font-size: 12px;
-  color: #5a5870;
-  line-height: 1;
+/* rArrow.png recolored to brand purple #8b7cf7 via filter chain:
+   brightness(0) → pure black input
+   invert(1)     → white
+   sepia(1)      → warm brown baseline
+   saturate(5) hue-rotate(213deg) → rotate to purple hue
+   brightness(1.05) → slight lift to match #8b7cf7 lightness on dark bg */
+.dr-cmp-buffer__arrow-img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
   flex-shrink: 0;
+  filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(213deg) brightness(1.05);
 }
 
 /* Structural Consequence — centered editorial closing statement */
@@ -812,7 +813,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .dr-cmp-statement__eyebrow {
@@ -828,7 +829,7 @@
   font-size: 20px;
   font-weight: 500;
   color: #e8e6f2;
-  line-height: 1.7;
+  line-height: 1.75;
   text-align: center;
   max-width: 740px;
 }

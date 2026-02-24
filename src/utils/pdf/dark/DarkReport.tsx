@@ -6,6 +6,7 @@ import type {
 } from "../../healthCalculations";
 import { formatCurrency, formatMonths } from "../../../constants";
 import { ZONE_LABEL } from "../../healthCalculations";
+import rArrowSrc from "../../../assets/rArrow.png";
 import "./DarkReport.css";
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
@@ -762,7 +763,7 @@ function ComparisonPage({
             <span className="dr-cmp-buffer__value" style={{ color: "#c0bed2" }}>
               {bufRunwayA}
             </span>
-            <span className="dr-cmp-buffer__arrow">→</span>
+            <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />
             <span
               className="dr-cmp-buffer__value"
               style={{
@@ -783,7 +784,7 @@ function ComparisonPage({
             <span className="dr-cmp-buffer__value" style={{ color: cfAColor }}>
               {bufCfA}
             </span>
-            <span className="dr-cmp-buffer__arrow">→</span>
+            <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />
             <span className="dr-cmp-buffer__value" style={{ color: cfBColor }}>
               {bufCfB}
             </span>
@@ -799,7 +800,7 @@ function ComparisonPage({
             >
               {recoveryAVal}
             </span>
-            <span className="dr-cmp-buffer__arrow">→</span>
+            <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />
             <span
               className="dr-cmp-buffer__value"
               style={{ color: recoveryBColor }}
