@@ -494,6 +494,26 @@ interface ComparisonPageProps {
   totalPages: number;
 }
 
+// Maps known predefined scenario names to natural subject phrases (no quotes needed)
+const PREDEFINED_SUBJECTS: Record<string, string> = {
+  "Stay at Current Job": "Staying at your current job",
+  "Stay at Job": "Staying at your current job",
+  "Quit Job": "Quitting your job",
+  "Quit Job + Side Income": "Quitting your job while keeping side income",
+  "New Job / Raise": "Moving to a higher income or raise",
+  "Move to a new place": "Moving to a new place",
+  "Buy something big": "Making a large purchase",
+  "Reduce Hours (50%)": "Reducing your work hours",
+};
+
+// Returns a natural subject phrase for predefined names; quoted for custom names.
+// "Cut expenses (X%)" names are matched by pattern since X is dynamic.
+function scenarioSubject(name: string): string {
+  if (PREDEFINED_SUBJECTS[name]) return PREDEFINED_SUBJECTS[name];
+  if (/^Cut expenses \(\d+%\)$/.test(name)) return "Reducing your monthly expenses";
+  return `"${name}"`;
+}
+
 function getComparisonConclusion(
   a: ScenarioWithResults,
   b: ScenarioWithResults,
@@ -507,32 +527,34 @@ function getComparisonConclusion(
 
   if (zoneA !== zoneB) {
     const betterIsA = ZONE_ORDER[zoneA] < ZONE_ORDER[zoneB];
-    const better = betterIsA ? a.scenario.name : b.scenario.name;
-    const worse = betterIsA ? b.scenario.name : a.scenario.name;
+    const betterSubject = scenarioSubject(betterIsA ? a.scenario.name : b.scenario.name);
+    const worseSubject = scenarioSubject(betterIsA ? b.scenario.name : a.scenario.name);
     const betterZone = betterIsA ? zoneA : zoneB;
     const worseZone = betterIsA ? zoneB : zoneA;
-    return `"${better}" keeps you in the ${ZONE_LABEL[betterZone]} zone, while "${worse}" moves you to ${ZONE_LABEL[worseZone]}.`;
+    return `${betterSubject} maintains a ${ZONE_LABEL[betterZone]} financial position. ${worseSubject} places you in the ${ZONE_LABEL[worseZone]} zone, a different risk class that reshapes your financial options over the months ahead.`;
   }
 
   if (runwayA === Infinity && runwayB === Infinity) {
-    const stronger = cfA >= cfB ? a.scenario.name : b.scenario.name;
-    return `Both paths are financially sustainable. "${stronger}" maintains stronger monthly reserves over time.`;
+    const strongerSubject = scenarioSubject(cfA >= cfB ? a.scenario.name : b.scenario.name);
+    return `Both paths are indefinitely sustainable. ${strongerSubject} carries stronger monthly reserves, an advantage that compounds quietly but consistently over time.`;
   }
 
   if (runwayA === Infinity) {
-    return `"${a.scenario.name}" is financially sustainable indefinitely. "${b.scenario.name}" provides approximately ${formatMonths(runwayB)} of runway.`;
+    const bSubject = scenarioSubject(b.scenario.name);
+    return `${scenarioSubject(a.scenario.name)} sustains itself indefinitely. ${bSubject} provides approximately ${formatMonths(runwayB)} of runway, a defined horizon that limits long-term flexibility.`;
   }
 
   if (runwayB === Infinity) {
-    return `"${b.scenario.name}" is financially sustainable indefinitely. "${a.scenario.name}" provides approximately ${formatMonths(runwayA)} of runway.`;
+    const aSubject = scenarioSubject(a.scenario.name);
+    return `${scenarioSubject(b.scenario.name)} sustains itself indefinitely. ${aSubject} provides approximately ${formatMonths(runwayA)} of runway, a defined horizon that limits long-term flexibility.`;
   }
 
   const diff = Math.abs(runwayA - runwayB);
   if (diff < 1) {
-    return `Runway is nearly identical. The monthly cash flow difference of ${formatCurrency(Math.round(Math.abs(cfA - cfB)))} is the primary differentiator.`;
+    return `Both scenarios leave you with nearly identical runway. The real distinction is monthly cash flow, a ${formatCurrency(Math.round(Math.abs(cfA - cfB)))} gap that compounds in one direction or the other over time.`;
   }
-  const longer = runwayA > runwayB ? a.scenario.name : b.scenario.name;
-  return `"${longer}" extends financial stability by approximately ${formatMonths(Math.round(diff))} — a meaningful difference in planning horizon.`;
+  const longerSubject = scenarioSubject(runwayA > runwayB ? a.scenario.name : b.scenario.name);
+  return `${longerSubject} extends your financial stability by approximately ${formatMonths(Math.round(diff))}. This represents a meaningfully wider planning horizon, giving you more time to adapt if circumstances shift.`;
 }
 
 function CompactCard({ item }: { item: ScenarioWithResults }) {

@@ -726,8 +726,8 @@
 }
 
 .dr-cmp-metric__label {
-  font-size: 9px;
-  color: #8882a0;
+  font-size: 10px;
+  color: #b5b2c7;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   margin-bottom: 5px;
@@ -781,9 +781,9 @@
 }
 
 .dr-cmp-buffer__label {
-  font-size: 9px;
-  font-weight: 700;
-  color: #b5b2c7;
+  font-size: 10px;
+  font-weight: 500;
+  color: #c0bed2;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   line-height: 1;
@@ -803,8 +803,8 @@
 }
 
 .dr-cmp-buffer__arrow-img {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   object-fit: contain;
   flex-shrink: 0;
 }
