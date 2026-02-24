@@ -164,6 +164,36 @@ function buildFilename(options: PDFExportOptions): string {
   return 'Decision-Summary.pdf';
 }
 
+// ─── html2canvas baseline alignment fix ───────────────────────────────────────
+//
+// html2canvas measures each font's baseline by appending a hidden test element
+// to <body> using line-height:normal.  When a captured element has a different
+// line-height (e.g. line-height:1), the measured offset is applied against a
+// shorter line box, shifting text ~1 px lower than the browser renders it.
+// This produces the persistent dot/label, bar/title, and footer drift.
+//
+// Solution: immediately before the capture loop, inject a temporary <style>
+// that forces line-height:normal on every element inside whatever div
+// html2canvas last appended to <body> (its internal clone container).  This
+// makes html2canvas's baseline measurement and the clone's own line boxes
+// agree, eliminating the drift.  The img rule additionally stabilises image
+// vertical-align inside the clone.
+//
+// The <style> element is removed as soon as all pages are captured so it
+// never touches the main app UI.
+//
+function injectH2CAlignmentFix(): HTMLStyleElement {
+  const style = document.createElement('style');
+  document.head.appendChild(style);
+  style.sheet?.insertRule(
+    'body > div:last-child img { display: inline-block !important; }'
+  );
+  style.sheet?.insertRule(
+    'body > div:last-child * { line-height: normal !important; }'
+  );
+  return style;
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
@@ -203,7 +233,10 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     )
   );
 
-  // 4. Capture each page and stitch into landscape PDF
+  // 4. Inject baseline-alignment fix immediately before html2canvas runs
+  const h2cStyle = injectH2CAlignmentFix();
+
+  // Capture each page and stitch into landscape PDF
   const pageEls = Array.from(
     container.querySelectorAll<HTMLElement>('[data-pdf-page]')
   );
@@ -227,7 +260,8 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     isFirst = false;
   }
 
-  // 5. Clean up and save
+  // 5. Remove injected style immediately after capture, then clean up and save
+  h2cStyle.remove();
   root.unmount();
   document.body.removeChild(container);
   doc.save(buildFilename(options));

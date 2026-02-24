@@ -355,7 +355,6 @@
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
   gap: 7px;
   flex: 1;
 }
