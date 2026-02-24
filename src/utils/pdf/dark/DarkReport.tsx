@@ -150,7 +150,7 @@ function CoverPage({
   liquidAssets,
   totalDebt,
 }: CoverPageProps) {
-  const runwayStr = runway === Infinity ? "∞" : formatMonths(runway);
+  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfSign = cashFlow >= 0 ? "+" : "";
   const cfStr = `${cfSign}${formatCurrency(Math.round(cashFlow))} / mo`;
   const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
@@ -213,7 +213,7 @@ function CoverPage({
           <div className="dr-cover__metric-block">
             <div className="dr-cover__metric-block__label">Net Monthly</div>
             <div
-              className="dr-cover__metric-block__value dr-cover__metric-block__value--lg"
+              className="dr-cover__metric-block__value"
               style={{ color: cfColor }}
             >
               {cfStr}
