@@ -291,31 +291,41 @@ function getScenarioInsight(
     if (runway === Infinity && cashFlow > 0)
       return "This path supports long-term financial stability.";
     if (cashFlow > 0)
-      return "Positive cash flow sustains this scenario. Financial position remains resilient.";
-    return "Assets provide sufficient coverage. Monitoring trajectory is advised.";
+      return "Positive cash flow positions this scenario for sustained stability.";
+    return "Asset reserves support this path through the projected period.";
   }
   if (zone === "caution") {
     if (cashFlow < 0)
-      return "Expenses outpace income. Building a buffer will reduce long-term risk.";
-    return "Financially viable path. A stronger reserve would improve resilience.";
+      return "Building a buffer now will reduce long-term financial exposure.";
+    return "A stronger reserve would reinforce the resilience of this path.";
   }
   if (zone === "stress") {
     if (cashFlow < 0)
-      return "Cash flow is negative. Adjustments are needed to prevent savings depletion.";
-    return "Runway is constrained. Planning adjustments sooner will preserve options.";
+      return "Negative cash flow requires adjustment to preserve remaining runway.";
+    return "Constrained runway warrants early planning to expand available options.";
   }
-  return "Immediate stabilization is required. Runway is critically short.";
+  return "Immediate stabilization is required.";
 }
 
-function ScenarioCard({ item }: { item: ScenarioWithResults }) {
+function ScenarioCard({
+  item,
+  style,
+}: {
+  item: ScenarioWithResults;
+  style?: React.CSSProperties;
+}) {
   const { scenario, results, baselineRunway } = item;
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
-  const cfSign = cashFlow >= 0 ? "+" : "";
   const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
-  const cfValueStr = `${cfSign}${formatCurrency(Math.round(cashFlow))}`;
+  // "+ €400" for surplus, "− €400" (proper minus U+2212) for deficit
+  const cfValueStr =
+    cashFlow >= 0
+      ? `+ ${formatCurrency(Math.round(cashFlow))}`
+      : `\u2212 ${formatCurrency(Math.abs(Math.round(cashFlow)))}`;
+
 
   const delta =
     baselineRunway !== undefined &&
@@ -328,7 +338,7 @@ function ScenarioCard({ item }: { item: ScenarioWithResults }) {
   const insight = getScenarioInsight(results.zone, runway, cashFlow);
 
   return (
-    <div className="dr-scenario-card">
+    <div className="dr-scenario-card" style={style}>
       <div
         className="dr-scenario-card__bar"
         style={{ background: ZONE_COLOR[results.zone] }}
@@ -396,7 +406,7 @@ function ScenariosPage({
 
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: `repeat(${cols}, 1fr)`,
-    gridTemplateRows: `repeat(${rows}, ${rowHeight}px)`,
+    gridTemplateRows: `repeat(${rows}, minmax(${rowHeight}px, auto))`,
     // Narrower max-width for single-column so cards don't stretch edge-to-edge
     ...(cols === 1 && { maxWidth: "520px" }),
   };
@@ -425,9 +435,17 @@ function ScenariosPage({
         runway.
       </p>
       <div className="dr-scenario-grid" style={gridStyle}>
-        {items.map((item, i) => (
-          <ScenarioCard key={i} item={item} />
-        ))}
+        {items.map((item, i) => {
+          const isLastOdd =
+            cols === 2 && items.length % 2 !== 0 && i === items.length - 1;
+          return (
+            <ScenarioCard
+              key={i}
+              item={item}
+              style={isLastOdd ? { gridColumn: "1 / -1" } : undefined}
+            />
+          );
+        })}
       </div>
     </PageShell>
   );
