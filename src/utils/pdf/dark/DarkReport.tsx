@@ -263,13 +263,37 @@ interface ScenariosPageProps {
   totalPages: number;
 }
 
+function getScenarioInsight(
+  zone: ZoneType,
+  runway: number,
+  cashFlow: number,
+): string {
+  if (zone === "safe") {
+    if (runway === Infinity && cashFlow > 0)
+      return "Income comfortably covers expenses — this path is financially sustainable.";
+    if (cashFlow > 0) return "Positive cash flow sustains this scenario comfortably.";
+    return "Assets provide strong coverage for this financial path.";
+  }
+  if (zone === "caution") {
+    if (cashFlow < 0)
+      return "Expenses outpace income — monitor closely and consider building a buffer.";
+    return "Financially viable, though a stronger buffer would improve stability.";
+  }
+  if (zone === "stress") {
+    if (cashFlow < 0)
+      return "Cash flow is negative — adjustments are needed to extend runway.";
+    return "Limited runway ahead. Planning adjustments now is advisable.";
+  }
+  return "Immediate stabilization is required — runway is critically short.";
+}
+
 function ScenarioCard({ item }: { item: ScenarioWithResults }) {
   const { scenario, results, baselineRunway } = item;
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
   const cfSign = cashFlow >= 0 ? "+" : "";
   const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
-  const zoneColor = ZONE_COLOR[results.zone];
+  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
 
   const delta =
     baselineRunway !== undefined &&
@@ -278,50 +302,47 @@ function ScenarioCard({ item }: { item: ScenarioWithResults }) {
       ? runway - baselineRunway
       : null;
 
+  const insight = getScenarioInsight(results.zone, runway, cashFlow);
+
   return (
     <div className="dr-scenario-card">
       <div
         className="dr-scenario-card__bar"
-        style={{ background: zoneColor }}
+        style={{ background: ZONE_COLOR[results.zone] }}
       />
       <div className="dr-scenario-card__body">
+        {/* Title */}
         <div className="dr-scenario-card__name">{scenario.name}</div>
 
-        {scenario.description && (
-          <div className="dr-scenario-card__desc">{scenario.description}</div>
-        )}
-
-        <ZoneBadge zone={results.zone} />
-
-        <div className="dr-scenario-card__metrics">
-          <div className="dr-scenario-card__metric-row">
-            <span className="dr-scenario-card__metric-label">Runway</span>
-            <span className="dr-scenario-card__metric-value">
-              {runway === Infinity ? "∞" : formatMonths(runway)}
-              {delta !== null && (
-                <span
-                  className="dr-scenario-card__delta"
-                  style={{
-                    color: delta >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress,
-                  }}
-                >
-                  {delta >= 0 ? "+" : ""}
-                  {Math.round(delta)}mo
-                </span>
-              )}
-            </span>
-          </div>
-          <div className="dr-scenario-card__metric-row">
-            <span className="dr-scenario-card__metric-label">Net monthly</span>
-            <span
-              className="dr-scenario-card__metric-sub"
-              style={{ color: cfColor }}
-            >
-              {cfSign}
-              {formatCurrency(Math.round(cashFlow))}
-            </span>
-          </div>
+        {/* Status row: zone badge + runway */}
+        <div className="dr-scenario-card__status-row">
+          <ZoneBadge zone={results.zone} />
+          <span className="dr-scenario-card__status-sep">•</span>
+          <span className="dr-scenario-card__runway-text">
+            {runwayStr} runway
+            {delta !== null && (
+              <span
+                className="dr-scenario-card__delta"
+                style={{
+                  color: delta >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress,
+                }}
+              >
+                {" "}
+                {delta >= 0 ? "+" : ""}
+                {Math.round(delta)}mo
+              </span>
+            )}
+          </span>
         </div>
+
+        {/* Net Monthly */}
+        <div className="dr-scenario-card__cashflow" style={{ color: cfColor }}>
+          {cfSign}
+          {formatCurrency(Math.round(cashFlow))} / mo
+        </div>
+
+        {/* Interpretive insight */}
+        <div className="dr-scenario-card__insight">{insight}</div>
       </div>
     </div>
   );
@@ -336,14 +357,15 @@ function ScenariosPage({
   pageNum,
   totalPages,
 }: ScenariosPageProps) {
-  const cols = items.length === 1 ? 1 : 2;
-  const rows = items.length <= 2 ? 1 : items.length <= 4 ? 2 : 3;
-  const fill = rows >= 2;
+  // 1–2 scenarios: single centered column; 3+ scenarios: 2-column grid
+  const cols = items.length <= 2 ? 1 : 2;
+  const rows = cols === 1 ? items.length : items.length <= 4 ? 2 : 3;
 
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: `repeat(${cols}, 1fr)`,
-    gridTemplateRows: fill ? `repeat(${rows}, 1fr)` : "auto",
-    height: fill ? "calc(100% - 78px)" : "auto",
+    gridTemplateRows: `repeat(${rows}, 160px)`,
+    // Narrower max-width for single-column so cards don't stretch edge-to-edge
+    ...(cols === 1 && { maxWidth: "520px" }),
   };
 
   return (

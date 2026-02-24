@@ -402,7 +402,7 @@
 }
 
 .dr-section-heading__text {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: #e8e6f2;
   letter-spacing: -0.02em;
@@ -445,19 +445,31 @@
   margin-top: 0;
 }
 
+/* Zone badge — compact override for scenario cards (report indicator, not UI chip) */
+.dr-scenario-card__body .dr-zone-badge {
+  font-size: 9px;
+  padding: 2px 8px 2px 5px;
+  gap: 5px;
+}
+
+.dr-scenario-card__body .dr-zone-badge__dot {
+  width: 5px;
+  height: 5px;
+}
+
 /* ── Scenario grid (CSS grid) ───────────────────────────── */
 
 .dr-scenarios-subtitle {
-  font-size: 11px;
+  font-size: 14px;
   color: #b5b2c7;
-  line-height: 1.5;
-  margin: 0 0 14px;
+  line-height: 1.6;
+  margin: 0 0 18px;
 }
 
 .dr-scenario-grid {
   display: grid;
-  gap: 16px;
-  max-width: 920px;
+  gap: 14px;
+  max-width: 880px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -472,29 +484,68 @@
 }
 
 .dr-scenario-card__bar {
-  height: 3px;
+  height: 4px;
   flex-shrink: 0;
 }
 
 .dr-scenario-card__body {
-  padding: 10px 14px;
+  padding: 12px 14px 10px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   flex: 1;
 }
 
 .dr-scenario-card__name {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: #e8e6f2;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .dr-scenario-card__desc {
   font-size: 10px;
   color: #8882a0;
   line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Status row: badge + separator + runway text */
+.dr-scenario-card__status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dr-scenario-card__status-sep {
+  font-size: 8px;
+  color: #3a3a4a;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.dr-scenario-card__runway-text {
+  font-size: 10px;
+  color: #8882a0;
+  line-height: 1;
+}
+
+/* Net monthly value — prominent, colored by sign */
+.dr-scenario-card__cashflow {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Interpretive insight sentence */
+.dr-scenario-card__insight {
+  font-size: 10px;
+  color: #8882a0;
+  line-height: 1.5;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
