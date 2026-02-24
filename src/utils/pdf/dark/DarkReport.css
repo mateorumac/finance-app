@@ -530,7 +530,7 @@
 }
 
 .dr-scenario-card__runway-text {
-  font-size: 11px;
+  font-size: 13px;
   color: #c0bed2;
   line-height: 1;
 }
@@ -544,14 +544,14 @@
 }
 
 .dr-scenario-card__cashflow-label {
-  font-size: 12px;
+  font-size: 13px;
   color: #c0bed2;
   line-height: 1;
   flex-shrink: 0;
 }
 
 .dr-scenario-card__cashflow-value {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -559,7 +559,7 @@
 
 /* C) Stability Snapshot — structured key:value indicator */
 .dr-scenario-card__stability {
-  font-size: 12px;
+  font-size: 13px;
   color: #b5b2c7;
   line-height: 1;
   letter-spacing: 0.02em;
