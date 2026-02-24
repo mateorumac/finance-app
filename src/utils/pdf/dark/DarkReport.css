@@ -617,6 +617,9 @@
   display: flex;
   gap: 16px;
   margin-bottom: 24px;
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .dr-cmp-card {
@@ -668,8 +671,8 @@
 }
 
 .dr-cmp-card__cf-label {
-  font-size: 12px;
-  color: #9e9cb5;
+  font-size: 13px;
+  color: #c0bed2;
   line-height: 1;
 }
 
@@ -701,6 +704,9 @@
   border-radius: 10px;
   padding: 28px 40px;
   margin-bottom: 24px;
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .dr-cmp-metric {
@@ -712,7 +718,7 @@
 }
 
 .dr-cmp-metric__value {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -750,7 +756,10 @@
   border: 1px solid #2a2a3a;
   border-radius: 10px;
   padding: 26px 32px;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* Columns are equal flex thirds; content is centered within each */

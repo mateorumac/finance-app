@@ -543,7 +543,7 @@ function CompactCard({ item }: { item: ScenarioWithResults }) {
   const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
   const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
-  const cfValueStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))} / mo`;
+  const cfValueStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))}`;
 
   return (
     <div className="dr-cmp-card">
@@ -623,7 +623,7 @@ function ComparisonPage({
     cfVal = "≈ Equal";
     cfSub = "Similar monthly flow";
   } else {
-    cfVal = `+ ${formatCurrency(Math.round(cfDiff))} / mo`;
+    cfVal = `+ ${formatCurrency(Math.round(cfDiff))}`;
     cfSub = cfA > cfB ? a.scenario.name : b.scenario.name;
   }
 
