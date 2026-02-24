@@ -616,7 +616,7 @@
 .dr-cmp-cards {
   display: flex;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .dr-cmp-card {
@@ -750,7 +750,7 @@
   border: 1px solid #2a2a3a;
   border-radius: 10px;
   padding: 26px 32px;
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 
 /* Columns are equal flex thirds; content is centered within each */
@@ -793,18 +793,11 @@
   line-height: 1;
 }
 
-/* rArrow.png recolored to brand purple #8b7cf7 via filter chain:
-   brightness(0) → pure black input
-   invert(1)     → white
-   sepia(1)      → warm brown baseline
-   saturate(5) hue-rotate(213deg) → rotate to purple hue
-   brightness(1.05) → slight lift to match #8b7cf7 lightness on dark bg */
 .dr-cmp-buffer__arrow-img {
   width: 16px;
   height: 16px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(213deg) brightness(1.05);
 }
 
 /* Structural Consequence — centered editorial closing statement */
@@ -813,15 +806,16 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 18px;
 }
 
 .dr-cmp-statement__eyebrow {
-  font-size: 9px;
+  /* Matches the cover "Decision Report" eyebrow system: 12px / 700 / 0.2em */
+  font-size: 12px;
   font-weight: 700;
-  color: #8b7cf7;
+  color: #e8e6f2;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.2em;
   line-height: 1;
 }
 
