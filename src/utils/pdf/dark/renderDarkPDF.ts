@@ -4,7 +4,7 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { DarkReport, type DarkReportProps, type PageSpec, type ScenarioWithResults } from './DarkReport';
 import type { PDFExportOptions } from '../pdfGenerator';
-import { loadLogoAsBase64, loadLogoTextAsBase64, formatPDFDate } from '../pdfHelpers';
+import { loadLogoAsBase64, loadLogoTextAsBase64, loadLogoTextDarkAsBase64, formatPDFDate } from '../pdfHelpers';
 import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, determineZone } from '../../calculations';
 import { computeScenarioHealth } from '../pdfSections';
 
@@ -202,9 +202,11 @@ function injectH2CAlignmentFix(): HTMLStyleElement {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
+  const theme = options.appearance === 'light' ? 'light' : 'dark';
+
   const [logoBase64, logoTextBase64, date] = await Promise.all([
     loadLogoAsBase64(),
-    loadLogoTextAsBase64(),
+    theme === 'light' ? loadLogoTextDarkAsBase64() : loadLogoTextAsBase64(),
     Promise.resolve(formatPDFDate()),
   ]);
 
@@ -214,6 +216,8 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
   //    Use top:-9999px (not left:-9999px) so getBoundingClientRect x is 0 —
   //    html2canvas can have coordinate drift when the captured element sits at
   //    a large negative x position.
+  const pageBg = theme === 'light' ? '#ffffff' : '#0f0f14';
+
   const container = document.createElement('div');
   container.style.cssText =
     'position:fixed;left:0;top:-9999px;pointer-events:none;width:1123px;';
@@ -226,6 +230,7 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     logoTextBase64,
     date,
     snapshotName:    options.snapshot.name,
+    theme,
   };
 
   const root = createRoot(container);
@@ -257,7 +262,7 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
       scale:           2,
       useCORS:         true,
       logging:         false,
-      backgroundColor: '#0f0f14',
+      backgroundColor: pageBg,
     });
 
     // JPEG at 0.88 quality: dark radial gradients compress 10-20× better than

@@ -4,26 +4,60 @@ import type {
   WhatIfResult,
   ResilienceCheck,
 } from "../../healthCalculations";
+import { createContext, useContext } from "react";
 import { formatCurrency, formatMonths } from "../../../constants";
 import { ZONE_LABEL } from "../../healthCalculations";
 import rArrowSrc from "../../../assets/rArrow.png";
 import "./DarkReport.css";
 
-// ─── Design tokens ────────────────────────────────────────────────────────────
+// ─── Theme tokens ─────────────────────────────────────────────────────────────
+//
+// All color values that vary between dark and light live here.
+// CSS-class-based colors (backgrounds, borders, static text) are handled by
+// the .dr-theme-light override block in DarkReport.css.
+// JS-driven colors (zone pills, bar fills, accent strips) come from ThemeContext.
 
-const ZONE_COLOR: Record<ZoneType, string> = {
-  safe: "#6ee7b7",
-  caution: "#fcd34d",
-  stress: "#fdba74",
-  critical: "#fca5a5",
+interface ThemeTokens {
+  zoneColor: Record<ZoneType, string>;
+  zoneBg: Record<ZoneType, string>;
+  /** Brand accent — section bars, default milestone dots, realistic bar fill */
+  brand: string;
+  /** Surplus / positive cash flow */
+  cfPositive: string;
+  /** Deficit / negative cash flow */
+  cfNegative: string;
+  /** Left accent strips on resilience cards [break-even, stress-test] */
+  resilienceAccents: readonly [string, string];
+  /** Condition label text in what-if cards (non-safe mode) */
+  whatIfConditionText: string;
+  /** "From" value color in the comparison buffer band */
+  bufferFromColor: string;
+}
+
+const DARK_TOKENS: ThemeTokens = {
+  zoneColor: { safe: "#6ee7b7", caution: "#fcd34d", stress: "#fdba74", critical: "#fca5a5" },
+  zoneBg:    { safe: "#0d2e22", caution: "#2e2a0f", stress: "#2e200f", critical: "#2e1414" },
+  brand:     "#8b7cf7",
+  cfPositive: "#6ee7b7",
+  cfNegative: "#fdba74",
+  resilienceAccents: ["#6ee7b7", "#8b7cf7"],
+  whatIfConditionText: "#c0bed2",
+  bufferFromColor: "#c0bed2",
 };
 
-const ZONE_BG: Record<ZoneType, string> = {
-  safe: "#0d2e22",
-  caution: "#2e2a0f",
-  stress: "#2e200f",
-  critical: "#2e1414",
+const LIGHT_TOKENS: ThemeTokens = {
+  zoneColor: { safe: "#059669", caution: "#b45309", stress: "#c2410c", critical: "#b91c1c" },
+  zoneBg:    { safe: "#d1fae5", caution: "#fef3c7", stress: "#ffedd5", critical: "#fee2e2" },
+  brand:     "#6d56f0",
+  cfPositive: "#059669",
+  cfNegative: "#c2410c",
+  resilienceAccents: ["#059669", "#6d56f0"],
+  whatIfConditionText: "#374151",
+  bufferFromColor: "#374151",
 };
+
+const ThemeContext = createContext<ThemeTokens>(DARK_TOKENS);
+const useTheme = () => useContext(ThemeContext);
 
 // Zone order for comparison: lower index = financially stronger
 const ZONE_ORDER: Record<ZoneType, number> = {
@@ -47,25 +81,26 @@ type BgVariant = "A" | "B" | "C";
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
-function getMilestoneColor(m: TimelineMilestone): string {
-  if (m.type === "critical") return ZONE_COLOR.critical;
-  if (m.type === "warning") return ZONE_COLOR.caution;
-  if (m.type === "success") return ZONE_COLOR.safe;
-  if (m.zone) return ZONE_COLOR[m.zone];
-  return "#8b7cf7";
+function getMilestoneColor(m: TimelineMilestone, tokens: ThemeTokens): string {
+  if (m.type === "critical") return tokens.zoneColor.critical;
+  if (m.type === "warning") return tokens.zoneColor.caution;
+  if (m.type === "success") return tokens.zoneColor.safe;
+  if (m.zone) return tokens.zoneColor[m.zone];
+  return tokens.brand;
 }
 
 // ─── Small shared components ──────────────────────────────────────────────────
 
 function ZoneBadge({ zone }: { zone: ZoneType }) {
+  const { zoneColor, zoneBg } = useTheme();
   return (
     <span
       className="dr-zone-badge"
-      style={{ background: ZONE_BG[zone], color: ZONE_COLOR[zone] }}
+      style={{ background: zoneBg[zone], color: zoneColor[zone] }}
     >
       <span
         className="dr-zone-badge__dot"
-        style={{ background: ZONE_COLOR[zone] }}
+        style={{ background: zoneColor[zone] }}
       />
       <span className="dr-zone-badge__label">{ZONE_LABEL[zone]}</span>
     </span>
@@ -162,7 +197,8 @@ function CoverPage({
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
   const cfStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))} / mo`;
-  const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+  const { cfPositive, cfNegative } = useTheme();
+  const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
 
   const detailRows = [
     { label: "Monthly Income", value: formatCurrency(Math.round(income)) },
@@ -324,9 +360,10 @@ function ScenarioCard({
   style?: React.CSSProperties;
 }) {
   const { scenario, results, baselineRunway } = item;
+  const { zoneColor, cfPositive, cfNegative } = useTheme();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
-  const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+  const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
   // "+ €400" for surplus, "− €400" (proper minus U+2212) for deficit
@@ -350,7 +387,7 @@ function ScenarioCard({
     <div className="dr-scenario-card" style={style}>
       <div
         className="dr-scenario-card__bar"
-        style={{ background: ZONE_COLOR[results.zone] }}
+        style={{ background: zoneColor[results.zone] }}
       />
       <div className="dr-scenario-card__body">
         {/* A) Header: name + status line */}
@@ -364,7 +401,7 @@ function ScenarioCard({
               <span
                 className="dr-scenario-card__delta"
                 style={{
-                  color: delta >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress,
+                  color: delta >= 0 ? zoneColor.safe : zoneColor.stress,
                 }}
               >
                 {" "}
@@ -463,7 +500,7 @@ function ScenariosPage({
 // ─── Comparison page ──────────────────────────────────────────────────────────
 
 // Wraps zone label words in the conclusion text with their zone color
-function colorizeZones(text: string): React.ReactNode {
+function colorizeZones(text: string, tokens: ThemeTokens): React.ReactNode {
   const entries = Object.entries(ZONE_LABEL) as [ZoneType, string][];
   const pattern = new RegExp(`(${entries.map(([, l]) => l).join("|")})`, "gi");
   const parts = text.split(pattern);
@@ -475,7 +512,7 @@ function colorizeZones(text: string): React.ReactNode {
     const zone = labelToZone[part.toLowerCase()];
     if (zone) {
       return (
-        <span key={i} style={{ color: ZONE_COLOR[zone], fontWeight: 700 }}>
+        <span key={i} style={{ color: tokens.zoneColor[zone], fontWeight: 700 }}>
           {part}
         </span>
       );
@@ -559,19 +596,20 @@ function getComparisonConclusion(
 
 function CompactCard({ item }: { item: ScenarioWithResults }) {
   const { scenario, results } = item;
+  const { zoneColor, cfPositive, cfNegative } = useTheme();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
-  const cfColor = cashFlow >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+  const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
   const cfValueStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))}`;
 
   return (
     <div className="dr-cmp-card">
       <div
         className="dr-cmp-card__bar"
-        style={{ background: ZONE_COLOR[results.zone] }}
+        style={{ background: zoneColor[results.zone] }}
       />
       <div className="dr-cmp-card__body">
         <div className="dr-cmp-card__name">{scenario.name}</div>
@@ -599,6 +637,8 @@ function ComparisonPage({
   pageNum,
   totalPages,
 }: ComparisonPageProps) {
+  const tokens = useTheme();
+  const { zoneColor, brand, cfPositive, cfNegative, bufferFromColor } = tokens;
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
   const cfA = a.results.monthlyCashFlow.realistic;
@@ -614,25 +654,25 @@ function ComparisonPage({
   if (runwayA === Infinity && runwayB === Infinity) {
     runwayVal = "Equal";
     runwaySub = "Both unlimited";
-    runwayMetricColor = ZONE_COLOR.safe;
+    runwayMetricColor = zoneColor.safe;
   } else if (runwayA === Infinity) {
     runwayVal = "Indefinite";
     runwaySub = a.scenario.name;
-    runwayMetricColor = ZONE_COLOR.safe;
+    runwayMetricColor = zoneColor.safe;
   } else if (runwayB === Infinity) {
     runwayVal = "Indefinite";
     runwaySub = b.scenario.name;
-    runwayMetricColor = ZONE_COLOR.safe;
+    runwayMetricColor = zoneColor.safe;
   } else {
     const diff = Math.abs(runwayA - runwayB);
     if (diff < 1) {
       runwayVal = "≈ Equal";
       runwaySub = "Similar runway";
-      runwayMetricColor = "#8b7cf7";
+      runwayMetricColor = brand;
     } else {
       runwayVal = `+${formatMonths(Math.round(diff))}`;
       runwaySub = runwayA > runwayB ? a.scenario.name : b.scenario.name;
-      runwayMetricColor = ZONE_COLOR.safe;
+      runwayMetricColor = zoneColor.safe;
     }
   }
 
@@ -657,14 +697,14 @@ function ComparisonPage({
   if (zoneA === zoneB) {
     zoneVal = ZONE_LABEL[zoneA];
     zoneSub = "Both scenarios";
-    zoneMetricColor = ZONE_COLOR[zoneA];
+    zoneMetricColor = zoneColor[zoneA];
   } else {
     const betterIsA = ZONE_ORDER[zoneA] < ZONE_ORDER[zoneB];
     const betterZone = betterIsA ? zoneA : zoneB;
     const worseZone = betterIsA ? zoneB : zoneA;
     zoneVal = ZONE_LABEL[betterZone];
     zoneSub = `vs ${ZONE_LABEL[worseZone]}`;
-    zoneMetricColor = ZONE_COLOR[betterZone];
+    zoneMetricColor = zoneColor[betterZone];
   }
 
   const conclusion = getComparisonConclusion(a, b);
@@ -675,8 +715,8 @@ function ComparisonPage({
   const posSign = (v: number) => (v >= 0 ? "+" : "\u2212");
   const bufCfA = `${posSign(cfA)} ${formatCurrency(Math.abs(Math.round(cfA)))}`;
   const bufCfB = `${posSign(cfB)} ${formatCurrency(Math.abs(Math.round(cfB)))}`;
-  const cfAColor = cfA >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
-  const cfBColor = cfB >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+  const cfAColor = cfA >= 0 ? cfPositive : cfNegative;
+  const cfBColor = cfB >= 0 ? cfPositive : cfNegative;
 
   // Recovery to baseline: use baselineRunway delta if available, else zone labels
   const baseA = a.baselineRunway;
@@ -699,20 +739,20 @@ function ComparisonPage({
         : null;
     recoveryColLabel = "Delta from baseline";
     recoveryAVal = `${deltaA >= 0 ? "+" : ""}${deltaA} mo`;
-    recoveryAColor = deltaA >= 0 ? ZONE_COLOR.safe : ZONE_COLOR.stress;
+    recoveryAColor = deltaA >= 0 ? zoneColor.safe : zoneColor.stress;
     recoveryBVal = deltaB !== null ? `${deltaB >= 0 ? "+" : ""}${deltaB} mo` : "—";
     recoveryBColor =
       deltaB !== null
         ? deltaB >= 0
-          ? ZONE_COLOR.safe
-          : ZONE_COLOR.stress
+          ? zoneColor.safe
+          : zoneColor.stress
         : "#8882a0";
   } else {
     recoveryColLabel = "Financial zone";
     recoveryAVal = ZONE_LABEL[zoneA];
     recoveryBVal = ZONE_LABEL[zoneB];
-    recoveryAColor = ZONE_COLOR[zoneA];
-    recoveryBColor = ZONE_COLOR[zoneB];
+    recoveryAColor = zoneColor[zoneA];
+    recoveryBColor = zoneColor[zoneB];
   }
 
   return (
@@ -757,7 +797,7 @@ function ComparisonPage({
         <div className="dr-cmp-metric">
           <div
             className="dr-cmp-metric__value"
-            style={{ color: ZONE_COLOR.safe }}
+            style={{ color: zoneColor.safe }}
           >
             {cfVal}
           </div>
@@ -782,7 +822,7 @@ function ComparisonPage({
         <div className="dr-cmp-buffer__col">
           <div className="dr-cmp-buffer__label">Buffer Strength</div>
           <div className="dr-cmp-buffer__comparison">
-            <span className="dr-cmp-buffer__value" style={{ color: "#c0bed2" }}>
+            <span className="dr-cmp-buffer__value" style={{ color: bufferFromColor }}>
               {bufRunwayA}
             </span>
             <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />
@@ -791,8 +831,8 @@ function ComparisonPage({
               style={{
                 color:
                   runwayB === Infinity || runwayB >= runwayA
-                    ? ZONE_COLOR.safe
-                    : ZONE_COLOR.stress,
+                    ? zoneColor.safe
+                    : zoneColor.stress,
               }}
             >
               {bufRunwayB}
@@ -836,7 +876,7 @@ function ComparisonPage({
       {/* 5. Structural Consequence — editorial statement */}
       <div className="dr-cmp-statement">
         <div className="dr-cmp-statement__eyebrow">Structural Consequence</div>
-        <div className="dr-cmp-statement__text">{colorizeZones(conclusion)}</div>
+        <div className="dr-cmp-statement__text">{colorizeZones(conclusion, tokens)}</div>
       </div>
     </PageShell>
   );
@@ -930,6 +970,7 @@ function OutcomesPage({
   pageNum,
   totalPages,
 }: OutcomesPageProps) {
+  const { zoneColor, brand } = useTheme();
   const allFinite = items
     .flatMap(({ results }) => [
       results.runway.optimistic,
@@ -999,7 +1040,7 @@ function OutcomesPage({
             <div
               key={scenario.id}
               className={`dr-card dr-outcomes-card${isLastOdd ? " dr-outcomes-card--full" : ""}`}
-              style={{ borderTop: `3px solid ${ZONE_COLOR[results.zone]}` }}
+              style={{ borderTop: `3px solid ${zoneColor[results.zone]}` }}
             >
               <div className="dr-outcomes-card-header">
                 <div className="dr-outcomes-scenario-name">{scenario.name}</div>
@@ -1015,7 +1056,7 @@ function OutcomesPage({
                     label="Realistic"
                     months={realistic}
                     maxMonths={maxMonths}
-                    color="#8b7cf7"
+                    color={brand}
                     isRealistic
                   />
                   <div className="dr-outcomes-identical-note">
@@ -1028,13 +1069,13 @@ function OutcomesPage({
                     label="Best case"
                     months={optimistic}
                     maxMonths={maxMonths}
-                    color={ZONE_COLOR.safe}
+                    color={zoneColor.safe}
                   />
                   <OutcomeBar
                     label="Realistic"
                     months={realistic}
                     maxMonths={maxMonths}
-                    color="#8b7cf7"
+                    color={brand}
                     isRealistic
                   />
                   {includeWorst && (
@@ -1042,7 +1083,7 @@ function OutcomesPage({
                       label="Worst case"
                       months={pessimistic}
                       maxMonths={maxMonths}
-                      color={ZONE_COLOR.stress}
+                      color={zoneColor.stress}
                     />
                   )}
                 </>
@@ -1073,11 +1114,12 @@ interface TimelinePageProps {
 // ─── Horizontal milestone list (Combined Insights slide only) ─────────────────
 
 function HorizontalMilestoneList({ milestones }: { milestones: TimelineMilestone[] }) {
+  const tokens = useTheme();
   if (milestones.length === 0) return null;
   return (
     <div className="dr-h-timeline">
       {milestones.map((m, i) => {
-        const color = getMilestoneColor(m);
+        const color = getMilestoneColor(m, tokens);
         const isFirst = i === 0;
         const isLast = i === milestones.length - 1;
         return (
@@ -1115,8 +1157,7 @@ function InsightsMiddleSection({
   resilienceChecks: ResilienceCheck[];
   whatIfs: WhatIfResult[];
 }) {
-  // Soft accent colors per card: green for break-even, purple for stress test
-  const RESILIENCE_ACCENTS = ["#6ee7b7", "#8b7cf7"] as const;
+  const { resilienceAccents, zoneColor, whatIfConditionText } = useTheme();
 
   if (isSafeMode) {
     return (
@@ -1125,7 +1166,7 @@ function InsightsMiddleSection({
           <div
             key={i}
             className="dr-h-resilience__item"
-            style={{ borderLeft: `3px solid ${RESILIENCE_ACCENTS[i] ?? "#8b7cf7"}` }}
+            style={{ borderLeft: `3px solid ${resilienceAccents[i] ?? resilienceAccents[1]}` }}
           >
             <div className="dr-h-resilience__label">{check.label}</div>
             <div className="dr-h-resilience__desc">{check.description}</div>
@@ -1140,15 +1181,15 @@ function InsightsMiddleSection({
         <div
           key={i}
           className="dr-h-resilience__item"
-          style={{ borderLeft: `3px solid ${ZONE_COLOR[wi.zone]}` }}
+          style={{ borderLeft: `3px solid ${zoneColor[wi.zone]}` }}
         >
-          <div className="dr-h-resilience__label" style={{ color: "#c0bed2" }}>
+          <div className="dr-h-resilience__label" style={{ color: whatIfConditionText }}>
             {wi.condition}
           </div>
           {wi.runway !== undefined && (
             <div
               className="dr-h-resilience__desc"
-              style={{ color: ZONE_COLOR[wi.zone], fontWeight: 600 }}
+              style={{ color: zoneColor[wi.zone], fontWeight: 600 }}
             >
               {wi.runway}mo
             </div>
@@ -1162,10 +1203,11 @@ function InsightsMiddleSection({
 // ─────────────────────────────────────────────────────────────────────────────
 
 function MilestoneList({ milestones }: { milestones: TimelineMilestone[] }) {
+  const tokens = useTheme();
   return (
     <div className="dr-timeline-list">
       {milestones.map((m, i) => {
-        const color = getMilestoneColor(m);
+        const color = getMilestoneColor(m, tokens);
         const isLast = i === milestones.length - 1;
         return (
           <div key={i} className="dr-timeline-item">
@@ -1245,6 +1287,7 @@ function WhatIfsList({
   resilienceChecks: ResilienceCheck[];
   isSafeMode: boolean;
 }) {
+  const { zoneColor } = useTheme();
   if (isSafeMode) {
     return (
       <>
@@ -1263,7 +1306,7 @@ function WhatIfsList({
         <div
           key={i}
           className="dr-whatif-item"
-          style={{ borderLeft: `3px solid ${ZONE_COLOR[wi.zone]}` }}
+          style={{ borderLeft: `3px solid ${zoneColor[wi.zone]}` }}
         >
           <div className="dr-whatif-item__condition">{wi.condition}</div>
           <div className="dr-whatif-item__right">
@@ -1348,7 +1391,8 @@ function CombinedInsightsPage({
   pageNum,
   totalPages,
 }: CombinedInsightsPageProps) {
-  const zoneColor = zone ? ZONE_COLOR[zone] : undefined;
+  const { zoneColor: zoneColorMap } = useTheme();
+  const zoneColor = zone ? zoneColorMap[zone] : undefined;
   const runwayStr =
     runway !== undefined
       ? runway === Infinity
@@ -1432,8 +1476,9 @@ function TimelineZonePage({
   pageNum,
   totalPages,
 }: TimelineZonePageProps) {
-  const color = ZONE_COLOR[zone];
-  const bg = ZONE_BG[zone];
+  const { zoneColor, zoneBg } = useTheme();
+  const color = zoneColor[zone];
+  const bg = zoneBg[zone];
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
 
   return (
@@ -1504,8 +1549,9 @@ function ZoneSummaryPage({
   pageNum,
   totalPages,
 }: ZoneSummaryPageProps) {
-  const color = ZONE_COLOR[zone];
-  const bg = ZONE_BG[zone];
+  const { zoneColor, zoneBg } = useTheme();
+  const color = zoneColor[zone];
+  const bg = zoneBg[zone];
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
 
   return (
@@ -1589,6 +1635,8 @@ export interface DarkReportProps {
   logoTextBase64: string;
   date: string;
   snapshotName: string;
+  /** 'dark' (default) or 'light' — selects the theme token set */
+  theme?: 'dark' | 'light';
 }
 
 const BG_CYCLE: BgVariant[] = ["A", "B", "C"];
@@ -1699,22 +1747,26 @@ export function DarkReport({
   logoTextBase64,
   date,
   snapshotName,
+  theme = 'dark',
 }: DarkReportProps) {
+  const tokens = theme === 'light' ? LIGHT_TOKENS : DARK_TOKENS;
   return (
-    <div>
-      {specs.map((spec, i) => (
-        <div key={i} data-pdf-page="">
-          <PageRenderer
-            spec={spec}
-            bgVariant={BG_CYCLE[i % 3]}
-            pageNum={i + 1}
-            totalPages={specs.length}
-            logoTextBase64={logoTextBase64}
-            date={date}
-            snapshotName={snapshotName}
-          />
-        </div>
-      ))}
-    </div>
+    <ThemeContext.Provider value={tokens}>
+      <div className={theme === 'light' ? 'dr-theme-light' : undefined}>
+        {specs.map((spec, i) => (
+          <div key={i} data-pdf-page="">
+            <PageRenderer
+              spec={spec}
+              bgVariant={BG_CYCLE[i % 3]}
+              pageNum={i + 1}
+              totalPages={specs.length}
+              logoTextBase64={logoTextBase64}
+              date={date}
+              snapshotName={snapshotName}
+            />
+          </div>
+        ))}
+      </div>
+    </ThemeContext.Provider>
   );
 }

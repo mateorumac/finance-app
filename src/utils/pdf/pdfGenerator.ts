@@ -44,8 +44,10 @@ export interface PDFExportOptions {
 // ============================================
 
 export async function generatePDF(options: PDFExportOptions): Promise<void> {
-  // Dark appearance uses the new HTML → html2canvas → jsPDF pipeline
-  if (options.appearance === 'dark') {
+  // Both dark and light use the HTML → html2canvas → jsPDF pipeline.
+  // Light mode uses LIGHT_TOKENS + a white page background; the legacy
+  // jsPDF vector path is no longer used for either appearance.
+  if (options.appearance === 'dark' || options.appearance === 'light') {
     return renderDarkPDF(options);
   }
 

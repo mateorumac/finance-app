@@ -1436,3 +1436,357 @@
   font-style: italic;
   margin: 0;
 }
+
+/* ══════════════════════════════════════════════════════════
+   LIGHT THEME OVERRIDES
+   Applied when <div class="dr-theme-light"> wraps the report.
+   JS-driven dynamic colors (zone pills, bar fills, accents)
+   are handled by LIGHT_TOKENS via ThemeContext in the TSX.
+   ══════════════════════════════════════════════════════════ */
+
+/* Light palette variables (used below as comments for clarity):
+   --surface:   #f0eff8   card / panel background
+   --border:    #dddbe8   border, divider, bar track, separator
+   --border-soft: #e8e6f3  softer border (resilience items)
+   --text-1:    #16142b   primary text
+   --text-2:    #4d4b65   secondary text
+   --text-3:    #5f5c78   muted-light text
+   --text-4:    #706d8a   muted text
+   --brand:     #6d56f0   brand accent
+*/
+
+/* Page base — white background, dark text */
+.dr-theme-light .dr-page {
+  color: #16142b;
+}
+.dr-theme-light .dr-page--bg-a,
+.dr-theme-light .dr-page--bg-b,
+.dr-theme-light .dr-page--bg-c {
+  background: #ffffff;
+}
+
+/* Logos — invert white logo to dark for print */
+.dr-theme-light .dr-header__logo-text,
+.dr-theme-light .dr-cover__logo-text {
+  filter: brightness(0);
+  opacity: 0.85;
+}
+
+/* Header / footer chrome */
+.dr-theme-light .dr-header {
+  border-bottom-color: #dddbe8;
+}
+.dr-theme-light .dr-header__section {
+  color: #5f5c78;
+}
+.dr-theme-light .dr-header__pager {
+  color: #706d8a;
+}
+.dr-theme-light .dr-footer {
+  border-top-color: #dddbe8;
+}
+.dr-theme-light .dr-footer__label {
+  color: #706d8a;
+}
+
+/* Section heading */
+.dr-theme-light .dr-section-heading__bar {
+  background: #6d56f0;
+}
+.dr-theme-light .dr-section-heading__text {
+  color: #16142b;
+}
+
+/* Card / panel base */
+.dr-theme-light .dr-card {
+  background: #f0eff8;
+  border-color: #dddbe8;
+}
+
+/* ── Cover ── */
+.dr-theme-light .dr-cover__eyebrow {
+  color: #6d56f0;
+}
+.dr-theme-light .dr-cover__title {
+  color: #16142b;
+}
+.dr-theme-light .dr-cover__snapshot {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-cover__date {
+  color: #706d8a;
+}
+.dr-theme-light .dr-cover__divider {
+  background: rgba(109, 86, 240, 0.45);
+}
+.dr-theme-light .dr-cover__tagline {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-cover__stats-card {
+  background: #f0eff8;
+  border-color: #dddbe8;
+}
+.dr-theme-light .dr-cover__hero-metric {
+  border-right-color: #dddbe8;
+}
+.dr-theme-light .dr-cover__metric-label {
+  color: #706d8a;
+}
+.dr-theme-light .dr-cover__metric-value {
+  color: #16142b;
+}
+.dr-theme-light .dr-cover__stats-sep {
+  background: #dddbe8;
+}
+.dr-theme-light .dr-cover__metric-trio {
+  border-top-color: #dddbe8;
+  border-bottom-color: #dddbe8;
+}
+.dr-theme-light .dr-cover__metric-sep {
+  background: #dddbe8;
+}
+.dr-theme-light .dr-cover__metric-block__label {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-cover__metric-block__value {
+  color: #16142b;
+}
+.dr-theme-light .dr-cover__snapshot-ctx__label {
+  color: #706d8a;
+}
+.dr-theme-light .dr-cover__snapshot-ctx__name {
+  color: #16142b;
+}
+
+/* ── Scenarios ── */
+.dr-theme-light .dr-scenarios-subtitle {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-scenario-card {
+  background: #f0eff8;
+  border-color: #dddbe8;
+}
+.dr-theme-light .dr-scenario-card__name {
+  color: #16142b;
+}
+.dr-theme-light .dr-scenario-card__desc {
+  color: #706d8a;
+}
+.dr-theme-light .dr-scenario-card__status-sep {
+  color: #706d8a;
+}
+.dr-theme-light .dr-scenario-card__runway-text {
+  color: #5f5c78;
+}
+.dr-theme-light .dr-scenario-card__cashflow-label {
+  color: #5f5c78;
+}
+.dr-theme-light .dr-scenario-card__stability {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-scenario-card__insight {
+  color: #3d3a55;
+}
+.dr-theme-light .dr-scenario-card__metric-label {
+  color: #706d8a;
+}
+.dr-theme-light .dr-scenario-card__metric-value {
+  color: #16142b;
+}
+
+/* ── Comparison ── */
+.dr-theme-light .dr-cmp-card {
+  background: #f0eff8;
+  border-color: #dddbe8;
+}
+.dr-theme-light .dr-cmp-card__name {
+  color: #16142b;
+}
+.dr-theme-light .dr-cmp-card__runway {
+  color: #5f5c78;
+}
+.dr-theme-light .dr-cmp-card__cf-label {
+  color: #5f5c78;
+}
+.dr-theme-light .dr-cmp-metrics {
+  background: #f0eff8;
+  border-color: #dddbe8;
+}
+.dr-theme-light .dr-cmp-metric__label {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-cmp-metric__sub {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-cmp-metric-sep {
+  background: #dddbe8;
+}
+.dr-theme-light .dr-cmp-buffer {
+  background: #f0eff8;
+  border-color: #dddbe8;
+}
+.dr-theme-light .dr-cmp-buffer__col-sep {
+  background: #dddbe8;
+}
+.dr-theme-light .dr-cmp-buffer__label {
+  color: #5f5c78;
+}
+.dr-theme-light .dr-cmp-statement__eyebrow {
+  color: #16142b;
+}
+.dr-theme-light .dr-cmp-statement__text {
+  color: #16142b;
+}
+
+/* ── Outcomes ── */
+.dr-theme-light .dr-outcomes-scenario-name {
+  color: #16142b;
+}
+.dr-theme-light .dr-outcomes-spread__label {
+  color: #706d8a;
+}
+.dr-theme-light .dr-outcomes-spread__value {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-outcome-bar-label {
+  color: #706d8a;
+}
+.dr-theme-light .dr-outcome-bar-label--realistic {
+  color: #5f5c78;
+}
+.dr-theme-light .dr-outcome-bar-track {
+  background:
+    repeating-linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.06) 0,
+      rgba(0, 0, 0, 0.06) 1px,
+      transparent 1px,
+      transparent 25%
+    ),
+    #dddbe8;
+}
+.dr-theme-light .dr-outcome-bar-value {
+  color: #706d8a;
+}
+.dr-theme-light .dr-outcome-bar-value--realistic {
+  color: #16142b;
+}
+.dr-theme-light .dr-outcomes-identical-note {
+  color: #706d8a;
+}
+.dr-theme-light .dr-outcomes-interpretation {
+  color: #706d8a;
+  border-top-color: #dddbe8;
+}
+
+/* ── Split layout intro text ── */
+.dr-theme-light .dr-split-intro p {
+  color: #4d4b65;
+}
+
+/* ── Timeline (vertical) ── */
+.dr-theme-light .dr-timeline-item__line {
+  background: #dddbe8;
+}
+.dr-theme-light .dr-timeline-item__label {
+  color: #16142b;
+}
+.dr-theme-light .dr-timeline-item__desc {
+  color: #4d4b65;
+}
+
+/* ── Horizontal timeline (Insights slide) ── */
+.dr-theme-light .dr-h-timeline__half-line {
+  background: #dddbe8;
+}
+.dr-theme-light .dr-h-timeline__item-label {
+  color: #16142b;
+}
+.dr-theme-light .dr-h-timeline__item-desc {
+  color: #4d4b65;
+}
+
+/* ── Resilience / insights ── */
+.dr-theme-light .dr-h-resilience__item {
+  background: #f0eff8;
+  border-color: #e8e6f3;
+}
+.dr-theme-light .dr-h-resilience__label {
+  color: #16142b;
+}
+.dr-theme-light .dr-h-resilience__desc {
+  color: #5f5c78;
+}
+
+/* ── Verdict ── */
+.dr-theme-light .dr-verdict__runway {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-verdict__explanation {
+  color: #706d8a;
+}
+
+/* ── What Ifs ── */
+.dr-theme-light .dr-whatif-item {
+  background: #f0eff8;
+  border-color: #dddbe8;
+}
+.dr-theme-light .dr-whatif-item__condition {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-whatif-item__runway {
+  color: #706d8a;
+}
+.dr-theme-light .dr-resilience-item__label {
+  color: #16142b;
+}
+.dr-theme-light .dr-resilience-item__desc {
+  color: #4d4b65;
+}
+
+/* ── Timeline + Zone combined ── */
+.dr-theme-light .dr-tz-sep {
+  background: #dddbe8;
+}
+.dr-theme-light .dr-tz-zone-eyebrow {
+  color: #706d8a;
+}
+.dr-theme-light .dr-tz-zone-runway {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-tz-zone-explanation {
+  color: #4d4b65;
+}
+
+/* ── Zone Summary ── */
+.dr-theme-light .dr-zone-big__runway {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-zone-summary-explanation {
+  color: #4d4b65;
+}
+
+/* ── Detail table ── */
+.dr-theme-light .dr-detail-row {
+  border-bottom-color: #dddbe8;
+}
+.dr-theme-light .dr-detail-row__label {
+  color: #4d4b65;
+}
+.dr-theme-light .dr-detail-row__value {
+  color: #16142b;
+}
+.dr-theme-light .dr-detail-label {
+  color: #706d8a;
+}
+.dr-theme-light .dr-detail-value-lg {
+  color: #16142b;
+}
+.dr-theme-light .dr-detail-value-sub {
+  color: #706d8a;
+}
+
+/* ── Empty state ── */
+.dr-theme-light .dr-empty-state {
+  color: #706d8a;
+}

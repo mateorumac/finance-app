@@ -54,6 +54,30 @@ export async function loadLogoTextAsBase64(): Promise<string> {
 }
 
 /**
+ * Loads logo-icon-text-transparent-dark.png as a base64 data URI.
+ * Used for the light/print PDF export where the white logo is not visible.
+ */
+export async function loadLogoTextDarkAsBase64(): Promise<string> {
+  try {
+    const logoModule = await import('../../assets/logo-icon-text-transparent-dark.png');
+    const url: string = logoModule.default;
+
+    if (url.startsWith('data:')) return url;
+
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Wrap text to fit within a given width. Returns array of lines.
  */
 export function wrapText(
