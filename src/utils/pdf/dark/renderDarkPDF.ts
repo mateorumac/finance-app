@@ -260,8 +260,10 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
       backgroundColor: '#0f0f14',
     });
 
+    // JPEG at 0.88 quality: dark radial gradients compress 10-20× better than
+    // lossless PNG. Text stays sharp at scale 2. Expected: ~600KB/page vs ~10MB/page.
     if (!isFirst) doc.addPage();
-    doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 297, 210);
+    doc.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 297, 210);
     isFirst = false;
   }
 
