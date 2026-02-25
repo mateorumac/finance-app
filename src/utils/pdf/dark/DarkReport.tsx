@@ -1070,6 +1070,97 @@ interface TimelinePageProps {
   totalPages: number;
 }
 
+// ─── Horizontal milestone list (Combined Insights slide only) ─────────────────
+
+function HorizontalMilestoneList({ milestones }: { milestones: TimelineMilestone[] }) {
+  if (milestones.length === 0) return null;
+  return (
+    <div className="dr-h-timeline">
+      {milestones.map((m, i) => {
+        const color = getMilestoneColor(m);
+        const isFirst = i === 0;
+        const isLast = i === milestones.length - 1;
+        return (
+          <div key={i} className="dr-h-timeline__item">
+            <div className="dr-h-timeline__dot-row">
+              {/* Left half-line: hidden on first item */}
+              <div
+                className="dr-h-timeline__half-line"
+                style={{ visibility: isFirst ? "hidden" : undefined }}
+              />
+              <div className="dr-h-timeline__dot" style={{ background: color }} />
+              {/* Right half-line: hidden on last item */}
+              <div
+                className="dr-h-timeline__half-line"
+                style={{ visibility: isLast ? "hidden" : undefined }}
+              />
+            </div>
+            <div className="dr-h-timeline__item-label">{m.label}</div>
+            <div className="dr-h-timeline__item-desc">{m.description}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Resilience checks / what-ifs row (Combined Insights slide only) ──────────
+
+function InsightsMiddleSection({
+  isSafeMode,
+  resilienceChecks,
+  whatIfs,
+}: {
+  isSafeMode: boolean;
+  resilienceChecks: ResilienceCheck[];
+  whatIfs: WhatIfResult[];
+}) {
+  // Soft accent colors per card: green for break-even, purple for stress test
+  const RESILIENCE_ACCENTS = ["#6ee7b7", "#8b7cf7"] as const;
+
+  if (isSafeMode) {
+    return (
+      <div className="dr-h-resilience">
+        {resilienceChecks.slice(0, 2).map((check, i) => (
+          <div
+            key={i}
+            className="dr-h-resilience__item"
+            style={{ borderLeft: `3px solid ${RESILIENCE_ACCENTS[i] ?? "#8b7cf7"}` }}
+          >
+            <div className="dr-h-resilience__label">{check.label}</div>
+            <div className="dr-h-resilience__desc">{check.description}</div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="dr-h-resilience">
+      {whatIfs.slice(0, 4).map((wi, i) => (
+        <div
+          key={i}
+          className="dr-h-resilience__item"
+          style={{ borderLeft: `3px solid ${ZONE_COLOR[wi.zone]}` }}
+        >
+          <div className="dr-h-resilience__label" style={{ color: "#c0bed2" }}>
+            {wi.condition}
+          </div>
+          {wi.runway !== undefined && (
+            <div
+              className="dr-h-resilience__desc"
+              style={{ color: ZONE_COLOR[wi.zone], fontWeight: 600 }}
+            >
+              {wi.runway}mo
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 function MilestoneList({ milestones }: { milestones: TimelineMilestone[] }) {
   return (
     <div className="dr-timeline-list">
@@ -1257,11 +1348,7 @@ function CombinedInsightsPage({
   pageNum,
   totalPages,
 }: CombinedInsightsPageProps) {
-  const whatIfTitle = isSafeMode
-    ? "Resilience Checks"
-    : "What Needs to Go Right";
   const zoneColor = zone ? ZONE_COLOR[zone] : undefined;
-  const zoneBg = zone ? ZONE_BG[zone] : undefined;
   const runwayStr =
     runway !== undefined
       ? runway === Infinity
@@ -1278,41 +1365,39 @@ function CombinedInsightsPage({
       logoTextBase64={logoTextBase64}
     >
       <div className="dr-insights-layout">
-        {/* Title — matches Scenarios/Comparison heading system exactly */}
-        <div className="dr-section-heading" style={{ marginBottom: 0 }}>
-          <div className="dr-section-heading__bar" style={{ height: "22px" }} />
-          <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
-            Financial Position
-          </span>
-        </div>
-        <p className="dr-scenarios-subtitle" style={{ margin: 0 }}>
-          A clear view of your financial stability and long-term flexibility.
-        </p>
-
-        {/* Supporting insights — fill available middle space */}
-        <div className="dr-insights-support">
-          <div className="dr-insights-col">
-            <div className="dr-insights-col__heading">Risk Timeline</div>
-            <MilestoneList milestones={milestones} />
+        {/* Title + subtitle grouped — 52px margin below subtly pushes content block down */}
+        <div style={{ marginBottom: 68 }}>
+          <div className="dr-section-heading" style={{ marginBottom: 0 }}>
+            <div className="dr-section-heading__bar" style={{ height: "22px" }} />
+            <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
+              Financial Position
+            </span>
           </div>
-          <div className="dr-insights-col">
-            <div className="dr-insights-col__heading">{whatIfTitle}</div>
-            <WhatIfsList
-              whatIfs={whatIfs}
-              resilienceChecks={resilienceChecks}
-              isSafeMode={isSafeMode}
-            />
-          </div>
+          <p className="dr-scenarios-subtitle" style={{ margin: 0 }}>
+            A clear view of your financial stability and long-term flexibility.
+          </p>
         </div>
 
-        {/* Final Assessment — typographic verdict, no heavy fill */}
-        {zone && zoneColor && zoneBg && runwayStr && (
-          <div
-            className="dr-verdict"
-            style={{ borderTop: `3px solid ${zoneColor}` }}
-          >
-            <div className="dr-verdict__eyebrow">Final Assessment</div>
-            <div className="dr-verdict__zone" style={{ color: zoneColor }}>
+        {/* Horizontal timeline — full width, evenly distributed milestones */}
+        <HorizontalMilestoneList milestones={milestones} />
+
+        {/* Resilience checks (safe mode) or what-ifs — displayed side by side */}
+        <InsightsMiddleSection
+          isSafeMode={isSafeMode}
+          resilienceChecks={resilienceChecks}
+          whatIfs={whatIfs}
+        />
+
+        {/* Typographic verdict — fills remaining height, text centered within */}
+        {zone && zoneColor && runwayStr && (
+          <div className="dr-verdict">
+            <div
+              className="dr-verdict__zone"
+              style={{
+                color: zoneColor,
+                textShadow: `0 0 32px ${zoneColor}33`,
+              }}
+            >
               {ZONE_LABEL[zone]}
             </div>
             <div className="dr-verdict__runway">{runwayStr} runway</div>

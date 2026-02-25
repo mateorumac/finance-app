@@ -1067,92 +1067,141 @@
 
 /* ── Combined insights page ─────────────────────────────── */
 
+/* gap: 0 — spacing controlled per-section via margins for precise balance */
 .dr-insights-layout {
   display: flex;
   flex-direction: column;
   height: 100%;
-  gap: 12px;
+  gap: 0;
 }
 
-/* Supporting section — fills middle space between title and verdict */
-.dr-insights-support {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  flex: 1;
-  min-height: 0;
-  align-content: start;
-  max-width: 880px;
-  margin: 0 auto;
-  width: 100%;
-}
+/* ── Horizontal timeline (Insights slide) ───────────────── */
 
-.dr-insights-col {
+.dr-h-timeline {
   display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  max-width: 880px;
+  width: 100%;
+  /* 54px bottom margin — breathing room before the resilience row */
+  margin: 0 auto 54px;
 }
 
-/* Column headings — visible but secondary, no heavy border */
-.dr-insights-col__heading {
-  font-size: 11px;
-  font-weight: 700;
-  color: #9e9cb5;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 12px;
-  flex-shrink: 0;
-  line-height: 1;
-}
-
-/* Final Assessment — dark card, thin zone-color top accent, typography-led */
-.dr-verdict {
-  flex: 0 0 auto;
+.dr-h-timeline__item {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+}
+
+/* Dot + half-lines in a single row; half-lines connect adjacent dots */
+.dr-h-timeline__dot-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.dr-h-timeline__half-line {
+  flex: 1;
+  height: 2px;
+  background: #2a2a3a;
+}
+
+.dr-h-timeline__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dr-h-timeline__item-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e8e6f2;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.dr-h-timeline__item-desc {
+  font-size: 12px;
+  color: #b5b2c7;
+  line-height: 1.45;
+  max-width: 210px;
+}
+
+/* ── Resilience checks / what-ifs row (Insights slide) ─── */
+
+.dr-h-resilience {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 880px;
+  width: 100%;
+  /* 22px bottom margin — slightly more space before the verdict */
+  margin: 0 auto 22px;
+}
+
+.dr-h-resilience__item {
   background: #1c1c28;
-  border: 1px solid #2a2a3a;
-  border-radius: 12px;
+  /* Softer border — reduced contrast for a more premium, recessive feel */
+  border: 1px solid #232333;
+  border-radius: 10px;
+  /* Slightly more breathing room inside */
+  padding: 16px 22px;
+}
+
+.dr-h-resilience__label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e8e6f2;
+  margin-bottom: 5px;
+  line-height: 1.2;
+}
+
+.dr-h-resilience__desc {
+  font-size: 12px;
+  color: #c0bed2;
+  line-height: 1.5;
+}
+
+/* ── Typographic verdict — no card, pure hierarchy ──────── */
+
+/* flex: 1 fills remaining height; padding-top positions the text
+   so its visual center aligns with the vertical center of the slide */
+.dr-verdict {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 10px;
+  padding-top: 24px;
   max-width: 880px;
   width: 100%;
   margin: 0 auto;
-  box-sizing: border-box;
-  padding: 22px 48px;
-}
-
-.dr-verdict__eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  color: #8882a0;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  line-height: 1;
-  margin-bottom: 2px;
 }
 
 .dr-verdict__zone {
-  font-size: 48px;
+  font-size: 52px;
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1;
 }
 
 .dr-verdict__runway {
-  font-size: 13px;
+  font-size: 16px;
   color: #b5b2c7;
   line-height: 1;
 }
 
 .dr-verdict__explanation {
   font-size: 13px;
-  color: #8882a0;
+  color: #9e9cb5;
   line-height: 1.65;
   max-width: 560px;
   margin: 0;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 /* ── What Ifs / Resilience items ────────────────────────── */
