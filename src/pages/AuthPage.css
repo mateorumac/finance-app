@@ -157,6 +157,63 @@
   line-height: 1.6;
 }
 
+/* ─── "or" divider ──────────────────────────────────────────────────────── */
+
+.auth__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
+}
+
+.auth__divider::before,
+.auth__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ─── Google / OAuth button ──────────────────────────────────────────────── */
+
+.auth__oauth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.875rem;
+  padding: 0 1.25rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.auth__oauth-btn:hover:not(:disabled) {
+  background: var(--color-surface);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.auth__oauth-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.auth__oauth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ========== Responsive ========== */
 
 /* Extra small devices */

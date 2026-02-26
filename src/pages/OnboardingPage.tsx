@@ -1,7 +1,10 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button, Input, Select } from '../components/ui';
 import type { SelectOption } from '../components/ui';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
 import './OnboardingPage.css';
 
 // ─── Data ──────────────────────────────────────────────────────────────────
@@ -130,6 +133,16 @@ export function OnboardingPage() {
   // Tracks slide direction: 1 = forward, -1 = back
   const direction = useRef(1);
 
+  const { profile } = useAuth();
+  const navigate = useNavigate();
+
+  // If user already completed onboarding, skip straight to the app
+  useEffect(() => {
+    if (profile?.onboarding_done) {
+      navigate('/snapshot', { replace: true });
+    }
+  }, [profile, navigate]);
+
   function goNext() {
     direction.current = 1;
     setStep((s) => Math.min(s + 1, 3));
@@ -140,9 +153,23 @@ export function OnboardingPage() {
     setStep((s) => Math.max(s - 1, 1));
   }
 
-  // TODO: wire to Supabase profile write in a later step
-  function handleSubmit(values: { language: string; currency: string; displayName: string }) {
-    console.log('Onboarding submit', values);
+  async function handleSubmit(values: { language: string; currency: string; displayName: string }) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        language: values.language,
+        currency: values.currency,
+        display_name: values.displayName || null,
+        onboarding_done: true,
+      })
+      .eq('id', user.id);
+
+    if (!error) {
+      navigate('/snapshot', { replace: true });
+    }
   }
 
   function handleContinueOrFinish() {
@@ -151,13 +178,12 @@ export function OnboardingPage() {
       return;
     }
     setIsSubmitting(true);
-    handleSubmit({ language, currency, displayName });
-    // setIsSubmitting(false) managed once async logic is connected
+    handleSubmit({ language, currency, displayName }).finally(() => setIsSubmitting(false));
   }
 
   function handleSkip() {
     setIsSubmitting(true);
-    handleSubmit({ language, currency, displayName: '' });
+    handleSubmit({ language, currency, displayName: '' }).finally(() => setIsSubmitting(false));
   }
 
   const ctaLabel = isSubmitting

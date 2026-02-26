@@ -29,9 +29,13 @@ function App() {
               {/* Public routes */}
               <Route path="/" element={<WelcomePage />} />
               <Route path="/auth" element={<AuthPage />} />
-              <Route path="/onboarding" element={<OnboardingPage />} />
 
-              {/* Protected routes */}
+              {/* Protected onboarding — auth required, no app chrome */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/onboarding" element={<OnboardingPage />} />
+              </Route>
+
+              {/* Protected app routes */}
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppShell />}>
                   <Route path="/snapshot" element={<SnapshotPage />} />
