@@ -1,5 +1,5 @@
 import type { Range } from '../../types';
-import { formatCurrency } from '../../constants';
+import { useSettings } from '../../context/SettingsContext';
 
 interface SummaryStepProps {
   primaryIncome: Range;
@@ -22,6 +22,7 @@ export function SummaryStep({
   totalDebt,
   monthlyDebtPayment,
 }: SummaryStepProps) {
+  const { formatMoney } = useSettings();
   // Calculate averages
   const avgPrimaryIncome = (primaryIncome.min + primaryIncome.max) / 2;
   const avgSideIncome = (sideIncome.min + sideIncome.max) / 2;
@@ -42,9 +43,9 @@ export function SummaryStep({
 
   const formatRange = (range: Range) => {
     if (range.min === range.max) {
-      return formatCurrency(range.min);
+      return formatMoney(range.min);
     }
-    return `${formatCurrency(range.min)} – ${formatCurrency(range.max)}`;
+    return `${formatMoney(range.min)} – ${formatMoney(range.max)}`;
   };
 
   return (
@@ -69,7 +70,7 @@ export function SummaryStep({
           <div className="summary-row summary-row--total">
             <span className="summary-row__label">Average Total</span>
             <span className="summary-row__value summary-row__value--positive">
-              {formatCurrency(totalIncome)}
+              {formatMoney(totalIncome)}
             </span>
           </div>
         </div>
@@ -93,7 +94,7 @@ export function SummaryStep({
           <div className="summary-row summary-row--total">
             <span className="summary-row__label">Average Total</span>
             <span className="summary-row__value summary-row__value--negative">
-              {formatCurrency(totalExpenses)}
+              {formatMoney(totalExpenses)}
             </span>
           </div>
         </div>
@@ -105,7 +106,7 @@ export function SummaryStep({
               {monthlySurplus >= 0 ? 'Surplus' : 'Deficit'}
             </span>
             <span className={`summary-row__value ${monthlySurplus >= 0 ? 'summary-row__value--positive' : 'summary-row__value--negative'}`}>
-              {monthlySurplus >= 0 ? '+' : ''}{formatCurrency(monthlySurplus)}
+              {monthlySurplus >= 0 ? '+' : ''}{formatMoney(monthlySurplus)}
             </span>
           </div>
         </div>
@@ -116,27 +117,27 @@ export function SummaryStep({
             {liquidSavings > 0 && (
               <div className="summary-row">
                 <span className="summary-row__label">Liquid Savings</span>
-                <span className="summary-row__value">{formatCurrency(liquidSavings)}</span>
+                <span className="summary-row__value">{formatMoney(liquidSavings)}</span>
               </div>
             )}
             {investments > 0 && (
               <div className="summary-row">
                 <span className="summary-row__label">Investments</span>
-                <span className="summary-row__value">{formatCurrency(investments)}</span>
+                <span className="summary-row__value">{formatMoney(investments)}</span>
               </div>
             )}
             {totalDebt > 0 && (
               <div className="summary-row">
                 <span className="summary-row__label">Total Debt</span>
                 <span className="summary-row__value summary-row__value--negative">
-                  -{formatCurrency(totalDebt)}
+                  -{formatMoney(totalDebt)}
                 </span>
               </div>
             )}
             <div className="summary-row summary-row--total">
               <span className="summary-row__label">Net Position</span>
               <span className={`summary-row__value ${netWorth >= 0 ? 'summary-row__value--positive' : 'summary-row__value--negative'}`}>
-                {netWorth >= 0 ? '' : '-'}{formatCurrency(Math.abs(netWorth))}
+                {netWorth >= 0 ? '' : '-'}{formatMoney(Math.abs(netWorth))}
               </span>
             </div>
           </div>

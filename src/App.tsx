@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { AppDataProvider } from './context/AppDataContext';
 import { NavigationProvider } from './context/NavigationContext';
+import { SettingsProvider } from './context/SettingsContext';
 import { AppShell, ProtectedRoute } from './components/layout';
 import {
   WelcomePage,
@@ -21,6 +22,7 @@ import './App.css';
 function App() {
   return (
     <AuthProvider>
+      <SettingsProvider>
       <AppDataProvider>
         <BrowserRouter>
           <NavigationProvider>
@@ -58,6 +60,7 @@ function App() {
           </NavigationProvider>
         </BrowserRouter>
       </AppDataProvider>
+      </SettingsProvider>
     </AuthProvider>
   );
 }

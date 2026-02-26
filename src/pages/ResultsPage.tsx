@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
+import { useSettings } from '../context/SettingsContext';
 import { Card, CardHeader, CardContent, ScenarioHealthCard } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
-import { formatCurrency, formatMonths, ZONE_COLORS } from '../constants';
+import { formatMonths, ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
 // Arrow left icon component
@@ -32,6 +33,7 @@ export function ResultsPage() {
 
   const scenario = scenarioId ? getScenario(scenarioId) : undefined;
   const snapshot = scenario ? getSnapshot(scenario.snapshotId) : undefined;
+  const { formatMoney } = useSettings();
 
   const results = useMemo(() => {
     if (!snapshot || !scenario) return null;
@@ -231,7 +233,7 @@ export function ResultsPage() {
             <div className="cashflow-unified">
               <span className={`cashflow-unified__value ${results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}`}>
                 {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
-                {formatCurrency(results.monthlyCashFlow.realistic)}
+                {formatMoney(results.monthlyCashFlow.realistic)}
               </span>
               <p className="cashflow-unified__desc">
                 Monthly result based on your exact inputs.
@@ -246,21 +248,21 @@ export function ResultsPage() {
                 <span>Best Case</span>
                 <span className={results.monthlyCashFlow.optimistic >= 0 ? 'positive' : 'negative'}>
                   {results.monthlyCashFlow.optimistic >= 0 ? '+' : ''}
-                  {formatCurrency(results.monthlyCashFlow.optimistic)}
+                  {formatMoney(results.monthlyCashFlow.optimistic)}
                 </span>
               </div>
               <div className="cash-flow__row cash-flow__row--main">
                 <span>Realistic</span>
                 <span className={results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}>
                   {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
-                  {formatCurrency(results.monthlyCashFlow.realistic)}
+                  {formatMoney(results.monthlyCashFlow.realistic)}
                 </span>
               </div>
               <div className="cash-flow__row">
                 <span>Worst Case</span>
                 <span className={results.monthlyCashFlow.pessimistic >= 0 ? 'positive' : 'negative'}>
                   {results.monthlyCashFlow.pessimistic >= 0 ? '+' : ''}
-                  {formatCurrency(results.monthlyCashFlow.pessimistic)}
+                  {formatMoney(results.monthlyCashFlow.pessimistic)}
                 </span>
               </div>
             </div>

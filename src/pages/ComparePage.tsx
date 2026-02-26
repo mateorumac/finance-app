@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAppData } from "../context/AppDataContext";
+import { useSettings } from "../context/SettingsContext";
 import { Card, CardContent, CardHeader } from "../components/ui";
 import {
   calculateScenarioResults,
@@ -222,6 +223,7 @@ function buildSummary(
   resultsA: CalculationResults,
   resultsB: CalculationResults,
   recoveryMonths: number | null,
+  fmt: (v: number) => string = formatCurrency,
 ): string {
   const cashFlowA = resultsA.monthlyCashFlow.realistic;
   const cashFlowB = resultsB.monthlyCashFlow.realistic;
@@ -235,7 +237,7 @@ function buildSummary(
     if (cashDiff === 0)
       return "Both scenarios have identical cash flow and an indefinite buffer.";
     const better = cashFlowB > cashFlowA;
-    return `Both buffers stay indefinite. Cash flow ${better ? "improves" : "drops"} by ${formatCurrency(cashDiff)}/month.`;
+    return `Both buffers stay indefinite. Cash flow ${better ? "improves" : "drops"} by ${fmt(cashDiff)}/month.`;
   }
 
   // Infinite to finite
@@ -247,7 +249,7 @@ function buildSummary(
 
   // Finite to infinite
   if (runwayB === Infinity && runwayA !== Infinity) {
-    return `This gives you an indefinite buffer with ${formatCurrency(cashDiff)}/month more stability.`;
+    return `This gives you an indefinite buffer with ${fmt(cashDiff)}/month more stability.`;
   }
 
   // Both finite: recovery-vs-buffer relationship
@@ -286,13 +288,13 @@ function buildSummary(
   const absDiff = Math.abs(runwayDiff);
 
   if (runwayDiff < 0) {
-    return `Cash flow improves by ${formatCurrency(cashDiff)}/month, but your buffer shortens by ${Math.round(absDiff)} months.`;
+    return `Cash flow improves by ${fmt(cashDiff)}/month, but your buffer shortens by ${Math.round(absDiff)} months.`;
   }
   if (runwayDiff > 0) {
-    return `This adds ${Math.round(absDiff)} months to your buffer with a ${formatCurrency(cashDiff)}/month shift in cash flow.`;
+    return `This adds ${Math.round(absDiff)} months to your buffer with a ${fmt(cashDiff)}/month shift in cash flow.`;
   }
   if (cashDiff === 0) return "Both scenarios have identical projections.";
-  return `Cash flow shifts by ${formatCurrency(cashDiff)}/month with no change to your ${roundedRunway}-month buffer.`;
+  return `Cash flow shifts by ${fmt(cashDiff)}/month with no change to your ${roundedRunway}-month buffer.`;
 }
 
 /* ============================================
@@ -304,6 +306,7 @@ export function ComparePage() {
   const navigate = useNavigate();
   const { scenarios, activeSnapshotId, getSnapshot } = useAppData();
 
+  const { formatMoney } = useSettings();
   const availableScenarios = useMemo(
     () =>
       activeSnapshotId
@@ -363,8 +366,8 @@ export function ComparePage() {
             (leftTimeline.lowestSavings - rightTimeline.lowestSavings) / cashA,
           )
         : null;
-    return buildSummary(leftResults, rightResults, recMonths);
-  }, [leftResults, rightResults, leftTimeline, rightTimeline]);
+    return buildSummary(leftResults, rightResults, recMonths, formatMoney);
+  }, [leftResults, rightResults, leftTimeline, rightTimeline, formatMoney]);
 
   const impactLevel = useMemo(() => {
     if (!leftResults || !rightResults) return null;
@@ -661,6 +664,7 @@ function CompareColumn({
   results: CalculationResults;
   lowestSavings: number;
 }) {
+  const { formatMoney } = useSettings();
   const zoneColors = ZONE_COLORS[results.zone];
   const cashFlow = results.monthlyCashFlow.realistic;
   const runway = results.runway.realistic;
@@ -697,7 +701,7 @@ function CompareColumn({
             }`}
           >
             {cashFlow >= 0 ? "+" : ""}
-            {formatCurrency(cashFlow)}
+            {formatMoney(cashFlow)}
           </span>
         </div>
         <div className="compare-col__metric">
@@ -705,7 +709,7 @@ function CompareColumn({
             Lowest Savings Point
           </span>
           <span className="compare-col__metric-value">
-            {formatCurrency(lowestSavings)}
+            {formatMoney(lowestSavings)}
           </span>
         </div>
       </div>
@@ -728,6 +732,7 @@ function DeltaIndicators({
   leftLowest: number;
   rightLowest: number;
 }) {
+  const { formatMoney } = useSettings();
   const runwayA = leftResults.runway.realistic;
   const runwayB = rightResults.runway.realistic;
   const cashA = leftResults.monthlyCashFlow.realistic;
@@ -803,12 +808,12 @@ function DeltaIndicators({
   } else {
     const absCashDiff = Math.abs(cashDiff);
     if (cashDiff < 0) {
-      cashFlowValue = `${formatCurrency(absCashDiff)} less`;
-      cashFlowSubtext = `Monthly stability drops by ${formatCurrency(absCashDiff)}`;
+      cashFlowValue = `${formatMoney(absCashDiff)} less`;
+      cashFlowSubtext = `Monthly stability drops by ${formatMoney(absCashDiff)}`;
       cashFlowDirection = "negative";
     } else {
-      cashFlowValue = `${formatCurrency(absCashDiff)} more`;
-      cashFlowSubtext = `Monthly stability improves by ${formatCurrency(absCashDiff)}`;
+      cashFlowValue = `${formatMoney(absCashDiff)} more`;
+      cashFlowSubtext = `Monthly stability improves by ${formatMoney(absCashDiff)}`;
       cashFlowDirection = "positive";
     }
   }

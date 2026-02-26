@@ -139,13 +139,13 @@ export const ZONE_COLORS = {
   },
 };
 
-// Currency formatter - uses centralized config
-export const formatCurrency = (value: number): string => {
-  // Format with locale that puts symbol before number
-  // Use en-IE (Ireland) for €X,XXX format (symbol before, comma separator)
+// Currency formatter - uses centralized config by default.
+// Pass an explicit `currency` code to override (used by PDF utilities that
+// receive the user's currency as a plain string rather than via context).
+export const formatCurrency = (value: number, currency: string = CURRENCY_CONFIG.code): string => {
   return new Intl.NumberFormat('en-IE', {
     style: 'currency',
-    currency: CURRENCY_CONFIG.code,
+    currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(value);

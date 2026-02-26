@@ -89,7 +89,8 @@ export function renderSnapshotSection(
   snapshot: Snapshot,
   results: CalculationResults,
   y: number,
-  appearance: PDFAppearance = 'light'
+  appearance: PDFAppearance = 'light',
+  fmt: (v: number) => string = formatCurrency
 ): number {
   const colors = getThemeColors(appearance);
   y = checkPageBreak(doc, y, 45, appearance);
@@ -118,7 +119,7 @@ export function renderSnapshotSection(
   const cashFlow = results.monthlyCashFlow.realistic;
   const sign = cashFlow >= 0 ? '+' : '';
   doc.setTextColor(colors.textSecondary);
-  doc.text(`Net monthly cash flow: ${sign}${formatCurrency(Math.round(cashFlow))}`, m, y);
+  doc.text(`Net monthly cash flow: ${sign}${fmt(Math.round(cashFlow))}`, m, y);
   y += lh;
 
   // Snapshot name
@@ -142,7 +143,8 @@ export function renderScenarioSection(
   scenario: Scenario,
   results: CalculationResults,
   y: number,
-  appearance: PDFAppearance = 'light'
+  appearance: PDFAppearance = 'light',
+  fmt: (v: number) => string = formatCurrency
 ): number {
   const colors = getThemeColors(appearance);
   y = checkPageBreak(doc, y, 40, appearance);
@@ -180,7 +182,7 @@ export function renderScenarioSection(
   const cashFlow = results.monthlyCashFlow.realistic;
   const sign = cashFlow >= 0 ? '+' : '';
   doc.setTextColor(colors.textSecondary);
-  const cfText = `Net monthly cash flow: ${sign}${formatCurrency(Math.round(cashFlow))}`;
+  const cfText = `Net monthly cash flow: ${sign}${fmt(Math.round(cashFlow))}`;
   doc.text(cfText, m, y);
   y += lh;
 
@@ -200,7 +202,8 @@ export function renderComparisonSection(
   resultsA: CalculationResults,
   resultsB: CalculationResults,
   y: number,
-  appearance: PDFAppearance = 'light'
+  appearance: PDFAppearance = 'light',
+  fmt: (v: number) => string = formatCurrency
 ): number {
   const colors = getThemeColors(appearance);
   y = checkPageBreak(doc, y, 50, appearance);
@@ -244,7 +247,7 @@ export function renderComparisonSection(
   const cfDiff = Math.abs(cfA - cfB);
   if (cfDiff > 50) {
     const better = cfA > cfB ? scenarioA.name : scenarioB.name;
-    lines.push(`"${better}" has a stronger monthly cash flow by approximately ${formatCurrency(Math.round(cfDiff))}.`);
+    lines.push(`"${better}" has a stronger monthly cash flow by approximately ${fmt(Math.round(cfDiff))}.`);
   }
 
   // Render paragraphs
@@ -476,7 +479,11 @@ export function renderZoneSummarySection(
 // Helper: compute all health data for a scenario
 // ============================================
 
-export function computeScenarioHealth(snapshot: Snapshot, scenario: Scenario) {
+export function computeScenarioHealth(
+  snapshot: Snapshot,
+  scenario: Scenario,
+  fmt: (v: number) => string = formatCurrency
+) {
   const adjusted = applyAdjustments(snapshot, scenario);
   const availableFunds = calculateAvailableFunds(adjusted);
   const realisticCashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
@@ -487,12 +494,12 @@ export function computeScenarioHealth(snapshot: Snapshot, scenario: Scenario) {
   const isSafeMode = currentZone === 'safe';
 
   const timeline = isSafeMode
-    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway)
+    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway, fmt)
     : buildRiskTimeline(currentZone, realisticRunway, realisticCashFlow, availableFunds, comfortBufferAmount);
 
-  const whatIfs = isSafeMode ? [] : buildRiskWhatIfs(adjusted, scenario.type);
+  const whatIfs = isSafeMode ? [] : buildRiskWhatIfs(adjusted, scenario.type, fmt);
   const resilienceChecks = isSafeMode
-    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount)
+    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount, fmt)
     : [];
 
   return { timeline, whatIfs, resilienceChecks, isSafeMode };

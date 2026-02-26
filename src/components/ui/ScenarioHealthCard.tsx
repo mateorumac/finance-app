@@ -7,7 +7,7 @@ import {
   calculateRunway,
   determineZone,
 } from '../../utils/calculations';
-import { formatCurrency } from '../../constants';
+import { useSettings } from '../../context/SettingsContext';
 import {
   type MilestoneType,
   COMFORT_BUFFER_MONTHS,
@@ -145,6 +145,7 @@ function ZoneIcon({ zone }: { zone: ZoneType }) {
 }
 
 export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardProps) {
+  const { formatMoney } = useSettings();
   // Apply scenario adjustments
   const adjusted = applyAdjustments(snapshot, scenario);
 
@@ -163,7 +164,7 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
 
   // Build timeline based on mode
   const timeline = isSafeMode
-    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway)
+    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway, formatMoney)
     : buildRiskTimeline(
         currentZone,
         realisticRunway,
@@ -175,10 +176,10 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
   // Build what-ifs (risk mode) or resilience checks (safe mode)
   const whatIfs = isSafeMode
     ? [] // Safe mode uses resilience checks instead
-    : buildRiskWhatIfs(adjusted, scenario.type);
+    : buildRiskWhatIfs(adjusted, scenario.type, formatMoney);
 
   const resilienceChecks = isSafeMode
-    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount)
+    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount, formatMoney)
     : [];
 
   // Get subtitle based on mode
@@ -266,7 +267,7 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
 
         {/* Comfort buffer reference (subtle) */}
         <div className="scenario-health__buffer-note">
-          Comfort buffer: {formatCurrency(comfortBufferAmount)} ({COMFORT_BUFFER_MONTHS} months of expenses)
+          Comfort buffer: {formatMoney(comfortBufferAmount)} ({COMFORT_BUFFER_MONTHS} months of expenses)
         </div>
       </CardContent>
     </Card>

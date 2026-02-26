@@ -7,6 +7,7 @@ import type { PDFExportOptions } from '../pdfGenerator';
 import { loadLogoAsBase64, loadLogoTextAsBase64, loadLogoTextDarkAsBase64, formatPDFDate } from '../pdfHelpers';
 import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, determineZone } from '../../calculations';
 import { computeScenarioHealth } from '../pdfSections';
+import { formatCurrency } from '../../../constants';
 
 // ─── Utility ──────────────────────────────────────────────────────────────────
 
@@ -24,6 +25,8 @@ function midVal(r: { min: number; max: number }): number {
 
 function buildPageList(options: PDFExportOptions): PageSpec[] {
   const { selections, snapshot, scenarios } = options;
+  const currency = options.currency ?? 'EUR';
+  const fmt = (v: number) => formatCurrency(v, currency);
 
   const selectedScenarios = scenarios.filter(s =>
     selections.scenarioIds.includes(s.id)
@@ -95,7 +98,7 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
   let zoneHandled = false;
 
   if ((selections.riskTimeline || selections.whatIfs) && scenarioResults.length > 0) {
-    const health = computeScenarioHealth(snapshot, scenarioResults[0].scenario);
+    const health = computeScenarioHealth(snapshot, scenarioResults[0].scenario, fmt);
     const hasWhatIfItems = health.isSafeMode
       ? health.resilienceChecks.length > 0
       : health.whatIfs.length > 0;
@@ -231,6 +234,7 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     date,
     snapshotName:    options.snapshot.name,
     theme,
+    currency:        options.currency ?? 'EUR',
   };
 
   const root = createRoot(container);

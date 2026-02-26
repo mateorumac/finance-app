@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Range } from '../../types';
-import { formatCurrency, CURRENCY_CONFIG } from '../../constants';
+import { useSettings } from '../../context/SettingsContext';
 import './RangeSlider.css';
 
 type InputMode = 'range' | 'exact';
@@ -26,10 +26,13 @@ export function RangeSlider({
   max,
   step = 1,
   helpText,
-  formatValue = formatCurrency,
-  currencySymbol = CURRENCY_CONFIG.symbol,
+  formatValue,
+  currencySymbol,
   allowModeToggle = true,
 }: RangeSliderProps) {
+  const { formatMoney, currencySymbol: defaultSymbol } = useSettings();
+  const effectiveFmt = formatValue ?? formatMoney;
+  const effectiveSymbol = currencySymbol ?? defaultSymbol;
   const [minInputValue, setMinInputValue] = useState(value.min.toString());
   const [maxInputValue, setMaxInputValue] = useState(value.max.toString());
 
@@ -146,8 +149,8 @@ export function RangeSlider({
         <label className="range-slider__label">{label}</label>
         <span className="range-slider__values">
           {mode === 'exact' || value.min === value.max
-            ? formatValue(value.min)
-            : `${formatValue(value.min)} – ${formatValue(value.max)}`}
+            ? effectiveFmt(value.min)
+            : `${effectiveFmt(value.min)} – ${effectiveFmt(value.max)}`}
         </span>
       </div>
 
@@ -177,7 +180,7 @@ export function RangeSlider({
           <div className="range-slider__input-group">
             <span className="range-slider__input-label">Min</span>
             <div className="range-slider__number-wrapper">
-              <span className="range-slider__currency">{currencySymbol}</span>
+              <span className="range-slider__currency">{effectiveSymbol}</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -195,7 +198,7 @@ export function RangeSlider({
           <div className="range-slider__input-group">
             <span className="range-slider__input-label">Max</span>
             <div className="range-slider__number-wrapper">
-              <span className="range-slider__currency">{currencySymbol}</span>
+              <span className="range-slider__currency">{effectiveSymbol}</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -216,7 +219,7 @@ export function RangeSlider({
           <div className="range-slider__input-group">
             <span className="range-slider__input-label">Value</span>
             <div className="range-slider__number-wrapper">
-              <span className="range-slider__currency">{currencySymbol}</span>
+              <span className="range-slider__currency">{effectiveSymbol}</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -257,9 +260,12 @@ export function SingleSlider({
   max,
   step: _step = 1,
   helpText,
-  formatValue = formatCurrency,
-  currencySymbol = CURRENCY_CONFIG.symbol,
+  formatValue,
+  currencySymbol,
 }: SingleSliderProps) {
+  const { formatMoney, currencySymbol: defaultSymbol } = useSettings();
+  const effectiveFmt = formatValue ?? formatMoney;
+  const effectiveSymbol = currencySymbol ?? defaultSymbol;
   const [inputValue, setInputValue] = useState(value.toString());
 
   useEffect(() => {
@@ -298,7 +304,7 @@ export function SingleSlider({
     <div className="range-slider">
       <div className="range-slider__header">
         <label className="range-slider__label">{label}</label>
-        <span className="range-slider__values">{formatValue(value)}</span>
+        <span className="range-slider__values">{effectiveFmt(value)}</span>
       </div>
 
       {helpText && <p className="range-slider__help">{helpText}</p>}
@@ -307,7 +313,7 @@ export function SingleSlider({
         <div className="range-slider__input-group">
           <span className="range-slider__input-label">Value</span>
           <div className="range-slider__number-wrapper">
-            <span className="range-slider__currency">{currencySymbol}</span>
+            <span className="range-slider__currency">{effectiveSymbol}</span>
             <input
               type="text"
               inputMode="numeric"

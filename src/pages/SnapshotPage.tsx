@@ -2,17 +2,12 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import type { CreateSnapshotDTO, Snapshot } from '../types';
 import { useAppData } from '../context/AppDataContext';
+import { useSettings } from '../context/SettingsContext';
 import { SnapshotWizard } from '../components/snapshot';
 import { Button, Card } from '../components/ui';
-import { formatCurrency } from '../constants';
 import './SnapshotPage.css';
 
 type PageMode = 'view' | 'create';
-
-function formatRange(min: number, max: number): string {
-  if (min === max) return formatCurrency(min);
-  return `${formatCurrency(min)} – ${formatCurrency(max)}`;
-}
 
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
@@ -29,6 +24,9 @@ interface SnapshotViewProps {
 
 function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
   const navigate = useNavigate();
+  const { formatMoney } = useSettings();
+  const formatRange = (min: number, max: number) =>
+    min === max ? formatMoney(min) : `${formatMoney(min)} – ${formatMoney(max)}`;
 
   const totalIncome = {
     min: snapshot.primaryIncome.min + snapshot.sideIncome.min,
@@ -66,12 +64,12 @@ function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
         </div>
         <div className="snapshot-view__row">
           <span className="snapshot-view__label">Savings</span>
-          <span className="snapshot-view__value">{formatCurrency(totalSavings)}</span>
+          <span className="snapshot-view__value">{formatMoney(totalSavings)}</span>
         </div>
         <div className="snapshot-view__row">
           <span className="snapshot-view__label">Debt</span>
           <span className="snapshot-view__value">
-            {snapshot.totalDebt > 0 ? formatCurrency(snapshot.totalDebt) : 'None'}
+            {snapshot.totalDebt > 0 ? formatMoney(snapshot.totalDebt) : 'None'}
           </span>
         </div>
       </div>

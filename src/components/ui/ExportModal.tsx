@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { Snapshot, Scenario } from '../../types';
 import { generatePDF, type ExportSelections } from '../../utils/pdf/pdfGenerator';
 import type { PDFAppearance } from '../../utils/pdf/pdfStyles';
+import { useSettings } from '../../context/SettingsContext';
 import './ExportModal.css';
 
 interface ExportModalProps {
@@ -81,6 +82,7 @@ export function ExportModal({
   scenarios,
   onClose,
 }: ExportModalProps) {
+  const { currency } = useSettings();
   const modalRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [loaderLate, setLoaderLate] = useState(false);
@@ -193,6 +195,7 @@ export function ExportModal({
         scenarios,
         context,
         appearance,
+        currency,
       });
 
       handleClose();

@@ -59,6 +59,12 @@ const LIGHT_TOKENS: ThemeTokens = {
 const ThemeContext = createContext<ThemeTokens>(DARK_TOKENS);
 const useTheme = () => useContext(ThemeContext);
 
+// ─── Format context ────────────────────────────────────────────────────────────
+// Provides a currency-aware money formatter to all page sub-components.
+
+const FmtContext = createContext<(v: number) => string>(formatCurrency);
+const useFmt = () => useContext(FmtContext);
+
 // Zone order for comparison: lower index = financially stronger
 const ZONE_ORDER: Record<ZoneType, number> = {
   safe: 0,
@@ -196,20 +202,21 @@ function CoverPage({
 }: CoverPageProps) {
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
-  const cfStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))} / mo`;
+  const fmt = useFmt();
+  const cfStr = `${cfSign} ${fmt(Math.abs(Math.round(cashFlow)))} / mo`;
   const { cfPositive, cfNegative } = useTheme();
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
 
   const detailRows = [
-    { label: "Monthly Income", value: formatCurrency(Math.round(income)) },
-    { label: "Monthly Expenses", value: formatCurrency(Math.round(expenses)) },
+    { label: "Monthly Income", value: fmt(Math.round(income)) },
+    { label: "Monthly Expenses", value: fmt(Math.round(expenses)) },
     {
       label: "Liquid / Investable Assets",
-      value: formatCurrency(Math.round(liquidAssets)),
+      value: fmt(Math.round(liquidAssets)),
     },
     {
       label: "Total Debt",
-      value: totalDebt > 0 ? formatCurrency(totalDebt) : "None",
+      value: totalDebt > 0 ? fmt(totalDebt) : "None",
     },
   ];
 
@@ -361,16 +368,16 @@ function ScenarioCard({
 }) {
   const { scenario, results, baselineRunway } = item;
   const { zoneColor, cfPositive, cfNegative } = useTheme();
+  const fmt = useFmt();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
-  // "+ €400" for surplus, "− €400" (proper minus U+2212) for deficit
   const cfValueStr =
     cashFlow >= 0
-      ? `+ ${formatCurrency(Math.round(cashFlow))}`
-      : `\u2212 ${formatCurrency(Math.abs(Math.round(cashFlow)))}`;
+      ? `+ ${fmt(Math.round(cashFlow))}`
+      : `\u2212 ${fmt(Math.abs(Math.round(cashFlow)))}`;
 
 
   const delta =
@@ -554,6 +561,7 @@ function scenarioSubject(name: string): string {
 function getComparisonConclusion(
   a: ScenarioWithResults,
   b: ScenarioWithResults,
+  fmt: (v: number) => string = formatCurrency,
 ): string {
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
@@ -588,7 +596,7 @@ function getComparisonConclusion(
 
   const diff = Math.abs(runwayA - runwayB);
   if (diff < 1) {
-    return `Both scenarios leave you with nearly identical runway. The real distinction is monthly cash flow, a ${formatCurrency(Math.round(Math.abs(cfA - cfB)))} gap that compounds in one direction or the other over time.`;
+    return `Both scenarios leave you with nearly identical runway. The real distinction is monthly cash flow, a ${fmt(Math.round(Math.abs(cfA - cfB)))} gap that compounds in one direction or the other over time.`;
   }
   const longerSubject = scenarioSubject(runwayA > runwayB ? a.scenario.name : b.scenario.name);
   return `${longerSubject} extends your financial stability by approximately ${formatMonths(Math.round(diff))}. This represents a meaningfully wider planning horizon, giving you more time to adapt if circumstances shift.`;
@@ -597,13 +605,14 @@ function getComparisonConclusion(
 function CompactCard({ item }: { item: ScenarioWithResults }) {
   const { scenario, results } = item;
   const { zoneColor, cfPositive, cfNegative } = useTheme();
+  const fmt = useFmt();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
   const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
   const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
-  const cfValueStr = `${cfSign} ${formatCurrency(Math.abs(Math.round(cashFlow)))}`;
+  const cfValueStr = `${cfSign} ${fmt(Math.abs(Math.round(cashFlow)))}`;
 
   return (
     <div className="dr-cmp-card">
@@ -639,6 +648,7 @@ function ComparisonPage({
 }: ComparisonPageProps) {
   const tokens = useTheme();
   const { zoneColor, brand, cfPositive, cfNegative, bufferFromColor } = tokens;
+  const fmt = useFmt();
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
   const cfA = a.results.monthlyCashFlow.realistic;
@@ -685,7 +695,7 @@ function ComparisonPage({
     cfVal = "≈ Equal";
     cfSub = "Similar monthly flow";
   } else {
-    cfVal = `+ ${formatCurrency(Math.round(cfDiff))}`;
+    cfVal = `+ ${fmt(Math.round(cfDiff))}`;
     cfSub = cfA > cfB ? a.scenario.name : b.scenario.name;
   }
 
@@ -707,14 +717,14 @@ function ComparisonPage({
     zoneMetricColor = zoneColor[betterZone];
   }
 
-  const conclusion = getComparisonConclusion(a, b);
+  const conclusion = getComparisonConclusion(a, b, fmt);
 
   // ── Buffer band variables ──────────────────────────────────────────────────
   const bufRunwayA = runwayA === Infinity ? "Indefinite" : formatMonths(Math.round(runwayA));
   const bufRunwayB = runwayB === Infinity ? "Indefinite" : formatMonths(Math.round(runwayB));
   const posSign = (v: number) => (v >= 0 ? "+" : "\u2212");
-  const bufCfA = `${posSign(cfA)} ${formatCurrency(Math.abs(Math.round(cfA)))}`;
-  const bufCfB = `${posSign(cfB)} ${formatCurrency(Math.abs(Math.round(cfB)))}`;
+  const bufCfA = `${posSign(cfA)} ${fmt(Math.abs(Math.round(cfA)))}`;
+  const bufCfB = `${posSign(cfB)} ${fmt(Math.abs(Math.round(cfB)))}`;
   const cfAColor = cfA >= 0 ? cfPositive : cfNegative;
   const cfBColor = cfB >= 0 ? cfPositive : cfNegative;
 
@@ -1637,6 +1647,8 @@ export interface DarkReportProps {
   snapshotName: string;
   /** 'dark' (default) or 'light' — selects the theme token set */
   theme?: 'dark' | 'light';
+  /** User's currency code, e.g. "USD". Defaults to "EUR". */
+  currency?: string;
 }
 
 const BG_CYCLE: BgVariant[] = ["A", "B", "C"];
@@ -1748,10 +1760,13 @@ export function DarkReport({
   date,
   snapshotName,
   theme = 'dark',
+  currency = 'EUR',
 }: DarkReportProps) {
   const tokens = theme === 'light' ? LIGHT_TOKENS : DARK_TOKENS;
+  const fmt = (v: number) => formatCurrency(v, currency);
   return (
     <ThemeContext.Provider value={tokens}>
+      <FmtContext.Provider value={fmt}>
       <div className={theme === 'light' ? 'dr-theme-light' : undefined}>
         {specs.map((spec, i) => (
           <div key={i} data-pdf-page="">
@@ -1767,6 +1782,7 @@ export function DarkReport({
           </div>
         ))}
       </div>
+      </FmtContext.Provider>
     </ThemeContext.Provider>
   );
 }

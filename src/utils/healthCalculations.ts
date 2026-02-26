@@ -155,7 +155,8 @@ export function calculateMonthDepleted(
 
 export function calculateSideIncomeWhatIf(
   adjusted: Snapshot,
-  additionalIncome: number
+  additionalIncome: number,
+  fmt: (v: number) => string = formatCurrency
 ): WhatIfResult | null {
   const withSideIncome: Snapshot = {
     ...adjusted,
@@ -172,7 +173,7 @@ export function calculateSideIncomeWhatIf(
   if (newZone === currentZone) return null;
 
   return {
-    condition: `If side income reaches ${formatCurrency(additionalIncome)}/month`,
+    condition: `If side income reaches ${fmt(additionalIncome)}/month`,
     zone: newZone,
     label: ZONE_LABEL[newZone],
     runway: newRunway === Infinity ? undefined : Math.round(newRunway),
@@ -180,7 +181,8 @@ export function calculateSideIncomeWhatIf(
 }
 
 export function calculateExpenseReductionWhatIf(
-  adjusted: Snapshot
+  adjusted: Snapshot,
+  fmt: (v: number) => string = formatCurrency
 ): WhatIfResult | null {
   const realisticCashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
 
@@ -204,7 +206,7 @@ export function calculateExpenseReductionWhatIf(
   const newZone = determineZone(newRunway);
 
   return {
-    condition: `If expenses drop ${formatCurrency(roundedReduction)}/month`,
+    condition: `If expenses drop ${fmt(roundedReduction)}/month`,
     zone: newZone,
     label: ZONE_LABEL[newZone],
     runway: newRunway === Infinity ? undefined : Math.round(newRunway),
@@ -276,7 +278,8 @@ export function buildSafeTimeline(
   availableFunds: number,
   realisticCashFlow: number,
   comfortBufferAmount: number,
-  realisticRunway: number
+  realisticRunway: number,
+  fmt: (v: number) => string = formatCurrency
 ): TimelineMilestone[] {
   const timeline: TimelineMilestone[] = [];
 
@@ -301,7 +304,7 @@ export function buildSafeTimeline(
   const deltaSign = savingsDelta >= 0 ? '+' : '';
   timeline.push({
     label: 'In 12 months',
-    description: `${deltaSign}${formatCurrency(savingsDelta)} savings (realistic)`,
+    description: `${deltaSign}${fmt(savingsDelta)} savings (realistic)`,
     type: 'info',
   });
 
@@ -328,7 +331,8 @@ export function buildSafeTimeline(
 
 export function buildRiskWhatIfs(
   adjusted: Snapshot,
-  scenarioType: string
+  scenarioType: string,
+  fmt: (v: number) => string = formatCurrency
 ): WhatIfResult[] {
   const whatIfs: WhatIfResult[] = [];
   const realisticCashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
@@ -341,13 +345,13 @@ export function buildRiskWhatIfs(
       roundToNearest(breakEvenGap, WHATIF_ROUNDING)
     );
 
-    const sideIncomeWhatIf = calculateSideIncomeWhatIf(adjusted, sideIncomeAmount);
+    const sideIncomeWhatIf = calculateSideIncomeWhatIf(adjusted, sideIncomeAmount, fmt);
     if (sideIncomeWhatIf) {
       whatIfs.push(sideIncomeWhatIf);
     }
   }
 
-  const expenseWhatIf = calculateExpenseReductionWhatIf(adjusted);
+  const expenseWhatIf = calculateExpenseReductionWhatIf(adjusted, fmt);
   if (expenseWhatIf) {
     whatIfs.push(expenseWhatIf);
   }
@@ -359,7 +363,8 @@ export function buildSafeResilienceChecks(
   realisticCashFlow: number,
   realisticExpenses: number,
   availableFunds: number,
-  comfortBufferAmount: number
+  comfortBufferAmount: number,
+  fmt: (v: number) => string = formatCurrency
 ): ResilienceCheck[] {
   const checks: ResilienceCheck[] = [];
 
@@ -368,7 +373,7 @@ export function buildSafeResilienceChecks(
   checks.push({
     label: 'Break-even margin',
     description: breakEvenMargin > 0
-      ? `You can lose up to ${formatCurrency(breakEvenMargin)}/month before you leave SAFE.`
+      ? `You can lose up to ${fmt(breakEvenMargin)}/month before you leave SAFE.`
       : 'You are at break-even. Any income loss will reduce your zone.',
     type: 'margin',
   });
@@ -389,9 +394,9 @@ export function buildSafeResilienceChecks(
 
   let stressDescription: string;
   if (stressSimulation.monthBelowBuffer !== null) {
-    stressDescription = `If cash flow becomes −${formatCurrency(effectiveStress)}/month, comfort buffer breaks in Month ${stressSimulation.monthBelowBuffer}.`;
+    stressDescription = `If cash flow becomes −${fmt(effectiveStress)}/month, comfort buffer breaks in Month ${stressSimulation.monthBelowBuffer}.`;
   } else {
-    stressDescription = `If cash flow becomes −${formatCurrency(effectiveStress)}/month, comfort buffer not breached in 5 years.`;
+    stressDescription = `If cash flow becomes −${fmt(effectiveStress)}/month, comfort buffer not breached in 5 years.`;
   }
 
   checks.push({

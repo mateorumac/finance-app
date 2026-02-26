@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
+import { useSettings } from '../context/SettingsContext';
 import { Button, Card, ConfirmModal, Input } from '../components/ui';
-import { formatCurrency } from '../constants';
 import { calculateRunway, determineZone } from '../utils/calculations';
 import type { Snapshot, ZoneType } from '../types';
 import './HistoryPage.css';
@@ -96,6 +96,7 @@ export function HistoryPage() {
   } = useAppData();
 
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const { formatMoney } = useSettings();
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -268,8 +269,8 @@ export function HistoryPage() {
               </div>
 
               <div className="history-card__summary">
-                <span>Avg Monthly Income: {formatCurrency(avgIncome)}</span>
-                <span>Savings: {formatCurrency(snapshot.liquidSavings)}</span>
+                <span>Avg Monthly Income: {formatMoney(avgIncome)}</span>
+                <span>Savings: {formatMoney(snapshot.liquidSavings)}</span>
               </div>
 
               {deltaHint && (

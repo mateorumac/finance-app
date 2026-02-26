@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import type { Snapshot, Scenario } from '../../types';
 import { calculateScenarioResults } from '../calculations';
+import { formatCurrency } from '../../constants';
 import { loadLogoAsBase64 } from './pdfHelpers';
 import {
   renderHeader,
@@ -37,6 +38,8 @@ export interface PDFExportOptions {
   scenarios: Scenario[];
   context: 'single' | 'compare';
   appearance: PDFAppearance;
+  /** User's currency code, e.g. "USD". Defaults to "EUR" if omitted. */
+  currency?: string;
 }
 
 // ============================================
@@ -52,6 +55,8 @@ export async function generatePDF(options: PDFExportOptions): Promise<void> {
   }
 
   const { selections, snapshot, scenarios, context, appearance } = options;
+  const currency = options.currency ?? 'EUR';
+  const fmt = (v: number) => formatCurrency(v, currency);
 
   const doc = new jsPDF('p', 'mm', 'a4');
   doc.setFont(PDF.font.regular, 'normal');
@@ -73,13 +78,13 @@ export async function generatePDF(options: PDFExportOptions): Promise<void> {
 
   // 1. My Current Situation
   if (selections.snapshot && scenarioResults.length > 0) {
-    y = renderSnapshotSection(doc, snapshot, scenarioResults[0].results, y, appearance);
+    y = renderSnapshotSection(doc, snapshot, scenarioResults[0].results, y, appearance, fmt);
   }
 
   // 2. Scenarios
   if (selectedScenarios.length > 0) {
     for (const { scenario, results } of scenarioResults) {
-      y = renderScenarioSection(doc, scenario, results, y, appearance);
+      y = renderScenarioSection(doc, scenario, results, y, appearance, fmt);
     }
   }
 
@@ -92,7 +97,8 @@ export async function generatePDF(options: PDFExportOptions): Promise<void> {
       scenarioResults[0].results,
       scenarioResults[1].results,
       y,
-      appearance
+      appearance,
+      fmt
     );
   }
 
@@ -104,14 +110,14 @@ export async function generatePDF(options: PDFExportOptions): Promise<void> {
   // 5. Risk Timeline (for first scenario, or most relevant)
   if (selections.riskTimeline && scenarioResults.length > 0) {
     const primary = scenarioResults[0];
-    const health = computeScenarioHealth(snapshot, primary.scenario);
+    const health = computeScenarioHealth(snapshot, primary.scenario, fmt);
     y = renderRiskTimelineSection(doc, health.timeline, y, appearance);
   }
 
   // 6. What Needs to Go Right
   if (selections.whatIfs && scenarioResults.length > 0) {
     const primary = scenarioResults[0];
-    const health = computeScenarioHealth(snapshot, primary.scenario);
+    const health = computeScenarioHealth(snapshot, primary.scenario, fmt);
     y = renderWhatIfsSection(
       doc,
       health.whatIfs,

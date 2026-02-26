@@ -4,7 +4,7 @@ import {
   calculateMonthlyCashFlow,
   determineZone,
 } from '../../utils/calculations';
-import { formatCurrency } from '../../constants';
+import { useSettings } from '../../context/SettingsContext';
 import './MonthlyCheckIn.css';
 
 interface MonthlyCheckInProps {
@@ -17,6 +17,7 @@ function formatZoneLabel(zone: ZoneType): string {
 }
 
 export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyCheckInProps) {
+  const { formatMoney } = useSettings();
   // Calculate values for current snapshot (baseline = "Stay at Job")
   const currentRunway = calculateRunway(currentSnapshot, 'realistic');
   const currentCashFlow = calculateMonthlyCashFlow(currentSnapshot, 'realistic');
@@ -34,7 +35,7 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
     ? (cfDelta > 0 ? 'improved' : 'declined')
     : `zone-${currentZone}`;
   const cfDeltaText = cfChanged
-    ? `${cfDelta >= 0 ? '+' : ''}${formatCurrency(cfDelta)}`
+    ? `${cfDelta >= 0 ? '+' : ''}${formatMoney(cfDelta)}`
     : null;
 
   // --- Runway ---
