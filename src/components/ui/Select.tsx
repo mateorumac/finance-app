@@ -1,0 +1,115 @@
+import { useState, useRef, useEffect } from 'react';
+import './Select.css';
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface SelectProps {
+  options: SelectOption[];
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+}
+
+export function Select({
+  options,
+  value,
+  onChange,
+  placeholder = 'Select…',
+  disabled,
+}: SelectProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function onClickOutside(e: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setIsOpen(false);
+    }
+
+    document.addEventListener('mousedown', onClickOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen]);
+
+  const selectedLabel = options.find((o) => o.value === value)?.label;
+
+  return (
+    <div className="cselect" ref={wrapperRef}>
+      <button
+        type="button"
+        className={`cselect__trigger${isOpen ? ' cselect__trigger--open' : ''}`}
+        onClick={() => setIsOpen((o) => !o)}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        disabled={disabled}
+      >
+        <span
+          className={`cselect__value${!selectedLabel ? ' cselect__value--placeholder' : ''}`}
+        >
+          {selectedLabel ?? placeholder}
+        </span>
+        <svg
+          className={`cselect__chevron${isOpen ? ' cselect__chevron--open' : ''}`}
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4 6l4 4 4-4"
+          />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <div className="cselect__dropdown" role="listbox">
+          {options.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              role="option"
+              aria-selected={opt.value === value}
+              className={`cselect__option${opt.value === value ? ' cselect__option--selected' : ''}`}
+              onClick={() => {
+                onChange(opt.value);
+                setIsOpen(false);
+              }}
+            >
+              <span>{opt.label}</span>
+              {opt.value === value && (
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M2.5 7l3 3 6-6"
+                  />
+                </svg>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

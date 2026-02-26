@@ -6,6 +6,7 @@ import { AppShell, ProtectedRoute } from './components/layout';
 import {
   WelcomePage,
   AuthPage,
+  OnboardingPage,
   SnapshotPage,
   ScenariosPage,
   ResultsPage,
@@ -28,6 +29,7 @@ function App() {
               {/* Public routes */}
               <Route path="/" element={<WelcomePage />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/onboarding" element={<OnboardingPage />} />
 
               {/* Protected routes */}
               <Route element={<ProtectedRoute />}>

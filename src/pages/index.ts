@@ -1,5 +1,6 @@
 export { WelcomePage } from './WelcomePage';
 export { AuthPage } from './AuthPage';
+export { OnboardingPage } from './OnboardingPage';
 export { SnapshotPage } from './SnapshotPage';
 export { ScenariosPage } from './ScenariosPage';
 export { ResultsPage } from './ResultsPage';

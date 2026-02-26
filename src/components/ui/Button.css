@@ -13,6 +13,13 @@
   font-family: inherit;
   position: relative;
   overflow: hidden;
+  /*
+   * line-height: 1 ensures the inline content height equals exactly font-size,
+   * so padding + font-size < min-height on every size variant and the button
+   * height is always controlled by min-height — never by font metrics.
+   * This prevents any 1-px height shift when the web font swaps in.
+   */
+  line-height: 1;
 
   /* Pill shape by default */
   border-radius: var(--radius-full);
