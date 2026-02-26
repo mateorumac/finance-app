@@ -20,6 +20,7 @@ export interface Profile {
   display_name: string | null;
   language: string;
   currency: string | null;
+  created_at?: string;
 }
 
 // ─── Context value ────────────────────────────────────────────────────────────
@@ -30,13 +31,15 @@ interface FullAuthState extends AuthState {
 
 interface AuthContextValue extends FullAuthState {
   logout: () => Promise<void>;
+  updateProfile: (profile: Profile) => void;
 }
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
 
 type AuthAction =
   | { type: 'SET_USER'; payload: { user: User; profile: Profile } }
-  | { type: 'LOGOUT' };
+  | { type: 'LOGOUT' }
+  | { type: 'UPDATE_PROFILE'; payload: Profile };
 
 const initialState: FullAuthState = {
   isAuthenticated: false,
@@ -62,6 +65,16 @@ function authReducer(state: FullAuthState, action: AuthAction): FullAuthState {
         profile: null,
         isAuthenticated: false,
         isLoading: false,
+      };
+    case 'UPDATE_PROFILE':
+      if (!state.user) return state;
+      return {
+        ...state,
+        profile: action.payload,
+        user: {
+          ...state.user,
+          name: action.payload.display_name ?? state.user.email.split('@')[0],
+        },
       };
     default:
       return state;
@@ -266,8 +279,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // The SIGNED_OUT event from onAuthStateChange will dispatch LOGOUT.
   };
 
+  const updateProfile = (profile: Profile) => {
+    dispatch({ type: 'UPDATE_PROFILE', payload: profile });
+  };
+
   return (
-    <AuthContext.Provider value={{ ...state, logout }}>
+    <AuthContext.Provider value={{ ...state, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

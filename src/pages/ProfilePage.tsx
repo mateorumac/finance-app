@@ -1,8 +1,40 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, CardHeader, CardContent, ConfirmModal } from '../components/ui';
+import { supabase } from '../lib/supabase';
+import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
+import type { SelectOption } from '../components/ui';
+import settingsIcon from '../assets/icons/settings.png';
+import pencilIcon from '../assets/icons/pencil.png';
 import './ProfilePage.css';
+
+// ─── Data ────────────────────────────────────────────────────────────────────
+
+const LANGUAGE_OPTIONS: SelectOption[] = [
+  { value: 'en', label: 'English' },
+  { value: 'hr', label: 'Hrvatski' },
+];
+
+const CURRENCY_OPTIONS: SelectOption[] = [
+  { value: 'EUR', label: 'EUR — Euro' },
+  { value: 'USD', label: 'USD — US Dollar' },
+  { value: 'GBP', label: 'GBP — British Pound' },
+  { value: 'CHF', label: 'CHF — Swiss Franc' },
+  { value: 'JPY', label: 'JPY — Japanese Yen' },
+  { value: 'CAD', label: 'CAD — Canadian Dollar' },
+  { value: 'AUD', label: 'AUD — Australian Dollar' },
+  { value: 'SEK', label: 'SEK — Swedish Krona' },
+  { value: 'NOK', label: 'NOK — Norwegian Krone' },
+  { value: 'DKK', label: 'DKK — Danish Krone' },
+  { value: 'PLN', label: 'PLN — Polish Złoty' },
+  { value: 'CZK', label: 'CZK — Czech Koruna' },
+  { value: 'HUF', label: 'HUF — Hungarian Forint' },
+  { value: 'RON', label: 'RON — Romanian Leu' },
+];
+
+// ─── Icons ────────────────────────────────────────────────────────────────────
 
 function ArrowLeftIcon() {
   return (
@@ -22,6 +54,16 @@ function ArrowLeftIcon() {
   );
 }
 
+function CloseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 6L6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
 function getInitials(name: string): string {
   return name
     .split(' ')
@@ -37,11 +79,65 @@ function formatMemberSince(dateStr: string): string {
   return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
 export function ProfilePage() {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const { user, profile, logout, updateProfile } = useAuth();
+
+  // Toast
   const [toast, setToast] = useState<string | null>(null);
+
+  // Logout confirm
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  // Settings modal
+  const [showSettings, setShowSettings] = useState(false);
+  const [settingsLang, setSettingsLang] = useState('en');
+  const [settingsCurrency, setSettingsCurrency] = useState('EUR');
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
+
+  // Edit Name modal
+  const [showEditName, setShowEditName] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editNameError, setEditNameError] = useState('');
+  const [isSavingName, setIsSavingName] = useState(false);
+
+  // Populate settings values from profile whenever the modal opens
+  useEffect(() => {
+    if (showSettings && profile) {
+      setSettingsLang(profile.language ?? 'en');
+      setSettingsCurrency(profile.currency ?? 'EUR');
+    }
+  }, [showSettings, profile]);
+
+  // Populate edit-name value whenever the modal opens
+  useEffect(() => {
+    if (showEditName && profile) {
+      setEditName(profile.display_name ?? '');
+      setEditNameError('');
+    }
+  }, [showEditName, profile]);
+
+  // ESC closes whichever modal is open
+  useEffect(() => {
+    if (!showSettings && !showEditName) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowSettings(false);
+        setShowEditName(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [showSettings, showEditName]);
+
+  // Prevent body scroll while a modal is open
+  useEffect(() => {
+    if (!showSettings && !showEditName) return;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, [showSettings, showEditName]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -53,14 +149,66 @@ export function ProfilePage() {
     await logout();
   };
 
-  if (!user) return null;
+  // Auto-save a single settings field
+  const handleSaveSetting = async (field: 'language' | 'currency', value: string) => {
+    if (!profile) return;
+    setIsSavingSettings(true);
+    const { error } = await supabase
+      .from('profiles')
+      .update({ [field]: value })
+      .eq('id', profile.id);
+    setIsSavingSettings(false);
+    if (!error) {
+      updateProfile({ ...profile, [field]: value });
+      showToast('Saved.');
+    } else {
+      // Revert the local select back to the profile value
+      if (field === 'language') setSettingsLang(profile.language ?? 'en');
+      else setSettingsCurrency(profile.currency ?? 'EUR');
+      showToast('Failed to save. Please try again.');
+    }
+  };
 
-  const displayName = user.name || user.email;
-  const initials = getInitials(user.name || user.email);
+  // Save display name
+  const handleSaveName = async () => {
+    if (!profile) return;
+    const trimmed = editName.trim();
+    if (trimmed.length > 40) {
+      setEditNameError('Name must be 40 characters or fewer.');
+      return;
+    }
+    setIsSavingName(true);
+    const { error } = await supabase
+      .from('profiles')
+      .update({ display_name: trimmed || null })
+      .eq('id', profile.id);
+    setIsSavingName(false);
+    if (!error) {
+      updateProfile({ ...profile, display_name: trimmed || null });
+      setShowEditName(false);
+      showToast('Name updated.');
+    } else {
+      setEditNameError('Failed to save. Please try again.');
+    }
+  };
+
+  if (!user || !profile) {
+    return (
+      <div className="loading-screen">
+        <div className="loading-spinner" />
+      </div>
+    );
+  }
+
+  const displayName = profile.display_name || user.email;
+  const initials = getInitials(profile.display_name || user.email);
+  const planLabel = profile.plan === 'free' ? 'Free Plan' : profile.plan;
 
   return (
     <div className="profile-page">
       <div className="page-content">
+
+        {/* ── Header ── */}
         <div className="profile-page__header">
           <button
             className="back-button back-button--icon"
@@ -71,24 +219,40 @@ export function ProfilePage() {
           </button>
           <div className="profile-page__header-text">
             <h1>Profile</h1>
-            <p>Manage your account, subscription and support options.</p>
+            <p>Manage your account details, subscription and personal preferences in one place.</p>
           </div>
+          <button
+            className="profile-header-settings-btn"
+            onClick={() => setShowSettings(true)}
+            aria-label="Settings"
+          >
+            <img src={settingsIcon} alt="" className="icon--tint" width={20} height={20} />
+          </button>
         </div>
 
-        {/* Section 1: User Info */}
+        {/* ── User info ── */}
         <Card className="profile-card">
           <CardContent>
             <div className="profile-user">
               <div className="profile-user__avatar">{initials}</div>
               <div className="profile-user__info">
-                <span className="profile-user__name">{displayName}</span>
-                {user.name && user.email && (
+                <div className="profile-user__name-row">
+                  <span className="profile-user__name">{displayName}</span>
+                  <button
+                    className="profile-user__edit-btn"
+                    onClick={() => setShowEditName(true)}
+                    aria-label="Edit display name"
+                  >
+                    <img src={pencilIcon} alt="" className="icon--tint" width={14} height={14} />
+                  </button>
+                </div>
+                {profile.display_name && (
                   <span className="profile-user__email">{user.email}</span>
                 )}
-                <span className="profile-user__plan-badge">Free Plan</span>
-                {user.createdAt && (
+                <span className="profile-user__plan-badge">{planLabel}</span>
+                {profile.created_at && (
                   <span className="profile-user__since">
-                    Member since {formatMemberSince(user.createdAt)}
+                    Member since {formatMemberSince(profile.created_at)}
                   </span>
                 )}
               </div>
@@ -96,15 +260,17 @@ export function ProfilePage() {
           </CardContent>
         </Card>
 
-        {/* Section 2: Subscription */}
+        {/* ── Subscription ── */}
         <Card className="profile-card">
           <CardHeader title="Subscription" />
           <CardContent>
             <div className="profile-subscription">
               <div className="profile-subscription__top">
-                <span className="profile-subscription__plan-name">Free</span>
-                <span className="profile-subscription__badge profile-subscription__badge--active">
-                  Active
+                <span className="profile-subscription__plan-name">
+                  {profile.plan === 'free' ? 'Free' : profile.plan}
+                </span>
+                <span className={`profile-subscription__badge ${profile.plan === 'free' ? 'profile-subscription__badge--neutral' : 'profile-subscription__badge--active'}`}>
+                  {profile.plan === 'free' ? 'Free' : 'Active'}
                 </span>
               </div>
               <div className="profile-subscription__detail">
@@ -115,24 +281,14 @@ export function ProfilePage() {
               </div>
             </div>
             <div className="profile-subscription__actions">
-              <Button
-                fullWidth
-                onClick={() => showToast('Subscription management coming soon.')}
-              >
-                Manage Subscription
-              </Button>
-              <Button
-                variant="ghost"
-                fullWidth
-                onClick={() => showToast('Subscription management coming soon.')}
-              >
-                View Plans
+              <Button fullWidth onClick={() => showToast('Subscription management coming soon.')}>
+                {profile.plan === 'free' ? 'Upgrade Plan' : 'Manage Subscription'}
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Section 3: Support */}
+        {/* ── Support ── */}
         <Card className="profile-card">
           <CardHeader title="Support" />
           <CardContent>
@@ -154,13 +310,11 @@ export function ProfilePage() {
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
-            <p className="profile-support__hint">
-              We usually reply within 24-48h.
-            </p>
+            <p className="profile-support__hint">We usually reply within 24-48h.</p>
           </CardContent>
         </Card>
 
-        {/* Section 4: Log Out */}
+        {/* ── Log out ── */}
         <div className="profile-page__logout">
           <Button
             variant="ghost"
@@ -173,6 +327,7 @@ export function ProfilePage() {
         </div>
       </div>
 
+      {/* Logout confirm */}
       <ConfirmModal
         isOpen={showLogoutConfirm}
         title="Log out?"
@@ -184,10 +339,147 @@ export function ProfilePage() {
         onCancel={() => setShowLogoutConfirm(false)}
       />
 
+      {/* Toast */}
       {toast && (
         <div className="profile-toast">
           <span>{toast}</span>
         </div>
+      )}
+
+      {/* ── Settings modal ── */}
+      {createPortal(
+        <AnimatePresence>
+          {showSettings && (
+            <motion.div
+              key="settings-backdrop"
+              className="pmodal__backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setShowSettings(false)}
+            >
+              <motion.div
+                className="pmodal"
+                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="pmodal-settings-title"
+              >
+                <div className="pmodal__head">
+                  <span className="pmodal__title" id="pmodal-settings-title">Settings</span>
+                  <button
+                    className="pmodal__close"
+                    onClick={() => setShowSettings(false)}
+                    aria-label="Close"
+                  >
+                    <CloseIcon />
+                  </button>
+                </div>
+
+                <div className="pmodal__section">
+                  <span className="pmodal__section-label">Language</span>
+                  <Select
+                    options={LANGUAGE_OPTIONS}
+                    value={settingsLang}
+                    onChange={(val) => {
+                      setSettingsLang(val);
+                      handleSaveSetting('language', val);
+                    }}
+                    disabled={isSavingSettings}
+                  />
+                </div>
+
+                <div className="pmodal__section">
+                  <span className="pmodal__section-label">Currency</span>
+                  <Select
+                    options={CURRENCY_OPTIONS}
+                    value={settingsCurrency}
+                    onChange={(val) => {
+                      setSettingsCurrency(val);
+                      handleSaveSetting('currency', val);
+                    }}
+                    disabled={isSavingSettings}
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
+      {/* ── Edit Name modal ── */}
+      {createPortal(
+        <AnimatePresence>
+          {showEditName && (
+            <motion.div
+              key="editname-backdrop"
+              className="pmodal__backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setShowEditName(false)}
+            >
+              <motion.div
+                className="pmodal"
+                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="pmodal-name-title"
+              >
+                <div className="pmodal__head">
+                  <span className="pmodal__title" id="pmodal-name-title">Edit name</span>
+                  <button
+                    className="pmodal__close"
+                    onClick={() => setShowEditName(false)}
+                    aria-label="Close"
+                  >
+                    <CloseIcon />
+                  </button>
+                </div>
+
+                <div className="pmodal__section">
+                  <Input
+                    type="text"
+                    value={editName}
+                    onChange={(e) => {
+                      setEditName(e.target.value);
+                      setEditNameError('');
+                    }}
+                    placeholder="Your name"
+                    disabled={isSavingName}
+                    autoFocus
+                  />
+                  {editNameError && <p className="pmodal__error">{editNameError}</p>}
+                </div>
+
+                <div className="pmodal__actions">
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowEditName(false)}
+                    disabled={isSavingName}
+                  >
+                    Cancel
+                  </Button>
+                  <Button onClick={handleSaveName} disabled={isSavingName}>
+                    {isSavingName ? 'Saving…' : 'Save'}
+                  </Button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
       )}
     </div>
   );
