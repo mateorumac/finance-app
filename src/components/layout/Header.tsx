@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTranslation } from '../../context/I18nContext';
 import { useAppData } from '../../context/AppDataContext';
 import { ExportModal } from '../ui';
 import logo from '../../assets/logo-icon-text-transparent.png';
@@ -48,6 +49,7 @@ export function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showExport, setShowExport] = useState(false);
@@ -144,7 +146,7 @@ export function Header() {
                 className="header__export-btn"
                 onClick={() => setShowExport(true)}
                 disabled={!exportContext}
-                aria-label="Export summary"
+                aria-label={t.header.exportSummary}
               >
                 <ExportIcon />
               </button>
@@ -153,7 +155,7 @@ export function Header() {
                 <button
                   className={`header__profile-btn ${menuOpen ? 'header__profile-btn--active' : ''}`}
                   onClick={() => setMenuOpen(!menuOpen)}
-                  aria-label="Profile menu"
+                  aria-label={t.header.profileMenu}
                   aria-expanded={menuOpen}
                 >
                   <ProfileIcon />
@@ -165,13 +167,13 @@ export function Header() {
                       className="header__menu-item"
                       onClick={handleProfileClick}
                     >
-                      My Profile
+                      {t.header.myProfile}
                     </button>
                     <button
                       className="header__menu-item header__menu-item--destructive"
                       onClick={handleLogout}
                     >
-                      Log out
+                      {t.header.logOut}
                     </button>
                   </div>
                 )}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/I18nContext';
 import { supabase } from '../lib/supabase';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
 import type { SelectOption } from '../components/ui';
@@ -74,9 +75,9 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-function formatMemberSince(dateStr: string): string {
+function formatMemberSince(dateStr: string, lang: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return date.toLocaleDateString(lang, { month: 'short', year: 'numeric' });
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -84,6 +85,7 @@ function formatMemberSince(dateStr: string): string {
 export function ProfilePage() {
   const navigate = useNavigate();
   const { user, profile, logout, updateProfile } = useAuth();
+  const { t, lang } = useTranslation();
 
   // Toast
   const [toast, setToast] = useState<string | null>(null);
@@ -160,12 +162,12 @@ export function ProfilePage() {
     setIsSavingSettings(false);
     if (!error) {
       updateProfile({ ...profile, [field]: value });
-      showToast('Saved.');
+      showToast(t.profile.savedToast);
     } else {
       // Revert the local select back to the profile value
       if (field === 'language') setSettingsLang(profile.language ?? 'en');
       else setSettingsCurrency(profile.currency ?? 'EUR');
-      showToast('Failed to save. Please try again.');
+      showToast(t.profile.saveFailedToast);
     }
   };
 
@@ -174,7 +176,7 @@ export function ProfilePage() {
     if (!profile) return;
     const trimmed = editName.trim();
     if (trimmed.length > 40) {
-      setEditNameError('Name must be 40 characters or fewer.');
+      setEditNameError(t.profile.nameTooLong);
       return;
     }
     setIsSavingName(true);
@@ -186,9 +188,9 @@ export function ProfilePage() {
     if (!error) {
       updateProfile({ ...profile, display_name: trimmed || null });
       setShowEditName(false);
-      showToast('Name updated.');
+      showToast(t.profile.nameUpdatedToast);
     } else {
-      setEditNameError('Failed to save. Please try again.');
+      setEditNameError(t.profile.saveFailedToast);
     }
   };
 
@@ -202,7 +204,7 @@ export function ProfilePage() {
 
   const displayName = profile.display_name || user.email;
   const initials = getInitials(profile.display_name || user.email);
-  const planLabel = profile.plan === 'free' ? 'Free Plan' : profile.plan;
+  const planLabel = profile.plan === 'free' ? t.profile.freePlan : profile.plan;
 
   return (
     <div className="profile-page">
@@ -213,18 +215,18 @@ export function ProfilePage() {
           <button
             className="back-button back-button--icon"
             onClick={() => navigate(-1)}
-            aria-label="Go back"
+            aria-label={t.profile.goBack}
           >
             <ArrowLeftIcon />
           </button>
           <div className="profile-page__header-text">
-            <h1>Profile</h1>
-            <p>Manage your account details, subscription and personal preferences in one place.</p>
+            <h1>{t.profile.title}</h1>
+            <p>{t.profile.description}</p>
           </div>
           <button
             className="profile-header-settings-btn"
             onClick={() => setShowSettings(true)}
-            aria-label="Settings"
+            aria-label={t.profile.settingsAriaLabel}
           >
             <img src={settingsIcon} alt="" className="icon--tint" width={20} height={20} />
           </button>
@@ -241,7 +243,7 @@ export function ProfilePage() {
                   <button
                     className="profile-user__edit-btn"
                     onClick={() => setShowEditName(true)}
-                    aria-label="Edit display name"
+                    aria-label={t.profile.editDisplayName}
                   >
                     <img src={pencilIcon} alt="" className="icon--tint" width={14} height={14} />
                   </button>
@@ -252,7 +254,7 @@ export function ProfilePage() {
                 <span className="profile-user__plan-badge">{planLabel}</span>
                 {profile.created_at && (
                   <span className="profile-user__since">
-                    Member since {formatMemberSince(profile.created_at)}
+                    {t.profile.memberSince} {formatMemberSince(profile.created_at, lang)}
                   </span>
                 )}
               </div>
@@ -262,27 +264,27 @@ export function ProfilePage() {
 
         {/* ── Subscription ── */}
         <Card className="profile-card">
-          <CardHeader title="Subscription" />
+          <CardHeader title={t.profile.subscriptionTitle} />
           <CardContent>
             <div className="profile-subscription">
               <div className="profile-subscription__top">
                 <span className="profile-subscription__plan-name">
-                  {profile.plan === 'free' ? 'Free' : profile.plan}
+                  {profile.plan === 'free' ? t.profile.planFree : profile.plan}
                 </span>
                 <span className={`profile-subscription__badge ${profile.plan === 'free' ? 'profile-subscription__badge--neutral' : 'profile-subscription__badge--active'}`}>
-                  {profile.plan === 'free' ? 'Free' : 'Active'}
+                  {profile.plan === 'free' ? t.profile.planFree : t.profile.planActive}
                 </span>
               </div>
               <div className="profile-subscription__detail">
-                <span className="profile-subscription__label">Next billing</span>
+                <span className="profile-subscription__label">{t.profile.nextBilling}</span>
                 <span className="profile-subscription__value profile-subscription__value--muted">
-                  No upcoming charges
+                  {t.profile.noUpcomingCharges}
                 </span>
               </div>
             </div>
             <div className="profile-subscription__actions">
-              <Button fullWidth onClick={() => showToast('Subscription management coming soon.')}>
-                {profile.plan === 'free' ? 'Upgrade Plan' : 'Manage Subscription'}
+              <Button fullWidth onClick={() => showToast(t.profile.subscriptionComingSoon)}>
+                {profile.plan === 'free' ? t.profile.upgradePlan : t.profile.manageSubscription}
               </Button>
             </div>
           </CardContent>
@@ -290,13 +292,13 @@ export function ProfilePage() {
 
         {/* ── Support ── */}
         <Card className="profile-card">
-          <CardHeader title="Support" />
+          <CardHeader title={t.profile.supportTitle} />
           <CardContent>
             <button
               className="profile-support__row"
-              onClick={() => showToast('Support inbox coming soon.')}
+              onClick={() => showToast(t.profile.supportComingSoon)}
             >
-              <span className="profile-support__label">Contact support</span>
+              <span className="profile-support__label">{t.profile.contactSupport}</span>
               <svg
                 width="16"
                 height="16"
@@ -310,7 +312,7 @@ export function ProfilePage() {
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
-            <p className="profile-support__hint">We usually reply within 24-48h.</p>
+            <p className="profile-support__hint">{t.profile.supportHint}</p>
           </CardContent>
         </Card>
 
@@ -322,7 +324,7 @@ export function ProfilePage() {
             onClick={() => setShowLogoutConfirm(true)}
             className="profile-logout-btn"
           >
-            Log out
+            {t.profile.logOut}
           </Button>
         </div>
       </div>
@@ -330,10 +332,10 @@ export function ProfilePage() {
       {/* Logout confirm */}
       <ConfirmModal
         isOpen={showLogoutConfirm}
-        title="Log out?"
-        message="You'll need to sign in again to access your data."
-        confirmLabel="Log out"
-        cancelLabel="Cancel"
+        title={t.profile.logOutTitle}
+        message={t.profile.logOutMessage}
+        confirmLabel={t.profile.logOutConfirm}
+        cancelLabel={t.profile.cancel}
         variant="destructive"
         onConfirm={handleLogout}
         onCancel={() => setShowLogoutConfirm(false)}
@@ -371,18 +373,18 @@ export function ProfilePage() {
                 aria-labelledby="pmodal-settings-title"
               >
                 <div className="pmodal__head">
-                  <span className="pmodal__title" id="pmodal-settings-title">Settings</span>
+                  <span className="pmodal__title" id="pmodal-settings-title">{t.profile.settingsTitle}</span>
                   <button
                     className="pmodal__close"
                     onClick={() => setShowSettings(false)}
-                    aria-label="Close"
+                    aria-label={t.profile.close}
                   >
                     <CloseIcon />
                   </button>
                 </div>
 
                 <div className="pmodal__section">
-                  <span className="pmodal__section-label">Language</span>
+                  <span className="pmodal__section-label">{t.profile.languageLabel}</span>
                   <Select
                     options={LANGUAGE_OPTIONS}
                     value={settingsLang}
@@ -395,7 +397,7 @@ export function ProfilePage() {
                 </div>
 
                 <div className="pmodal__section">
-                  <span className="pmodal__section-label">Currency</span>
+                  <span className="pmodal__section-label">{t.profile.currencyLabel}</span>
                   <Select
                     options={CURRENCY_OPTIONS}
                     value={settingsCurrency}
@@ -438,11 +440,11 @@ export function ProfilePage() {
                 aria-labelledby="pmodal-name-title"
               >
                 <div className="pmodal__head">
-                  <span className="pmodal__title" id="pmodal-name-title">Edit name</span>
+                  <span className="pmodal__title" id="pmodal-name-title">{t.profile.editNameTitle}</span>
                   <button
                     className="pmodal__close"
                     onClick={() => setShowEditName(false)}
-                    aria-label="Close"
+                    aria-label={t.profile.close}
                   >
                     <CloseIcon />
                   </button>
@@ -456,7 +458,7 @@ export function ProfilePage() {
                       setEditName(e.target.value);
                       setEditNameError('');
                     }}
-                    placeholder="Your name"
+                    placeholder={t.profile.namePlaceholder}
                     disabled={isSavingName}
                     autoFocus
                   />
@@ -469,10 +471,10 @@ export function ProfilePage() {
                     onClick={() => setShowEditName(false)}
                     disabled={isSavingName}
                   >
-                    Cancel
+                    {t.profile.cancel}
                   </Button>
                   <Button onClick={handleSaveName} disabled={isSavingName}>
-                    {isSavingName ? 'Saving…' : 'Save'}
+                    {isSavingName ? t.profile.savingBtn : t.profile.saveBtn}
                   </Button>
                 </div>
               </motion.div>

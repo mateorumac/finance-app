@@ -71,6 +71,83 @@ export const en = {
     signupPendingPre: 'We sent a confirmation link to',
     signupPendingPost: 'Click it to activate your account.',
   },
+
+  // ─── Bottom navigation ───────────────────────────────────────────────────────
+  nav: {
+    snapshot: 'Snapshot',
+    scenarios: 'Scenarios',
+    history: 'History',
+  },
+
+  // ─── Header / profile dropdown ───────────────────────────────────────────────
+  header: {
+    exportSummary: 'Export summary',
+    profileMenu: 'Profile menu',
+    myProfile: 'My Profile',
+    logOut: 'Log out',
+  },
+
+  // ─── Profile page ─────────────────────────────────────────────────────────────
+  profile: {
+    // ── Page header ──────────────────────────────────────────────────────────
+    title: 'Profile',
+    description: 'Manage your account details, subscription and personal preferences in one place.',
+    goBack: 'Go back',
+    settingsAriaLabel: 'Settings',
+    editDisplayName: 'Edit display name',
+
+    // ── User card ─────────────────────────────────────────────────────────────
+    freePlan: 'Free Plan',
+    memberSince: 'Member since',
+
+    // ── Subscription card ─────────────────────────────────────────────────────
+    subscriptionTitle: 'Subscription',
+    planFree: 'Free',
+    planActive: 'Active',
+    nextBilling: 'Next billing',
+    noUpcomingCharges: 'No upcoming charges',
+    upgradePlan: 'Upgrade Plan',
+    manageSubscription: 'Manage Subscription',
+    subscriptionComingSoon: 'Subscription management coming soon.',
+
+    // ── Support card ──────────────────────────────────────────────────────────
+    supportTitle: 'Support',
+    contactSupport: 'Contact support',
+    supportHint: 'We usually reply within 24-48h.',
+    supportComingSoon: 'Support inbox coming soon.',
+
+    // ── Log out ───────────────────────────────────────────────────────────────
+    logOut: 'Log out',
+
+    // ── Log out confirmation modal ────────────────────────────────────────────
+    logOutTitle: 'Log out?',
+    logOutMessage: "You'll need to sign in again to access your data.",
+    logOutConfirm: 'Log out',
+    cancel: 'Cancel',
+
+    // ── Settings modal ────────────────────────────────────────────────────────
+    settingsTitle: 'Settings',
+    close: 'Close',
+    languageLabel: 'Language',
+    currencyLabel: 'Currency',
+    savedToast: 'Saved.',
+    saveFailedToast: 'Failed to save. Please try again.',
+
+    // ── Edit name modal ───────────────────────────────────────────────────────
+    editNameTitle: 'Edit name',
+    namePlaceholder: 'Your name',
+    nameTooLong: 'Name must be 40 characters or fewer.',
+    nameUpdatedToast: 'Name updated.',
+    saveBtn: 'Save',
+    savingBtn: 'Saving…',
+  },
 } as const;
 
-export type Translations = typeof en;
+// Recursively replaces every leaf string literal with `string`.
+// This lets other locales (hr, etc.) satisfy the type with their own strings
+// while still enforcing that every key from en.ts is present.
+type DeepString<T> = {
+  [K in keyof T]: T[K] extends string ? string : DeepString<T[K]>;
+};
+
+export type Translations = DeepString<typeof en>;

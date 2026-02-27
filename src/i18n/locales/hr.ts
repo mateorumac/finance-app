@@ -70,4 +70,74 @@ export const hr: Translations = {
     signupPendingPre: 'Poslali smo potvrdni link na adresu',
     signupPendingPost: 'Klikni na njega kako bismo aktivirali tvoj račun.',
   },
+
+  // ─── Bottom navigation ───────────────────────────────────────────────────────
+  nav: {
+    snapshot: 'Stanje',
+    scenarios: 'Scenariji',
+    history: 'Povijest',
+  },
+
+  // ─── Header / profile dropdown ───────────────────────────────────────────────
+  header: {
+    exportSummary: 'Izvezi sažetak',
+    profileMenu: 'Izbornik profila',
+    myProfile: 'Moj profil',
+    logOut: 'Odjavi se',
+  },
+
+  // ─── Profile page ─────────────────────────────────────────────────────────────
+  profile: {
+    // ── Page header ──────────────────────────────────────────────────────────
+    title: 'Profil',
+    description: 'Upravljaj podacima računa, pretplatom i osobnim postavkama na jednom mjestu.',
+    goBack: 'Natrag',
+    settingsAriaLabel: 'Postavke',
+    editDisplayName: 'Uredi ime',
+
+    // ── User card ─────────────────────────────────────────────────────────────
+    freePlan: 'Besplatni plan',
+    memberSince: 'Član od',
+
+    // ── Subscription card ─────────────────────────────────────────────────────
+    subscriptionTitle: 'Pretplata',
+    planFree: 'Besplatno',
+    planActive: 'Aktivno',
+    nextBilling: 'Sljedeća naplata',
+    noUpcomingCharges: 'Nema nadolazećih troškova',
+    upgradePlan: 'Nadogradi plan',
+    manageSubscription: 'Upravljaj pretplatom',
+    subscriptionComingSoon: 'Upravljanje pretplatom uskoro dolazi.',
+
+    // ── Support card ──────────────────────────────────────────────────────────
+    supportTitle: 'Podrška',
+    contactSupport: 'Kontaktiraj podršku',
+    supportHint: 'Obično odgovorimo unutar 24–48 sati.',
+    supportComingSoon: 'Inbox podrške uskoro dolazi.',
+
+    // ── Log out ───────────────────────────────────────────────────────────────
+    logOut: 'Odjavi se',
+
+    // ── Log out confirmation modal ────────────────────────────────────────────
+    logOutTitle: 'Odjaviti se?',
+    logOutMessage: 'Morat ćeš se ponovo prijaviti kako bi pristupio podacima.',
+    logOutConfirm: 'Odjavi se',
+    cancel: 'Odustani',
+
+    // ── Settings modal ────────────────────────────────────────────────────────
+    settingsTitle: 'Postavke',
+    close: 'Zatvori',
+    languageLabel: 'Jezik',
+    currencyLabel: 'Valuta',
+    savedToast: 'Spremljeno.',
+    saveFailedToast: 'Nije moguće spremiti. Pokušaj ponovo.',
+
+    // ── Edit name modal ───────────────────────────────────────────────────────
+    editNameTitle: 'Uredi ime',
+    namePlaceholder: 'Tvoje ime',
+    nameTooLong: 'Ime može imati najviše 40 znakova.',
+    nameUpdatedToast: 'Ime je ažurirano.',
+    saveBtn: 'Spremi',
+    savingBtn: 'Spremam…',
+  },
 };

@@ -1,11 +1,13 @@
 import { NavLink } from 'react-router-dom';
 import { useNavigation } from '../../context/NavigationContext';
+import { useTranslation } from '../../context/I18nContext';
+import type { Translations } from '../../i18n';
 import './BottomNav.css';
 
-const navItems = [
+const navItems: { to: string; labelKey: keyof Translations['nav']; icon: React.ReactNode }[] = [
   {
     to: '/snapshot',
-    label: 'Snapshot',
+    labelKey: 'snapshot',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
@@ -15,7 +17,7 @@ const navItems = [
   },
   {
     to: '/scenarios',
-    label: 'Scenarios',
+    labelKey: 'scenarios',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M16 3h5v5" />
@@ -27,7 +29,7 @@ const navItems = [
   },
   {
     to: '/history',
-    label: 'History',
+    labelKey: 'history',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -40,6 +42,7 @@ const navItems = [
 
 export function BottomNav() {
   const { setNonSwipeIntent } = useNavigation();
+  const { t } = useTranslation();
 
   return (
     <nav className="bottom-nav">
@@ -53,7 +56,7 @@ export function BottomNav() {
           }
         >
           <span className="bottom-nav__icon">{item.icon}</span>
-          <span className="bottom-nav__label">{item.label}</span>
+          <span className="bottom-nav__label">{t.nav[item.labelKey]}</span>
         </NavLink>
       ))}
     </nav>
