@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { Button, Card, Input } from '../components/ui';
+import { Button, Card, Input, PasswordInput } from '../components/ui';
 import logoIcon from '../assets/logo.png';
 import './AuthPage.css';
 
@@ -39,7 +39,6 @@ export function AuthPage() {
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
@@ -78,7 +77,7 @@ export function AuthPage() {
         const { data, error: err } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { display_name: name || email.split('@')[0] } },
+          options: { data: { display_name: email.split('@')[0] } },
         });
         if (err) throw err;
         // If email confirmation is required, session will be null
@@ -241,17 +240,6 @@ export function AuthPage() {
             </form>
           ) : (
             <form onSubmit={handleEmailPassword} className="auth__form">
-              {mode === 'signup' && (
-                <Input
-                  label="Name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  autoComplete="name"
-                />
-              )}
-
               <Input
                 label="Email"
                 type="email"
@@ -262,9 +250,8 @@ export function AuthPage() {
                 autoComplete="email"
               />
 
-              <Input
+              <PasswordInput
                 label="Password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === 'signup' ? 'Create a password' : 'Enter password'}

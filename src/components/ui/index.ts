@@ -4,6 +4,7 @@ export type { SelectOption } from './Select';
 export { Card, CardHeader, CardContent } from './Card';
 export { ConfirmModal } from './ConfirmModal';
 export { Input } from './Input';
+export { PasswordInput } from './PasswordInput';
 export { RangeSlider, SingleSlider } from './RangeSlider';
 export { ExportModal } from './ExportModal';
 export { ScenarioHealthCard } from './ScenarioHealthCard';
