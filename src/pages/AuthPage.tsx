@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/I18nContext';
 import { supabase } from '../lib/supabase';
 import { Button, Card, Input, PasswordInput } from '../components/ui';
 import logoIcon from '../assets/logo.png';
@@ -45,6 +46,7 @@ export function AuthPage() {
   const [signupPending, setSignupPending] = useState(false);
 
   const { isAuthenticated, isLoading, profile } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   // Guard: only navigate once, even if state dispatches fire more than once
   // (can happen in React StrictMode or from concurrent onAuthStateChange events).
@@ -155,14 +157,14 @@ export function AuthPage() {
         <div className="auth__content page-content">
           <div className="auth__header">
             <img src={logoIcon} alt="Easeful" className="auth__logo" width={56} height={56} loading="eager" decoding="async" />
-            <h1 className="auth__title">Check your inbox</h1>
+            <h1 className="auth__title">{t.auth.magicSentTitle}</h1>
             <p className="auth__subtitle">
-              We sent a sign-in link to <strong>{email}</strong>. Click it to continue.
+              {t.auth.magicSentPre} <strong>{email}</strong>. {t.auth.magicSentPost}
             </p>
           </div>
           <p className="auth__toggle">
             <button onClick={() => switchMode('login')} className="auth__toggle-btn" type="button">
-              Back to sign in
+              {t.auth.backToSignIn}
             </button>
           </p>
         </div>
@@ -176,14 +178,14 @@ export function AuthPage() {
         <div className="auth__content page-content">
           <div className="auth__header">
             <img src={logoIcon} alt="Easeful" className="auth__logo" width={56} height={56} loading="eager" decoding="async" />
-            <h1 className="auth__title">Confirm your email</h1>
+            <h1 className="auth__title">{t.auth.signupPendingTitle}</h1>
             <p className="auth__subtitle">
-              We sent a confirmation link to <strong>{email}</strong>. Click it to activate your account.
+              {t.auth.signupPendingPre} <strong>{email}</strong>. {t.auth.signupPendingPost}
             </p>
           </div>
           <p className="auth__toggle">
             <button onClick={() => switchMode('login')} className="auth__toggle-btn" type="button">
-              Back to sign in
+              {t.auth.backToSignIn}
             </button>
           </p>
         </div>
@@ -194,9 +196,9 @@ export function AuthPage() {
   // ── Titles per mode ───────────────────────────────────────────────────────
 
   const titles: Record<AuthMode, { title: string; subtitle: string }> = {
-    login: { title: 'Welcome back', subtitle: 'Pick up where you left off' },
-    signup: { title: 'Create your account', subtitle: 'Start planning your financial future' },
-    magic: { title: 'Sign in with email', subtitle: "We'll send you a link. No password needed." },
+    login: { title: t.auth.loginTitle, subtitle: t.auth.loginSubtitle },
+    signup: { title: t.auth.signupTitle, subtitle: t.auth.signupSubtitle },
+    magic: { title: t.auth.magicTitle, subtitle: t.auth.magicSubtitle },
   };
   const { title, subtitle } = titles[mode];
 
@@ -223,7 +225,7 @@ export function AuthPage() {
           {mode === 'magic' ? (
             <form onSubmit={handleMagicLink} className="auth__form">
               <Input
-                label="Email"
+                label={t.auth.emailLabel}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -235,13 +237,13 @@ export function AuthPage() {
               {error && <p className="auth__error">{error}</p>}
 
               <Button type="submit" fullWidth disabled={isSubmitting}>
-                {isSubmitting ? 'Sending…' : 'Send magic link'}
+                {isSubmitting ? t.auth.submittingMagic : t.auth.submitMagic}
               </Button>
             </form>
           ) : (
             <form onSubmit={handleEmailPassword} className="auth__form">
               <Input
-                label="Email"
+                label={t.auth.emailLabel}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -251,10 +253,10 @@ export function AuthPage() {
               />
 
               <PasswordInput
-                label="Password"
+                label={t.auth.passwordLabel}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'signup' ? 'Create a password' : 'Enter password'}
+                placeholder={mode === 'signup' ? t.auth.passwordCreate : t.auth.passwordEnter}
                 required
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               />
@@ -263,7 +265,11 @@ export function AuthPage() {
 
               <div className="auth__form-actions">
                 <Button type="submit" fullWidth disabled={isSubmitting}>
-                  {isSubmitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
+                  {isSubmitting
+                    ? t.auth.submitting
+                    : mode === 'login'
+                    ? t.auth.submitLogin
+                    : t.auth.submitSignup}
                 </Button>
                 {mode === 'login' && (
                   <button
@@ -272,7 +278,7 @@ export function AuthPage() {
                     onClick={() => switchMode('magic')}
                     disabled={isSubmitting}
                   >
-                    Use magic link instead
+                    {t.auth.magicLinkBtn}
                   </button>
                 )}
               </div>
@@ -284,25 +290,25 @@ export function AuthPage() {
         <p className="auth__toggle">
           {mode === 'login' && (
             <>
-              Don&apos;t have an account?{' '}
+              {t.auth.noAccountPre}{' '}
               <button onClick={() => switchMode('signup')} className="auth__toggle-btn" type="button">
-                Sign up
+                {t.auth.signUp}
               </button>
             </>
           )}
           {mode === 'signup' && (
             <>
-              Already have an account?{' '}
+              {t.auth.haveAccountPre}{' '}
               <button onClick={() => switchMode('login')} className="auth__toggle-btn" type="button">
-                Sign in
+                {t.auth.signIn}
               </button>
             </>
           )}
           {mode === 'magic' && (
             <>
-              Use password instead?{' '}
+              {t.auth.usePasswordPre}{' '}
               <button onClick={() => switchMode('login')} className="auth__toggle-btn" type="button">
-                Sign in
+                {t.auth.signIn}
               </button>
             </>
           )}
@@ -310,7 +316,7 @@ export function AuthPage() {
 
         {/* "or" divider + Google OAuth */}
         <div className="auth__divider">
-          <span>or</span>
+          <span>{t.auth.or}</span>
         </div>
 
         <button
@@ -320,10 +326,10 @@ export function AuthPage() {
           disabled={isSubmitting}
         >
           <GoogleIcon />
-          Continue with Google
+          {t.auth.continueGoogle}
         </button>
 
-        <p className="auth__note">Your data is securely stored and accessible only to you.</p>
+        <p className="auth__note">{t.auth.privacyNote}</p>
       </div>
     </div>
   );
