@@ -5,6 +5,7 @@ import { Button, Input, Select } from "../components/ui";
 import type { SelectOption } from "../components/ui";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "../context/I18nContext";
 import illustrationLanguage from "../assets/onboarding/language.png";
 import illustrationCurrency from "../assets/onboarding/currency.png";
 import illustrationProfile from "../assets/onboarding/profile.png";
@@ -128,16 +129,17 @@ const stepVariants = {
 interface DotProgressProps {
   total: number;
   current: number;
+  ariaLabel: string;
 }
 
-function DotProgress({ total, current }: DotProgressProps) {
+function DotProgress({ total, current, ariaLabel }: DotProgressProps) {
   return (
     <div
       className="ob-dots"
       role="progressbar"
       aria-valuenow={current}
       aria-valuemax={total}
-      aria-label={`Step ${current} of ${total}`}
+      aria-label={ariaLabel}
     >
       {Array.from({ length: total }, (_, i) => {
         const idx = i + 1;
@@ -171,6 +173,7 @@ export function OnboardingPage() {
   const direction = useRef(1);
 
   const { profile, updateProfile } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   // If user already completed onboarding, skip straight to the app
@@ -243,10 +246,14 @@ export function OnboardingPage() {
   }
 
   const ctaLabel = isSubmitting
-    ? "Setting things up…"
+    ? t.onboarding.submitting
     : step === 3
-      ? "Start using Easeful"
-      : "Continue";
+      ? t.onboarding.finish
+      : t.onboarding.continue;
+
+  const progressAriaLabel = t.onboarding.stepProgress
+    .replace("{step}", String(step))
+    .replace("{total}", "3");
 
   return (
     <div className="onboarding">
@@ -257,7 +264,7 @@ export function OnboardingPage() {
           className={`ob-back${step === 1 ? " ob-back--hidden" : ""}`}
           onClick={goBack}
           disabled={step === 1 || isSubmitting}
-          aria-label="Go back"
+          aria-label={t.onboarding.goBack}
         >
           <svg
             width="20"
@@ -276,7 +283,7 @@ export function OnboardingPage() {
           </svg>
         </button>
 
-        <DotProgress total={3} current={step} />
+        <DotProgress total={3} current={step} ariaLabel={progressAriaLabel} />
 
         {/* Balancing spacer so dots stay centred */}
         <div className="ob-back ob-back--spacer" aria-hidden="true" />
@@ -309,9 +316,9 @@ export function OnboardingPage() {
                       aria-hidden="true"
                     />
                     <div className="ob-step__head">
-                      <h1 className="ob-step__title">Choose your language</h1>
+                      <h1 className="ob-step__title">{t.onboarding.languageTitle}</h1>
                       <p className="ob-step__subtitle">
-                        You can change this anytime.
+                        {t.onboarding.languageSubtitle}
                       </p>
                     </div>
                     <Select
@@ -332,9 +339,9 @@ export function OnboardingPage() {
                       aria-hidden="true"
                     />
                     <div className="ob-step__head">
-                      <h1 className="ob-step__title">Preferred currency</h1>
+                      <h1 className="ob-step__title">{t.onboarding.currencyTitle}</h1>
                       <p className="ob-step__subtitle">
-                        This only affects how numbers are shown.
+                        {t.onboarding.currencySubtitle}
                       </p>
                     </div>
                     <Select
@@ -356,15 +363,15 @@ export function OnboardingPage() {
                     />
                     <div className="ob-step__head">
                       <h1 className="ob-step__title">
-                        How should we call you?
+                        {t.onboarding.nameTitle}
                       </h1>
-                      <p className="ob-step__subtitle">Only visible to you.</p>
+                      <p className="ob-step__subtitle">{t.onboarding.nameSubtitle}</p>
                     </div>
                     <Input
                       type="text"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="Your name"
+                      placeholder={t.onboarding.namePlaceholder}
                       disabled={isSubmitting}
                     />
                   </div>
@@ -388,7 +395,7 @@ export function OnboardingPage() {
               disabled={isSubmitting}
               onClick={handleSkip}
             >
-              Skip for now
+              {t.onboarding.skip}
             </button>
           </div>
         </div>

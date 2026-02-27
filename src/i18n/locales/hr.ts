@@ -71,6 +71,32 @@ export const hr: Translations = {
     signupPendingPost: 'Klikni na njega kako bismo aktivirali tvoj račun.',
   },
 
+  // ─── Onboarding ───────────────────────────────────────────────────────────────
+  onboarding: {
+    // ── Progress indicator ────────────────────────────────────────────────────
+    stepProgress: 'Korak {step} od {total}',
+    goBack: 'Natrag',
+
+    // ── Step 1: Language ──────────────────────────────────────────────────────
+    languageTitle: 'Odaberi jezik',
+    languageSubtitle: 'Uvijek možeš promijeniti.',
+
+    // ── Step 2: Currency ──────────────────────────────────────────────────────
+    currencyTitle: 'Odaberi valutu',
+    currencySubtitle: 'Utječe samo na prikaz iznosa.',
+
+    // ── Step 3: Name ──────────────────────────────────────────────────────────
+    nameTitle: 'Kako da te zovemo?',
+    nameSubtitle: 'Vidljivo samo tebi.',
+    namePlaceholder: 'Tvoje ime',
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+    continue: 'Nastavi',
+    finish: 'Počni koristiti Easeful',
+    submitting: 'Postavljam…',
+    skip: 'Preskoči za sad',
+  },
+
   // ─── Bottom navigation ───────────────────────────────────────────────────────
   nav: {
     snapshot: 'Stanje',

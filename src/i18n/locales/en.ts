@@ -87,6 +87,33 @@ export const en = {
     logOut: 'Log out',
   },
 
+  // ─── Onboarding ───────────────────────────────────────────────────────────────
+  onboarding: {
+    // ── Progress indicator ────────────────────────────────────────────────────
+    // Use {step} and {total} as placeholders — replaced in JSX via .replace()
+    stepProgress: 'Step {step} of {total}',
+    goBack: 'Go back',
+
+    // ── Step 1: Language ──────────────────────────────────────────────────────
+    languageTitle: 'Choose your language',
+    languageSubtitle: 'You can change this anytime.',
+
+    // ── Step 2: Currency ──────────────────────────────────────────────────────
+    currencyTitle: 'Preferred currency',
+    currencySubtitle: 'This only affects how numbers are shown.',
+
+    // ── Step 3: Name ──────────────────────────────────────────────────────────
+    nameTitle: 'How should we call you?',
+    nameSubtitle: 'Only visible to you.',
+    namePlaceholder: 'Your name',
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+    continue: 'Continue',
+    finish: 'Start using Easeful',
+    submitting: 'Setting things up…',
+    skip: 'Skip for now',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────
