@@ -512,6 +512,16 @@ export const en = {
     nameRaise: 'New Job / Raise',
     nameMove: 'Move to a new place',
     nameBuy: 'Buy something big',
+
+    // ── Scenario type labels (subtitle badge in scenario list) ────────────────
+    typeStay: 'Stay',
+    typeQuit: 'Quit',
+    typeQuitSide: 'Quit + Side Income',
+    typeReduce: 'Cut Expenses',
+    typeRaise: 'New Job / Raise',
+    typeMove: 'Move',
+    typeBuy: 'Purchase',
+    typeCustom: 'Custom',
   },
 
   // ─── Results page ─────────────────────────────────────────────────────────────

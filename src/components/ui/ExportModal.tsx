@@ -85,6 +85,20 @@ export function ExportModal({
 }: ExportModalProps) {
   const { currency } = useSettings();
   const { t, lang } = useTranslation();
+
+  const resolveScenarioName = (name: string) => {
+    const map: Record<string, string> = {
+      'Stay at Current Job': t.scenarios.nameStay,
+      'Stay': t.scenarios.nameStay,
+      'Quit Job': t.scenarios.nameQuit,
+      'Quit': t.scenarios.nameQuit,
+      'Quit Job + Side Income': t.scenarios.nameQuitSide,
+      'New Job / Raise': t.scenarios.nameRaise,
+      'Move to a new place': t.scenarios.nameMove,
+      'Buy something big': t.scenarios.nameBuy,
+    };
+    return map[name] ?? name;
+  };
   const modalRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [loaderLate, setLoaderLate] = useState(false);
@@ -261,7 +275,7 @@ export function ExportModal({
                   <CheckboxItem
                     key={s.id}
                     id={`exp-scenario-${s.id}`}
-                    label={s.name}
+                    label={resolveScenarioName(s.name)}
                     checked={selScenarioIds.includes(s.id)}
                     onChange={(checked) => toggleScenario(s.id, checked)}
                     indent
@@ -271,7 +285,7 @@ export function ExportModal({
             ) : scenarios.length === 1 ? (
               <CheckboxItem
                 id="exp-scenario-single"
-                label={scenarios[0].name}
+                label={resolveScenarioName(scenarios[0].name)}
                 checked={selScenarioIds.includes(scenarios[0].id)}
                 onChange={(checked) => toggleScenario(scenarios[0].id, checked)}
               />

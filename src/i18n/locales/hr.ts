@@ -503,6 +503,14 @@ export const hr: Translations = {
     nameRaise: 'Novi posao / Povišica',
     nameMove: 'Preseljenje',
     nameBuy: 'Velika kupovina',
+    typeStay: 'Ostani',
+    typeQuit: 'Otkaz',
+    typeQuitSide: 'Otkaz + prihod',
+    typeReduce: 'Smanjenje troškova',
+    typeRaise: 'Novi posao / Povišica',
+    typeMove: 'Preseljenje',
+    typeBuy: 'Kupovina',
+    typeCustom: 'Prilagođeno',
   },
 
   // ─── Results page ─────────────────────────────────────────────────────────────
@@ -568,7 +576,7 @@ export const hr: Translations = {
     runwayBecomesIndefinite: 'Trajanje postaje neograničeno',
     safetyLimited: 'Sigurnost postaje vremenski ograničena',
     toNMonths: '→ {n} mj.',
-    notRecoverable: 'Nije moguće oporaviti',
+    notRecoverable: 'Bez oporavka',
     baselineNotPositive: 'Osnovni novčani tok nije pozitivan',
     noRecovery: 'Bez oporavka',
     noDip: 'Scenarij ne pada ispod polazišnog stanja',

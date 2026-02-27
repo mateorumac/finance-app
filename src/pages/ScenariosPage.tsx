@@ -31,6 +31,20 @@ export function ScenariosPage() {
     return map[name] ?? name;
   };
 
+  const resolveScenarioType = (type: string) => {
+    const map: Record<string, string> = {
+      'stay': t.scenarios.typeStay,
+      'quit': t.scenarios.typeQuit,
+      'quit-side': t.scenarios.typeQuitSide,
+      'reduce': t.scenarios.typeReduce,
+      'raise': t.scenarios.typeRaise,
+      'move': t.scenarios.typeMove,
+      'buy': t.scenarios.typeBuy,
+      'custom': t.scenarios.typeCustom,
+    };
+    return map[type] ?? type;
+  };
+
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
   const [customName, setCustomName] = useState(t.scenarios.customNameDefault);
   const [customIncome, setCustomIncome] = useState<Range>({ min: 0, max: 0 });
@@ -270,7 +284,7 @@ export function ScenariosPage() {
                 <div className="scenario-card__content">
                   <div className="scenario-card__info">
                     <h3>{resolveScenarioName(scenario.name)}</h3>
-                    <span className="scenario-card__type">{scenario.type}</span>
+                    <span className="scenario-card__type">{resolveScenarioType(scenario.type)}</span>
                   </div>
                   <Button size="sm" onClick={() => handleViewResults(scenario.id)}>
                     {t.scenarios.viewResults}
