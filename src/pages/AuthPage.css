@@ -117,6 +117,41 @@
   );
 }
 
+/* ─── Primary + magic-link action group ────────────────────────────────── */
+
+/* Wraps the submit button + "Use magic link instead" so the gap between them
+   is tighter than the general form gap, keeping the link visually subordinate. */
+.auth__form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.auth__magic-link-btn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0.5rem;
+  text-align: center;
+  width: 100%;
+  min-height: 36px;
+  border-radius: var(--radius-md);
+  transition: color var(--transition-fast);
+}
+
+.auth__magic-link-btn:hover {
+  color: var(--color-accent);
+}
+
+.auth__magic-link-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .auth__error {
   font-size: 0.8125rem;
   color: var(--color-critical);

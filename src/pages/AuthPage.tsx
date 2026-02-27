@@ -197,7 +197,7 @@ export function AuthPage() {
   const titles: Record<AuthMode, { title: string; subtitle: string }> = {
     login: { title: 'Welcome back', subtitle: 'Pick up where you left off' },
     signup: { title: 'Create your account', subtitle: 'Start planning your financial future' },
-    magic: { title: 'Sign in with email', subtitle: "We'll send you a link — no password needed" },
+    magic: { title: 'Sign in with email', subtitle: "We'll send you a link. No password needed." },
   };
   const { title, subtitle } = titles[mode];
 
@@ -274,9 +274,21 @@ export function AuthPage() {
 
               {error && <p className="auth__error">{error}</p>}
 
-              <Button type="submit" fullWidth disabled={isSubmitting}>
-                {isSubmitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
-              </Button>
+              <div className="auth__form-actions">
+                <Button type="submit" fullWidth disabled={isSubmitting}>
+                  {isSubmitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
+                </Button>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    className="auth__magic-link-btn"
+                    onClick={() => switchMode('magic')}
+                    disabled={isSubmitting}
+                  >
+                    Use magic link instead
+                  </button>
+                )}
+              </div>
             </form>
           )}
         </Card>
@@ -288,10 +300,6 @@ export function AuthPage() {
               Don&apos;t have an account?{' '}
               <button onClick={() => switchMode('signup')} className="auth__toggle-btn" type="button">
                 Sign up
-              </button>
-              {' · '}
-              <button onClick={() => switchMode('magic')} className="auth__toggle-btn" type="button">
-                Magic link
               </button>
             </>
           )}
