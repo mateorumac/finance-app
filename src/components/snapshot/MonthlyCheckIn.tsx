@@ -5,6 +5,7 @@ import {
   determineZone,
 } from '../../utils/calculations';
 import { useSettings } from '../../context/SettingsContext';
+import { useTranslation } from '../../context/I18nContext';
 import './MonthlyCheckIn.css';
 
 interface MonthlyCheckInProps {
@@ -12,12 +13,15 @@ interface MonthlyCheckInProps {
   previousSnapshot: Snapshot;
 }
 
-function formatZoneLabel(zone: ZoneType): string {
-  return zone.charAt(0).toUpperCase() + zone.slice(1);
-}
-
 export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyCheckInProps) {
   const { formatMoney } = useSettings();
+  const { t } = useTranslation();
+
+  const zoneLabels: Record<ZoneType, string> = {
+    safe: t.snapshot.zoneSafe,
+    stretch: t.snapshot.zoneStretch,
+    stress: t.snapshot.zoneStress,
+  };
   // Calculate values for current snapshot (baseline = "Stay at Job")
   const currentRunway = calculateRunway(currentSnapshot, 'realistic');
   const currentCashFlow = calculateMonthlyCashFlow(currentSnapshot, 'realistic');
@@ -47,17 +51,17 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
 
   let rwDotColor = `zone-${currentZone}`;
   let rwDeltaText: string | null = null;
-  let rwStatusWord = 'Stable';
+  let rwStatusWord = t.snapshot.rwStable;
 
   if (currentBecameInfinite) {
     rwDotColor = 'improved';
-    rwStatusWord = 'Longer';
+    rwStatusWord = t.snapshot.rwLonger;
   } else if (previousWasInfinite) {
     rwDotColor = 'declined';
-    rwStatusWord = 'Shorter';
+    rwStatusWord = t.snapshot.rwShorter;
   } else if (bothFinite && Math.abs(rwDelta) >= 0.1) {
     rwDotColor = rwDelta > 0 ? 'improved' : 'declined';
-    rwStatusWord = rwDelta > 0 ? 'Longer' : 'Shorter';
+    rwStatusWord = rwDelta > 0 ? t.snapshot.rwLonger : t.snapshot.rwShorter;
     rwDeltaText = `${rwDelta >= 0 ? '+' : ''}${rwDelta.toFixed(1)}mo`;
   }
 
@@ -65,23 +69,23 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
 
   return (
     <div className="snapshot-banner">
-      <span className="snapshot-banner__label">Compared to last snapshot</span>
+      <span className="snapshot-banner__label">{t.snapshot.comparedToLast}</span>
       <span className="snapshot-banner__summary">
         <span className="snapshot-banner__metric">
           <span className={`snapshot-banner__indicator snapshot-banner__indicator--${cfDotColor}`} />
-          <span>Cash flow</span>
+          <span>{t.snapshot.cashFlow}</span>
           {cfDeltaText && <strong>{cfDeltaText}</strong>}
         </span>
 
         <span className="snapshot-banner__metric">
           <span className={`snapshot-banner__indicator snapshot-banner__indicator--${rwDotColor}`} />
-          <span>Runway: {rwStatusWord}</span>
+          <span>{t.snapshot.runwayPrefix} {rwStatusWord}</span>
           {rwDeltaText && <strong>{rwDeltaText}</strong>}
         </span>
 
         <span className="snapshot-banner__metric">
           <span className={`snapshot-banner__indicator snapshot-banner__indicator--zone-${currentZone}`} />
-          <span>Zone: {formatZoneLabel(currentZone)}</span>
+          <span>{t.snapshot.zonePrefix} {zoneLabels[currentZone]}</span>
         </span>
       </span>
     </div>

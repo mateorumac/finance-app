@@ -104,6 +104,120 @@ export const en = {
     generating: 'Generating…',
   },
 
+  // ─── Snapshot page ────────────────────────────────────────────────────────────
+  snapshot: {
+    // ── Page headers ──────────────────────────────────────────────────────────
+    pageTitle: 'Your Financial Snapshot',
+    pageSubtitleView: 'This is your current financial state.',
+    pageSubtitleCreate: 'Build a picture of your current financial situation.',
+
+    // ── Snapshot view card ────────────────────────────────────────────────────
+    createdOn: 'Created',
+    labelIncome: 'Income',
+    labelExpenses: 'Expenses',
+    labelSavings: 'Savings',
+    labelDebt: 'Debt',
+    noDebt: 'None',
+    createNew: 'Create New Snapshot',
+    viewScenarios: 'View Scenarios',
+    manageSnapshots: 'Manage snapshots',
+
+    // ── Wizard step titles ────────────────────────────────────────────────────
+    stepIncome: 'Income',
+    stepExpenses: 'Expenses',
+    stepDebts: 'Debts & Savings',
+    stepSummary: 'Summary',
+
+    // ── Wizard navigation & name input ────────────────────────────────────────
+    back: 'Back',
+    next: 'Next',
+    review: 'Review',
+    saveBtn: 'Save & Continue',
+    savingBtn: 'Saving...',
+    nameLabel: 'Snapshot Name',
+    namePlaceholder: 'Give this snapshot a name (optional)',
+    nameHint: 'e.g. "current situation", "before quitting", "after raise"',
+    // Prefix used for auto-generated names when left blank
+    autoName: 'Snapshot',
+
+    // ── Income step ───────────────────────────────────────────────────────────
+    incomeIntro: "Let's start with your income. Enter a range if your income varies, or use exact mode for fixed amounts.",
+    primaryIncome: 'Primary Income',
+    primaryIncomeHelp: 'Your regular salary or main income source (after taxes)',
+    sideIncome: 'Side Income',
+    sideIncomeHelp: 'Freelance work, rental income, dividends, etc.',
+    optional: 'Optional',
+
+    // ── Expenses step ─────────────────────────────────────────────────────────
+    expensesIntro: "Now let's look at your monthly expenses. Ranges help capture months where spending varies.",
+    fixedCosts: 'Fixed Costs',
+    fixedCostsHelp: 'Rent, utilities, insurance, subscriptions – costs that stay the same',
+    variableCosts: 'Variable Costs',
+    variableCostsHelp: 'Food, transport, entertainment – costs that change month to month',
+
+    // ── Debts & Investments step ──────────────────────────────────────────────
+    debtsIntro: 'This step is optional. Add your savings and debts to get a more complete picture of your runway.',
+    savingsSection: 'Savings & Investments',
+    liquidSavings: 'Liquid Savings',
+    liquidSavingsHelp: 'Cash and easily accessible funds',
+    investments: 'Investments',
+    investmentsHelp: 'Stocks, retirement accounts (may have withdrawal penalties)',
+    debtsSection: 'Debts',
+    totalDebt: 'Total Debt',
+    totalDebtHelp: 'Credit cards, personal loans (not mortgage)',
+    monthlyDebtPayment: 'Monthly Debt Payments',
+    monthlyDebtPaymentHelp: 'Minimum required monthly payments',
+
+    // ── Summary step ──────────────────────────────────────────────────────────
+    summaryIntro: "Here's your financial snapshot. This is your current situation at a glance.",
+    monthlyIncome: 'Monthly Income',
+    primaryLabel: 'Primary',
+    averageTotal: 'Average Total',
+    monthlyExpenses: 'Monthly Expenses',
+    debtPayments: 'Debt Payments',
+    monthlyBalance: 'Monthly Balance',
+    surplus: 'Surplus',
+    deficit: 'Deficit',
+    assetsDebts: 'Assets & Debts',
+    netPosition: 'Net Position',
+    financialRunway: 'Financial Runway',
+    runwayLabel: 'before savings run out',
+    // Use {n} as placeholder for the number
+    runwayYears: '{n} years',
+    runwayMonths: '{n} months',
+
+    // ── Monthly check-in comparison banner ────────────────────────────────────
+    comparedToLast: 'Compared to last snapshot',
+    cashFlow: 'Cash flow',
+    runwayPrefix: 'Runway:',
+    zonePrefix: 'Zone:',
+    rwStable: 'Stable',
+    rwLonger: 'Longer',
+    rwShorter: 'Shorter',
+    zoneSafe: 'Safe',
+    zoneStretch: 'Stretch',
+    zoneStress: 'Stress',
+  },
+
+  // ─── Shared UI component strings ──────────────────────────────────────────────
+  ui: {
+    // ── RangeSlider / SingleSlider ────────────────────────────────────────────
+    sliderRange: 'Range',
+    sliderExact: 'Exact',
+    sliderMin: 'Min',
+    sliderMax: 'Max',
+    sliderValue: 'Value',
+    // Use {label} as placeholder for the field label
+    sliderAriaMin: '{label} minimum',
+    sliderAriaMax: '{label} maximum',
+    sliderAriaExact: '{label}',
+    // ── Step indicator ────────────────────────────────────────────────────────
+    // Use {step} and {total} as placeholders
+    stepProgress: 'Step {step} of {total}',
+    // Use {step} as placeholder; parent appends ': <label>' when labels provided
+    stepAriaLabel: 'Step {step}',
+  },
+
   // ─── Bottom navigation ───────────────────────────────────────────────────────
   nav: {
     snapshot: 'Snapshot',

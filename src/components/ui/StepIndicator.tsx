@@ -1,3 +1,4 @@
+import { useTranslation } from '../../context/I18nContext';
 import './StepIndicator.css';
 
 interface StepIndicatorProps {
@@ -7,6 +8,7 @@ interface StepIndicatorProps {
 }
 
 export function StepIndicator({ currentStep, totalSteps, labels }: StepIndicatorProps) {
+  const { t } = useTranslation();
   return (
     <div className="step-indicator">
       <div className="step-indicator__dots">
@@ -21,7 +23,7 @@ export function StepIndicator({ currentStep, totalSteps, labels }: StepIndicator
               className={`step-indicator__dot ${
                 isCompleted ? 'step-indicator__dot--completed' : ''
               } ${isCurrent ? 'step-indicator__dot--current' : ''}`}
-              aria-label={`Step ${stepNumber}${labels?.[i] ? `: ${labels[i]}` : ''}`}
+              aria-label={t.ui.stepAriaLabel.replace('{step}', String(stepNumber)) + (labels?.[i] ? `: ${labels[i]}` : '')}
             >
               {isCompleted && (
                 <svg
@@ -41,7 +43,7 @@ export function StepIndicator({ currentStep, totalSteps, labels }: StepIndicator
         })}
       </div>
       <span className="step-indicator__text">
-        Step {currentStep} of {totalSteps}
+        {t.ui.stepProgress.replace('{step}', String(currentStep)).replace('{total}', String(totalSteps))}
       </span>
     </div>
   );

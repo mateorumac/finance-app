@@ -3,6 +3,7 @@ import { AnimatePresence, motion, type Variants, type Transition } from 'framer-
 import type { Range, CreateSnapshotDTO } from '../../types';
 import { Button, Card, Input } from '../ui';
 import { StepIndicator } from '../ui/StepIndicator';
+import { useTranslation } from '../../context/I18nContext';
 import { IncomeStep } from './IncomeStep';
 import { ExpensesStep } from './ExpensesStep';
 import { DebtsInvestmentsStep } from './DebtsInvestmentsStep';
@@ -34,7 +35,6 @@ const initialFormData: SnapshotFormData = {
   monthlyDebtPayment: { min: 0, max: 0 },
 };
 
-const STEP_TITLES = ['Income', 'Expenses', 'Debts & Savings', 'Summary'];
 const TOTAL_STEPS = 4;
 
 interface SnapshotWizardProps {
@@ -48,6 +48,9 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
   const [formData, setFormData] = useState<SnapshotFormData>(initialFormData);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const { t, lang } = useTranslation();
+
+  const stepTitles = [t.snapshot.stepIncome, t.snapshot.stepExpenses, t.snapshot.stepDebts, t.snapshot.stepSummary];
 
   // Check for reduced motion preference
   useEffect(() => {
@@ -100,9 +103,9 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
     if (!dataToSave.name.trim()) {
       const now = new Date();
       const day = now.getDate().toString().padStart(2, '0');
-      const month = now.toLocaleString('en-US', { month: 'short' });
+      const month = now.toLocaleString(lang === 'hr' ? 'hr-HR' : 'en-US', { month: 'short' });
       const year = now.getFullYear();
-      const baseName = `Snapshot — ${day} ${month} ${year}`;
+      const baseName = `${t.snapshot.autoName} — ${day} ${month} ${year}`;
 
       // Find unique name by checking existing names
       let candidateName = baseName;
@@ -199,11 +202,11 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
       <Card className="snapshot-wizard__card" padding="none">
         {/* Header */}
         <div className="snapshot-wizard__header">
-          <h2 className="snapshot-wizard__title">{STEP_TITLES[currentStep - 1]}</h2>
+          <h2 className="snapshot-wizard__title">{stepTitles[currentStep - 1]}</h2>
           <StepIndicator
             currentStep={currentStep}
             totalSteps={TOTAL_STEPS}
-            labels={STEP_TITLES}
+            labels={stepTitles}
           />
         </div>
 
@@ -230,21 +233,21 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
                 <>
                   <div className="snapshot-wizard__name-input snapshot-wizard__name-input--final">
                     <Input
-                      label="Snapshot Name"
+                      label={t.snapshot.nameLabel}
                       value={formData.name}
                       onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="Give this snapshot a name (optional)"
+                      placeholder={t.snapshot.namePlaceholder}
                     />
                     <p className="snapshot-wizard__name-hint">
-                      e.g. "current situation", "before quitting", "after raise"
+                      {t.snapshot.nameHint}
                     </p>
                   </div>
                   <div className="snapshot-wizard__actions">
                     <Button variant="secondary" onClick={handleBack} disabled={isSaving}>
-                      Back
+                      {t.snapshot.back}
                     </Button>
                     <Button onClick={handleSave} disabled={isSaving}>
-                      {isSaving ? 'Saving...' : 'Save & Continue'}
+                      {isSaving ? t.snapshot.savingBtn : t.snapshot.saveBtn}
                     </Button>
                   </div>
                 </>
@@ -252,13 +255,13 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
                 <div className="snapshot-wizard__actions">
                   {currentStep > 1 ? (
                     <Button variant="secondary" onClick={handleBack}>
-                      Back
+                      {t.snapshot.back}
                     </Button>
                   ) : (
                     <div />
                   )}
                   <Button onClick={handleNext}>
-                    {currentStep === 3 ? 'Review' : 'Next'}
+                    {currentStep === 3 ? t.snapshot.review : t.snapshot.next}
                   </Button>
                 </div>
               )}

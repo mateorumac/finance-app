@@ -129,6 +129,115 @@ export const hr: Translations = {
     generating: 'Generiram…',
   },
 
+  // ─── Snapshot page ────────────────────────────────────────────────────────────
+  snapshot: {
+    // ── Page headers ──────────────────────────────────────────────────────────
+    pageTitle: 'Tvoje financijsko stanje',
+    pageSubtitleView: 'Ovo je tvoja trenutna financijska slika.',
+    pageSubtitleCreate: 'Napravi pregled svog trenutnog financijskog stanja.',
+
+    // ── Snapshot view card ────────────────────────────────────────────────────
+    createdOn: 'Kreirano',
+    labelIncome: 'Prihodi',
+    labelExpenses: 'Troškovi',
+    labelSavings: 'Štednja',
+    labelDebt: 'Dug',
+    noDebt: 'Nema',
+    createNew: 'Novo stanje',
+    viewScenarios: 'Pregledaj scenarije',
+    manageSnapshots: 'Upravljaj stanjima',
+
+    // ── Wizard step titles ────────────────────────────────────────────────────
+    stepIncome: 'Prihodi',
+    stepExpenses: 'Troškovi',
+    stepDebts: 'Dugovi i štednja',
+    stepSummary: 'Pregled',
+
+    // ── Wizard navigation & name input ────────────────────────────────────────
+    back: 'Natrag',
+    next: 'Dalje',
+    review: 'Pregledaj',
+    saveBtn: 'Spremi i nastavi',
+    savingBtn: 'Sprema se...',
+    nameLabel: 'Naziv stanja',
+    namePlaceholder: 'Daj naziv ovom stanju (nije obavezno)',
+    nameHint: 'npr. "trenutna situacija", "prije otkaza", "nakon povišice"',
+    autoName: 'Stanje',
+
+    // ── Income step ───────────────────────────────────────────────────────────
+    incomeIntro: 'Krenimo s prihodima. Unesi raspon ako se tvoji prihodi mijenjaju, ili koristi točan iznos.',
+    primaryIncome: 'Osnovna plaća',
+    primaryIncomeHelp: 'Redovna plaća ili glavni izvor prihoda (neto)',
+    sideIncome: 'Dodatni prihodi',
+    sideIncomeHelp: 'Freelance, najam, dividende i slično.',
+    optional: 'Nije obavezno',
+
+    // ── Expenses step ─────────────────────────────────────────────────────────
+    expensesIntro: 'Sada pogledajmo tvoje mjesečne troškove. Raspon pomaže obuhvatiti varijabilne mjesece.',
+    fixedCosts: 'Fiksni troškovi',
+    fixedCostsHelp: 'Najam, režije, osiguranje, pretplate – troškovi koji se ne mijenjaju',
+    variableCosts: 'Varijabilni troškovi',
+    variableCostsHelp: 'Hrana, prijevoz, zabava – troškovi koji se mijenjaju iz mjeseca u mjesec',
+
+    // ── Debts & Investments step ──────────────────────────────────────────────
+    debtsIntro: 'Ovaj korak nije obavezan. Dodaj štednju i dugove za potpuniju sliku svog financijskog prostora.',
+    savingsSection: 'Štednja i ulaganja',
+    liquidSavings: 'Likvidna štednja',
+    liquidSavingsHelp: 'Gotovina i lako dostupna sredstva',
+    investments: 'Ulaganja',
+    investmentsHelp: 'Dionice, mirovinski fondovi (mogu imati penale za prijevremeno podizanje)',
+    debtsSection: 'Dugovi',
+    totalDebt: 'Ukupni dug',
+    totalDebtHelp: 'Kreditne kartice, osobni zajmovi (bez hipoteke)',
+    monthlyDebtPayment: 'Mjesečne otplate duga',
+    monthlyDebtPaymentHelp: 'Minimalni obavezni mjesečni iznosi',
+
+    // ── Summary step ──────────────────────────────────────────────────────────
+    summaryIntro: 'Evo tvog financijskog stanja. Ovo je tvoja trenutna situacija na jednom mjestu.',
+    monthlyIncome: 'Mjesečni prihodi',
+    primaryLabel: 'Osnovna',
+    averageTotal: 'Prosječni ukupno',
+    monthlyExpenses: 'Mjesečni troškovi',
+    debtPayments: 'Otplate duga',
+    monthlyBalance: 'Mjesečni balans',
+    surplus: 'Višak',
+    deficit: 'Manjak',
+    assetsDebts: 'Imovina i dugovi',
+    netPosition: 'Neto pozicija',
+    financialRunway: 'Financijska pista',
+    runwayLabel: 'prije nego štednja nestane',
+    runwayYears: '{n} god.',
+    runwayMonths: '{n} mj.',
+
+    // ── Monthly check-in comparison banner ────────────────────────────────────
+    comparedToLast: 'U usporedbi s prethodnim stanjem',
+    cashFlow: 'Novčani tok',
+    runwayPrefix: 'Pista:',
+    zonePrefix: 'Zona:',
+    rwStable: 'Stabilno',
+    rwLonger: 'Duže',
+    rwShorter: 'Kraće',
+    zoneSafe: 'Sigurna',
+    zoneStretch: 'Napeta',
+    zoneStress: 'Stresna',
+  },
+
+  // ─── Shared UI component strings ──────────────────────────────────────────────
+  ui: {
+    // ── RangeSlider / SingleSlider ────────────────────────────────────────────
+    sliderRange: 'Raspon',
+    sliderExact: 'Točno',
+    sliderMin: 'Min',
+    sliderMax: 'Maks',
+    sliderValue: 'Iznos',
+    sliderAriaMin: '{label} – minimum',
+    sliderAriaMax: '{label} – maksimum',
+    sliderAriaExact: '{label}',
+    // ── Step indicator ────────────────────────────────────────────────────────
+    stepProgress: 'Korak {step} od {total}',
+    stepAriaLabel: 'Korak {step}',
+  },
+
   // ─── Bottom navigation ───────────────────────────────────────────────────────
   nav: {
     snapshot: 'Stanje',

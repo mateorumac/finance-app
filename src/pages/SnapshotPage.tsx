@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import type { CreateSnapshotDTO, Snapshot } from '../types';
 import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
+import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
 import { Button, Card } from '../components/ui';
 import './SnapshotPage.css';
@@ -25,6 +26,7 @@ interface SnapshotViewProps {
 function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
   const navigate = useNavigate();
   const { formatMoney } = useSettings();
+  const { t } = useTranslation();
   const formatRange = (min: number, max: number) =>
     min === max ? formatMoney(min) : `${formatMoney(min)} – ${formatMoney(max)}`;
 
@@ -45,46 +47,46 @@ function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
         {/* Meta header */}
         <div className="snapshot-view__meta">
           <span className="snapshot-view__name">{snapshot.name}</span>
-          <span className="snapshot-view__date">Created {formatDate(snapshot.createdAt)}</span>
+          <span className="snapshot-view__date">{t.snapshot.createdOn} {formatDate(snapshot.createdAt)}</span>
         </div>
 
       {/* Summary rows */}
       <div className="snapshot-view__summary">
         <div className="snapshot-view__row">
-          <span className="snapshot-view__label">Income</span>
+          <span className="snapshot-view__label">{t.snapshot.labelIncome}</span>
           <span className="snapshot-view__value snapshot-view__value--positive">
             {formatRange(totalIncome.min, totalIncome.max)}
           </span>
         </div>
         <div className="snapshot-view__row">
-          <span className="snapshot-view__label">Expenses</span>
+          <span className="snapshot-view__label">{t.snapshot.labelExpenses}</span>
           <span className="snapshot-view__value snapshot-view__value--negative">
             {formatRange(totalExpenses.min, totalExpenses.max)}
           </span>
         </div>
         <div className="snapshot-view__row">
-          <span className="snapshot-view__label">Savings</span>
+          <span className="snapshot-view__label">{t.snapshot.labelSavings}</span>
           <span className="snapshot-view__value">{formatMoney(totalSavings)}</span>
         </div>
         <div className="snapshot-view__row">
-          <span className="snapshot-view__label">Debt</span>
+          <span className="snapshot-view__label">{t.snapshot.labelDebt}</span>
           <span className="snapshot-view__value">
-            {snapshot.totalDebt > 0 ? formatMoney(snapshot.totalDebt) : 'None'}
+            {snapshot.totalDebt > 0 ? formatMoney(snapshot.totalDebt) : t.snapshot.noDebt}
           </span>
         </div>
       </div>
 
       {/* Actions */}
       <div className="snapshot-view__actions">
-        <Button onClick={onCreateNew}>Create New Snapshot</Button>
+        <Button onClick={onCreateNew}>{t.snapshot.createNew}</Button>
         <Button variant="secondary" onClick={() => navigate('/scenarios')}>
-          View Scenarios
+          {t.snapshot.viewScenarios}
         </Button>
       </div>
 
       <div className="snapshot-view__footer">
         <Link to="/history" className="snapshot-view__link">
-          Manage snapshots
+          {t.snapshot.manageSnapshots}
         </Link>
       </div>
     </Card>
@@ -94,6 +96,7 @@ function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
 export function SnapshotPage() {
   const { createSnapshot, snapshots, activeSnapshotId, getSnapshot } = useAppData();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const existingNames = snapshots.map(s => s.name);
 
   const activeSnapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : null;
@@ -124,8 +127,8 @@ export function SnapshotPage() {
       <div className="snapshot-page">
         <div className="page-content">
           <div className="snapshot-page__header">
-            <h1>Your Financial Snapshot</h1>
-            <p>This is your current financial state.</p>
+            <h1>{t.snapshot.pageTitle}</h1>
+            <p>{t.snapshot.pageSubtitleView}</p>
           </div>
 
           <div className="snapshot-page__content">
@@ -141,8 +144,8 @@ export function SnapshotPage() {
     <div className="snapshot-page">
       <div className="page-content">
         <div className="snapshot-page__header">
-          <h1>Your Financial Snapshot</h1>
-          <p>Build a picture of your current financial situation.</p>
+          <h1>{t.snapshot.pageTitle}</h1>
+          <p>{t.snapshot.pageSubtitleCreate}</p>
         </div>
 
         <div className="snapshot-page__wizard">

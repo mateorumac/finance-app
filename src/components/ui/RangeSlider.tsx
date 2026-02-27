@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { Range } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
+import { useTranslation } from '../../context/I18nContext';
 import './RangeSlider.css';
 
 type InputMode = 'range' | 'exact';
@@ -31,6 +32,7 @@ export function RangeSlider({
   allowModeToggle = true,
 }: RangeSliderProps) {
   const { formatMoney, currencySymbol: defaultSymbol } = useSettings();
+  const { t } = useTranslation();
   const effectiveFmt = formatValue ?? formatMoney;
   const effectiveSymbol = currencySymbol ?? defaultSymbol;
   const [minInputValue, setMinInputValue] = useState(value.min.toString());
@@ -163,14 +165,14 @@ export function RangeSlider({
             className={`range-slider__mode-btn ${mode === 'range' ? 'range-slider__mode-btn--active' : ''}`}
             onClick={() => mode !== 'range' && handleModeToggle()}
           >
-            Range
+            {t.ui.sliderRange}
           </button>
           <button
             type="button"
             className={`range-slider__mode-btn ${mode === 'exact' ? 'range-slider__mode-btn--active' : ''}`}
             onClick={() => mode !== 'exact' && handleModeToggle()}
           >
-            Exact
+            {t.ui.sliderExact}
           </button>
         </div>
       )}
@@ -178,7 +180,7 @@ export function RangeSlider({
       {mode === 'range' ? (
         <div className="range-slider__inputs">
           <div className="range-slider__input-group">
-            <span className="range-slider__input-label">Min</span>
+            <span className="range-slider__input-label">{t.ui.sliderMin}</span>
             <div className="range-slider__number-wrapper">
               <span className="range-slider__currency">{effectiveSymbol}</span>
               <input
@@ -191,12 +193,12 @@ export function RangeSlider({
                 onKeyDown={(e) => handleInputKeyDown(e, handleMinInputBlur)}
                 onFocus={(e) => e.target.select()}
                 className="range-slider__number-input"
-                aria-label={`${label} minimum value`}
+                aria-label={t.ui.sliderAriaMin.replace('{label}', label)}
               />
             </div>
           </div>
           <div className="range-slider__input-group">
-            <span className="range-slider__input-label">Max</span>
+            <span className="range-slider__input-label">{t.ui.sliderMax}</span>
             <div className="range-slider__number-wrapper">
               <span className="range-slider__currency">{effectiveSymbol}</span>
               <input
@@ -209,7 +211,7 @@ export function RangeSlider({
                 onKeyDown={(e) => handleInputKeyDown(e, handleMaxInputBlur)}
                 onFocus={(e) => e.target.select()}
                 className="range-slider__number-input"
-                aria-label={`${label} maximum value`}
+                aria-label={t.ui.sliderAriaMax.replace('{label}', label)}
               />
             </div>
           </div>
@@ -217,7 +219,7 @@ export function RangeSlider({
       ) : (
         <div className="range-slider__inputs range-slider__inputs--single">
           <div className="range-slider__input-group">
-            <span className="range-slider__input-label">Value</span>
+            <span className="range-slider__input-label">{t.ui.sliderValue}</span>
             <div className="range-slider__number-wrapper">
               <span className="range-slider__currency">{effectiveSymbol}</span>
               <input
@@ -230,7 +232,7 @@ export function RangeSlider({
                 onKeyDown={(e) => handleInputKeyDown(e, handleExactInputBlur)}
                 onFocus={(e) => e.target.select()}
                 className="range-slider__number-input"
-                aria-label={`${label} value`}
+                aria-label={t.ui.sliderAriaExact.replace('{label}', label)}
               />
             </div>
           </div>
@@ -264,6 +266,7 @@ export function SingleSlider({
   currencySymbol,
 }: SingleSliderProps) {
   const { formatMoney, currencySymbol: defaultSymbol } = useSettings();
+  const { t } = useTranslation();
   const effectiveFmt = formatValue ?? formatMoney;
   const effectiveSymbol = currencySymbol ?? defaultSymbol;
   const [inputValue, setInputValue] = useState(value.toString());
@@ -311,7 +314,7 @@ export function SingleSlider({
 
       <div className="range-slider__inputs range-slider__inputs--single">
         <div className="range-slider__input-group">
-          <span className="range-slider__input-label">Value</span>
+          <span className="range-slider__input-label">{t.ui.sliderValue}</span>
           <div className="range-slider__number-wrapper">
             <span className="range-slider__currency">{effectiveSymbol}</span>
             <input
@@ -324,7 +327,7 @@ export function SingleSlider({
               onKeyDown={handleInputKeyDown}
               onFocus={(e) => e.target.select()}
               className="range-slider__number-input"
-              aria-label={`${label} value`}
+              aria-label={t.ui.sliderAriaExact.replace('{label}', label)}
             />
           </div>
         </div>

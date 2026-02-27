@@ -1,6 +1,7 @@
 import type { Range } from '../../types';
 import { RangeSlider } from '../ui';
 import { SLIDER_CONFIGS } from '../../constants';
+import { useTranslation } from '../../context/I18nContext';
 
 interface IncomeStepProps {
   primaryIncome: Range;
@@ -15,33 +16,34 @@ export function IncomeStep({
   onPrimaryIncomeChange,
   onSideIncomeChange,
 }: IncomeStepProps) {
+  const { t } = useTranslation();
   return (
     <div className="wizard-step">
       <div className="wizard-step__intro">
-        <p>Let's start with your income. Enter a range if your income varies, or use exact mode for fixed amounts.</p>
+        <p>{t.snapshot.incomeIntro}</p>
       </div>
 
       <div className="wizard-step__fields">
         <RangeSlider
-          label="Primary Income"
+          label={t.snapshot.primaryIncome}
           value={primaryIncome}
           onChange={onPrimaryIncomeChange}
           min={SLIDER_CONFIGS.income.min}
           max={SLIDER_CONFIGS.income.max}
           step={SLIDER_CONFIGS.income.step}
-          helpText="Your regular salary or main income source (after taxes)"
+          helpText={t.snapshot.primaryIncomeHelp}
         />
 
         <div className="wizard-step__optional">
-          <span className="wizard-step__optional-label">Optional</span>
+          <span className="wizard-step__optional-label">{t.snapshot.optional}</span>
           <RangeSlider
-            label="Side Income"
+            label={t.snapshot.sideIncome}
             value={sideIncome}
             onChange={onSideIncomeChange}
             min={SLIDER_CONFIGS.sideIncome.min}
             max={SLIDER_CONFIGS.sideIncome.max}
             step={SLIDER_CONFIGS.sideIncome.step}
-            helpText="Freelance work, rental income, dividends, etc."
+            helpText={t.snapshot.sideIncomeHelp}
           />
         </div>
       </div>
