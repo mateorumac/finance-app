@@ -8,8 +8,10 @@ import {
   determineZone,
 } from '../../utils/calculations';
 import { useSettings } from '../../context/SettingsContext';
+import { useTranslation } from '../../context/I18nContext';
 import {
   type MilestoneType,
+  type HealthStrings,
   COMFORT_BUFFER_MONTHS,
   buildRiskTimeline,
   buildSafeTimeline,
@@ -146,6 +148,36 @@ function ZoneIcon({ zone }: { zone: ZoneType }) {
 
 export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardProps) {
   const { formatMoney } = useSettings();
+  const { t } = useTranslation();
+
+  const healthStrings: HealthStrings = {
+    zoneSafe: t.health.zoneSafe,
+    zoneCaution: t.health.zoneCaution,
+    zoneStress: t.health.zoneStress,
+    zoneCritical: t.health.zoneCritical,
+    today: t.health.today,
+    monthN: t.health.monthN,
+    in12Months: t.health.in12Months,
+    comfortBuffer: t.health.comfortBuffer,
+    savingsDepleted: t.health.savingsDepleted,
+    todayDesc: t.health.todayDesc,
+    indefiniteRunway: t.health.indefiniteRunway,
+    monthsRunway: t.health.monthsRunway,
+    savingsIn12Months: t.health.savingsIn12Months,
+    belowComfortBuffer: t.health.belowComfortBuffer,
+    notReachedIn5Years: t.health.notReachedIn5Years,
+    neverBreachedIn5Years: t.health.neverBreachedIn5Years,
+    safeRunwayText: t.health.safeRunwayText,
+    sideIncomeCondition: t.health.sideIncomeCondition,
+    expenseDropCondition: t.health.expenseDropCondition,
+    breakEvenMarginLabel: t.health.breakEvenMarginLabel,
+    breakEvenCanLose: t.health.breakEvenCanLose,
+    breakEvenAtBreakEven: t.health.breakEvenAtBreakEven,
+    stressTestLabel: t.health.stressTestLabel,
+    stressBreaks: t.health.stressBreaks,
+    stressNotBreached: t.health.stressNotBreached,
+  };
+
   // Apply scenario adjustments
   const adjusted = applyAdjustments(snapshot, scenario);
 
@@ -164,33 +196,34 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
 
   // Build timeline based on mode
   const timeline = isSafeMode
-    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway, formatMoney)
+    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway, formatMoney, healthStrings)
     : buildRiskTimeline(
         currentZone,
         realisticRunway,
         realisticCashFlow,
         availableFunds,
-        comfortBufferAmount
+        comfortBufferAmount,
+        healthStrings
       );
 
   // Build what-ifs (risk mode) or resilience checks (safe mode)
   const whatIfs = isSafeMode
     ? [] // Safe mode uses resilience checks instead
-    : buildRiskWhatIfs(adjusted, scenario.type, formatMoney);
+    : buildRiskWhatIfs(adjusted, scenario.type, formatMoney, healthStrings);
 
   const resilienceChecks = isSafeMode
-    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount, formatMoney)
+    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount, formatMoney, healthStrings)
     : [];
 
   // Get subtitle based on mode
   const subtitle = isSafeMode
-    ? 'Stability and resilience over time (based on your realistic case)'
-    : 'How this scenario evolves over time (based on your realistic case)';
+    ? t.health.subtitleSafe
+    : t.health.subtitleRisk;
 
   return (
     <Card className="scenario-health">
       <CardHeader
-        title="Scenario Health"
+        title={t.health.title}
         subtitle={subtitle}
       />
       <CardContent>
@@ -225,7 +258,7 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
         {/* SAFE mode: Resilience checks */}
         {isSafeMode && resilienceChecks.length > 0 && (
           <div className="scenario-health__whatifs">
-            <div className="scenario-health__whatifs-title">Resilience checks</div>
+            <div className="scenario-health__whatifs-title">{t.health.resilienceChecks}</div>
             {resilienceChecks.map((check, index) => (
               <div key={index} className="scenario-health__resilience-check">
                 <div className="scenario-health__resilience-header">
@@ -245,7 +278,7 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
         {/* RISK mode: What-ifs */}
         {!isSafeMode && whatIfs.length > 0 && (
           <div className="scenario-health__whatifs">
-            <div className="scenario-health__whatifs-title">What could improve this</div>
+            <div className="scenario-health__whatifs-title">{t.health.whatCouldImprove}</div>
             {whatIfs.map((whatIf, index) => (
               <div key={index} className="scenario-health__whatif">
                 <span className="scenario-health__whatif-condition">
@@ -267,7 +300,9 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
 
         {/* Comfort buffer reference (subtle) */}
         <div className="scenario-health__buffer-note">
-          Comfort buffer: {formatMoney(comfortBufferAmount)} ({COMFORT_BUFFER_MONTHS} months of expenses)
+          {t.health.comfortBufferNote
+            .replace('{amount}', formatMoney(comfortBufferAmount))
+            .replace('{months}', String(COMFORT_BUFFER_MONTHS))}
         </div>
       </CardContent>
     </Card>

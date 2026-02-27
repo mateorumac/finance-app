@@ -84,7 +84,7 @@ export function ExportModal({
   onClose,
 }: ExportModalProps) {
   const { currency } = useSettings();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const modalRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [loaderLate, setLoaderLate] = useState(false);
@@ -197,6 +197,7 @@ export function ExportModal({
         context,
         appearance,
         currency,
+        lang,
       });
 
       handleClose();

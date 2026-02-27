@@ -13,6 +13,68 @@ import { formatCurrency, formatMonths, DEFAULT_THRESHOLDS } from '../constants';
 
 export type MilestoneType = 'today' | 'warning' | 'critical' | 'success' | 'info';
 
+/**
+ * Translated string templates for health timeline / what-if / resilience builders.
+ * Each builder function accepts an optional `strings` parameter; when omitted the
+ * hardcoded English strings are used as a fallback.
+ * Use {zone}, {runway}, {n}, {amount}, {delta}, {month} as placeholders.
+ */
+export interface HealthStrings {
+  zoneSafe: string;
+  zoneCaution: string;
+  zoneStress: string;
+  zoneCritical: string;
+  today: string;
+  monthN: string;
+  in12Months: string;
+  comfortBuffer: string;
+  savingsDepleted: string;
+  todayDesc: string;
+  indefiniteRunway: string;
+  monthsRunway: string;
+  savingsIn12Months: string;
+  belowComfortBuffer: string;
+  notReachedIn5Years: string;
+  neverBreachedIn5Years: string;
+  safeRunwayText: string;
+  sideIncomeCondition: string;
+  expenseDropCondition: string;
+  breakEvenMarginLabel: string;
+  breakEvenCanLose: string;
+  breakEvenAtBreakEven: string;
+  stressTestLabel: string;
+  stressBreaks: string;
+  stressNotBreached: string;
+}
+
+const DEFAULT_HEALTH_STRINGS: HealthStrings = {
+  zoneSafe: 'SAFE',
+  zoneCaution: 'CAUTION',
+  zoneStress: 'STRESS',
+  zoneCritical: 'CRITICAL',
+  today: 'Today',
+  monthN: 'Month {n}',
+  in12Months: 'In 12 months',
+  comfortBuffer: 'Comfort buffer',
+  savingsDepleted: 'Savings depleted',
+  todayDesc: '{zone} — {runway}',
+  indefiniteRunway: 'Indefinite runway',
+  monthsRunway: '{n} months runway',
+  savingsIn12Months: '{delta}{amount} savings (realistic)',
+  belowComfortBuffer: 'Below comfort buffer',
+  notReachedIn5Years: 'Not reached in 5 years',
+  neverBreachedIn5Years: 'Never breached in 5 years',
+  safeRunwayText: '{runway} runway (realistic)',
+  sideIncomeCondition: 'If side income reaches {amount}/month',
+  expenseDropCondition: 'If expenses drop {amount}/month',
+  breakEvenMarginLabel: 'Break-even margin',
+  breakEvenCanLose: 'You can lose up to {amount}/month before you leave SAFE.',
+  breakEvenAtBreakEven: 'You are at break-even. Any income loss will reduce your zone.',
+  stressTestLabel: 'Stress test',
+  stressBreaks: 'If cash flow becomes −{amount}/month, comfort buffer breaks in Month {month}.',
+  stressNotBreached: 'If cash flow becomes −{amount}/month, comfort buffer not breached in 5 years.',
+};
+
 export interface TimelineMilestone {
   label: string;
   description: string;
@@ -43,6 +105,15 @@ export const ZONE_LABEL: Record<ZoneType, string> = {
   stress: 'STRESS',
   critical: 'CRITICAL',
 };
+
+function getZoneLabel(zone: ZoneType, strings: HealthStrings): string {
+  switch (zone) {
+    case 'safe': return strings.zoneSafe;
+    case 'caution': return strings.zoneCaution;
+    case 'stress': return strings.zoneStress;
+    case 'critical': return strings.zoneCritical;
+  }
+}
 
 export const TIMELINE_HORIZON_MONTHS = 60;
 export const PROJECTION_MONTHS = 12;
@@ -156,7 +227,8 @@ export function calculateMonthDepleted(
 export function calculateSideIncomeWhatIf(
   adjusted: Snapshot,
   additionalIncome: number,
-  fmt: (v: number) => string = formatCurrency
+  fmt: (v: number) => string = formatCurrency,
+  strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): WhatIfResult | null {
   const withSideIncome: Snapshot = {
     ...adjusted,
@@ -173,16 +245,17 @@ export function calculateSideIncomeWhatIf(
   if (newZone === currentZone) return null;
 
   return {
-    condition: `If side income reaches ${fmt(additionalIncome)}/month`,
+    condition: strings.sideIncomeCondition.replace('{amount}', fmt(additionalIncome)),
     zone: newZone,
-    label: ZONE_LABEL[newZone],
+    label: getZoneLabel(newZone, strings),
     runway: newRunway === Infinity ? undefined : Math.round(newRunway),
   };
 }
 
 export function calculateExpenseReductionWhatIf(
   adjusted: Snapshot,
-  fmt: (v: number) => string = formatCurrency
+  fmt: (v: number) => string = formatCurrency,
+  strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): WhatIfResult | null {
   const realisticCashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
 
@@ -206,9 +279,9 @@ export function calculateExpenseReductionWhatIf(
   const newZone = determineZone(newRunway);
 
   return {
-    condition: `If expenses drop ${fmt(roundedReduction)}/month`,
+    condition: strings.expenseDropCondition.replace('{amount}', fmt(roundedReduction)),
     zone: newZone,
-    label: ZONE_LABEL[newZone],
+    label: getZoneLabel(newZone, strings),
     runway: newRunway === Infinity ? undefined : Math.round(newRunway),
   };
 }
@@ -222,16 +295,19 @@ export function buildRiskTimeline(
   realisticRunway: number,
   realisticCashFlow: number,
   availableFunds: number,
-  comfortBufferAmount: number
+  comfortBufferAmount: number,
+  strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): TimelineMilestone[] {
   const timeline: TimelineMilestone[] = [];
 
   const runwayText = realisticRunway === Infinity
-    ? 'Indefinite runway'
-    : `${Math.round(realisticRunway)} months runway`;
+    ? strings.indefiniteRunway
+    : strings.monthsRunway.replace('{n}', String(Math.round(realisticRunway)));
   timeline.push({
-    label: 'Today',
-    description: `${ZONE_LABEL[currentZone]} — ${runwayText}`,
+    label: strings.today,
+    description: strings.todayDesc
+      .replace('{zone}', getZoneLabel(currentZone, strings))
+      .replace('{runway}', runwayText),
     type: 'today',
     zone: currentZone,
   });
@@ -245,28 +321,28 @@ export function buildRiskTimeline(
 
   if (monthBelowBuffer !== null && monthBelowBuffer > 0) {
     timeline.push({
-      label: `Month ${monthBelowBuffer}`,
-      description: 'Below comfort buffer',
+      label: strings.monthN.replace('{n}', String(monthBelowBuffer)),
+      description: strings.belowComfortBuffer,
       type: 'warning',
     });
   } else if (realisticCashFlow < 0 && monthBelowBuffer === null) {
     timeline.push({
-      label: 'Comfort buffer',
-      description: 'Not reached in 5 years',
+      label: strings.comfortBuffer,
+      description: strings.notReachedIn5Years,
       type: 'success',
     });
   }
 
   if (monthDepleted !== null && monthDepleted > 0) {
     timeline.push({
-      label: `Month ${monthDepleted}`,
-      description: 'Savings depleted',
+      label: strings.monthN.replace('{n}', String(monthDepleted)),
+      description: strings.savingsDepleted,
       type: 'critical',
     });
   } else if (realisticCashFlow < 0 && monthDepleted === null) {
     timeline.push({
-      label: 'Savings depleted',
-      description: 'Not reached in 5 years',
+      label: strings.savingsDepleted,
+      description: strings.notReachedIn5Years,
       type: 'success',
     });
   }
@@ -279,17 +355,20 @@ export function buildSafeTimeline(
   realisticCashFlow: number,
   comfortBufferAmount: number,
   realisticRunway: number,
-  fmt: (v: number) => string = formatCurrency
+  fmt: (v: number) => string = formatCurrency,
+  strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): TimelineMilestone[] {
   const timeline: TimelineMilestone[] = [];
 
   const runwayText = realisticRunway === Infinity
-    ? 'Indefinite runway'
-    : `${formatMonths(realisticRunway)} runway (realistic)`;
+    ? strings.indefiniteRunway
+    : strings.safeRunwayText.replace('{runway}', formatMonths(realisticRunway));
 
   timeline.push({
-    label: 'Today',
-    description: `SAFE — ${runwayText}`,
+    label: strings.today,
+    description: strings.todayDesc
+      .replace('{zone}', strings.zoneSafe)
+      .replace('{runway}', runwayText),
     type: 'today',
     zone: 'safe',
   });
@@ -303,21 +382,23 @@ export function buildSafeTimeline(
   const savingsDelta = simulation.savingsAt12Months - availableFunds;
   const deltaSign = savingsDelta >= 0 ? '+' : '';
   timeline.push({
-    label: 'In 12 months',
-    description: `${deltaSign}${fmt(savingsDelta)} savings (realistic)`,
+    label: strings.in12Months,
+    description: strings.savingsIn12Months
+      .replace('{delta}', deltaSign)
+      .replace('{amount}', fmt(Math.abs(savingsDelta))),
     type: 'info',
   });
 
   if (simulation.monthBelowBuffer !== null) {
     timeline.push({
-      label: `Month ${simulation.monthBelowBuffer}`,
-      description: 'Below comfort buffer',
+      label: strings.monthN.replace('{n}', String(simulation.monthBelowBuffer)),
+      description: strings.belowComfortBuffer,
       type: 'warning',
     });
   } else {
     timeline.push({
-      label: 'Comfort buffer',
-      description: 'Never breached in 5 years',
+      label: strings.comfortBuffer,
+      description: strings.neverBreachedIn5Years,
       type: 'success',
     });
   }
@@ -332,7 +413,8 @@ export function buildSafeTimeline(
 export function buildRiskWhatIfs(
   adjusted: Snapshot,
   scenarioType: string,
-  fmt: (v: number) => string = formatCurrency
+  fmt: (v: number) => string = formatCurrency,
+  strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): WhatIfResult[] {
   const whatIfs: WhatIfResult[] = [];
   const realisticCashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
@@ -345,13 +427,13 @@ export function buildRiskWhatIfs(
       roundToNearest(breakEvenGap, WHATIF_ROUNDING)
     );
 
-    const sideIncomeWhatIf = calculateSideIncomeWhatIf(adjusted, sideIncomeAmount, fmt);
+    const sideIncomeWhatIf = calculateSideIncomeWhatIf(adjusted, sideIncomeAmount, fmt, strings);
     if (sideIncomeWhatIf) {
       whatIfs.push(sideIncomeWhatIf);
     }
   }
 
-  const expenseWhatIf = calculateExpenseReductionWhatIf(adjusted, fmt);
+  const expenseWhatIf = calculateExpenseReductionWhatIf(adjusted, fmt, strings);
   if (expenseWhatIf) {
     whatIfs.push(expenseWhatIf);
   }
@@ -364,17 +446,18 @@ export function buildSafeResilienceChecks(
   realisticExpenses: number,
   availableFunds: number,
   comfortBufferAmount: number,
-  fmt: (v: number) => string = formatCurrency
+  fmt: (v: number) => string = formatCurrency,
+  strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): ResilienceCheck[] {
   const checks: ResilienceCheck[] = [];
 
   const breakEvenMargin = roundToNearest(Math.max(0, realisticCashFlow), WHATIF_ROUNDING);
 
   checks.push({
-    label: 'Break-even margin',
+    label: strings.breakEvenMarginLabel,
     description: breakEvenMargin > 0
-      ? `You can lose up to ${fmt(breakEvenMargin)}/month before you leave SAFE.`
-      : 'You are at break-even. Any income loss will reduce your zone.',
+      ? strings.breakEvenCanLose.replace('{amount}', fmt(breakEvenMargin))
+      : strings.breakEvenAtBreakEven,
     type: 'margin',
   });
 
@@ -394,13 +477,16 @@ export function buildSafeResilienceChecks(
 
   let stressDescription: string;
   if (stressSimulation.monthBelowBuffer !== null) {
-    stressDescription = `If cash flow becomes −${fmt(effectiveStress)}/month, comfort buffer breaks in Month ${stressSimulation.monthBelowBuffer}.`;
+    stressDescription = strings.stressBreaks
+      .replace('{amount}', fmt(effectiveStress))
+      .replace('{month}', String(stressSimulation.monthBelowBuffer));
   } else {
-    stressDescription = `If cash flow becomes −${fmt(effectiveStress)}/month, comfort buffer not breached in 5 years.`;
+    stressDescription = strings.stressNotBreached
+      .replace('{amount}', fmt(effectiveStress));
   }
 
   checks.push({
-    label: 'Stress test',
+    label: strings.stressTestLabel,
     description: stressDescription,
     type: 'stress',
   });

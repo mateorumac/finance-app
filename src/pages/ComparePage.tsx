@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAppData } from "../context/AppDataContext";
 import { useSettings } from "../context/SettingsContext";
+import { useTranslation } from "../context/I18nContext";
 import { Card, CardContent, CardHeader } from "../components/ui";
 import {
   calculateScenarioResults,
@@ -9,7 +10,7 @@ import {
   calculateAvailableFunds,
   calculateMonthlyCashFlow,
 } from "../utils/calculations";
-import { formatCurrency, formatMonths, ZONE_COLORS } from "../constants";
+import { formatCurrency, formatMonths as formatMonthsBase, ZONE_COLORS } from "../constants";
 import type { Scenario, CalculationResults } from "../types";
 import "./ComparePage.css";
 
@@ -154,28 +155,26 @@ function getImpactLevel(
   return "minor";
 }
 
-function getImpactLabel(level: ImpactLevel): string {
+function getImpactLabel(level: ImpactLevel, tC: Record<string, string>): string {
   switch (level) {
-    case "minor":
-      return "Minor Change";
-    case "moderate":
-      return "Moderate Shift";
-    case "structural":
-      return "Structural Difference";
+    case "minor":   return tC.impactMinor;
+    case "moderate": return tC.impactModerate;
+    case "structural": return tC.impactStructural;
   }
 }
 
 function getImpactExplanation(
   level: ImpactLevel,
+  tC: Record<string, string>,
   resultsA?: CalculationResults,
   resultsB?: CalculationResults,
   recoveryMonths?: number | null,
 ): string {
   switch (level) {
     case "minor":
-      return "Small adjustments with minimal effect on your financial position.";
+      return tC.impactMinorDesc;
     case "moderate":
-      return "Noticeable changes that shift your financial trajectory.";
+      return tC.impactModerateDesc;
     case "structural": {
       if (resultsA && resultsB) {
         const cashA = resultsA.monthlyCashFlow.realistic;
@@ -184,19 +183,19 @@ function getImpactExplanation(
         const runB = resultsB.runway.realistic;
 
         if (cashA >= 0 && cashB < 0) {
-          return "Cash flow turns negative, so savings will decline each month.";
+          return tC.impactCashFlowNeg;
         }
         if (runA === Infinity && runB !== Infinity) {
-          return `Runway drops from indefinite to ${Math.round(runB)} months.`;
+          return tC.impactRunwayDrops.replace('{n}', String(Math.round(runB)));
         }
         if (runA !== Infinity && runB === Infinity) {
-          return "This option upgrades your runway to indefinite.";
+          return tC.impactRunwayIndefinite;
         }
         if (recoveryMonths != null && recoveryMonths > 12) {
-          return `Rebuilding savings would take over a year (~${recoveryMonths} months).`;
+          return tC.impactRebuildYear.replace('{n}', String(recoveryMonths));
         }
       }
-      return "A fundamental shift in your financial position.";
+      return tC.impactFundamental;
     }
   }
 }
@@ -224,6 +223,7 @@ function buildSummary(
   resultsB: CalculationResults,
   recoveryMonths: number | null,
   fmt: (v: number) => string = formatCurrency,
+  tC: Record<string, string> = {},
 ): string {
   const cashFlowA = resultsA.monthlyCashFlow.realistic;
   const cashFlowB = resultsB.monthlyCashFlow.realistic;
@@ -235,26 +235,30 @@ function buildSummary(
   // Both infinite
   if (runwayA === Infinity && runwayB === Infinity) {
     if (cashDiff === 0)
-      return "Both scenarios have identical cash flow and an indefinite buffer.";
+      return tC.summaryBothIndefiniteIdentical ?? "Both scenarios have identical cash flow and an indefinite buffer.";
     const better = cashFlowB > cashFlowA;
-    return `Both buffers stay indefinite. Cash flow ${better ? "improves" : "drops"} by ${fmt(cashDiff)}/month.`;
+    const key = better ? 'summaryBothIndefiniteImproves' : 'summaryBothIndefiniteDrops';
+    return (tC[key] ?? (better
+      ? `Both buffers stay indefinite. Cash flow improves by ${fmt(cashDiff)}/month.`
+      : `Both buffers stay indefinite. Cash flow drops by ${fmt(cashDiff)}/month.`
+    )).replace('{cashDiff}', fmt(cashDiff));
   }
 
   // Infinite to finite
   if (runwayA === Infinity && runwayB !== Infinity) {
     const months = Math.round(runwayB);
-    const article = [8, 11, 18].includes(months) ? "an" : "a";
-    return `This shifts you from indefinite safety to ${article} ${months}-month buffer.`;
+    return (tC.summaryInfiniteToFinite ?? `This shifts you from indefinite safety to ${months} months of buffer.`)
+      .replace('{n}', String(months));
   }
 
   // Finite to infinite
   if (runwayB === Infinity && runwayA !== Infinity) {
-    return `This gives you an indefinite buffer with ${fmt(cashDiff)}/month more stability.`;
+    return (tC.summaryFiniteToInfinite ?? `This gives you an indefinite buffer with ${fmt(cashDiff)}/month more stability.`)
+      .replace('{cashDiff}', fmt(cashDiff));
   }
 
   // Both finite: recovery-vs-buffer relationship
   const roundedRunway = Math.round(runwayB);
-  const bufferArticle = [8, 11, 18].includes(roundedRunway) ? "an" : "a";
 
   if (
     recoveryMonths != null &&
@@ -265,22 +269,29 @@ function buildSummary(
 
     // Recovery shorter than buffer
     if (recoveryMonths < roundedRunway) {
-      return `Rebuilding takes about ${recoveryMonths} months, well within your ${roundedRunway}-month buffer.`;
+      return (tC.summaryRecoveryShort ?? `Rebuilding takes about ${recoveryMonths} months, well within your ${roundedRunway}-month buffer.`)
+        .replace('{recovery}', String(recoveryMonths))
+        .replace('{runway}', String(roundedRunway));
     }
 
     // Nearly aligned (within 1 month)
     if (diff <= 1) {
-      return `Recovery and buffer are roughly aligned at ${roundedRunway} months, leaving little margin for surprises.`;
+      return (tC.summaryRecoveryAligned ?? `Recovery and buffer are roughly aligned at ${roundedRunway} months, leaving little margin for surprises.`)
+        .replace('{n}', String(roundedRunway));
     }
 
     // Recovery moderately longer (up to 2x)
     const ratio = recoveryMonths / roundedRunway;
     if (ratio <= 2) {
-      return `You have ${bufferArticle} ${roundedRunway}-month buffer, but recovery takes ${recoveryMonths} months — the margin is tight.`;
+      return (tC.summaryRecoveryTight ?? `You have ${roundedRunway} months of buffer, but recovery takes ${recoveryMonths} months — the margin is tight.`)
+        .replace('{runway}', String(roundedRunway))
+        .replace('{recovery}', String(recoveryMonths));
     }
 
     // Recovery significantly longer (over 2x)
-    return `You have ${bufferArticle} ${roundedRunway}-month buffer, but rebuilding takes roughly ${Math.round(ratio)}x longer.`;
+    return (tC.summaryRecoveryLong ?? `You have ${roundedRunway} months of buffer, but rebuilding takes roughly ${Math.round(ratio)}x longer.`)
+      .replace('{runway}', String(roundedRunway))
+      .replace('{ratio}', String(Math.round(ratio)));
   }
 
   // Both finite, no meaningful recovery data: buffer tradeoff
@@ -288,13 +299,19 @@ function buildSummary(
   const absDiff = Math.abs(runwayDiff);
 
   if (runwayDiff < 0) {
-    return `Cash flow improves by ${fmt(cashDiff)}/month, but your buffer shortens by ${Math.round(absDiff)} months.`;
+    return (tC.summaryCashImproved ?? `Cash flow improves by ${fmt(cashDiff)}/month, but your buffer shortens by ${Math.round(absDiff)} months.`)
+      .replace('{cashDiff}', fmt(cashDiff))
+      .replace('{n}', String(Math.round(absDiff)));
   }
   if (runwayDiff > 0) {
-    return `This adds ${Math.round(absDiff)} months to your buffer with a ${fmt(cashDiff)}/month shift in cash flow.`;
+    return (tC.summaryRunwayAdded ?? `This adds ${Math.round(absDiff)} months to your buffer with a ${fmt(cashDiff)}/month shift in cash flow.`)
+      .replace('{n}', String(Math.round(absDiff)))
+      .replace('{cashDiff}', fmt(cashDiff));
   }
-  if (cashDiff === 0) return "Both scenarios have identical projections.";
-  return `Cash flow shifts by ${fmt(cashDiff)}/month with no change to your ${roundedRunway}-month buffer.`;
+  if (cashDiff === 0) return tC.summaryIdentical ?? "Both scenarios have identical projections.";
+  return (tC.summaryCashShifts ?? `Cash flow shifts by ${fmt(cashDiff)}/month with no change to your ${roundedRunway}-month buffer.`)
+    .replace('{cashDiff}', fmt(cashDiff))
+    .replace('{runway}', String(roundedRunway));
 }
 
 /* ============================================
@@ -305,6 +322,7 @@ export function ComparePage() {
   const { scenarioId } = useParams<{ scenarioId: string }>();
   const navigate = useNavigate();
   const { scenarios, activeSnapshotId, getSnapshot } = useAppData();
+  const { t } = useTranslation();
 
   const { formatMoney } = useSettings();
   const availableScenarios = useMemo(
@@ -357,6 +375,22 @@ export function ComparePage() {
     return simulateTimeline(funds, cashFlow);
   }, [snapshot, rightScenario]);
 
+  const tC = t.compare as unknown as Record<string, string>;
+
+  const resolveScenarioName = (name: string) => {
+    const map: Record<string, string> = {
+      'Stay at Current Job': t.scenarios.nameStay,
+      'Stay': t.scenarios.nameStay,
+      'Quit Job': t.scenarios.nameQuit,
+      'Quit': t.scenarios.nameQuit,
+      'Quit Job + Side Income': t.scenarios.nameQuitSide,
+      'New Job / Raise': t.scenarios.nameRaise,
+      'Move to a new place': t.scenarios.nameMove,
+      'Buy something big': t.scenarios.nameBuy,
+    };
+    return map[name] ?? name;
+  };
+
   const summary = useMemo(() => {
     if (!leftResults || !rightResults) return null;
     const cashA = leftResults.monthlyCashFlow.realistic;
@@ -366,8 +400,8 @@ export function ComparePage() {
             (leftTimeline.lowestSavings - rightTimeline.lowestSavings) / cashA,
           )
         : null;
-    return buildSummary(leftResults, rightResults, recMonths, formatMoney);
-  }, [leftResults, rightResults, leftTimeline, rightTimeline, formatMoney]);
+    return buildSummary(leftResults, rightResults, recMonths, formatMoney, tC);
+  }, [leftResults, rightResults, leftTimeline, rightTimeline, formatMoney, tC]);
 
   const impactLevel = useMemo(() => {
     if (!leftResults || !rightResults) return null;
@@ -401,17 +435,14 @@ export function ComparePage() {
       <div className="compare-page">
         <div className="page-content">
           <div className="compare-page__empty">
-            <h2>Not enough scenarios</h2>
-            <p>
-              You need at least two scenarios to compare. Create more scenarios
-              first.
-            </p>
+            <h2>{t.compare.notEnoughTitle}</h2>
+            <p>{t.compare.notEnoughDesc}</p>
             <button
               className="back-button"
               onClick={() => navigate("/scenarios")}
             >
               <ArrowLeftIcon />
-              <span>Back to Scenarios</span>
+              <span>{t.compare.backToScenarios}</span>
             </button>
           </div>
         </div>
@@ -427,26 +458,28 @@ export function ComparePage() {
           <button
             className="back-button back-button--icon"
             onClick={() => navigate(-1)}
-            aria-label="Go back"
+            aria-label={t.compare.backAriaLabel}
           >
             <ArrowLeftIcon />
           </button>
           <div className="compare-page__header-text">
-            <h1>Compare Scenarios</h1>
-            <p>Side by side, so you can see the difference</p>
+            <h1>{t.compare.pageTitle}</h1>
+            <p>{t.compare.pageSubtitle}</p>
           </div>
         </div>
 
         {/* Selectors */}
         <div className="compare-page__selectors">
           <ScenarioSelect
-            label="Scenario A"
+            label={t.compare.scenarioA}
+            placeholder={t.compare.choosePlaceholder}
             value={leftId}
             options={leftOptions}
             onChange={setLeftId}
           />
           <ScenarioSelect
-            label="Scenario B"
+            label={t.compare.scenarioB}
+            placeholder={t.compare.choosePlaceholder}
             value={rightId}
             options={rightOptions}
             onChange={setRightId}
@@ -495,13 +528,13 @@ export function ComparePage() {
             {/* Risk Over Time */}
             <Card className="compare-page__risk-section">
               <CardHeader
-                title="Financial Buffer"
-                subtitle="How your buffer changes under each choice"
+                title={t.compare.bufferTitle}
+                subtitle={t.compare.bufferSubtitle}
               />
               <CardContent>
                 <BreakEvenTable
-                  leftName={leftScenario.name}
-                  rightName={rightScenario.name}
+                  leftName={resolveScenarioName(leftScenario.name)}
+                  rightName={resolveScenarioName(rightScenario.name)}
                   leftTimeline={leftTimeline}
                   rightTimeline={rightTimeline}
                 />
@@ -509,7 +542,7 @@ export function ComparePage() {
                 <BufferStrength
                   baselineRunway={leftResults.runway.realistic}
                   scenarioRunway={rightResults.runway.realistic}
-                  scenarioName={rightScenario.name}
+                  scenarioName={resolveScenarioName(rightScenario.name)}
                 />
               </CardContent>
             </Card>
@@ -521,14 +554,15 @@ export function ComparePage() {
                   <span
                     className={`compare-impact__badge compare-impact__badge--${impactLevel}`}
                   >
-                    {getImpactLabel(impactLevel)}
+                    {getImpactLabel(impactLevel, tC)}
                   </span>
                 </div>
                 <p className="compare-insight__body">
                   {symmetric
-                    ? "Financial structure remains unchanged. This is an optimization decision."
+                    ? t.compare.symmetricInsight
                     : getImpactExplanation(
                         impactLevel,
+                        tC,
                         leftResults,
                         rightResults,
                         leftTimeline &&
@@ -553,7 +587,7 @@ export function ComparePage() {
           </div>
         ) : (
           <div className="compare-page__prompt">
-            <p>Select two different scenarios above to compare them.</p>
+            <p>{t.compare.selectPrompt}</p>
           </div>
         )}
 
@@ -568,17 +602,34 @@ export function ComparePage() {
 
 function ScenarioSelect({
   label,
+  placeholder,
   value,
   options,
   onChange,
 }: {
   label: string;
+  placeholder: string;
   value: string;
   options: Scenario[];
   onChange: (id: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+
+  const resolveScenarioName = (name: string) => {
+    const map: Record<string, string> = {
+      'Stay at Current Job': t.scenarios.nameStay,
+      'Stay': t.scenarios.nameStay,
+      'Quit Job': t.scenarios.nameQuit,
+      'Quit': t.scenarios.nameQuit,
+      'Quit Job + Side Income': t.scenarios.nameQuitSide,
+      'New Job / Raise': t.scenarios.nameRaise,
+      'Move to a new place': t.scenarios.nameMove,
+      'Buy something big': t.scenarios.nameBuy,
+    };
+    return map[name] ?? name;
+  };
 
   // Close on click outside
   useEffect(() => {
@@ -610,7 +661,7 @@ function ScenarioSelect({
         <span
           className={`compare-select__text ${!selectedName ? "compare-select__text--placeholder" : ""}`}
         >
-          {selectedName ?? "Choose scenario…"}
+          {selectedName ? resolveScenarioName(selectedName) : placeholder}
         </span>
         <ChevronDownIcon />
       </button>
@@ -628,7 +679,7 @@ function ScenarioSelect({
                 setIsOpen(false);
               }}
             >
-              {s.name}
+              {resolveScenarioName(s.name)}
               {s.id === value && (
                 <svg
                   width="14"
@@ -665,13 +716,29 @@ function CompareColumn({
   lowestSavings: number;
 }) {
   const { formatMoney } = useSettings();
+  const { t } = useTranslation();
   const zoneColors = ZONE_COLORS[results.zone];
   const cashFlow = results.monthlyCashFlow.realistic;
   const runway = results.runway.realistic;
 
+  const fmtMonths = (m: number) => m === Infinity ? t.results.indefinite : formatMonthsBase(m);
+  const resolveScenarioName = (name: string) => {
+    const map: Record<string, string> = {
+      'Stay at Current Job': t.scenarios.nameStay,
+      'Stay': t.scenarios.nameStay,
+      'Quit Job': t.scenarios.nameQuit,
+      'Quit': t.scenarios.nameQuit,
+      'Quit Job + Side Income': t.scenarios.nameQuitSide,
+      'New Job / Raise': t.scenarios.nameRaise,
+      'Move to a new place': t.scenarios.nameMove,
+      'Buy something big': t.scenarios.nameBuy,
+    };
+    return map[name] ?? name;
+  };
+
   return (
     <div className="compare-col">
-      <div className="compare-col__name">{scenario.name}</div>
+      <div className="compare-col__name">{resolveScenarioName(scenario.name)}</div>
 
       <div
         className="compare-col__zone"
@@ -683,18 +750,18 @@ function CompareColumn({
           } as React.CSSProperties
         }
       >
-        {results.zone.toUpperCase()}
+        {({ safe: t.health.zoneSafe, caution: t.health.zoneCaution, stress: t.health.zoneStress, critical: t.health.zoneCritical } as Record<string, string>)[results.zone]}
       </div>
 
       <div className="compare-col__metrics">
         <div className="compare-col__metric">
-          <span className="compare-col__metric-label">Runway</span>
+          <span className="compare-col__metric-label">{t.compare.runway}</span>
           <span className="compare-col__metric-value">
-            {formatMonths(runway)}
+            {fmtMonths(runway)}
           </span>
         </div>
         <div className="compare-col__metric">
-          <span className="compare-col__metric-label">Monthly Cash Flow</span>
+          <span className="compare-col__metric-label">{t.compare.monthlyCashFlow}</span>
           <span
             className={`compare-col__metric-value ${
               cashFlow >= 0 ? "positive" : "negative"
@@ -706,7 +773,7 @@ function CompareColumn({
         </div>
         <div className="compare-col__metric">
           <span className="compare-col__metric-label">
-            Lowest Savings Point
+            {t.compare.lowestSavingsPoint}
           </span>
           <span className="compare-col__metric-value">
             {formatMoney(lowestSavings)}
@@ -733,6 +800,9 @@ function DeltaIndicators({
   rightLowest: number;
 }) {
   const { formatMoney } = useSettings();
+  const { t } = useTranslation();
+  const tC = t.compare as unknown as Record<string, string>;
+
   const runwayA = leftResults.runway.realistic;
   const runwayB = rightResults.runway.realistic;
   const cashA = leftResults.monthlyCashFlow.realistic;
@@ -751,21 +821,21 @@ function DeltaIndicators({
       const diff = runwayB - runwayA;
       const rounded = Math.round(Math.abs(diff));
       if (diff === 0) {
-        runwayDiffValue = "No change";
+        runwayDiffValue = tC.noChange;
       } else if (diff > 0) {
-        runwayDiffValue = `${rounded} months longer`;
+        runwayDiffValue = tC.monthsLonger.replace('{n}', String(rounded));
         runwayDiffDirection = "positive";
       } else {
-        runwayDiffValue = `${rounded} months shorter`;
+        runwayDiffValue = tC.monthsShorter.replace('{n}', String(rounded));
         runwayDiffDirection = "negative";
       }
     } else if (runwayA === Infinity) {
-      runwayDiffValue = `→ ${Math.round(runwayB)} months`;
-      runwayDiffSubtext = "Safety becomes time-limited";
+      runwayDiffValue = tC.toNMonths.replace('{n}', String(Math.round(runwayB)));
+      runwayDiffSubtext = tC.safetyLimited;
       runwayDiffDirection = "negative";
     } else {
-      runwayDiffValue = "Gains indefinite buffer";
-      runwayDiffSubtext = "Runway becomes indefinite";
+      runwayDiffValue = tC.gainsIndefinite;
+      runwayDiffSubtext = tC.runwayBecomesIndefinite;
       runwayDiffDirection = "positive";
     }
   }
@@ -780,21 +850,21 @@ function DeltaIndicators({
   let recoveryWarning: string | undefined;
 
   if (baselineSurplus <= 0) {
-    recoveryValue = "Not recoverable";
-    recoverySubtext = "Baseline cash flow is not positive";
+    recoveryValue = tC.notRecoverable;
+    recoverySubtext = tC.baselineNotPositive;
     recoveryDirection = "negative";
   } else if (recoveryGap <= 0) {
-    recoveryValue = "No recovery";
-    recoverySubtext = "Scenario doesn't dip below baseline";
+    recoveryValue = tC.noRecovery;
+    recoverySubtext = tC.noDip;
     recoveryDirection = "positive";
   } else {
     const recoveryMonths = Math.round(recoveryGap / baselineSurplus);
-    recoveryValue = `~${recoveryMonths} months`;
-    recoverySubtext = "Time to rebuild baseline buffer";
+    recoveryValue = tC.approxMonths.replace('{n}', String(recoveryMonths));
+    recoverySubtext = tC.timeToRebuild;
     recoveryDirection = recoveryMonths > 6 ? "negative" : "neutral";
 
     if (runwayB !== Infinity && recoveryMonths > runwayB) {
-      recoveryWarning = `Exceeds ${Math.round(runwayB)}-month runway`;
+      recoveryWarning = tC.exceedsRunway.replace('{n}', String(Math.round(runwayB)));
     }
   }
 
@@ -804,16 +874,16 @@ function DeltaIndicators({
   let cashFlowDirection: "positive" | "negative" | "neutral" = "neutral";
 
   if (cashDiff === 0) {
-    cashFlowValue = "No change";
+    cashFlowValue = tC.noChange;
   } else {
     const absCashDiff = Math.abs(cashDiff);
     if (cashDiff < 0) {
-      cashFlowValue = `${formatMoney(absCashDiff)} less`;
-      cashFlowSubtext = `Monthly stability drops by ${formatMoney(absCashDiff)}`;
+      cashFlowValue = tC.cashFlowLess.replace('{amount}', formatMoney(absCashDiff));
+      cashFlowSubtext = tC.stabilityDrops.replace('{amount}', formatMoney(absCashDiff));
       cashFlowDirection = "negative";
     } else {
-      cashFlowValue = `${formatMoney(absCashDiff)} more`;
-      cashFlowSubtext = `Monthly stability improves by ${formatMoney(absCashDiff)}`;
+      cashFlowValue = tC.cashFlowMore.replace('{amount}', formatMoney(absCashDiff));
+      cashFlowSubtext = tC.stabilityImproves.replace('{amount}', formatMoney(absCashDiff));
       cashFlowDirection = "positive";
     }
   }
@@ -824,20 +894,20 @@ function DeltaIndicators({
     >
       {!bothInfinite && (
         <DeltaBadge
-          label="Runway Difference"
+          label={tC.runwayDifference}
           value={runwayDiffValue}
           direction={runwayDiffDirection}
           annotation={runwayDiffSubtext}
         />
       )}
       <DeltaBadge
-        label="Cash Flow"
+        label={tC.cashFlowLabel}
         value={cashFlowValue}
         direction={cashFlowDirection}
         annotation={cashFlowSubtext}
       />
       <DeltaBadge
-        label="Recovery to Baseline"
+        label={tC.recoveryToBaseline}
         value={recoveryValue}
         direction={recoveryDirection}
         annotation={recoverySubtext}
@@ -891,28 +961,31 @@ function BreakEvenTable({
   leftTimeline: TimelineData;
   rightTimeline: TimelineData;
 }) {
+  const { t } = useTranslation();
+  const tC = t.compare as unknown as Record<string, string>;
+
   function monthLabel(month: number | null): string {
-    if (month === null) return "Never";
-    if (month === 0) return "Now";
-    return `Month ${month}`;
+    if (month === null) return tC.never;
+    if (month === 0) return tC.now;
+    return tC.monthN.replace('{n}', String(month));
   }
 
   const rows: { label: string; left: string; right: string }[] = [
     {
-      label: "Savings start declining",
+      label: tC.savingsStartDeclining,
       left: monthLabel(leftTimeline.monthDeclineStarts),
       right: monthLabel(rightTimeline.monthDeclineStarts),
     },
     {
-      label: "Lowest savings point",
+      label: tC.lowestSavingsPoint2,
       left:
         leftTimeline.monthOfLowest === 0
-          ? "Now"
-          : `Month ${leftTimeline.monthOfLowest}`,
+          ? tC.now
+          : tC.monthN.replace('{n}', String(leftTimeline.monthOfLowest)),
       right:
         rightTimeline.monthOfLowest === 0
-          ? "Now"
-          : `Month ${rightTimeline.monthOfLowest}`,
+          ? tC.now
+          : tC.monthN.replace('{n}', String(rightTimeline.monthOfLowest)),
     },
   ];
 
@@ -1013,14 +1086,14 @@ function computeImpactScore(
   return Math.max(-1, Math.min(score, 1));
 }
 
-function getSeverityLabel(score: number): string {
-  if (score <= -0.5) return "Significant upgrade";
-  if (score <= -0.2) return "Moderate improvement";
-  if (score < -0.05) return "Slight improvement";
-  if (score <= 0.05) return "No structural change";
-  if (score < 0.2) return "Slight risk increase";
-  if (score < 0.5) return "Moderate risk increase";
-  return "Significant risk increase";
+function getSeverityLabel(score: number, tC: Record<string, string>): string {
+  if (score <= -0.5) return tC.severityUpgrade;
+  if (score <= -0.2) return tC.severityModeImprove;
+  if (score < -0.05) return tC.severitySlightImprove;
+  if (score <= 0.05) return tC.severityNoChange;
+  if (score < 0.2) return tC.severitySlightRisk;
+  if (score < 0.5) return tC.severityModeRisk;
+  return tC.severityHighRisk;
 }
 
 function DecisionImpact({
@@ -1034,9 +1107,11 @@ function DecisionImpact({
   timelineA: TimelineData;
   timelineB: TimelineData;
 }) {
+  const { t } = useTranslation();
+  const tC = t.compare as unknown as Record<string, string>;
   const score = computeImpactScore(resultsA, resultsB, timelineA, timelineB);
   const posPct = Math.max(5, Math.min(50 + score * 45, 95));
-  const severityLabel = getSeverityLabel(score);
+  const severityLabel = getSeverityLabel(score, tC);
 
   const labelAlign =
     posPct < 20 ? "left" : posPct > 80 ? "right" : "center";
@@ -1044,8 +1119,8 @@ function DecisionImpact({
   return (
     <Card className="decision-impact">
       <CardHeader
-        title="Decision Impact"
-        subtitle="Overall shift from baseline stability"
+        title={t.compare.impactTitle}
+        subtitle={t.compare.impactSubtitle}
       />
       <CardContent>
         <div className="decision-impact__axis">
@@ -1064,11 +1139,11 @@ function DecisionImpact({
             </div>
           </div>
           <div className="decision-impact__labels">
-            <span className="decision-impact__label">Stronger</span>
+            <span className="decision-impact__label">{t.compare.impactAxisLeft}</span>
             <span className="decision-impact__label decision-impact__label--center">
-              Baseline
+              {t.compare.impactAxisCenter}
             </span>
-            <span className="decision-impact__label">Higher Risk</span>
+            <span className="decision-impact__label">{t.compare.impactAxisRight}</span>
           </div>
         </div>
       </CardContent>
@@ -1089,6 +1164,9 @@ function BufferStrength({
   scenarioRunway: number;
   scenarioName: string;
 }) {
+  const { t } = useTranslation();
+  const tC = t.compare as unknown as Record<string, string>;
+
   const bothInfinite = baselineRunway === Infinity && scenarioRunway === Infinity;
   const baselineInfinite = baselineRunway === Infinity && scenarioRunway !== Infinity;
   const scenarioInfinite = baselineRunway !== Infinity && scenarioRunway === Infinity;
@@ -1101,45 +1179,45 @@ function BufferStrength({
 
   // Short format for bar label: "8 mo", "1.5 yr", etc.
   const shortMonths = (m: number) => {
-    if (m === Infinity) return "Indefinite";
-    if (m < 1) return "<1 mo";
-    if (m < 12) return `${Math.round(m)} mo`;
+    if (m === Infinity) return tC.bufferIndefinite;
+    if (m < 1) return tC.bufferLessThan1Mo;
+    if (m < 12) return tC.bufferNMo.replace('{n}', String(Math.round(m)));
     const y = m / 12;
-    if (y < 2) return `${Math.round(m)} mo`;
-    return `${y.toFixed(1)} yr`;
+    if (y < 2) return tC.bufferNMo.replace('{n}', String(Math.round(m)));
+    return tC.bufferNYr.replace('{n}', y.toFixed(1));
   };
 
   if (bothInfinite) {
-    label = "Full buffer preserved";
-    description = `${scenarioName} maintains the same indefinite buffer.`;
+    label = tC.bufferPreserved;
+    description = `${scenarioName} ${tC.bufferPreserved.toLowerCase()}.`;
     barPct = 100;
     tone = "positive";
-    inlineLabel = "Stable";
+    inlineLabel = tC.bufferStable;
   } else if (baselineInfinite) {
-    label = "Buffer collapse";
-    description = `${scenarioName} moves from indefinite to ${formatMonths(scenarioRunway)}.`;
+    label = tC.bufferCollapse;
+    description = `${scenarioName}: ${formatMonthsBase(scenarioRunway)}.`;
     barPct = 15;
     tone = "negative";
     inlineLabel = shortMonths(scenarioRunway);
   } else if (scenarioInfinite) {
-    label = "Structural upgrade";
-    description = `${scenarioName} gains indefinite buffer from ${formatMonths(baselineRunway)}.`;
+    label = tC.bufferUpgrade;
+    description = `${scenarioName}: ${formatMonthsBase(baselineRunway)} → ${tC.bufferIndefinite}.`;
     barPct = 100;
     tone = "positive";
-    inlineLabel = "Indefinite";
+    inlineLabel = tC.bufferIndefinite;
   } else {
     const ratio = scenarioRunway / baselineRunway;
     const pct = Math.round(ratio * 100);
     barPct = Math.max(5, Math.min(pct, 100));
 
     if (ratio >= 1) {
-      label = `+${pct - 100}% stronger than baseline`;
+      label = tC.bufferStronger.replace('{pct}', String(pct - 100));
       tone = "positive";
     } else {
-      label = `Reduced to ${pct}% of baseline`;
+      label = tC.bufferReduced.replace('{pct}', String(pct));
       tone = "negative";
     }
-    description = `${scenarioName} has ${formatMonths(scenarioRunway)} vs ${formatMonths(baselineRunway)} baseline.`;
+    description = `${scenarioName}: ${formatMonthsBase(scenarioRunway)} vs ${formatMonthsBase(baselineRunway)}.`;
     inlineLabel = shortMonths(scenarioRunway);
   }
 
@@ -1149,7 +1227,7 @@ function BufferStrength({
   return (
     <div className="buffer-strength">
       <div className="buffer-strength__header">
-        <span className="buffer-strength__title">Buffer Strength</span>
+        <span className="buffer-strength__title">{tC.bufferStrengthTitle}</span>
         <span className={`buffer-strength__state buffer-strength__state--${tone}`}>
           {label}
         </span>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
+import { useTranslation } from '../context/I18nContext';
 import { Button, Card, RangeSlider, Input } from '../components/ui';
 import { MonthlyCheckIn } from '../components/snapshot';
 import { SLIDER_CONFIGS } from '../constants';
@@ -14,9 +15,24 @@ type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' 
 export function ScenariosPage() {
   const navigate = useNavigate();
   const { snapshots, activeSnapshotId, createScenario, getScenariosForSnapshot } = useAppData();
+  const { t } = useTranslation();
+
+  const resolveScenarioName = (name: string) => {
+    const map: Record<string, string> = {
+      'Stay at Current Job': t.scenarios.nameStay,
+      'Stay': t.scenarios.nameStay,
+      'Quit Job': t.scenarios.nameQuit,
+      'Quit': t.scenarios.nameQuit,
+      'Quit Job + Side Income': t.scenarios.nameQuitSide,
+      'New Job / Raise': t.scenarios.nameRaise,
+      'Move to a new place': t.scenarios.nameMove,
+      'Buy something big': t.scenarios.nameBuy,
+    };
+    return map[name] ?? name;
+  };
 
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
-  const [customName, setCustomName] = useState('Custom Scenario');
+  const [customName, setCustomName] = useState(t.scenarios.customNameDefault);
   const [customIncome, setCustomIncome] = useState<Range>({ min: 0, max: 0 });
   const [customSideIncome, setCustomSideIncome] = useState<Range>({ min: 0, max: 500 });
   const [isCreating, setIsCreating] = useState(false);
@@ -108,13 +124,13 @@ export function ScenariosPage() {
       let scenarioData: CreateScenarioDTO;
 
       if (selectedType === 'stay') {
-        scenarioData = createStayScenario(activeSnapshotId);
+        scenarioData = { ...createStayScenario(activeSnapshotId), name: t.scenarios.nameStay };
       } else if (selectedType === 'quit') {
-        scenarioData = createQuitScenario(activeSnapshotId);
+        scenarioData = { ...createQuitScenario(activeSnapshotId), name: t.scenarios.nameQuit };
       } else if (selectedType === 'quit-side') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: 'Quit Job + Side Income',
+          name: t.scenarios.nameQuitSide,
           type: 'quit-side',
           adjustments: {
             primaryIncome: { min: 0, max: 0 },
@@ -128,7 +144,7 @@ export function ScenariosPage() {
         const reductionFactor = 1 - expenseReduction / 100;
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: `Cut expenses (${expenseReduction}%)`,
+          name: t.scenarios.nameCutExpenses.replace('{pct}', String(expenseReduction)),
           type: 'reduce',
           adjustments: {
             primaryIncome: null,
@@ -146,7 +162,7 @@ export function ScenariosPage() {
       } else if (selectedType === 'raise') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: 'New Job / Raise',
+          name: t.scenarios.nameRaise,
           type: 'raise',
           adjustments: {
             primaryIncome: newIncome,
@@ -158,7 +174,7 @@ export function ScenariosPage() {
       } else if (selectedType === 'move') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: 'Move to a new place',
+          name: t.scenarios.nameMove,
           type: 'move',
           adjustments: {
             primaryIncome: null,
@@ -172,7 +188,7 @@ export function ScenariosPage() {
       } else if (selectedType === 'buy') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: 'Buy something big',
+          name: t.scenarios.nameBuy,
           type: 'buy',
           adjustments: {
             primaryIncome: null,
@@ -215,9 +231,9 @@ export function ScenariosPage() {
       <div className="scenarios-page">
         <div className="page-content">
           <div className="scenarios-page__empty">
-            <h2>No Snapshot Found</h2>
-            <p>Create a financial snapshot first to start comparing scenarios.</p>
-            <Button onClick={() => navigate('/snapshot')}>Create Snapshot</Button>
+            <h2>{t.scenarios.noSnapshotTitle}</h2>
+            <p>{t.scenarios.noSnapshotDesc}</p>
+            <Button onClick={() => navigate('/snapshot')}>{t.scenarios.noSnapshotBtn}</Button>
           </div>
         </div>
       </div>
@@ -229,12 +245,12 @@ export function ScenariosPage() {
       <div className="page-content">
         <div className="scenarios-page__header">
           <div className="scenarios-page__title-row">
-            <h1>Decision Lab</h1>
+            <h1>{t.scenarios.pageTitle}</h1>
             <span className="scenarios-page__snapshot-pill">
-              Snapshot: {activeSnapshot.name}
+              {t.scenarios.snapshotPill.replace('{name}', activeSnapshot.name)}
             </span>
           </div>
-          <p>Model different choices and see how they change your runway.</p>
+          <p>{t.scenarios.pageSubtitle}</p>
         </div>
 
         {/* Snapshot comparison banner - shown when 2+ snapshots exist */}
@@ -247,17 +263,17 @@ export function ScenariosPage() {
 
         {existingScenarios.length > 0 && (
           <section className="scenarios-section">
-          <h2 className="scenarios-section__title">Your Scenarios</h2>
+          <h2 className="scenarios-section__title">{t.scenarios.yourScenarios}</h2>
           <div className="scenarios-list">
             {recentScenarios.map(scenario => (
               <Card key={scenario.id} padding="md" className="scenario-card">
                 <div className="scenario-card__content">
                   <div className="scenario-card__info">
-                    <h3>{scenario.name}</h3>
+                    <h3>{resolveScenarioName(scenario.name)}</h3>
                     <span className="scenario-card__type">{scenario.type}</span>
                   </div>
                   <Button size="sm" onClick={() => handleViewResults(scenario.id)}>
-                    View Results
+                    {t.scenarios.viewResults}
                   </Button>
                 </div>
               </Card>
@@ -269,25 +285,25 @@ export function ScenariosPage() {
               className="scenarios-view-all"
               onClick={() => navigate('/history')}
             >
-              View all scenarios
+              {t.scenarios.viewAll}
             </button>
           )}
         </section>
       )}
 
       <section className="scenarios-section">
-        <h2 className="scenarios-section__title">Create New Scenario</h2>
+        <h2 className="scenarios-section__title">{t.scenarios.createNew}</h2>
 
         {/* Work & Income category */}
-        <h3 className="scenario-category__title">Work & Income</h3>
+        <h3 className="scenario-category__title">{t.scenarios.categoryWork}</h3>
         <div className="scenario-types">
           <Card
             padding="md"
             className={`scenario-type-card ${selectedType === 'stay' ? 'scenario-type-card--selected' : ''}`}
             onClick={() => handleScenarioSelect('stay')}
           >
-            <h3>Stay at Job</h3>
-            <p>Keep current income, see your runway if nothing changes.</p>
+            <h3>{t.scenarios.stayTitle}</h3>
+            <p>{t.scenarios.stayDesc}</p>
           </Card>
 
           <Card
@@ -295,8 +311,8 @@ export function ScenariosPage() {
             className={`scenario-type-card ${selectedType === 'quit' ? 'scenario-type-card--selected' : ''}`}
             onClick={() => handleScenarioSelect('quit')}
           >
-            <h3>Quit Job</h3>
-            <p>Leave your job and see how long your savings can support you.</p>
+            <h3>{t.scenarios.quitTitle}</h3>
+            <p>{t.scenarios.quitDesc}</p>
           </Card>
 
           <Card
@@ -304,8 +320,8 @@ export function ScenariosPage() {
             className="scenario-type-card"
             onClick={() => handleScenarioSelect('quit-side')}
           >
-            <h3>Quit Job + Side Income</h3>
-            <p>Leave your job, but keep a part-time or side income.</p>
+            <h3>{t.scenarios.quitSideTitle}</h3>
+            <p>{t.scenarios.quitSideDesc}</p>
           </Card>
 
           <Card
@@ -313,21 +329,21 @@ export function ScenariosPage() {
             className="scenario-type-card"
             onClick={() => handleScenarioSelect('raise')}
           >
-            <h3>New Job / Raise</h3>
-            <p>Test how a higher income would change your financial outlook.</p>
+            <h3>{t.scenarios.raiseTitle}</h3>
+            <p>{t.scenarios.raiseDesc}</p>
           </Card>
         </div>
 
         {/* Life Decisions category */}
-        <h3 className="scenario-category__title">Life Decisions</h3>
+        <h3 className="scenario-category__title">{t.scenarios.categoryLife}</h3>
         <div className="scenario-types">
           <Card
             padding="md"
             className="scenario-type-card"
             onClick={() => handleScenarioSelect('reduce')}
           >
-            <h3>Cut monthly expenses</h3>
-            <p>See how cutting your expenses affects your financial runway.</p>
+            <h3>{t.scenarios.reduceTitle}</h3>
+            <p>{t.scenarios.reduceDesc}</p>
           </Card>
 
           <Card
@@ -335,8 +351,8 @@ export function ScenariosPage() {
             className="scenario-type-card"
             onClick={() => handleScenarioSelect('move')}
           >
-            <h3>Move to a new place</h3>
-            <p>Test how a move changes your monthly costs and runway.</p>
+            <h3>{t.scenarios.moveTitle}</h3>
+            <p>{t.scenarios.moveDesc}</p>
           </Card>
 
           <Card
@@ -344,8 +360,8 @@ export function ScenariosPage() {
             className="scenario-type-card"
             onClick={() => handleScenarioSelect('buy')}
           >
-            <h3>Buy something big</h3>
-            <p>See how a large one-time purchase affects your safety buffer and runway.</p>
+            <h3>{t.scenarios.buyTitle}</h3>
+            <p>{t.scenarios.buyDesc}</p>
           </Card>
         </div>
         </section>
@@ -357,7 +373,7 @@ export function ScenariosPage() {
           type="button"
           className="scenarios-fab"
           onClick={handleOpenCustomModal}
-          aria-label="Create custom scenario"
+          aria-label={t.scenarios.fabAriaLabel}
         >
           <svg
             width="24"
@@ -384,7 +400,7 @@ export function ScenariosPage() {
             onClick={handleCreateScenario}
             disabled={isCreating}
           >
-            {isCreating ? 'Creating...' : 'Calculate Results'}
+            {isCreating ? t.scenarios.calculating : t.scenarios.calculateResults}
           </button>
         </div>
       )}
@@ -403,19 +419,19 @@ export function ScenariosPage() {
           >
             {configModalType === 'quit-side' && (
               <>
-                <h2 className="scenario-modal__title">Quit Job + Side Income</h2>
+                <h2 className="scenario-modal__title">{t.scenarios.quitSideModalTitle}</h2>
                 <p className="scenario-modal__description">
-                  Leave your job, but keep a part-time or side income.
+                  {t.scenarios.quitSideModalDesc}
                 </p>
                 <div className="scenario-modal__content">
                   <RangeSlider
-                    label="Expected Side Income"
+                    label={t.scenarios.quitSideSideIncomeLabel}
                     value={quitSideIncome}
                     onChange={setQuitSideIncome}
                     min={SLIDER_CONFIGS.sideIncome.min}
                     max={SLIDER_CONFIGS.sideIncome.max}
                     step={SLIDER_CONFIGS.sideIncome.step}
-                    helpText="Part-time, freelance, or other income you'd keep"
+                    helpText={t.scenarios.quitSideSideIncomeHelp}
                   />
                 </div>
               </>
@@ -423,13 +439,13 @@ export function ScenariosPage() {
 
             {configModalType === 'reduce' && (
               <>
-                <h2 className="scenario-modal__title">Cut monthly expenses</h2>
+                <h2 className="scenario-modal__title">{t.scenarios.reduceModalTitle}</h2>
                 <p className="scenario-modal__description">
-                  See how cutting your expenses affects your financial runway.
+                  {t.scenarios.reduceModalDesc}
                 </p>
                 <div className="scenario-modal__content">
                   <div className="expense-presets">
-                    <span className="expense-presets__label">Reduce expenses by</span>
+                    <span className="expense-presets__label">{t.scenarios.reduceBy}</span>
                     <div className="expense-presets__options">
                       {[10, 20, 30].map((percent) => (
                         <button
@@ -449,14 +465,14 @@ export function ScenariosPage() {
 
             {configModalType === 'move' && (
               <>
-                <h2 className="scenario-modal__title">Move to a new place</h2>
+                <h2 className="scenario-modal__title">{t.scenarios.moveModalTitle}</h2>
                 <p className="scenario-modal__description">
-                  Test how a move changes your monthly costs and runway.
+                  {t.scenarios.moveModalDesc}
                 </p>
                 <div className="scenario-modal__content">
                   <div className="scenario-input-group">
-                    <label className="scenario-input-group__label">Upfront moving cost</label>
-                    <p className="scenario-input-group__help">One-time cost paid from your savings</p>
+                    <label className="scenario-input-group__label">{t.scenarios.moveUpfrontLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.moveUpfrontHelp}</p>
                     <input
                       type="number"
                       className="scenario-input-group__input"
@@ -467,8 +483,8 @@ export function ScenariosPage() {
                     />
                   </div>
                   <div className="scenario-input-group">
-                    <label className="scenario-input-group__label">Monthly cost change</label>
-                    <p className="scenario-input-group__help">Negative = cheaper, positive = more expensive</p>
+                    <label className="scenario-input-group__label">{t.scenarios.moveMonthlyLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.moveMonthlyHelp}</p>
                     <input
                       type="number"
                       className="scenario-input-group__input"
@@ -483,14 +499,14 @@ export function ScenariosPage() {
 
             {configModalType === 'buy' && (
               <>
-                <h2 className="scenario-modal__title">Buy something big</h2>
+                <h2 className="scenario-modal__title">{t.scenarios.buyModalTitle}</h2>
                 <p className="scenario-modal__description">
-                  See how a large one-time purchase affects your safety buffer and runway.
+                  {t.scenarios.buyModalDesc}
                 </p>
                 <div className="scenario-modal__content">
                   <div className="scenario-input-group">
-                    <label className="scenario-input-group__label">Upfront purchase cost</label>
-                    <p className="scenario-input-group__help">One-time cost paid from your savings</p>
+                    <label className="scenario-input-group__label">{t.scenarios.buyUpfrontLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.buyUpfrontHelp}</p>
                     <input
                       type="number"
                       className="scenario-input-group__input"
@@ -501,8 +517,8 @@ export function ScenariosPage() {
                     />
                   </div>
                   <div className="scenario-input-group">
-                    <label className="scenario-input-group__label">Monthly cost change</label>
-                    <p className="scenario-input-group__help">Ongoing costs like insurance or maintenance</p>
+                    <label className="scenario-input-group__label">{t.scenarios.buyMonthlyLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.buyMonthlyHelp}</p>
                     <input
                       type="number"
                       className="scenario-input-group__input"
@@ -518,19 +534,19 @@ export function ScenariosPage() {
 
             {configModalType === 'raise' && (
               <>
-                <h2 className="scenario-modal__title">New Job / Raise</h2>
+                <h2 className="scenario-modal__title">{t.scenarios.raiseModalTitle}</h2>
                 <p className="scenario-modal__description">
-                  Test how a higher income would change your financial outlook.
+                  {t.scenarios.raiseModalDesc}
                 </p>
                 <div className="scenario-modal__content">
                   <RangeSlider
-                    label="New Monthly Income"
+                    label={t.scenarios.raiseIncomeLabel}
                     value={newIncome}
                     onChange={setNewIncome}
                     min={SLIDER_CONFIGS.income.min}
                     max={SLIDER_CONFIGS.income.max}
                     step={SLIDER_CONFIGS.income.step}
-                    helpText="Your expected income after the raise or new job"
+                    helpText={t.scenarios.raiseIncomeHelp}
                   />
                 </div>
               </>
@@ -538,34 +554,34 @@ export function ScenariosPage() {
 
             {configModalType === 'custom' && (
               <>
-                <h2 className="scenario-modal__title">Custom Scenario</h2>
+                <h2 className="scenario-modal__title">{t.scenarios.customModalTitle}</h2>
                 <p className="scenario-modal__description">
-                  Create your own scenario with custom income adjustments.
+                  {t.scenarios.customModalDesc}
                 </p>
                 <div className="scenario-modal__content">
                   <Input
-                    label="Scenario Name"
+                    label={t.scenarios.customNameLabel}
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    placeholder="e.g., Part-time + Freelance"
+                    placeholder={t.scenarios.customNamePlaceholder}
                   />
                   <RangeSlider
-                    label="Primary Income"
+                    label={t.scenarios.customPrimaryLabel}
                     value={customIncome}
                     onChange={setCustomIncome}
                     min={SLIDER_CONFIGS.income.min}
                     max={SLIDER_CONFIGS.income.max}
                     step={SLIDER_CONFIGS.income.step}
-                    helpText="What would your job income become?"
+                    helpText={t.scenarios.customPrimaryHelp}
                   />
                   <RangeSlider
-                    label="Side Income"
+                    label={t.scenarios.customSideLabel}
                     value={customSideIncome}
                     onChange={setCustomSideIncome}
                     min={SLIDER_CONFIGS.sideIncome.min}
                     max={SLIDER_CONFIGS.sideIncome.max}
                     step={SLIDER_CONFIGS.sideIncome.step}
-                    helpText="Any additional income you expect"
+                    helpText={t.scenarios.customSideHelp}
                   />
                 </div>
               </>
@@ -577,13 +593,13 @@ export function ScenariosPage() {
                 className="scenario-modal__btn scenario-modal__btn--cancel"
                 onClick={handleCloseConfigModal}
               >
-                Cancel
+                {t.scenarios.cancel}
               </button>
               <Button
                 onClick={handleConfigModalCreate}
                 disabled={isCreating}
               >
-                {isCreating ? 'Creating...' : 'Calculate Results'}
+                {isCreating ? t.scenarios.calculating : t.scenarios.calculateResults}
               </Button>
             </div>
           </div>

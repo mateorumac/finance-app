@@ -6,9 +6,191 @@ import type {
 } from "../../healthCalculations";
 import { createContext, useContext } from "react";
 import { formatCurrency, formatMonths } from "../../../constants";
-import { ZONE_LABEL } from "../../healthCalculations";
 import rArrowSrc from "../../../assets/rArrow.png";
 import "./DarkReport.css";
+
+// ─── PDF strings interface and context ────────────────────────────────────────
+
+export interface PdfStrings {
+  // Cover
+  decisionReport: string; decisionSummary: string; tagline: string;
+  financialZone: string; runway: string; netMonthly: string;
+  basedOnSnapshot: string; monthlyIncome: string; monthlyExpenses: string;
+  liquidAssets: string; totalDebt: string; none: string; indefinite: string;
+  runwaySuffix: string;
+  // Cash flow labels
+  monthlySurplus: string; monthlyDeficit: string;
+  // Stability snapshot
+  riskCritical: string; savingsDepletion: string; riskHigh: string;
+  savingsDeclining: string; riskModerate: string; savingsStable: string;
+  comfortBuffer: string;
+  // Scenario insights
+  insightSafeLongTerm: string; insightSafePositiveCF: string; insightSafeAssets: string;
+  insightCautionBuffer: string; insightCautionReserve: string;
+  insightStressNegCF: string; insightStressRunway: string; insightCritical: string;
+  // Scenarios page
+  scenariosTitle: string; scenariosSubtitle: string;
+  // Comparison page
+  comparisonSectionName: string; comparisonTitle: string; comparisonSubtitle: string;
+  runwayEqual: string; runwayBothUnlimited: string; runwayApproxEqual: string;
+  runwaySimilar: string; cfApproxEqual: string; cfSimilarFlow: string;
+  bothScenarios: string; vsZone: string;
+  runwayAdvantage: string; monthlyAdvantage: string; financialZoneMetric: string;
+  bufferStrength: string; monthlyPosition: string; deltaFromBaseline: string;
+  financialZoneFallback: string; structuralConsequence: string;
+  // Comparison conclusion templates
+  conclusionBetterZone: string; conclusionBothIndefinite: string;
+  conclusionAIndefinite: string; conclusionBIndefinite: string;
+  conclusionSimilarRunway: string; conclusionLonger: string;
+  // Zone labels
+  zoneLabelSafe: string; zoneLabelCaution: string; zoneLabelStress: string; zoneLabelCritical: string;
+  // Zone explanations
+  zoneExplanationSafe: string; zoneExplanationCaution: string;
+  zoneExplanationStress: string; zoneExplanationCritical: string;
+  // Outcomes page
+  outcomesTitle: string; outcomesSubtitle: string; outcomeSpread: string;
+  outcomeIndefinite: string; outcomeNone: string; outcomeBestCase: string;
+  outcomeRealistic: string; outcomeWorstCase: string; outcomeIdentical: string;
+  // Outcome interpretations
+  interpIndefinite: string; interpConservativeStable: string; interpLowVolatility: string;
+  interpSafeModerate: string; interpSafeStrong: string; interpCautionModerate: string;
+  interpCautionWide: string; interpStressModerate: string; interpStressHigh: string;
+  interpCritical: string;
+  // Timeline
+  timelineTitle: string; timelineIntro: string; timelineEmpty: string;
+  // WhatIfs / Resilience
+  resilienceChecksTitle: string; whatNeedsTitle: string;
+  resilienceIntro: string; whatNeedsIntro: string;
+  // Combined Insights
+  insightsSectionName: string; financialPositionTitle: string; financialPositionSubtitle: string;
+  // Timeline+Zone
+  riskOverviewSectionName: string;
+  // Zone Summary
+  zoneSummarySectionName: string; zoneSummaryTitle: string;
+}
+
+export const DEFAULT_PDF_STRINGS: PdfStrings = {
+  decisionReport: 'Decision Report',
+  decisionSummary: 'Decision Summary',
+  tagline: 'A clear overview of your financial position and projected outcomes.',
+  financialZone: 'Financial Zone',
+  runway: 'Runway',
+  netMonthly: 'Net Monthly',
+  basedOnSnapshot: 'Based on your snapshot',
+  monthlyIncome: 'Monthly Income',
+  monthlyExpenses: 'Monthly Expenses',
+  liquidAssets: 'Liquid / Investable Assets',
+  totalDebt: 'Total Debt',
+  none: 'None',
+  indefinite: 'Indefinite',
+  runwaySuffix: 'runway',
+  monthlySurplus: 'Monthly surplus',
+  monthlyDeficit: 'Monthly deficit',
+  riskCritical: 'Risk level: Critical',
+  savingsDepletion: 'Savings depletion: Active',
+  riskHigh: 'Risk level: High',
+  savingsDeclining: 'Savings trajectory: Declining',
+  riskModerate: 'Risk level: Moderate',
+  savingsStable: 'Savings trajectory: Stable',
+  comfortBuffer: 'Comfort buffer: {n} months',
+  insightSafeLongTerm: 'This path supports long-term financial stability.',
+  insightSafePositiveCF: 'Positive cash flow positions this scenario for sustained stability.',
+  insightSafeAssets: 'Asset reserves support this path through the projected period.',
+  insightCautionBuffer: 'Building a buffer now will reduce long-term financial exposure.',
+  insightCautionReserve: 'A stronger reserve would reinforce the resilience of this path.',
+  insightStressNegCF: 'Negative cash flow requires adjustment to preserve remaining runway.',
+  insightStressRunway: 'Constrained runway warrants early planning to expand available options.',
+  insightCritical: 'Immediate stabilization is required.',
+  scenariosTitle: 'Scenarios',
+  scenariosSubtitle: 'These scenarios illustrate how different decisions impact your financial runway.',
+  comparisonSectionName: 'Comparison',
+  comparisonTitle: 'Scenario Comparison',
+  comparisonSubtitle: 'How these two paths differ in financial structure and outcome.',
+  runwayEqual: 'Equal',
+  runwayBothUnlimited: 'Both unlimited',
+  runwayApproxEqual: '≈ Equal',
+  runwaySimilar: 'Similar runway',
+  cfApproxEqual: '≈ Equal',
+  cfSimilarFlow: 'Similar monthly flow',
+  bothScenarios: 'Both scenarios',
+  vsZone: 'vs {zone}',
+  runwayAdvantage: 'Runway advantage',
+  monthlyAdvantage: 'Monthly advantage',
+  financialZoneMetric: 'Financial zone',
+  bufferStrength: 'Buffer Strength',
+  monthlyPosition: 'Monthly Position',
+  deltaFromBaseline: 'Delta from baseline',
+  financialZoneFallback: 'Financial zone',
+  structuralConsequence: 'Structural Consequence',
+  conclusionBetterZone: '{betterSubject} maintains a {betterZone} financial position. {worseSubject} places you in the {worseZone} zone, a different risk class that reshapes your financial options over the months ahead.',
+  conclusionBothIndefinite: 'Both paths are indefinitely sustainable. {strongerSubject} carries stronger monthly reserves, an advantage that compounds quietly but consistently over time.',
+  conclusionAIndefinite: '{aSubject} sustains itself indefinitely. {bSubject} provides approximately {runway} of runway, a defined horizon that limits long-term flexibility.',
+  conclusionBIndefinite: '{bSubject} sustains itself indefinitely. {aSubject} provides approximately {runway} of runway, a defined horizon that limits long-term flexibility.',
+  conclusionSimilarRunway: 'Both scenarios leave you with nearly identical runway. The real distinction is monthly cash flow, a {cashDiff} gap that compounds in one direction or the other over time.',
+  conclusionLonger: '{longerSubject} extends your financial stability by approximately {diff}. This represents a meaningfully wider planning horizon, giving you more time to adapt if circumstances shift.',
+  zoneLabelSafe: 'Safe',
+  zoneLabelCaution: 'Caution',
+  zoneLabelStress: 'Stress',
+  zoneLabelCritical: 'Critical',
+  zoneExplanationSafe: 'Your financial situation is stable. You have enough runway and positive or neutral cash flow to sustain this path comfortably.',
+  zoneExplanationCaution: 'You have some time, but it is worth keeping a close eye. Consider building a buffer or adjusting spending if possible.',
+  zoneExplanationStress: 'Your runway is limited. This is a signal to plan carefully and consider adjustments sooner rather than later.',
+  zoneExplanationCritical: 'Your financial runway is very short. Immediate attention may be needed to avoid running out of resources.',
+  outcomesTitle: 'Range of Outcomes',
+  outcomesSubtitle: 'Each scenario shows how your projected runway shifts across optimistic, realistic, and conservative conditions.',
+  outcomeSpread: 'Spread',
+  outcomeIndefinite: 'Indefinite',
+  outcomeNone: 'None',
+  outcomeBestCase: 'Best case',
+  outcomeRealistic: 'Realistic',
+  outcomeWorstCase: 'Worst case',
+  outcomeIdentical: 'Best and worst case are identical under current assumptions.',
+  interpIndefinite: 'Indefinitely sustainable under realistic conditions.',
+  interpConservativeStable: 'Stable even under conservative assumptions.',
+  interpLowVolatility: 'Low volatility across projections. Outcomes are tightly clustered.',
+  interpSafeModerate: 'Stable with moderate upside. Downside remains well-contained.',
+  interpSafeStrong: 'Strong upside potential with manageable downside exposure.',
+  interpCautionModerate: 'Moderate variability. Buffer margin warrants ongoing attention.',
+  interpCautionWide: 'Wide outcome range. Planning flexibility becomes a key advantage.',
+  interpStressModerate: 'Notable downside exposure. Buffer is constrained under pressure.',
+  interpStressHigh: 'High downside risk with limited recovery margin.',
+  interpCritical: 'Extreme outcome range. Immediate planning attention is advised.',
+  timelineTitle: 'Risk Timeline',
+  timelineIntro: 'Key financial milestones based on your current trajectory and scenario assumptions.',
+  timelineEmpty: 'No milestones for this scenario.',
+  resilienceChecksTitle: 'Resilience Checks',
+  whatNeedsTitle: 'What Needs to Go Right',
+  resilienceIntro: 'Checks to help you sustain your current financial health over time.',
+  whatNeedsIntro: 'Key conditions that need to hold for this scenario to work as planned.',
+  insightsSectionName: 'Insights',
+  financialPositionTitle: 'Financial Position',
+  financialPositionSubtitle: 'A clear view of your financial stability and long-term flexibility.',
+  riskOverviewSectionName: 'Risk Overview',
+  zoneSummarySectionName: 'Zone Summary',
+  zoneSummaryTitle: 'Zone Summary',
+};
+
+const PdfStringsContext = createContext<PdfStrings>(DEFAULT_PDF_STRINGS);
+const usePdfStrings = () => useContext(PdfStringsContext);
+
+// Zone label/explanation helpers
+function getZoneLabelStr(zone: ZoneType, s: PdfStrings): string {
+  switch (zone) {
+    case 'safe': return s.zoneLabelSafe;
+    case 'caution': return s.zoneLabelCaution;
+    case 'stress': return s.zoneLabelStress;
+    case 'critical': return s.zoneLabelCritical;
+  }
+}
+
+function getZoneExplanation(zone: ZoneType, s: PdfStrings): string {
+  switch (zone) {
+    case 'safe': return s.zoneExplanationSafe;
+    case 'caution': return s.zoneExplanationCaution;
+    case 'stress': return s.zoneExplanationStress;
+    case 'critical': return s.zoneExplanationCritical;
+  }
+}
 
 // ─── Theme tokens ─────────────────────────────────────────────────────────────
 //
@@ -73,15 +255,6 @@ const ZONE_ORDER: Record<ZoneType, number> = {
   critical: 3,
 };
 
-const ZONE_EXPLANATION: Record<ZoneType, string> = {
-  safe: "Your financial situation is stable. You have enough runway and positive or neutral cash flow to sustain this path comfortably.",
-  caution:
-    "You have some time, but it is worth keeping a close eye. Consider building a buffer or adjusting spending if possible.",
-  stress:
-    "Your runway is limited. This is a signal to plan carefully and consider adjustments sooner rather than later.",
-  critical:
-    "Your financial runway is very short. Immediate attention may be needed to avoid running out of resources.",
-};
 
 type BgVariant = "A" | "B" | "C";
 
@@ -99,6 +272,7 @@ function getMilestoneColor(m: TimelineMilestone, tokens: ThemeTokens): string {
 
 function ZoneBadge({ zone }: { zone: ZoneType }) {
   const { zoneColor, zoneBg } = useTheme();
+  const s = usePdfStrings();
   return (
     <span
       className="dr-zone-badge"
@@ -108,7 +282,7 @@ function ZoneBadge({ zone }: { zone: ZoneType }) {
         className="dr-zone-badge__dot"
         style={{ background: zoneColor[zone] }}
       />
-      <span className="dr-zone-badge__label">{ZONE_LABEL[zone]}</span>
+      <span className="dr-zone-badge__label">{getZoneLabelStr(zone, s)}</span>
     </span>
   );
 }
@@ -200,7 +374,8 @@ function CoverPage({
   liquidAssets,
   totalDebt,
 }: CoverPageProps) {
-  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
+  const s = usePdfStrings();
+  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
   const fmt = useFmt();
   const cfStr = `${cfSign} ${fmt(Math.abs(Math.round(cashFlow)))} / mo`;
@@ -208,16 +383,10 @@ function CoverPage({
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
 
   const detailRows = [
-    { label: "Monthly Income", value: fmt(Math.round(income)) },
-    { label: "Monthly Expenses", value: fmt(Math.round(expenses)) },
-    {
-      label: "Liquid / Investable Assets",
-      value: fmt(Math.round(liquidAssets)),
-    },
-    {
-      label: "Total Debt",
-      value: totalDebt > 0 ? fmt(totalDebt) : "None",
-    },
+    { label: s.monthlyIncome, value: fmt(Math.round(income)) },
+    { label: s.monthlyExpenses, value: fmt(Math.round(expenses)) },
+    { label: s.liquidAssets, value: fmt(Math.round(liquidAssets)) },
+    { label: s.totalDebt, value: totalDebt > 0 ? fmt(totalDebt) : s.none },
   ];
 
   return (
@@ -234,14 +403,14 @@ function CoverPage({
         )}
 
         {/* Eyebrow */}
-        <div className="dr-cover__eyebrow">Decision Report</div>
+        <div className="dr-cover__eyebrow">{s.decisionReport}</div>
 
         {/* Hero title */}
-        <div className="dr-cover__title">Decision Summary</div>
+        <div className="dr-cover__title">{s.decisionSummary}</div>
 
         {/* Supporting sentence */}
         <div className="dr-cover__tagline">
-          A clear overview of your financial position and projected outcomes.
+          {s.tagline}
         </div>
 
         {/* Thin purple divider */}
@@ -253,17 +422,17 @@ function CoverPage({
         {/* Hero metrics row */}
         <div className="dr-cover__metric-trio">
           <div className="dr-cover__metric-block">
-            <div className="dr-cover__metric-block__label">Financial Zone</div>
+            <div className="dr-cover__metric-block__label">{s.financialZone}</div>
             <ZoneBadge zone={zone} />
           </div>
           <div className="dr-cover__metric-sep" />
           <div className="dr-cover__metric-block">
-            <div className="dr-cover__metric-block__label">Runway</div>
+            <div className="dr-cover__metric-block__label">{s.runway}</div>
             <div className="dr-cover__metric-block__value">{runwayStr}</div>
           </div>
           <div className="dr-cover__metric-sep" />
           <div className="dr-cover__metric-block">
-            <div className="dr-cover__metric-block__label">Net Monthly</div>
+            <div className="dr-cover__metric-block__label">{s.netMonthly}</div>
             <div
               className="dr-cover__metric-block__value"
               style={{ color: cfColor }}
@@ -276,7 +445,7 @@ function CoverPage({
         {/* Snapshot context */}
         <div className="dr-cover__snapshot-ctx">
           <span className="dr-cover__snapshot-ctx__label">
-            Based on your snapshot
+            {s.basedOnSnapshot}
           </span>
           <span className="dr-cover__snapshot-ctx__name">{snapshotName}</span>
         </div>
@@ -320,17 +489,16 @@ function getStabilitySnapshot(
   zone: ZoneType,
   runway: number,
   cashFlow: number,
+  s: PdfStrings,
 ): string {
-  if (zone === "critical") return "Risk level: Critical";
+  if (zone === "critical") return s.riskCritical;
   if (zone === "stress")
-    return cashFlow < 0 ? "Savings depletion: Active" : "Risk level: High";
+    return cashFlow < 0 ? s.savingsDepletion : s.riskHigh;
   if (zone === "caution")
-    return cashFlow < 0
-      ? "Savings trajectory: Declining"
-      : "Risk level: Moderate";
+    return cashFlow < 0 ? s.savingsDeclining : s.riskModerate;
   // safe
-  if (runway === Infinity) return "Savings trajectory: Stable";
-  return `Comfort buffer: ${Math.round(runway)} months`;
+  if (runway === Infinity) return s.savingsStable;
+  return s.comfortBuffer.replace('{n}', String(Math.round(runway)));
 }
 
 // Derives a short strategic interpretation from existing scenario data
@@ -338,25 +506,22 @@ function getScenarioInsight(
   zone: ZoneType,
   runway: number,
   cashFlow: number,
+  s: PdfStrings,
 ): string {
   if (zone === "safe") {
-    if (runway === Infinity && cashFlow > 0)
-      return "This path supports long-term financial stability.";
-    if (cashFlow > 0)
-      return "Positive cash flow positions this scenario for sustained stability.";
-    return "Asset reserves support this path through the projected period.";
+    if (runway === Infinity && cashFlow > 0) return s.insightSafeLongTerm;
+    if (cashFlow > 0) return s.insightSafePositiveCF;
+    return s.insightSafeAssets;
   }
   if (zone === "caution") {
-    if (cashFlow < 0)
-      return "Building a buffer now will reduce long-term financial exposure.";
-    return "A stronger reserve would reinforce the resilience of this path.";
+    if (cashFlow < 0) return s.insightCautionBuffer;
+    return s.insightCautionReserve;
   }
   if (zone === "stress") {
-    if (cashFlow < 0)
-      return "Negative cash flow requires adjustment to preserve remaining runway.";
-    return "Constrained runway warrants early planning to expand available options.";
+    if (cashFlow < 0) return s.insightStressNegCF;
+    return s.insightStressRunway;
   }
-  return "Immediate stabilization is required.";
+  return s.insightCritical;
 }
 
 function ScenarioCard({
@@ -369,11 +534,12 @@ function ScenarioCard({
   const { scenario, results, baselineRunway } = item;
   const { zoneColor, cfPositive, cfNegative } = useTheme();
   const fmt = useFmt();
+  const s = usePdfStrings();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
-  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
-  const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
+  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
+  const cfLabel = cashFlow >= 0 ? s.monthlySurplus : s.monthlyDeficit;
   const cfValueStr =
     cashFlow >= 0
       ? `+ ${fmt(Math.round(cashFlow))}`
@@ -387,8 +553,8 @@ function ScenarioCard({
       ? runway - baselineRunway
       : null;
 
-  const stability = getStabilitySnapshot(results.zone, runway, cashFlow);
-  const insight = getScenarioInsight(results.zone, runway, cashFlow);
+  const stability = getStabilitySnapshot(results.zone, runway, cashFlow, s);
+  const insight = getScenarioInsight(results.zone, runway, cashFlow, s);
 
   return (
     <div className="dr-scenario-card" style={style}>
@@ -403,7 +569,7 @@ function ScenarioCard({
           <ZoneBadge zone={results.zone} />
           <span className="dr-scenario-card__status-sep">•</span>
           <span className="dr-scenario-card__runway-text">
-            {runwayStr} runway
+            {runwayStr} {s.runwaySuffix}
             {delta !== null && (
               <span
                 className="dr-scenario-card__delta"
@@ -437,6 +603,21 @@ function ScenarioCard({
         <div className="dr-scenario-card__insight">{insight}</div>
       </div>
     </div>
+  );
+}
+
+function ScenariosHeadingBlock() {
+  const s = usePdfStrings();
+  return (
+    <>
+      <div className="dr-section-heading">
+        <div className="dr-section-heading__bar" style={{ height: "22px" }} />
+        <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
+          {s.scenariosTitle}
+        </span>
+      </div>
+      <p className="dr-scenarios-subtitle">{s.scenariosSubtitle}</p>
+    </>
   );
 }
 
@@ -474,19 +655,7 @@ function ScenariosPage({
       logoTextBase64={logoTextBase64}
     >
       {/* Inline heading: 26px scoped to this slide only; shared class stays at 18px */}
-      <div className="dr-section-heading">
-        <div className="dr-section-heading__bar" style={{ height: "22px" }} />
-        <span
-          className="dr-section-heading__text"
-          style={{ fontSize: "26px" }}
-        >
-          Scenarios
-        </span>
-      </div>
-      <p className="dr-scenarios-subtitle">
-        These scenarios illustrate how different decisions impact your financial
-        runway.
-      </p>
+      <ScenariosHeadingBlock />
       <div className="dr-scenario-grid" style={gridStyle}>
         {items.map((item, i) => {
           const isLastOdd =
@@ -507,8 +676,8 @@ function ScenariosPage({
 // ─── Comparison page ──────────────────────────────────────────────────────────
 
 // Wraps zone label words in the conclusion text with their zone color
-function colorizeZones(text: string, tokens: ThemeTokens): React.ReactNode {
-  const entries = Object.entries(ZONE_LABEL) as [ZoneType, string][];
+function colorizeZones(text: string, tokens: ThemeTokens, zoneLabelMap: Record<ZoneType, string>): React.ReactNode {
+  const entries = Object.entries(zoneLabelMap) as [ZoneType, string][];
   const pattern = new RegExp(`(${entries.map(([, l]) => l).join("|")})`, "gi");
   const parts = text.split(pattern);
   const labelToZone: Record<string, ZoneType> = {};
@@ -562,6 +731,7 @@ function getComparisonConclusion(
   a: ScenarioWithResults,
   b: ScenarioWithResults,
   fmt: (v: number) => string = formatCurrency,
+  s: PdfStrings = DEFAULT_PDF_STRINGS,
 ): string {
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
@@ -576,40 +746,52 @@ function getComparisonConclusion(
     const worseSubject = scenarioSubject(betterIsA ? b.scenario.name : a.scenario.name);
     const betterZone = betterIsA ? zoneA : zoneB;
     const worseZone = betterIsA ? zoneB : zoneA;
-    return `${betterSubject} maintains a ${ZONE_LABEL[betterZone]} financial position. ${worseSubject} places you in the ${ZONE_LABEL[worseZone]} zone, a different risk class that reshapes your financial options over the months ahead.`;
+    return s.conclusionBetterZone
+      .replace('{betterSubject}', betterSubject)
+      .replace('{betterZone}', getZoneLabelStr(betterZone, s))
+      .replace('{worseSubject}', worseSubject)
+      .replace('{worseZone}', getZoneLabelStr(worseZone, s));
   }
 
   if (runwayA === Infinity && runwayB === Infinity) {
     const strongerSubject = scenarioSubject(cfA >= cfB ? a.scenario.name : b.scenario.name);
-    return `Both paths are indefinitely sustainable. ${strongerSubject} carries stronger monthly reserves, an advantage that compounds quietly but consistently over time.`;
+    return s.conclusionBothIndefinite.replace('{strongerSubject}', strongerSubject);
   }
 
   if (runwayA === Infinity) {
-    const bSubject = scenarioSubject(b.scenario.name);
-    return `${scenarioSubject(a.scenario.name)} sustains itself indefinitely. ${bSubject} provides approximately ${formatMonths(runwayB)} of runway, a defined horizon that limits long-term flexibility.`;
+    return s.conclusionAIndefinite
+      .replace('{aSubject}', scenarioSubject(a.scenario.name))
+      .replace('{bSubject}', scenarioSubject(b.scenario.name))
+      .replace('{runway}', formatMonths(runwayB));
   }
 
   if (runwayB === Infinity) {
-    const aSubject = scenarioSubject(a.scenario.name);
-    return `${scenarioSubject(b.scenario.name)} sustains itself indefinitely. ${aSubject} provides approximately ${formatMonths(runwayA)} of runway, a defined horizon that limits long-term flexibility.`;
+    return s.conclusionBIndefinite
+      .replace('{bSubject}', scenarioSubject(b.scenario.name))
+      .replace('{aSubject}', scenarioSubject(a.scenario.name))
+      .replace('{runway}', formatMonths(runwayA));
   }
 
   const diff = Math.abs(runwayA - runwayB);
   if (diff < 1) {
-    return `Both scenarios leave you with nearly identical runway. The real distinction is monthly cash flow, a ${fmt(Math.round(Math.abs(cfA - cfB)))} gap that compounds in one direction or the other over time.`;
+    return s.conclusionSimilarRunway
+      .replace('{cashDiff}', fmt(Math.round(Math.abs(cfA - cfB))));
   }
   const longerSubject = scenarioSubject(runwayA > runwayB ? a.scenario.name : b.scenario.name);
-  return `${longerSubject} extends your financial stability by approximately ${formatMonths(Math.round(diff))}. This represents a meaningfully wider planning horizon, giving you more time to adapt if circumstances shift.`;
+  return s.conclusionLonger
+    .replace('{longerSubject}', longerSubject)
+    .replace('{diff}', formatMonths(Math.round(diff)));
 }
 
 function CompactCard({ item }: { item: ScenarioWithResults }) {
   const { scenario, results } = item;
   const { zoneColor, cfPositive, cfNegative } = useTheme();
   const fmt = useFmt();
+  const s = usePdfStrings();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
-  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
-  const cfLabel = cashFlow >= 0 ? "Monthly surplus" : "Monthly deficit";
+  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
+  const cfLabel = cashFlow >= 0 ? s.monthlySurplus : s.monthlyDeficit;
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
   const cfValueStr = `${cfSign} ${fmt(Math.abs(Math.round(cashFlow)))}`;
@@ -624,7 +806,7 @@ function CompactCard({ item }: { item: ScenarioWithResults }) {
         <div className="dr-cmp-card__name">{scenario.name}</div>
         <div className="dr-cmp-card__status">
           <ZoneBadge zone={results.zone} />
-          <span className="dr-cmp-card__runway">{runwayStr} runway</span>
+          <span className="dr-cmp-card__runway">{runwayStr} {s.runwaySuffix}</span>
         </div>
         <div className="dr-cmp-card__cf">
           <span className="dr-cmp-card__cf-label">{cfLabel}</span>
@@ -649,6 +831,7 @@ function ComparisonPage({
   const tokens = useTheme();
   const { zoneColor, brand, cfPositive, cfNegative, bufferFromColor } = tokens;
   const fmt = useFmt();
+  const s = usePdfStrings();
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
   const cfA = a.results.monthlyCashFlow.realistic;
@@ -662,22 +845,22 @@ function ComparisonPage({
   let runwayMetricColor: string;
 
   if (runwayA === Infinity && runwayB === Infinity) {
-    runwayVal = "Equal";
-    runwaySub = "Both unlimited";
+    runwayVal = s.runwayEqual;
+    runwaySub = s.runwayBothUnlimited;
     runwayMetricColor = zoneColor.safe;
   } else if (runwayA === Infinity) {
-    runwayVal = "Indefinite";
+    runwayVal = s.indefinite;
     runwaySub = a.scenario.name;
     runwayMetricColor = zoneColor.safe;
   } else if (runwayB === Infinity) {
-    runwayVal = "Indefinite";
+    runwayVal = s.indefinite;
     runwaySub = b.scenario.name;
     runwayMetricColor = zoneColor.safe;
   } else {
     const diff = Math.abs(runwayA - runwayB);
     if (diff < 1) {
-      runwayVal = "≈ Equal";
-      runwaySub = "Similar runway";
+      runwayVal = s.runwayApproxEqual;
+      runwaySub = s.runwaySimilar;
       runwayMetricColor = brand;
     } else {
       runwayVal = `+${formatMonths(Math.round(diff))}`;
@@ -692,8 +875,8 @@ function ComparisonPage({
   let cfSub: string;
 
   if (cfDiff < 50) {
-    cfVal = "≈ Equal";
-    cfSub = "Similar monthly flow";
+    cfVal = s.cfApproxEqual;
+    cfSub = s.cfSimilarFlow;
   } else {
     cfVal = `+ ${fmt(Math.round(cfDiff))}`;
     cfSub = cfA > cfB ? a.scenario.name : b.scenario.name;
@@ -705,23 +888,23 @@ function ComparisonPage({
   let zoneMetricColor: string;
 
   if (zoneA === zoneB) {
-    zoneVal = ZONE_LABEL[zoneA];
-    zoneSub = "Both scenarios";
+    zoneVal = getZoneLabelStr(zoneA, s);
+    zoneSub = s.bothScenarios;
     zoneMetricColor = zoneColor[zoneA];
   } else {
     const betterIsA = ZONE_ORDER[zoneA] < ZONE_ORDER[zoneB];
     const betterZone = betterIsA ? zoneA : zoneB;
     const worseZone = betterIsA ? zoneB : zoneA;
-    zoneVal = ZONE_LABEL[betterZone];
-    zoneSub = `vs ${ZONE_LABEL[worseZone]}`;
+    zoneVal = getZoneLabelStr(betterZone, s);
+    zoneSub = s.vsZone.replace('{zone}', getZoneLabelStr(worseZone, s));
     zoneMetricColor = zoneColor[betterZone];
   }
 
-  const conclusion = getComparisonConclusion(a, b, fmt);
+  const conclusion = getComparisonConclusion(a, b, fmt, s);
 
   // ── Buffer band variables ──────────────────────────────────────────────────
-  const bufRunwayA = runwayA === Infinity ? "Indefinite" : formatMonths(Math.round(runwayA));
-  const bufRunwayB = runwayB === Infinity ? "Indefinite" : formatMonths(Math.round(runwayB));
+  const bufRunwayA = runwayA === Infinity ? s.indefinite : formatMonths(Math.round(runwayA));
+  const bufRunwayB = runwayB === Infinity ? s.indefinite : formatMonths(Math.round(runwayB));
   const posSign = (v: number) => (v >= 0 ? "+" : "\u2212");
   const bufCfA = `${posSign(cfA)} ${fmt(Math.abs(Math.round(cfA)))}`;
   const bufCfB = `${posSign(cfB)} ${fmt(Math.abs(Math.round(cfB)))}`;
@@ -747,7 +930,7 @@ function ComparisonPage({
       baseB !== undefined && baseB !== Infinity && runwayB !== Infinity
         ? Math.round(runwayB - baseB)
         : null;
-    recoveryColLabel = "Delta from baseline";
+    recoveryColLabel = s.deltaFromBaseline;
     recoveryAVal = `${deltaA >= 0 ? "+" : ""}${deltaA} mo`;
     recoveryAColor = deltaA >= 0 ? zoneColor.safe : zoneColor.stress;
     recoveryBVal = deltaB !== null ? `${deltaB >= 0 ? "+" : ""}${deltaB} mo` : "—";
@@ -758,9 +941,9 @@ function ComparisonPage({
           : zoneColor.stress
         : "#8882a0";
   } else {
-    recoveryColLabel = "Financial zone";
-    recoveryAVal = ZONE_LABEL[zoneA];
-    recoveryBVal = ZONE_LABEL[zoneB];
+    recoveryColLabel = s.financialZoneFallback;
+    recoveryAVal = getZoneLabelStr(zoneA, s);
+    recoveryBVal = getZoneLabelStr(zoneB, s);
     recoveryAColor = zoneColor[zoneA];
     recoveryBColor = zoneColor[zoneB];
   }
@@ -768,7 +951,7 @@ function ComparisonPage({
   return (
     <PageShell
       bgVariant={bgVariant}
-      sectionName="Comparison"
+      sectionName={s.comparisonSectionName}
       pageNum={pageNum}
       totalPages={totalPages}
       snapshotName={snapshotName}
@@ -778,11 +961,11 @@ function ComparisonPage({
       <div className="dr-section-heading">
         <div className="dr-section-heading__bar" style={{ height: "22px" }} />
         <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
-          Scenario Comparison
+          {s.comparisonTitle}
         </span>
       </div>
       <p className="dr-scenarios-subtitle">
-        How these two paths differ in financial structure and outcome.
+        {s.comparisonSubtitle}
       </p>
 
       {/* 2. Side-by-side summary cards */}
@@ -800,7 +983,7 @@ function ComparisonPage({
           >
             {runwayVal}
           </div>
-          <div className="dr-cmp-metric__label">Runway advantage</div>
+          <div className="dr-cmp-metric__label">{s.runwayAdvantage}</div>
           <div className="dr-cmp-metric__sub">{runwaySub}</div>
         </div>
         <div className="dr-cmp-metric-sep" />
@@ -811,7 +994,7 @@ function ComparisonPage({
           >
             {cfVal}
           </div>
-          <div className="dr-cmp-metric__label">Monthly advantage</div>
+          <div className="dr-cmp-metric__label">{s.monthlyAdvantage}</div>
           <div className="dr-cmp-metric__sub">{cfSub}</div>
         </div>
         <div className="dr-cmp-metric-sep" />
@@ -822,7 +1005,7 @@ function ComparisonPage({
           >
             {zoneVal}
           </div>
-          <div className="dr-cmp-metric__label">Financial zone</div>
+          <div className="dr-cmp-metric__label">{s.financialZoneMetric}</div>
           <div className="dr-cmp-metric__sub">{zoneSub}</div>
         </div>
       </div>
@@ -830,7 +1013,7 @@ function ComparisonPage({
       {/* 4. Financial Buffer Impact — analytical band */}
       <div className="dr-cmp-buffer">
         <div className="dr-cmp-buffer__col">
-          <div className="dr-cmp-buffer__label">Buffer Strength</div>
+          <div className="dr-cmp-buffer__label">{s.bufferStrength}</div>
           <div className="dr-cmp-buffer__comparison">
             <span className="dr-cmp-buffer__value" style={{ color: bufferFromColor }}>
               {bufRunwayA}
@@ -851,7 +1034,7 @@ function ComparisonPage({
         </div>
         <div className="dr-cmp-buffer__col-sep" />
         <div className="dr-cmp-buffer__col">
-          <div className="dr-cmp-buffer__label">Monthly Position</div>
+          <div className="dr-cmp-buffer__label">{s.monthlyPosition}</div>
           <div className="dr-cmp-buffer__comparison">
             <span className="dr-cmp-buffer__value" style={{ color: cfAColor }}>
               {bufCfA}
@@ -885,8 +1068,8 @@ function ComparisonPage({
 
       {/* 5. Structural Consequence — editorial statement */}
       <div className="dr-cmp-statement">
-        <div className="dr-cmp-statement__eyebrow">Structural Consequence</div>
-        <div className="dr-cmp-statement__text">{colorizeZones(conclusion, tokens)}</div>
+        <div className="dr-cmp-statement__eyebrow">{s.structuralConsequence}</div>
+        <div className="dr-cmp-statement__text">{colorizeZones(conclusion, tokens, { safe: s.zoneLabelSafe, caution: s.zoneLabelCaution, stress: s.zoneLabelStress, critical: s.zoneLabelCritical })}</div>
       </div>
     </PageShell>
   );
@@ -918,9 +1101,10 @@ function OutcomeBar({
   color: string;
   isRealistic?: boolean;
 }) {
+  const s = usePdfStrings();
   const pct =
     months === Infinity ? 100 : Math.min(100, (months / maxMonths) * 100);
-  const display = months === Infinity ? "Indefinite" : formatMonths(months);
+  const display = months === Infinity ? s.outcomeIndefinite : formatMonths(months);
   return (
     <div className={`dr-outcome-bar-row${isRealistic ? " dr-outcome-bar-row--realistic" : ""}`}>
       <span className={`dr-outcome-bar-label${isRealistic ? " dr-outcome-bar-label--realistic" : ""}`}>
@@ -946,28 +1130,23 @@ function getOutcomeInterpretation(
   realistic: number,
   pessimistic: number,
   zone: ZoneType,
+  s: PdfStrings,
 ): string {
-  if (realistic === Infinity) return "Indefinitely sustainable under realistic conditions.";
-  if (pessimistic === Infinity) return "Stable even under conservative assumptions.";
+  if (realistic === Infinity) return s.interpIndefinite;
+  if (pessimistic === Infinity) return s.interpConservativeStable;
   const finiteOpt = optimistic === Infinity ? realistic * 1.5 : optimistic;
   const spread = finiteOpt - pessimistic;
-  if (spread <= 3) return "Low volatility across projections. Outcomes are tightly clustered.";
+  if (spread <= 3) return s.interpLowVolatility;
   if (zone === "safe") {
-    return spread <= 12
-      ? "Stable with moderate upside. Downside remains well-contained."
-      : "Strong upside potential with manageable downside exposure.";
+    return spread <= 12 ? s.interpSafeModerate : s.interpSafeStrong;
   }
   if (zone === "caution") {
-    return spread <= 12
-      ? "Moderate variability. Buffer margin warrants ongoing attention."
-      : "Wide outcome range. Planning flexibility becomes a key advantage.";
+    return spread <= 12 ? s.interpCautionModerate : s.interpCautionWide;
   }
   if (zone === "stress") {
-    return spread <= 12
-      ? "Notable downside exposure. Buffer is constrained under pressure."
-      : "High downside risk with limited recovery margin.";
+    return spread <= 12 ? s.interpStressModerate : s.interpStressHigh;
   }
-  return "Extreme outcome range. Immediate planning attention is advised.";
+  return s.interpCritical;
 }
 
 function OutcomesPage({
@@ -981,6 +1160,7 @@ function OutcomesPage({
   totalPages,
 }: OutcomesPageProps) {
   const { zoneColor, brand } = useTheme();
+  const s = usePdfStrings();
   const allFinite = items
     .flatMap(({ results }) => [
       results.runway.optimistic,
@@ -1019,11 +1199,11 @@ function OutcomesPage({
       <div className="dr-section-heading">
         <div className="dr-section-heading__bar" style={{ height: "22px" }} />
         <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
-          Range of Outcomes
+          {s.outcomesTitle}
         </span>
       </div>
       <p className="dr-scenarios-subtitle">
-        Each scenario shows how your projected runway shifts across optimistic, realistic, and conservative conditions.
+        {s.outcomesSubtitle}
       </p>
       <div className="dr-outcomes-grid">
         {sorted.map(({ scenario, results }, idx) => {
@@ -1041,9 +1221,9 @@ function OutcomesPage({
               : null;
           const spreadDisplay =
             spreadRaw === null
-              ? "Indefinite"
+              ? s.outcomeIndefinite
               : spreadRaw === 0
-                ? "None"
+                ? s.outcomeNone
                 : formatMonths(spreadRaw);
 
           return (
@@ -1055,7 +1235,7 @@ function OutcomesPage({
               <div className="dr-outcomes-card-header">
                 <div className="dr-outcomes-scenario-name">{scenario.name}</div>
                 <div className="dr-outcomes-spread">
-                  <span className="dr-outcomes-spread__label">Spread</span>
+                  <span className="dr-outcomes-spread__label">{s.outcomeSpread}</span>
                   <span className="dr-outcomes-spread__value">{spreadDisplay}</span>
                 </div>
               </div>
@@ -1063,26 +1243,26 @@ function OutcomesPage({
               {allIdentical ? (
                 <>
                   <OutcomeBar
-                    label="Realistic"
+                    label={s.outcomeRealistic}
                     months={realistic}
                     maxMonths={maxMonths}
                     color={brand}
                     isRealistic
                   />
                   <div className="dr-outcomes-identical-note">
-                    Best and worst case are identical under current assumptions.
+                    {s.outcomeIdentical}
                   </div>
                 </>
               ) : (
                 <>
                   <OutcomeBar
-                    label="Best case"
+                    label={s.outcomeBestCase}
                     months={optimistic}
                     maxMonths={maxMonths}
                     color={zoneColor.safe}
                   />
                   <OutcomeBar
-                    label="Realistic"
+                    label={s.outcomeRealistic}
                     months={realistic}
                     maxMonths={maxMonths}
                     color={brand}
@@ -1090,7 +1270,7 @@ function OutcomesPage({
                   />
                   {includeWorst && (
                     <OutcomeBar
-                      label="Worst case"
+                      label={s.outcomeWorstCase}
                       months={pessimistic}
                       maxMonths={maxMonths}
                       color={zoneColor.stress}
@@ -1100,7 +1280,7 @@ function OutcomesPage({
               )}
 
               <div className="dr-outcomes-interpretation">
-                {getOutcomeInterpretation(optimistic, realistic, pessimistic, results.zone)}
+                {getOutcomeInterpretation(optimistic, realistic, pessimistic, results.zone, s)}
               </div>
             </div>
           );
@@ -1214,6 +1394,7 @@ function InsightsMiddleSection({
 
 function MilestoneList({ milestones }: { milestones: TimelineMilestone[] }) {
   const tokens = useTheme();
+  const s = usePdfStrings();
   return (
     <div className="dr-timeline-list">
       {milestones.map((m, i) => {
@@ -1236,7 +1417,7 @@ function MilestoneList({ milestones }: { milestones: TimelineMilestone[] }) {
         );
       })}
       {milestones.length === 0 && (
-        <p className="dr-empty-state">No milestones for this scenario.</p>
+        <p className="dr-empty-state">{s.timelineEmpty}</p>
       )}
     </div>
   );
@@ -1250,22 +1431,20 @@ function TimelinePage({
   pageNum,
   totalPages,
 }: TimelinePageProps) {
+  const s = usePdfStrings();
   return (
     <PageShell
       bgVariant={bgVariant}
-      sectionName="Risk Timeline"
+      sectionName={s.timelineTitle}
       pageNum={pageNum}
       totalPages={totalPages}
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      <SectionHeading title="Risk Timeline" />
+      <SectionHeading title={s.timelineTitle} />
       <div className="dr-split-layout">
         <div className="dr-split-intro">
-          <p>
-            Key financial milestones based on your current trajectory and
-            scenario assumptions.
-          </p>
+          <p>{s.timelineIntro}</p>
         </div>
         <div className="dr-split-content">
           <MilestoneList milestones={milestones} />
@@ -1341,7 +1520,8 @@ function WhatIfsPage({
   pageNum,
   totalPages,
 }: WhatIfsPageProps) {
-  const title = isSafeMode ? "Resilience Checks" : "What Needs to Go Right";
+  const s = usePdfStrings();
+  const title = isSafeMode ? s.resilienceChecksTitle : s.whatNeedsTitle;
   return (
     <PageShell
       bgVariant={bgVariant}
@@ -1354,11 +1534,7 @@ function WhatIfsPage({
       <SectionHeading title={title} />
       <div className="dr-split-layout">
         <div className="dr-split-intro">
-          <p>
-            {isSafeMode
-              ? "Checks to help you sustain your current financial health over time."
-              : "Key conditions that need to hold for this scenario to work as planned."}
-          </p>
+          <p>{isSafeMode ? s.resilienceIntro : s.whatNeedsIntro}</p>
         </div>
         <div className="dr-split-content">
           <WhatIfsList
@@ -1402,17 +1578,18 @@ function CombinedInsightsPage({
   totalPages,
 }: CombinedInsightsPageProps) {
   const { zoneColor: zoneColorMap } = useTheme();
+  const s = usePdfStrings();
   const zoneColor = zone ? zoneColorMap[zone] : undefined;
   const runwayStr =
     runway !== undefined
       ? runway === Infinity
-        ? "Indefinite"
+        ? s.indefinite
         : formatMonths(runway)
       : undefined;
   return (
     <PageShell
       bgVariant={bgVariant}
-      sectionName="Insights"
+      sectionName={s.insightsSectionName}
       pageNum={pageNum}
       totalPages={totalPages}
       snapshotName={snapshotName}
@@ -1424,11 +1601,11 @@ function CombinedInsightsPage({
           <div className="dr-section-heading" style={{ marginBottom: 0 }}>
             <div className="dr-section-heading__bar" style={{ height: "22px" }} />
             <span className="dr-section-heading__text" style={{ fontSize: "26px" }}>
-              Financial Position
+              {s.financialPositionTitle}
             </span>
           </div>
           <p className="dr-scenarios-subtitle" style={{ margin: 0 }}>
-            A clear view of your financial stability and long-term flexibility.
+            {s.financialPositionSubtitle}
           </p>
         </div>
 
@@ -1452,10 +1629,10 @@ function CombinedInsightsPage({
                 textShadow: `0 0 32px ${zoneColor}33`,
               }}
             >
-              {ZONE_LABEL[zone]}
+              {getZoneLabelStr(zone, s)}
             </div>
-            <div className="dr-verdict__runway">{runwayStr} runway</div>
-            <p className="dr-verdict__explanation">{ZONE_EXPLANATION[zone]}</p>
+            <div className="dr-verdict__runway">{runwayStr} {s.runwaySuffix}</div>
+            <p className="dr-verdict__explanation">{getZoneExplanation(zone, s)}</p>
           </div>
         )}
       </div>
@@ -1487,14 +1664,15 @@ function TimelineZonePage({
   totalPages,
 }: TimelineZonePageProps) {
   const { zoneColor, zoneBg } = useTheme();
+  const s = usePdfStrings();
   const color = zoneColor[zone];
   const bg = zoneBg[zone];
-  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
+  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
 
   return (
     <PageShell
       bgVariant={bgVariant}
-      sectionName="Risk Overview"
+      sectionName={s.riskOverviewSectionName}
       pageNum={pageNum}
       totalPages={totalPages}
       snapshotName={snapshotName}
@@ -1503,13 +1681,10 @@ function TimelineZonePage({
       <div className="dr-tz-layout">
         {/* Top: Risk Timeline */}
         <div className="dr-tz-top">
-          <SectionHeading title="Risk Timeline" />
+          <SectionHeading title={s.timelineTitle} />
           <div className="dr-split-layout">
             <div className="dr-split-intro">
-              <p>
-                Key financial milestones based on your current trajectory and
-                scenario assumptions.
-              </p>
+              <p>{s.timelineIntro}</p>
             </div>
             <div className="dr-split-content">
               <MilestoneList milestones={milestones} />
@@ -1521,16 +1696,16 @@ function TimelineZonePage({
 
         {/* Bottom: Zone Summary (compact) */}
         <div className="dr-tz-bottom">
-          <SectionHeading title="Zone Summary" />
+          <SectionHeading title={s.zoneSummaryTitle} />
           <div
             className="dr-tz-zone-row"
             style={{ background: bg, border: `1px solid ${color}` }}
           >
             <div className="dr-tz-zone-left">
               <ZoneBadge zone={zone} />
-              <span className="dr-tz-zone-runway">{runwayStr} runway</span>
+              <span className="dr-tz-zone-runway">{runwayStr} {s.runwaySuffix}</span>
             </div>
-            <p className="dr-tz-zone-explanation">{ZONE_EXPLANATION[zone]}</p>
+            <p className="dr-tz-zone-explanation">{getZoneExplanation(zone, s)}</p>
           </div>
         </div>
       </div>
@@ -1560,31 +1735,32 @@ function ZoneSummaryPage({
   totalPages,
 }: ZoneSummaryPageProps) {
   const { zoneColor, zoneBg } = useTheme();
+  const s = usePdfStrings();
   const color = zoneColor[zone];
   const bg = zoneBg[zone];
-  const runwayStr = runway === Infinity ? "Indefinite" : formatMonths(runway);
+  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
 
   return (
     <PageShell
       bgVariant={bgVariant}
-      sectionName="Zone Summary"
+      sectionName={s.zoneSummarySectionName}
       pageNum={pageNum}
       totalPages={totalPages}
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      <SectionHeading title="Zone Summary" />
+      <SectionHeading title={s.zoneSummaryTitle} />
       <div className="dr-zone-summary-center">
         <div
           className="dr-zone-big"
           style={{ background: bg, border: `1px solid ${color}` }}
         >
           <div className="dr-zone-big__label" style={{ color }}>
-            {ZONE_LABEL[zone]}
+            {getZoneLabelStr(zone, s)}
           </div>
-          <div className="dr-zone-big__runway">{runwayStr} runway</div>
+          <div className="dr-zone-big__runway">{runwayStr} {s.runwaySuffix}</div>
         </div>
-        <p className="dr-zone-summary-explanation">{ZONE_EXPLANATION[zone]}</p>
+        <p className="dr-zone-summary-explanation">{getZoneExplanation(zone, s)}</p>
       </div>
     </PageShell>
   );
@@ -1649,6 +1825,8 @@ export interface DarkReportProps {
   theme?: 'dark' | 'light';
   /** User's currency code, e.g. "USD". Defaults to "EUR". */
   currency?: string;
+  /** Localized PDF strings. Defaults to English (DEFAULT_PDF_STRINGS). */
+  strings?: PdfStrings;
 }
 
 const BG_CYCLE: BgVariant[] = ["A", "B", "C"];
@@ -1761,10 +1939,12 @@ export function DarkReport({
   snapshotName,
   theme = 'dark',
   currency = 'EUR',
+  strings,
 }: DarkReportProps) {
   const tokens = theme === 'light' ? LIGHT_TOKENS : DARK_TOKENS;
   const fmt = (v: number) => formatCurrency(v, currency);
   return (
+    <PdfStringsContext.Provider value={strings ?? DEFAULT_PDF_STRINGS}>
     <ThemeContext.Provider value={tokens}>
       <FmtContext.Provider value={fmt}>
       <div className={theme === 'light' ? 'dr-theme-light' : undefined}>
@@ -1784,5 +1964,6 @@ export function DarkReport({
       </div>
       </FmtContext.Provider>
     </ThemeContext.Provider>
+    </PdfStringsContext.Provider>
   );
 }

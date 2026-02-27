@@ -2,9 +2,10 @@ import { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
+import { useTranslation } from '../context/I18nContext';
 import { Card, CardHeader, CardContent, ScenarioHealthCard } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
-import { formatMonths, ZONE_COLORS } from '../constants';
+import { formatMonths as formatMonthsBase, ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
 // Arrow left icon component
@@ -30,6 +31,23 @@ export function ResultsPage() {
   const { scenarioId } = useParams<{ scenarioId: string }>();
   const navigate = useNavigate();
   const { getScenario, getSnapshot } = useAppData();
+  const { t } = useTranslation();
+
+  const fmtMonths = (m: number) => m === Infinity ? t.results.indefinite : formatMonthsBase(m);
+
+  const resolveScenarioName = (name: string) => {
+    const map: Record<string, string> = {
+      'Stay at Current Job': t.scenarios.nameStay,
+      'Stay': t.scenarios.nameStay,
+      'Quit Job': t.scenarios.nameQuit,
+      'Quit': t.scenarios.nameQuit,
+      'Quit Job + Side Income': t.scenarios.nameQuitSide,
+      'New Job / Raise': t.scenarios.nameRaise,
+      'Move to a new place': t.scenarios.nameMove,
+      'Buy something big': t.scenarios.nameBuy,
+    };
+    return map[name] ?? name;
+  };
 
   const scenario = scenarioId ? getScenario(scenarioId) : undefined;
   const snapshot = scenario ? getSnapshot(scenario.snapshotId) : undefined;
@@ -45,11 +63,11 @@ export function ResultsPage() {
       <div className="results-page">
         <div className="page-content">
           <div className="results-page__empty">
-            <h2>Scenario Not Found</h2>
-            <p>The scenario you're looking for doesn't exist.</p>
+            <h2>{t.results.notFoundTitle}</h2>
+            <p>{t.results.notFoundDesc}</p>
             <button className="back-button" onClick={() => navigate('/scenarios')}>
               <ArrowLeftIcon />
-              <span>Back to Scenarios</span>
+              <span>{t.results.backToScenarios}</span>
             </button>
           </div>
         </div>
@@ -69,13 +87,13 @@ export function ResultsPage() {
         <button
           className="back-button back-button--icon"
           onClick={() => navigate('/scenarios')}
-          aria-label="Back to scenarios"
+          aria-label={t.results.backAriaLabel}
         >
           <ArrowLeftIcon />
         </button>
         <div className="results-page__header-text">
-          <h1>{scenario.name}</h1>
-          <p>Based on: {snapshot.name}</p>
+          <h1>{resolveScenarioName(scenario.name)}</h1>
+          <p>{t.results.basedOn.replace('{name}', snapshot.name)}</p>
         </div>
       </div>
 
@@ -90,13 +108,15 @@ export function ResultsPage() {
       >
         <div className="zone-card__content">
           <div className="zone-card__status">
-            <span className="zone-card__label">Financial Zone</span>
-            <span className="zone-card__zone">{results.zone.toUpperCase()}</span>
+            <span className="zone-card__label">{t.results.financialZone}</span>
+            <span className="zone-card__zone">
+              {({ safe: t.health.zoneSafe, caution: t.health.zoneCaution, stress: t.health.zoneStress, critical: t.health.zoneCritical } as Record<string, string>)[results.zone]}
+            </span>
           </div>
           <div className="zone-card__runway">
-            <span className="zone-card__runway-label">Your Runway</span>
+            <span className="zone-card__runway-label">{t.results.yourRunway}</span>
             <span className="zone-card__runway-value">
-              {formatMonths(runwayRealistic)}
+              {fmtMonths(runwayRealistic)}
             </span>
           </div>
         </div>
@@ -115,10 +135,8 @@ export function ResultsPage() {
                 </svg>
               </span>
               <div className="cashflow-note__text">
-                <p className="cashflow-note__title">You're cash-flow negative in the realistic case</p>
-                <p className="cashflow-note__desc">
-                  This means your expenses exceed your income. Your runway is calculated by how long your savings can cover the monthly gap.
-                </p>
+                <p className="cashflow-note__title">{t.results.cashFlowNegTitle}</p>
+                <p className="cashflow-note__desc">{t.results.cashFlowNegDesc}</p>
               </div>
             </div>
           </CardContent>
@@ -130,36 +148,30 @@ export function ResultsPage() {
 
       {/* Zone Explanation */}
       <Card padding="lg">
-        <CardHeader title="What This Means" />
+        <CardHeader title={t.results.whatThisMeans} />
         <CardContent>
           <div className="zone-explanation">
             {results.zone === 'safe' && (
               <p>
-                You have a solid financial cushion.
+                {t.results.zoneSafeBase}
                 {isInfinite
-                  ? " Your income covers your expenses, so you're building wealth over time."
-                  : ` With ${formatMonths(runwayRealistic)} of runway, you have time to make decisions without pressure.`}
+                  ? t.results.zoneSafeInfinite
+                  : t.results.zoneSafeFinite.replace('{runway}', fmtMonths(runwayRealistic))}
               </p>
             )}
             {results.zone === 'caution' && (
               <p>
-                Your finances are manageable but could use attention.
-                With {formatMonths(runwayRealistic)} of runway, you have some buffer
-                but should avoid major unexpected expenses.
+                {t.results.zoneCaution.replace('{runway}', fmtMonths(runwayRealistic))}
               </p>
             )}
             {results.zone === 'stress' && (
               <p>
-                Your financial runway is limited.
-                With only {formatMonths(runwayRealistic)} of buffer, consider
-                ways to increase income or reduce expenses before making big changes.
+                {t.results.zoneStress.replace('{runway}', fmtMonths(runwayRealistic))}
               </p>
             )}
             {results.zone === 'critical' && (
               <p>
-                Your finances need immediate attention.
-                With {formatMonths(runwayRealistic)} of runway, focus on
-                stabilizing before making any risky decisions.
+                {t.results.zoneCritical.replace('{runway}', fmtMonths(runwayRealistic))}
               </p>
             )}
           </div>
@@ -169,51 +181,51 @@ export function ResultsPage() {
       {/* Runway Details */}
       <Card>
         <CardHeader
-          title="Runway Estimates"
+          title={t.results.runwayEstimatesTitle}
           subtitle={results.runway.optimistic === results.runway.realistic && results.runway.realistic === results.runway.pessimistic
             ? undefined
-            : "How long your savings will last in each scenario"}
+            : t.results.runwayEstimatesSubtitle}
         />
         <CardContent>
           {results.runway.optimistic === results.runway.realistic && results.runway.realistic === results.runway.pessimistic ? (
             <div className="runway-unified">
               <span className="runway-unified__value">
-                {formatMonths(results.runway.realistic)}
+                {fmtMonths(results.runway.realistic)}
               </span>
               <p className="runway-unified__desc">
-                Your savings are sustainable across all scenarios.
+                {t.results.runwayUnifiedDesc}
               </p>
               <p className="runway-unified__note">
-                This result is consistent in best, realistic and worst case projections.
+                {t.results.runwayUnifiedNote}
               </p>
             </div>
           ) : (
             <>
               <div className="runway-estimates">
                 <div className="runway-estimate">
-                  <span className="runway-estimate__label">Best Case</span>
+                  <span className="runway-estimate__label">{t.results.bestCase}</span>
                   <span className="runway-estimate__value runway-estimate__value--optimistic">
-                    {formatMonths(results.runway.optimistic)}
+                    {fmtMonths(results.runway.optimistic)}
                   </span>
-                  <span className="runway-estimate__desc">Highest income, lowest expenses</span>
+                  <span className="runway-estimate__desc">{t.results.bestCaseDesc}</span>
                 </div>
                 <div className="runway-estimate runway-estimate--highlight">
-                  <span className="runway-estimate__label">Realistic</span>
+                  <span className="runway-estimate__label">{t.results.realistic}</span>
                   <span className="runway-estimate__value">
-                    {formatMonths(results.runway.realistic)}
+                    {fmtMonths(results.runway.realistic)}
                   </span>
-                  <span className="runway-estimate__desc">Median of your ranges</span>
+                  <span className="runway-estimate__desc">{t.results.realisticDesc}</span>
                 </div>
                 <div className="runway-estimate">
-                  <span className="runway-estimate__label">Worst Case</span>
+                  <span className="runway-estimate__label">{t.results.worstCase}</span>
                   <span className="runway-estimate__value runway-estimate__value--pessimistic">
-                    {formatMonths(results.runway.pessimistic)}
+                    {fmtMonths(results.runway.pessimistic)}
                   </span>
-                  <span className="runway-estimate__desc">Lowest income, highest expenses</span>
+                  <span className="runway-estimate__desc">{t.results.worstCaseDesc}</span>
                 </div>
               </div>
               <p className="runway-estimates__helper">
-                Best = your max income + min expenses. Worst = your min income + max expenses.
+                {t.results.runwayHelper}
               </p>
             </>
           )}
@@ -223,10 +235,10 @@ export function ResultsPage() {
       {/* Cash Flow */}
       <Card>
         <CardHeader
-          title="Monthly Cash Flow"
+          title={t.results.cashFlowTitle}
           subtitle={results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic && results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic
             ? undefined
-            : "Income minus expenses each month"}
+            : t.results.cashFlowSubtitle}
         />
         <CardContent>
           {results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic && results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic ? (
@@ -236,30 +248,30 @@ export function ResultsPage() {
                 {formatMoney(results.monthlyCashFlow.realistic)}
               </span>
               <p className="cashflow-unified__desc">
-                Monthly result based on your exact inputs.
+                {t.results.cashFlowUnifiedDesc}
               </p>
               <p className="cashflow-unified__note">
-                No income or expense range applied.
+                {t.results.cashFlowUnifiedNote}
               </p>
             </div>
           ) : (
             <div className="cash-flow">
               <div className="cash-flow__row">
-                <span>Best Case</span>
+                <span>{t.results.bestCase}</span>
                 <span className={results.monthlyCashFlow.optimistic >= 0 ? 'positive' : 'negative'}>
                   {results.monthlyCashFlow.optimistic >= 0 ? '+' : ''}
                   {formatMoney(results.monthlyCashFlow.optimistic)}
                 </span>
               </div>
               <div className="cash-flow__row cash-flow__row--main">
-                <span>Realistic</span>
+                <span>{t.results.realistic}</span>
                 <span className={results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}>
                   {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
                   {formatMoney(results.monthlyCashFlow.realistic)}
                 </span>
               </div>
               <div className="cash-flow__row">
-                <span>Worst Case</span>
+                <span>{t.results.worstCase}</span>
                 <span className={results.monthlyCashFlow.pessimistic >= 0 ? 'positive' : 'negative'}>
                   {results.monthlyCashFlow.pessimistic >= 0 ? '+' : ''}
                   {formatMoney(results.monthlyCashFlow.pessimistic)}
@@ -273,10 +285,10 @@ export function ResultsPage() {
         {/* Actions */}
         <div className="results-actions">
           <button className="results-action-btn" onClick={() => navigate(`/compare/${scenarioId}`)}>
-            Compare This Scenario
+            {t.results.compareThis}
           </button>
           <button className="results-action-btn results-action-btn--ghost" onClick={() => navigate('/scenarios')}>
-            Try Another Scenario
+            {t.results.tryAnother}
           </button>
         </div>
 

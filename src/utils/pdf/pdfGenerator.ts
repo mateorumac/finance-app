@@ -40,6 +40,8 @@ export interface PDFExportOptions {
   appearance: PDFAppearance;
   /** User's currency code, e.g. "USD". Defaults to "EUR" if omitted. */
   currency?: string;
+  /** BCP-47 language tag used to localize PDF text, e.g. "hr". */
+  lang?: string;
 }
 
 // ============================================

@@ -104,6 +104,200 @@ export const en = {
     generating: 'Generating…',
   },
 
+  // ─── History page ─────────────────────────────────────────────────────────────
+  history: {
+    // ── Empty state ────────────────────────────────────────────────────────────
+    emptyTitle: 'No History Yet',
+    emptyDesc: 'Create your first financial snapshot to get started.',
+    emptyBtn: 'Create Snapshot',
+
+    // ── Page header ───────────────────────────────────────────────────────────
+    pageTitle: 'History',
+    pageSubtitle: 'Your financial snapshots and scenarios.',
+
+    // ── Card labels ───────────────────────────────────────────────────────────
+    activeBadge: 'Active',
+    activeHint: 'All scenarios are based on this snapshot',
+    avgIncome: 'Avg Monthly Income',
+    savings: 'Savings',
+    scenariosLabel: 'Scenarios',
+
+    // ── Aria labels ───────────────────────────────────────────────────────────
+    compareAriaLabel: 'Compare scenario',
+    deleteScenarioAriaLabel: 'Delete scenario',
+    menuAriaLabel: 'Snapshot options',
+
+    // ── Context menu ──────────────────────────────────────────────────────────
+    menuRename: 'Rename',
+    menuSetActive: 'Set as Active',
+    menuDelete: 'Delete',
+
+    // ── Hints ─────────────────────────────────────────────────────────────────
+    sparseHint: 'Create a new snapshot when something changes in your income, expenses, or plans.',
+    createBtn: 'Create New Snapshot',
+
+    // ── Zone badge labels ──────────────────────────────────────────────────────
+    zoneSafe: 'Safe',
+    zoneCaution: 'Caution',
+    zoneStress: 'Stress',
+    zoneCritical: 'Critical',
+
+    // ── Delta hints (comparing consecutive snapshots) ─────────────────────────
+    deltaZoneImproved: 'Financial zone improved since last snapshot',
+    deltaZoneDeclined: 'Financial zone declined since last snapshot',
+    deltaDebtIncreased: 'Debt increased since last snapshot',
+    deltaDebtDecreased: 'Debt decreased since last snapshot',
+    deltaSavingsIncreased: 'Savings increased since last snapshot',
+    deltaSavingsDecreased: 'Savings decreased since last snapshot',
+
+    // ── Delete confirmation modal ──────────────────────────────────────────────
+    deleteSnapshotTitle: 'Delete snapshot?',
+    deleteSnapshotMsg: 'This will remove the snapshot and all its scenarios. This action cannot be undone.',
+    deleteScenarioTitle: 'Delete scenario?',
+    deleteScenarioMsg: 'This scenario will be permanently removed. This action cannot be undone.',
+    deleteConfirm: 'Delete',
+    deleteCancel: 'Cancel',
+
+    // ── Rename modal ──────────────────────────────────────────────────────────
+    renameTitle: 'Rename snapshot',
+    renameLabel: 'Snapshot name',
+    renameCancel: 'Cancel',
+    renameSave: 'Save',
+  },
+
+  // ─── PDF content (DarkReport in-PDF strings) ──────────────────────────────────
+  pdf: {
+    // ── Cover ─────────────────────────────────────────────────────────────────
+    decisionReport: 'Decision Report',
+    decisionSummary: 'Decision Summary',
+    tagline: 'A clear overview of your financial position and projected outcomes.',
+    financialZone: 'Financial Zone',
+    runway: 'Runway',
+    netMonthly: 'Net Monthly',
+    basedOnSnapshot: 'Based on your snapshot',
+    monthlyIncome: 'Monthly Income',
+    monthlyExpenses: 'Monthly Expenses',
+    liquidAssets: 'Liquid / Investable Assets',
+    totalDebt: 'Total Debt',
+    none: 'None',
+    indefinite: 'Indefinite',
+    runwaySuffix: 'runway',
+
+    // ── Cash flow labels ──────────────────────────────────────────────────────
+    monthlySurplus: 'Monthly surplus',
+    monthlyDeficit: 'Monthly deficit',
+
+    // ── Stability snapshot (scenario card) ────────────────────────────────────
+    riskCritical: 'Risk level: Critical',
+    savingsDepletion: 'Savings depletion: Active',
+    riskHigh: 'Risk level: High',
+    savingsDeclining: 'Savings trajectory: Declining',
+    riskModerate: 'Risk level: Moderate',
+    savingsStable: 'Savings trajectory: Stable',
+    comfortBuffer: 'Comfort buffer: {n} months',
+
+    // ── Scenario insights ─────────────────────────────────────────────────────
+    insightSafeLongTerm: 'This path supports long-term financial stability.',
+    insightSafePositiveCF: 'Positive cash flow positions this scenario for sustained stability.',
+    insightSafeAssets: 'Asset reserves support this path through the projected period.',
+    insightCautionBuffer: 'Building a buffer now will reduce long-term financial exposure.',
+    insightCautionReserve: 'A stronger reserve would reinforce the resilience of this path.',
+    insightStressNegCF: 'Negative cash flow requires adjustment to preserve remaining runway.',
+    insightStressRunway: 'Constrained runway warrants early planning to expand available options.',
+    insightCritical: 'Immediate stabilization is required.',
+
+    // ── Scenarios page ────────────────────────────────────────────────────────
+    scenariosTitle: 'Scenarios',
+    scenariosSubtitle: 'These scenarios illustrate how different decisions impact your financial runway.',
+
+    // ── Comparison page ───────────────────────────────────────────────────────
+    comparisonSectionName: 'Comparison',
+    comparisonTitle: 'Scenario Comparison',
+    comparisonSubtitle: 'How these two paths differ in financial structure and outcome.',
+    runwayEqual: 'Equal',
+    runwayBothUnlimited: 'Both unlimited',
+    runwayApproxEqual: '≈ Equal',
+    runwaySimilar: 'Similar runway',
+    cfApproxEqual: '≈ Equal',
+    cfSimilarFlow: 'Similar monthly flow',
+    bothScenarios: 'Both scenarios',
+    vsZone: 'vs {zone}',
+    runwayAdvantage: 'Runway advantage',
+    monthlyAdvantage: 'Monthly advantage',
+    financialZoneMetric: 'Financial zone',
+    bufferStrength: 'Buffer Strength',
+    monthlyPosition: 'Monthly Position',
+    deltaFromBaseline: 'Delta from baseline',
+    financialZoneFallback: 'Financial zone',
+    structuralConsequence: 'Structural Consequence',
+
+    // ── Comparison conclusion templates ({betterSubject}, {worseSubject}, etc.) ─
+    conclusionBetterZone: '{betterSubject} maintains a {betterZone} financial position. {worseSubject} places you in the {worseZone} zone, a different risk class that reshapes your financial options over the months ahead.',
+    conclusionBothIndefinite: 'Both paths are indefinitely sustainable. {strongerSubject} carries stronger monthly reserves, an advantage that compounds quietly but consistently over time.',
+    conclusionAIndefinite: '{aSubject} sustains itself indefinitely. {bSubject} provides approximately {runway} of runway, a defined horizon that limits long-term flexibility.',
+    conclusionBIndefinite: '{bSubject} sustains itself indefinitely. {aSubject} provides approximately {runway} of runway, a defined horizon that limits long-term flexibility.',
+    conclusionSimilarRunway: 'Both scenarios leave you with nearly identical runway. The real distinction is monthly cash flow, a {cashDiff} gap that compounds in one direction or the other over time.',
+    conclusionLonger: '{longerSubject} extends your financial stability by approximately {diff}. This represents a meaningfully wider planning horizon, giving you more time to adapt if circumstances shift.',
+
+    // ── Zone labels (shown in PDF badges and metric values) ───────────────────
+    zoneLabelSafe: 'Safe',
+    zoneLabelCaution: 'Caution',
+    zoneLabelStress: 'Stress',
+    zoneLabelCritical: 'Critical',
+
+    // ── Zone explanations (in-PDF prose) ─────────────────────────────────────
+    zoneExplanationSafe: 'Your financial situation is stable. You have enough runway and positive or neutral cash flow to sustain this path comfortably.',
+    zoneExplanationCaution: 'You have some time, but it is worth keeping a close eye. Consider building a buffer or adjusting spending if possible.',
+    zoneExplanationStress: 'Your runway is limited. This is a signal to plan carefully and consider adjustments sooner rather than later.',
+    zoneExplanationCritical: 'Your financial runway is very short. Immediate attention may be needed to avoid running out of resources.',
+
+    // ── Outcomes page ─────────────────────────────────────────────────────────
+    outcomesTitle: 'Range of Outcomes',
+    outcomesSubtitle: 'Each scenario shows how your projected runway shifts across optimistic, realistic, and conservative conditions.',
+    outcomeSpread: 'Spread',
+    outcomeIndefinite: 'Indefinite',
+    outcomeNone: 'None',
+    outcomeBestCase: 'Best case',
+    outcomeRealistic: 'Realistic',
+    outcomeWorstCase: 'Worst case',
+    outcomeIdentical: 'Best and worst case are identical under current assumptions.',
+
+    // ── Outcome interpretations ───────────────────────────────────────────────
+    interpIndefinite: 'Indefinitely sustainable under realistic conditions.',
+    interpConservativeStable: 'Stable even under conservative assumptions.',
+    interpLowVolatility: 'Low volatility across projections. Outcomes are tightly clustered.',
+    interpSafeModerate: 'Stable with moderate upside. Downside remains well-contained.',
+    interpSafeStrong: 'Strong upside potential with manageable downside exposure.',
+    interpCautionModerate: 'Moderate variability. Buffer margin warrants ongoing attention.',
+    interpCautionWide: 'Wide outcome range. Planning flexibility becomes a key advantage.',
+    interpStressModerate: 'Notable downside exposure. Buffer is constrained under pressure.',
+    interpStressHigh: 'High downside risk with limited recovery margin.',
+    interpCritical: 'Extreme outcome range. Immediate planning attention is advised.',
+
+    // ── Timeline page ─────────────────────────────────────────────────────────
+    timelineTitle: 'Risk Timeline',
+    timelineIntro: 'Key financial milestones based on your current trajectory and scenario assumptions.',
+    timelineEmpty: 'No milestones for this scenario.',
+
+    // ── What Needs to Go Right / Resilience ──────────────────────────────────
+    resilienceChecksTitle: 'Resilience Checks',
+    whatNeedsTitle: 'What Needs to Go Right',
+    resilienceIntro: 'Checks to help you sustain your current financial health over time.',
+    whatNeedsIntro: 'Key conditions that need to hold for this scenario to work as planned.',
+
+    // ── Combined Insights page ────────────────────────────────────────────────
+    insightsSectionName: 'Insights',
+    financialPositionTitle: 'Financial Position',
+    financialPositionSubtitle: 'A clear view of your financial stability and long-term flexibility.',
+
+    // ── Timeline + Zone combined page ─────────────────────────────────────────
+    riskOverviewSectionName: 'Risk Overview',
+
+    // ── Zone Summary page ─────────────────────────────────────────────────────
+    zoneSummarySectionName: 'Zone Summary',
+    zoneSummaryTitle: 'Zone Summary',
+  },
+
   // ─── Snapshot page ────────────────────────────────────────────────────────────
   snapshot: {
     // ── Page headers ──────────────────────────────────────────────────────────
@@ -216,6 +410,350 @@ export const en = {
     stepProgress: 'Step {step} of {total}',
     // Use {step} as placeholder; parent appends ': <label>' when labels provided
     stepAriaLabel: 'Step {step}',
+  },
+
+  // ─── Scenarios page ───────────────────────────────────────────────────────────
+  scenarios: {
+    // ── Empty state (no snapshot) ──────────────────────────────────────────────
+    noSnapshotTitle: 'No Snapshot Found',
+    noSnapshotDesc: 'Create a financial snapshot first to start comparing scenarios.',
+    noSnapshotBtn: 'Create Snapshot',
+
+    // ── Page header ────────────────────────────────────────────────────────────
+    pageTitle: 'Decision Lab',
+    // Use {name} as placeholder
+    snapshotPill: 'Snapshot: {name}',
+    pageSubtitle: 'Model different choices and see how they change your runway.',
+
+    // ── Existing scenarios section ─────────────────────────────────────────────
+    yourScenarios: 'Your Scenarios',
+    viewResults: 'View Results',
+    viewAll: 'View all scenarios',
+
+    // ── Create new section ─────────────────────────────────────────────────────
+    createNew: 'Create New Scenario',
+
+    // ── Work & Income category ─────────────────────────────────────────────────
+    categoryWork: 'Work & Income',
+    stayTitle: 'Stay at Job',
+    stayDesc: 'Keep current income, see your runway if nothing changes.',
+    quitTitle: 'Quit Job',
+    quitDesc: 'Leave your job and see how long your savings can support you.',
+    quitSideTitle: 'Quit Job + Side Income',
+    quitSideDesc: 'Leave your job, but keep a part-time or side income.',
+    raiseTitle: 'New Job / Raise',
+    raiseDesc: 'Test how a higher income would change your financial outlook.',
+
+    // ── Life Decisions category ────────────────────────────────────────────────
+    categoryLife: 'Life Decisions',
+    reduceTitle: 'Cut monthly expenses',
+    reduceDesc: 'See how cutting your expenses affects your financial runway.',
+    moveTitle: 'Move to a new place',
+    moveDesc: 'Test how a move changes your monthly costs and runway.',
+    buyTitle: 'Buy something big',
+    buyDesc: 'See how a large one-time purchase affects your safety buffer and runway.',
+
+    // ── FAB / floating CTA ────────────────────────────────────────────────────
+    fabAriaLabel: 'Create custom scenario',
+    calculating: 'Creating...',
+    calculateResults: 'Calculate Results',
+    cancel: 'Cancel',
+
+    // ── Modal: quit-side ──────────────────────────────────────────────────────
+    quitSideModalTitle: 'Quit Job + Side Income',
+    quitSideModalDesc: 'Leave your job, but keep a part-time or side income.',
+    quitSideSideIncomeLabel: 'Expected Side Income',
+    quitSideSideIncomeHelp: "Part-time, freelance, or other income you'd keep",
+
+    // ── Modal: reduce ─────────────────────────────────────────────────────────
+    reduceModalTitle: 'Cut monthly expenses',
+    reduceModalDesc: 'See how cutting your expenses affects your financial runway.',
+    reduceBy: 'Reduce expenses by',
+
+    // ── Modal: move ───────────────────────────────────────────────────────────
+    moveModalTitle: 'Move to a new place',
+    moveModalDesc: 'Test how a move changes your monthly costs and runway.',
+    moveUpfrontLabel: 'Upfront moving cost',
+    moveUpfrontHelp: 'One-time cost paid from your savings',
+    moveMonthlyLabel: 'Monthly cost change',
+    moveMonthlyHelp: 'Negative = cheaper, positive = more expensive',
+
+    // ── Modal: buy ────────────────────────────────────────────────────────────
+    buyModalTitle: 'Buy something big',
+    buyModalDesc: 'See how a large one-time purchase affects your safety buffer and runway.',
+    buyUpfrontLabel: 'Upfront purchase cost',
+    buyUpfrontHelp: 'One-time cost paid from your savings',
+    buyMonthlyLabel: 'Monthly cost change',
+    buyMonthlyHelp: 'Ongoing costs like insurance or maintenance',
+
+    // ── Modal: raise ──────────────────────────────────────────────────────────
+    raiseModalTitle: 'New Job / Raise',
+    raiseModalDesc: 'Test how a higher income would change your financial outlook.',
+    raiseIncomeLabel: 'New Monthly Income',
+    raiseIncomeHelp: 'Your expected income after the raise or new job',
+
+    // ── Modal: custom ─────────────────────────────────────────────────────────
+    customModalTitle: 'Custom Scenario',
+    customModalDesc: 'Create your own scenario with custom income adjustments.',
+    customNameDefault: 'Custom Scenario',
+    customNameLabel: 'Scenario Name',
+    customNamePlaceholder: 'e.g., Part-time + Freelance',
+    customPrimaryLabel: 'Primary Income',
+    customPrimaryHelp: 'What would your job income become?',
+    customSideLabel: 'Side Income',
+    customSideHelp: 'Any additional income you expect',
+
+    // ── Scenario creation names ────────────────────────────────────────────────
+    // Use {pct} as placeholder for percentage
+    nameStay: 'Stay at Current Job',
+    nameQuit: 'Quit Job',
+    nameQuitSide: 'Quit Job + Side Income',
+    nameCutExpenses: 'Cut expenses ({pct}%)',
+    nameRaise: 'New Job / Raise',
+    nameMove: 'Move to a new place',
+    nameBuy: 'Buy something big',
+  },
+
+  // ─── Results page ─────────────────────────────────────────────────────────────
+  results: {
+    // ── Empty state ───────────────────────────────────────────────────────────
+    notFoundTitle: 'Scenario Not Found',
+    notFoundDesc: "The scenario you're looking for doesn't exist.",
+    backToScenarios: 'Back to Scenarios',
+    backAriaLabel: 'Back to scenarios',
+
+    // ── Header ────────────────────────────────────────────────────────────────
+    // Use {name} as placeholder
+    basedOn: 'Based on: {name}',
+
+    // ── Zone card ─────────────────────────────────────────────────────────────
+    financialZone: 'Financial Zone',
+    yourRunway: 'Your Runway',
+    indefinite: 'Indefinite',
+
+    // ── Cash flow warning ─────────────────────────────────────────────────────
+    cashFlowNegTitle: "You're cash-flow negative in the realistic case",
+    cashFlowNegDesc: 'This means your expenses exceed your income. Your runway is calculated by how long your savings can cover the monthly gap.',
+
+    // ── Zone explanation ──────────────────────────────────────────────────────
+    whatThisMeans: 'What This Means',
+    zoneSafeBase: 'You have a solid financial cushion.',
+    zoneSafeInfinite: " Your income covers your expenses, so you're building wealth over time.",
+    // Use {runway} as placeholder (pre-formatted string)
+    zoneSafeFinite: ' With {runway} of runway, you have time to make decisions without pressure.',
+    zoneCaution: 'Your finances are manageable but could use attention. With {runway} of runway, you have some buffer but should avoid major unexpected expenses.',
+    zoneStress: 'Your financial runway is limited. With only {runway} of buffer, consider ways to increase income or reduce expenses before making big changes.',
+    zoneCritical: 'Your finances need immediate attention. With {runway} of runway, focus on stabilizing before making any risky decisions.',
+
+    // ── Runway estimates ──────────────────────────────────────────────────────
+    runwayEstimatesTitle: 'Runway Estimates',
+    runwayEstimatesSubtitle: 'How long your savings will last in each scenario',
+    runwayUnifiedDesc: 'Your savings are sustainable across all scenarios.',
+    runwayUnifiedNote: 'This result is consistent in best, realistic and worst case projections.',
+    bestCase: 'Best Case',
+    bestCaseDesc: 'Highest income, lowest expenses',
+    realistic: 'Realistic',
+    realisticDesc: 'Median of your ranges',
+    worstCase: 'Worst Case',
+    worstCaseDesc: 'Lowest income, highest expenses',
+    runwayHelper: 'Best = your max income + min expenses. Worst = your min income + max expenses.',
+
+    // ── Monthly cash flow ─────────────────────────────────────────────────────
+    cashFlowTitle: 'Monthly Cash Flow',
+    cashFlowSubtitle: 'Income minus expenses each month',
+    cashFlowUnifiedDesc: 'Monthly result based on your exact inputs.',
+    cashFlowUnifiedNote: 'No income or expense range applied.',
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+    compareThis: 'Compare This Scenario',
+    tryAnother: 'Try Another Scenario',
+  },
+
+  // ─── Compare page ─────────────────────────────────────────────────────────────
+  compare: {
+    // ── Empty state ───────────────────────────────────────────────────────────
+    notEnoughTitle: 'Not enough scenarios',
+    notEnoughDesc: 'You need at least two scenarios to compare. Create more scenarios first.',
+    backToScenarios: 'Back to Scenarios',
+    backAriaLabel: 'Go back',
+
+    // ── Page header ───────────────────────────────────────────────────────────
+    pageTitle: 'Compare Scenarios',
+    pageSubtitle: 'Side by side, so you can see the difference',
+
+    // ── Selectors ─────────────────────────────────────────────────────────────
+    scenarioA: 'Scenario A',
+    scenarioB: 'Scenario B',
+    choosePlaceholder: 'Choose scenario…',
+    selectPrompt: 'Select two different scenarios above to compare them.',
+
+    // ── Compare column metrics ─────────────────────────────────────────────────
+    runway: 'Runway',
+    monthlyCashFlow: 'Monthly Cash Flow',
+    lowestSavingsPoint: 'Lowest Savings Point',
+
+    // ── Delta indicators ──────────────────────────────────────────────────────
+    runwayDifference: 'Runway Difference',
+    cashFlowLabel: 'Cash Flow',
+    recoveryToBaseline: 'Recovery to Baseline',
+
+    // Delta values (use {n} for month counts, {amount} for money)
+    noChange: 'No change',
+    monthsLonger: '{n} months longer',
+    monthsShorter: '{n} months shorter',
+    gainsIndefinite: 'Gains indefinite buffer',
+    runwayBecomesIndefinite: 'Runway becomes indefinite',
+    safetyLimited: 'Safety becomes time-limited',
+    // Use {n} for month count
+    toNMonths: '→ {n} months',
+    notRecoverable: 'Not recoverable',
+    baselineNotPositive: 'Baseline cash flow is not positive',
+    noRecovery: 'No recovery',
+    noDip: "Scenario doesn't dip below baseline",
+    // Use {n} for month count
+    approxMonths: '~{n} months',
+    timeToRebuild: 'Time to rebuild baseline buffer',
+    // Use {n} for runway month count
+    exceedsRunway: 'Exceeds {n}-month runway',
+    // Use {amount} for money
+    cashFlowMore: '{amount} more',
+    cashFlowLess: '{amount} less',
+    stabilityImproves: 'Monthly stability improves by {amount}',
+    stabilityDrops: 'Monthly stability drops by {amount}',
+
+    // ── Decision Impact ───────────────────────────────────────────────────────
+    impactTitle: 'Decision Impact',
+    impactSubtitle: 'Overall shift from baseline stability',
+    impactAxisLeft: 'Stronger',
+    impactAxisCenter: 'Baseline',
+    impactAxisRight: 'Higher Risk',
+
+    // Severity labels
+    severityUpgrade: 'Significant upgrade',
+    severityModeImprove: 'Moderate improvement',
+    severitySlightImprove: 'Slight improvement',
+    severityNoChange: 'No structural change',
+    severitySlightRisk: 'Slight risk increase',
+    severityModeRisk: 'Moderate risk increase',
+    severityHighRisk: 'Significant risk increase',
+
+    // Impact badge labels
+    impactMinor: 'Minor Change',
+    impactModerate: 'Moderate Shift',
+    impactStructural: 'Structural Difference',
+
+    // Impact explanations
+    impactMinorDesc: 'Small adjustments with minimal effect on your financial position.',
+    impactModerateDesc: 'Noticeable changes that shift your financial trajectory.',
+    impactCashFlowNeg: 'Cash flow turns negative, so savings will decline each month.',
+    // Use {n} for month count
+    impactRunwayDrops: 'Runway drops from indefinite to {n} months.',
+    impactRunwayIndefinite: 'This option upgrades your runway to indefinite.',
+    // Use {n} for month count
+    impactRebuildYear: 'Rebuilding savings would take over a year (~{n} months).',
+    impactFundamental: 'A fundamental shift in your financial position.',
+    symmetricInsight: 'Financial structure remains unchanged. This is an optimization decision.',
+
+    // Summary strings (use {n}/{m} for months, {cashDiff} for money, {ratio} for multiplier)
+    summaryBothIndefiniteIdentical: 'Both scenarios have identical cash flow and an indefinite buffer.',
+    summaryBothIndefiniteImproves: 'Both buffers stay indefinite. Cash flow improves by {cashDiff}/month.',
+    summaryBothIndefiniteDrops: 'Both buffers stay indefinite. Cash flow drops by {cashDiff}/month.',
+    summaryInfiniteToFinite: 'This shifts you from indefinite safety to {n} months of buffer.',
+    summaryFiniteToInfinite: 'This gives you an indefinite buffer with {cashDiff}/month more stability.',
+    summaryRecoveryShort: 'Rebuilding takes about {recovery} months, well within your {runway}-month buffer.',
+    summaryRecoveryAligned: 'Recovery and buffer are roughly aligned at {n} months, leaving little margin for surprises.',
+    summaryRecoveryTight: 'You have {runway} months of buffer, but recovery takes {recovery} months — the margin is tight.',
+    summaryRecoveryLong: 'You have {runway} months of buffer, but rebuilding takes roughly {ratio}x longer.',
+    summaryCashImproved: 'Cash flow improves by {cashDiff}/month, but your buffer shortens by {n} months.',
+    summaryRunwayAdded: 'This adds {n} months to your buffer with a {cashDiff}/month shift in cash flow.',
+    summaryIdentical: 'Both scenarios have identical projections.',
+    summaryCashShifts: 'Cash flow shifts by {cashDiff}/month with no change to your {runway}-month buffer.',
+
+    // ── Financial Buffer section ───────────────────────────────────────────────
+    bufferTitle: 'Financial Buffer',
+    bufferSubtitle: 'How your buffer changes under each choice',
+
+    // BreakEven table
+    savingsStartDeclining: 'Savings start declining',
+    lowestSavingsPoint2: 'Lowest savings point',
+    // Use {n} for month number
+    monthN: 'Month {n}',
+    never: 'Never',
+    now: 'Now',
+
+    // Buffer Strength
+    bufferStrengthTitle: 'Buffer Strength',
+    bufferPreserved: 'Full buffer preserved',
+    bufferCollapse: 'Buffer collapse',
+    bufferUpgrade: 'Structural upgrade',
+    bufferIndefinite: 'Indefinite',
+    bufferStable: 'Stable',
+    bufferLessThan1Mo: '<1 mo',
+    // Use {n} for count
+    bufferNMo: '{n} mo',
+    bufferNYr: '{n} yr',
+    // Use {pct} for percentage
+    bufferStronger: '+{pct}% stronger than baseline',
+    bufferReduced: 'Reduced to {pct}% of baseline',
+  },
+
+  // ─── Scenario Health card ─────────────────────────────────────────────────────
+  health: {
+    // ── Card title / subtitles ────────────────────────────────────────────────
+    title: 'Scenario Health',
+    subtitleSafe: 'Stability and resilience over time (based on your realistic case)',
+    subtitleRisk: 'How this scenario evolves over time (based on your realistic case)',
+
+    // ── Section titles ────────────────────────────────────────────────────────
+    resilienceChecks: 'Resilience checks',
+    whatCouldImprove: 'What could improve this',
+
+    // ── Comfort buffer note ───────────────────────────────────────────────────
+    // Use {amount} and {months} as placeholders
+    comfortBufferNote: 'Comfort buffer: {amount} ({months} months of expenses)',
+
+    // ── Zone labels (used in timeline descriptions) ───────────────────────────
+    zoneSafe: 'SAFE',
+    zoneCaution: 'CAUTION',
+    zoneStress: 'STRESS',
+    zoneCritical: 'CRITICAL',
+
+    // ── Timeline milestone labels ─────────────────────────────────────────────
+    today: 'Today',
+    // Use {n} for month number
+    monthN: 'Month {n}',
+    in12Months: 'In 12 months',
+    comfortBuffer: 'Comfort buffer',
+    savingsDepleted: 'Savings depleted',
+
+    // ── Timeline milestone descriptions ───────────────────────────────────────
+    // Use {zone} and {runway} as placeholders
+    todayDesc: '{zone} — {runway}',
+    indefiniteRunway: 'Indefinite runway',
+    // Use {n} for month count
+    monthsRunway: '{n} months runway',
+    // Use {delta} (sign included) and {amount} for money
+    savingsIn12Months: '{delta}{amount} savings (realistic)',
+    belowComfortBuffer: 'Below comfort buffer',
+    notReachedIn5Years: 'Not reached in 5 years',
+    neverBreachedIn5Years: 'Never breached in 5 years',
+    // Use {runway} for pre-formatted runway string
+    safeRunwayText: '{runway} runway (realistic)',
+
+    // ── What-if conditions ────────────────────────────────────────────────────
+    // Use {amount} as placeholder
+    sideIncomeCondition: 'If side income reaches {amount}/month',
+    expenseDropCondition: 'If expenses drop {amount}/month',
+
+    // ── Resilience check labels & descriptions ────────────────────────────────
+    breakEvenMarginLabel: 'Break-even margin',
+    // Use {amount} as placeholder
+    breakEvenCanLose: 'You can lose up to {amount}/month before you leave SAFE.',
+    breakEvenAtBreakEven: 'You are at break-even. Any income loss will reduce your zone.',
+    stressTestLabel: 'Stress test',
+    // Use {amount} and {month} as placeholders
+    stressBreaks: 'If cash flow becomes −{amount}/month, comfort buffer breaks in Month {month}.',
+    stressNotBreached: 'If cash flow becomes −{amount}/month, comfort buffer not breached in 5 years.',
   },
 
   // ─── Bottom navigation ───────────────────────────────────────────────────────

@@ -10,12 +10,8 @@ import './SnapshotPage.css';
 
 type PageMode = 'view' | 'create';
 
-function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}/${month}/${year}`;
+function formatDate(dateString: string, lang: string): string {
+  return new Date(dateString).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 interface SnapshotViewProps {
@@ -26,7 +22,7 @@ interface SnapshotViewProps {
 function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
   const navigate = useNavigate();
   const { formatMoney } = useSettings();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const formatRange = (min: number, max: number) =>
     min === max ? formatMoney(min) : `${formatMoney(min)} – ${formatMoney(max)}`;
 
@@ -47,7 +43,7 @@ function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
         {/* Meta header */}
         <div className="snapshot-view__meta">
           <span className="snapshot-view__name">{snapshot.name}</span>
-          <span className="snapshot-view__date">{t.snapshot.createdOn} {formatDate(snapshot.createdAt)}</span>
+          <span className="snapshot-view__date">{t.snapshot.createdOn} {formatDate(snapshot.createdAt, lang)}</span>
         </div>
 
       {/* Summary rows */}

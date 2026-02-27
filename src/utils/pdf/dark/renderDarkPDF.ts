@@ -2,8 +2,9 @@ import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
-import { DarkReport, type DarkReportProps, type PageSpec, type ScenarioWithResults } from './DarkReport';
+import { DarkReport, type DarkReportProps, type PageSpec, type ScenarioWithResults, DEFAULT_PDF_STRINGS } from './DarkReport';
 import type { PDFExportOptions } from '../pdfGenerator';
+import { getTranslations } from '../../../i18n';
 import { loadLogoAsBase64, loadLogoTextAsBase64, loadLogoTextDarkAsBase64, formatPDFDate } from '../pdfHelpers';
 import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, determineZone } from '../../calculations';
 import { computeScenarioHealth } from '../pdfSections';
@@ -214,6 +215,9 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
   ]);
 
   const pageSpecs = buildPageList(options);
+  const strings = options.lang
+    ? getTranslations(options.lang as import('../../../i18n').SupportedLocale).pdf
+    : DEFAULT_PDF_STRINGS;
 
   // 1. Create hidden off-screen container.
   //    Use top:-9999px (not left:-9999px) so getBoundingClientRect x is 0 —
@@ -235,6 +239,7 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     snapshotName:    options.snapshot.name,
     theme,
     currency:        options.currency ?? 'EUR',
+    strings,
   };
 
   const root = createRoot(container);
