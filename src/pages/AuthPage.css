@@ -124,7 +124,7 @@
 .auth__form-actions {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 1rem;
 }
 
 .auth__magic-link-btn {
