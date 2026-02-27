@@ -5,6 +5,9 @@ import { Button, Input, Select } from '../components/ui';
 import type { SelectOption } from '../components/ui';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import illustrationLanguage from '../assets/onboarding/language.png';
+import illustrationCurrency from '../assets/onboarding/currency.png';
+import illustrationProfile from '../assets/onboarding/profile.png';
 import './OnboardingPage.css';
 
 // ─── Data ──────────────────────────────────────────────────────────────────
@@ -252,6 +255,7 @@ export function OnboardingPage() {
             >
               {step === 1 && (
                 <div className="ob-step">
+                  <img className="ob-step__illustration" src={illustrationLanguage} alt="" aria-hidden="true" />
                   <div className="ob-step__head">
                     <h1 className="ob-step__title">Choose your language</h1>
                     <p className="ob-step__subtitle">You can change this anytime.</p>
@@ -267,6 +271,7 @@ export function OnboardingPage() {
 
               {step === 2 && (
                 <div className="ob-step">
+                  <img className="ob-step__illustration" src={illustrationCurrency} alt="" aria-hidden="true" />
                   <div className="ob-step__head">
                     <h1 className="ob-step__title">Preferred currency</h1>
                     <p className="ob-step__subtitle">
@@ -284,6 +289,7 @@ export function OnboardingPage() {
 
               {step === 3 && (
                 <div className="ob-step">
+                  <img className="ob-step__illustration" src={illustrationProfile} alt="" aria-hidden="true" />
                   <div className="ob-step__head">
                     <h1 className="ob-step__title">How should we call you?</h1>
                     <p className="ob-step__subtitle">Only visible to you.</p>

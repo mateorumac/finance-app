@@ -187,7 +187,8 @@
  */
 .ob-content {
   position: relative;
-  min-height: 11rem;
+  /* illustration 11.875rem + extra margin 0.75rem + gap×2 3rem + head 5.5rem + control 3rem */
+  min-height: 25rem;
   overflow-x: clip;
 }
 
@@ -211,7 +212,21 @@
 .ob-step {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
+}
+
+/* Illustration — fixed height keeps all three images consistent */
+.ob-step__illustration {
+  display: block;
+  height: 190px;
+  width: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+  /* Extra breathing room between illustration and title.
+     Combined with ob-step gap this gives ~2.25rem of separation. */
+  margin-bottom: 0.75rem;
 }
 
 .ob-step__head {
@@ -320,12 +335,17 @@
   }
 
   .ob-content {
-    /* gap (1.5rem) + control (2.5rem) are smaller at narrow widths */
-    min-height: 10rem;
+    /* illustration 10.375rem + margins 1.75rem + head 5rem + gap 1.25rem + control 2.5rem */
+    min-height: 22rem;
   }
 
   .ob-step {
-    gap: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .ob-step__illustration {
+    height: 166px;
+    margin-bottom: 0.5rem;
   }
 
   .ob-step__head {

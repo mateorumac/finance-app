@@ -1,5 +1,24 @@
 import { useState, useRef, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import './Select.css';
+
+const DROPDOWN_OPEN: Parameters<typeof motion.div>[0]['animate'] = {
+  height: 'auto',
+  opacity: 1,
+  transition: {
+    height: { duration: 0.21, ease: [0.16, 1, 0.3, 1] },
+    opacity: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const DROPDOWN_CLOSE: Parameters<typeof motion.div>[0]['exit'] = {
+  height: 0,
+  opacity: 0,
+  transition: {
+    height: { duration: 0.18, ease: [0.7, 0, 0.84, 0] },
+    opacity: { duration: 0.13, ease: [0.7, 0, 0.84, 0] },
+  },
+};
 
 export interface SelectOption {
   value: string;
@@ -80,36 +99,46 @@ export function Select({
         </svg>
       </button>
 
-      {isOpen && (
-        <div className="cselect__dropdown" role="listbox">
-          {options.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              role="option"
-              aria-selected={opt.value === value}
-              className={`cselect__option${opt.value === value ? ' cselect__option--selected' : ''}`}
-              onClick={() => {
-                onChange(opt.value);
-                setIsOpen(false);
-              }}
-            >
-              <span>{opt.label}</span>
-              {opt.value === value && (
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M2.5 7l3 3 6-6"
-                  />
-                </svg>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="dropdown"
+            className="cselect__dropdown-outer"
+            initial={{ height: 0, opacity: 0 }}
+            animate={DROPDOWN_OPEN}
+            exit={DROPDOWN_CLOSE}
+          >
+            <div className="cselect__dropdown" role="listbox">
+              {options.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={opt.value === value}
+                  className={`cselect__option${opt.value === value ? ' cselect__option--selected' : ''}`}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setIsOpen(false);
+                  }}
+                >
+                  <span>{opt.label}</span>
+                  {opt.value === value && (
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <path
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M2.5 7l3 3 6-6"
+                      />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
