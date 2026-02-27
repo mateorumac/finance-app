@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { AppDataProvider } from './context/AppDataContext';
 import { NavigationProvider } from './context/NavigationContext';
 import { SettingsProvider } from './context/SettingsContext';
+import { I18nProvider } from './context/I18nContext';
 import { AppShell, ProtectedRoute } from './components/layout';
 import {
   WelcomePage,
@@ -23,6 +24,7 @@ function App() {
   return (
     <AuthProvider>
       <SettingsProvider>
+      <I18nProvider>
       <AppDataProvider>
         <BrowserRouter>
           <NavigationProvider>
@@ -60,6 +62,7 @@ function App() {
           </NavigationProvider>
         </BrowserRouter>
       </AppDataProvider>
+      </I18nProvider>
       </SettingsProvider>
     </AuthProvider>
   );

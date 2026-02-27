@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "../context/I18nContext";
 import { Button } from "../components/ui";
 import "./WelcomePage.css";
 import logoIcon from "../assets/logo.png";
@@ -7,6 +8,7 @@ import logoIcon from "../assets/logo.png";
 export function WelcomePage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { t } = useTranslation();
 
   const handleGetStarted = () => {
     if (isAuthenticated) {
@@ -33,52 +35,48 @@ export function WelcomePage() {
             <h1 className="welcome__title">Easeful</h1>
           </div>
 
-          <p className="welcome__subtitle">
-            Financial clarity for life's big decisions
-          </p>
+          <p className="welcome__subtitle">{t.welcome.subtitle}</p>
         </div>
 
         <div className="welcome__features">
           <div className="welcome__feature">
             <span className="welcome__feature-icon">?</span>
             <div>
-              <h3>Can I afford to quit my job?</h3>
-              <p>See exactly how many months you can sustain yourself</p>
+              <h3>{t.welcome.jobTitle}</h3>
+              <p>{t.welcome.jobDesc}</p>
             </div>
           </div>
 
           <div className="welcome__feature">
             <span className="welcome__feature-icon">?</span>
             <div>
-              <h3>What if I move cities?</h3>
-              <p>Compare scenarios to understand the real impact</p>
+              <h3>{t.welcome.citiesTitle}</h3>
+              <p>{t.welcome.citiesDesc}</p>
             </div>
           </div>
 
           <div className="welcome__feature">
             <span className="welcome__feature-icon">?</span>
             <div>
-              <h3>Should I start a side business?</h3>
-              <p>Model different income streams and see your safety margin</p>
+              <h3>{t.welcome.businessTitle}</h3>
+              <p>{t.welcome.businessDesc}</p>
             </div>
           </div>
         </div>
 
         <div className="welcome__value-prop">
           <p>
-            No bank connections. No complex budgets.
+            {t.welcome.valueProp1}
             <br />
-            Just honest numbers that help you decide.
+            {t.welcome.valueProp2}
           </p>
         </div>
 
         <Button size="lg" fullWidth onClick={handleGetStarted}>
-          Get Started
+          {t.welcome.cta}
         </Button>
 
-        <p className="welcome__privacy">
-          Designed to help you think clearly.
-        </p>
+        <p className="welcome__privacy">{t.welcome.privacy}</p>
       </div>
     </div>
   );
