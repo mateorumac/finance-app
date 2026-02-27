@@ -1,6 +1,28 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import { getTranslations, type Translations, type SupportedLocale } from '../i18n';
+
+// ─── localStorage key ─────────────────────────────────────────────────────────
+
+const STORAGE_KEY = 'easeful_lang';
+
+function readStoredLang(): SupportedLocale {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return (stored as SupportedLocale | null) ?? 'en';
+  } catch {
+    // localStorage unavailable (private browsing quota, sandboxed iframe, etc.)
+    return 'en';
+  }
+}
+
+function writeStoredLang(lang: SupportedLocale): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    // Silently ignore — UI still works, persistence just won't survive the session
+  }
+}
 
 // ─── Context type ─────────────────────────────────────────────────────────────
 
@@ -22,16 +44,41 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const { profile } = useAuth();
+  const { profile, isLoading } = useAuth();
 
-  // Derive lang from profile. Falls back to 'en' when:
-  //  - profile is not yet loaded (isLoading state)
-  //  - profile.language is null/undefined
-  //  - profile.language is an unsupported code (getTranslations handles this)
-  const lang = (profile?.language ?? 'en') as SupportedLocale;
+  // ── Bootstrap from localStorage ──────────────────────────────────────────
+  // Initialise lang from localStorage so that public pages (Welcome, Auth)
+  // render in the correct language on the very first paint — before the
+  // Supabase session has resolved and profile is available.
+  const [lang, setLang] = useState<SupportedLocale>(readStoredLang);
 
-  // Memoize on lang string — only rebuilds the translation object when the
-  // language actually changes, not on every profile object reference change.
+  // ── Sync with DB when auth resolves ──────────────────────────────────────
+  useEffect(() => {
+    // While auth is still loading, don't touch lang.  ProtectedRoute shows a
+    // spinner for protected pages, and public pages are already rendering
+    // correctly from localStorage — no action needed yet.
+    if (isLoading) return;
+
+    if (!profile) {
+      // Logged out: keep whatever localStorage says (already applied via
+      // useState above).  If the user visits the Welcome/Auth page after
+      // logging out, they see the last-used language without any flicker.
+      return;
+    }
+
+    // Authenticated: the database is the source of truth.
+    // Apply the DB language and sync localStorage so it matches for the
+    // next logged-out visit.
+    const profileLang = (profile.language ?? 'en') as SupportedLocale;
+    setLang(profileLang);
+    writeStoredLang(profileLang);
+  }, [profile?.language, isLoading]);
+  // Note: `profile?.language` (not `profile`) as the dep so the effect only
+  // fires when the actual language string changes — not on every profile
+  // object reference change (e.g. display_name update).
+
+  // ── Value ─────────────────────────────────────────────────────────────────
+  // Memoize on `lang` — only rebuilds when the language actually changes.
   const value = useMemo<I18nContextValue>(
     () => ({ lang, t: getTranslations(lang) }),
     [lang]
