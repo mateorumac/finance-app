@@ -136,7 +136,7 @@ export function OnboardingPage() {
   // Tracks slide direction: 1 = forward, -1 = back
   const direction = useRef(1);
 
-  const { profile } = useAuth();
+  const { profile, updateProfile } = useAuth();
   const navigate = useNavigate();
 
   // If user already completed onboarding, skip straight to the app
@@ -171,6 +171,15 @@ export function OnboardingPage() {
       .eq('id', user.id);
 
     if (!error) {
+      if (profile) {
+        updateProfile({
+          ...profile,
+          language: values.language,
+          currency: values.currency,
+          display_name: values.displayName || null,
+          onboarding_done: true,
+        });
+      }
       navigate('/snapshot', { replace: true });
     }
   }
