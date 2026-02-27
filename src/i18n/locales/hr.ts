@@ -97,6 +97,38 @@ export const hr: Translations = {
     skip: 'Preskoči za sad',
   },
 
+  // ─── Export modal ─────────────────────────────────────────────────────────────
+  export: {
+    // ── Loader ────────────────────────────────────────────────────────────────
+    loaderPreparing: 'Pripremam tvoj sažetak odluke…',
+    loaderFinalizing: 'Dovršavam izvještaj…',
+
+    // ── Modal header ──────────────────────────────────────────────────────────
+    title: 'Izvezi sažetak odluke',
+    subtitle: 'Odaberi što želiš uključiti.',
+
+    // ── Section checkboxes ────────────────────────────────────────────────────
+    snapshot: 'Moja trenutna situacija',
+    scenariosGroup: 'Scenariji',
+    scenarioComparison: 'Usporedba scenarija',
+    outcomes: 'Raspon ishoda',
+    timeline: 'Vremenski prikaz rizika',
+    whatIfs: 'Što mora poći po planu',
+    zone: 'Sažetak zone',
+
+    // ── Appearance ────────────────────────────────────────────────────────────
+    appearance: 'Izgled',
+    darkLabel: 'Tamni (stil aplikacije)',
+    darkHint: 'Preporučeno',
+    lightLabel: 'Svijetli (za ispis)',
+    lightHint: 'Bolje za ispis i štednju tinte.',
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+    cancel: 'Odustani',
+    generate: 'Generiraj PDF',
+    generating: 'Generiram…',
+  },
+
   // ─── Bottom navigation ───────────────────────────────────────────────────────
   nav: {
     snapshot: 'Stanje',

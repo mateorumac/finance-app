@@ -4,6 +4,7 @@ import type { Snapshot, Scenario } from '../../types';
 import { generatePDF, type ExportSelections } from '../../utils/pdf/pdfGenerator';
 import type { PDFAppearance } from '../../utils/pdf/pdfStyles';
 import { useSettings } from '../../context/SettingsContext';
+import { useTranslation } from '../../context/I18nContext';
 import './ExportModal.css';
 
 interface ExportModalProps {
@@ -83,6 +84,7 @@ export function ExportModal({
   onClose,
 }: ExportModalProps) {
   const { currency } = useSettings();
+  const { t } = useTranslation();
   const modalRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [loaderLate, setLoaderLate] = useState(false);
@@ -96,7 +98,6 @@ export function ExportModal({
   );
   const [selComparison, setSelComparison] = useState(context === 'compare');
   const [selOutcomes, setSelOutcomes] = useState(true);
-  const [selWorstCase, setSelWorstCase] = useState(false);
   const [selTimeline, setSelTimeline] = useState(true);
   const [selWhatIfs, setSelWhatIfs] = useState(true);
   const [selZone, setSelZone] = useState(true);
@@ -183,7 +184,7 @@ export function ExportModal({
         scenarioIds: selScenarioIds,
         comparison: selComparison,
         outcomes: selOutcomes,
-        includeWorstCase: selWorstCase,
+        includeWorstCase: true,
         riskTimeline: selTimeline,
         whatIfs: selWhatIfs,
         zoneSummary: selZone,
@@ -223,7 +224,7 @@ export function ExportModal({
       <div className="pdf-loader" aria-live="polite" aria-atomic="true">
         <div className="pdf-loader__glow" />
         <p className="pdf-loader__msg">
-          {loaderLate ? 'Finalizing your report\u2026' : 'Preparing your Decision Summary\u2026'}
+          {loaderLate ? t.export.loaderFinalizing : t.export.loaderPreparing}
         </p>
       </div>
     )}
@@ -236,17 +237,17 @@ export function ExportModal({
         aria-labelledby="export-modal-title"
       >
         <h2 id="export-modal-title" className="export-modal__title">
-          Export Decision Summary
+          {t.export.title}
         </h2>
         <p className="export-modal__subtitle">
-          Choose what you want to include.
+          {t.export.subtitle}
         </p>
 
         <div className="export-modal__body">
           <div className="export-modal__sections">
             <CheckboxItem
               id="exp-snapshot"
-              label="My Current Situation"
+              label={t.export.snapshot}
               checked={selSnapshot}
               onChange={setSelSnapshot}
             />
@@ -254,7 +255,7 @@ export function ExportModal({
             {/* Scenarios */}
             {showScenarioSubs ? (
               <>
-                <div className="export-modal__group-label">Scenarios</div>
+                <div className="export-modal__group-label">{t.export.scenariosGroup}</div>
                 {scenarios.map(s => (
                   <CheckboxItem
                     key={s.id}
@@ -278,7 +279,7 @@ export function ExportModal({
             {showComparison && (
               <CheckboxItem
                 id="exp-comparison"
-                label="Scenario Comparison"
+                label={t.export.scenarioComparison}
                 checked={selComparison}
                 onChange={setSelComparison}
               />
@@ -286,60 +287,49 @@ export function ExportModal({
 
             <CheckboxItem
               id="exp-outcomes"
-              label="Range of Outcomes"
+              label={t.export.outcomes}
               checked={selOutcomes}
               onChange={setSelOutcomes}
             />
 
-            {selOutcomes && (
-              <CheckboxItem
-                id="exp-worst"
-                label="Include worst case"
-                checked={selWorstCase}
-                onChange={setSelWorstCase}
-                indent
-                secondary
-              />
-            )}
-
             <CheckboxItem
               id="exp-timeline"
-              label="Risk Timeline"
+              label={t.export.timeline}
               checked={selTimeline}
               onChange={setSelTimeline}
             />
 
             <CheckboxItem
               id="exp-whatifs"
-              label="What Needs to Go Right"
+              label={t.export.whatIfs}
               checked={selWhatIfs}
               onChange={setSelWhatIfs}
             />
 
             <CheckboxItem
               id="exp-zone"
-              label="Zone Summary"
+              label={t.export.zone}
               checked={selZone}
               onChange={setSelZone}
             />
           </div>
 
           <div className="export-modal__appearance">
-            <div className="export-modal__group-label">Appearance</div>
+            <div className="export-modal__group-label">{t.export.appearance}</div>
             <div className="export-modal__radios">
               <RadioItem
                 name="appearance"
                 value="dark"
-                label="Dark (App style)"
-                hint="Recommended"
+                label={t.export.darkLabel}
+                hint={t.export.darkHint}
                 checked={appearance === 'dark'}
                 onChange={(v) => setAppearance(v as PDFAppearance)}
               />
               <RadioItem
                 name="appearance"
                 value="light"
-                label="Light (Print friendly)"
-                hint="Better for printing and saving ink."
+                label={t.export.lightLabel}
+                hint={t.export.lightHint}
                 checked={appearance === 'light'}
                 onChange={(v) => setAppearance(v as PDFAppearance)}
               />
@@ -353,14 +343,14 @@ export function ExportModal({
             onClick={handleClose}
             disabled={isGenerating}
           >
-            Cancel
+            {t.export.cancel}
           </button>
           <button
             className="export-modal__btn export-modal__btn--confirm"
             onClick={handleExport}
             disabled={!hasAnythingSelected || isGenerating}
           >
-            {isGenerating ? 'Generating…' : 'Generate PDF'}
+            {isGenerating ? t.export.generating : t.export.generate}
           </button>
         </div>
       </div>

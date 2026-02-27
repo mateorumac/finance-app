@@ -6,6 +6,7 @@ import type { SelectOption } from "../components/ui";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "../context/I18nContext";
+import type { SupportedLocale } from "../i18n";
 import illustrationLanguage from "../assets/onboarding/language.png";
 import illustrationCurrency from "../assets/onboarding/currency.png";
 import illustrationProfile from "../assets/onboarding/profile.png";
@@ -173,7 +174,7 @@ export function OnboardingPage() {
   const direction = useRef(1);
 
   const { profile, updateProfile } = useAuth();
-  const { t } = useTranslation();
+  const { t, setLang } = useTranslation();
   const navigate = useNavigate();
 
   // If user already completed onboarding, skip straight to the app
@@ -324,7 +325,10 @@ export function OnboardingPage() {
                     <Select
                       options={LANGUAGE_OPTIONS}
                       value={language}
-                      onChange={setLanguage}
+                      onChange={(val) => {
+                        setLanguage(val);
+                        setLang(val as SupportedLocale);
+                      }}
                       disabled={isSubmitting}
                     />
                   </div>

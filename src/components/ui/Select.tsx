@@ -15,8 +15,10 @@ const DROPDOWN_CLOSE: Parameters<typeof motion.div>[0]['exit'] = {
   height: 0,
   opacity: 0,
   transition: {
-    height: { duration: 0.18, ease: [0.7, 0, 0.84, 0] },
-    opacity: { duration: 0.13, ease: [0.7, 0, 0.84, 0] },
+    // Slower, gentler ease-in: the collapse is unhurried so any repaint
+    // triggered at the end is never abrupt enough to read as a jump.
+    height: { duration: 0.28, ease: [0.4, 0, 0.6, 0] },
+    opacity: { duration: 0.18, ease: [0.4, 0, 0.6, 0] },
   },
 };
 

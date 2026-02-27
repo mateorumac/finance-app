@@ -72,6 +72,38 @@ export const en = {
     signupPendingPost: 'Click it to activate your account.',
   },
 
+  // ─── Export modal ─────────────────────────────────────────────────────────────
+  export: {
+    // ── Loader ────────────────────────────────────────────────────────────────
+    loaderPreparing: 'Preparing your Decision Summary…',
+    loaderFinalizing: 'Finalizing your report…',
+
+    // ── Modal header ──────────────────────────────────────────────────────────
+    title: 'Export Decision Summary',
+    subtitle: 'Choose what you want to include.',
+
+    // ── Section checkboxes ────────────────────────────────────────────────────
+    snapshot: 'My Current Situation',
+    scenariosGroup: 'Scenarios',
+    scenarioComparison: 'Scenario Comparison',
+    outcomes: 'Range of Outcomes',
+    timeline: 'Risk Timeline',
+    whatIfs: 'What Needs to Go Right',
+    zone: 'Zone Summary',
+
+    // ── Appearance ────────────────────────────────────────────────────────────
+    appearance: 'Appearance',
+    darkLabel: 'Dark (App style)',
+    darkHint: 'Recommended',
+    lightLabel: 'Light (Print friendly)',
+    lightHint: 'Better for printing and saving ink.',
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+    cancel: 'Cancel',
+    generate: 'Generate PDF',
+    generating: 'Generating…',
+  },
+
   // ─── Bottom navigation ───────────────────────────────────────────────────────
   nav: {
     snapshot: 'Snapshot',

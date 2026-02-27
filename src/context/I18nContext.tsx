@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import { getTranslations, type Translations, type SupportedLocale } from '../i18n';
 
@@ -37,6 +37,12 @@ interface I18nContextValue {
    * TypeScript will error on missing keys in any locale file.
    */
   t: Translations;
+  /**
+   * Imperatively switch the active language and persist it to localStorage.
+   * Used by OnboardingPage to reflect the selection immediately before the
+   * profile has been saved to the database.
+   */
+  setLang: (lang: SupportedLocale) => void;
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -50,7 +56,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // Initialise lang from localStorage so that public pages (Welcome, Auth)
   // render in the correct language on the very first paint — before the
   // Supabase session has resolved and profile is available.
-  const [lang, setLang] = useState<SupportedLocale>(readStoredLang);
+  const [lang, setLangState] = useState<SupportedLocale>(readStoredLang);
+
+  // ── Public setter — also persists to localStorage ─────────────────────────
+  // Used by OnboardingPage so selecting a language immediately switches the UI
+  // without waiting for the profile to be saved to the database.
+  const setLang = useCallback((newLang: SupportedLocale) => {
+    setLangState(newLang);
+    writeStoredLang(newLang);
+  }, []);
 
   // ── Sync with DB when auth resolves ──────────────────────────────────────
   useEffect(() => {
@@ -71,8 +85,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     // next logged-out visit.
     const profileLang = (profile.language ?? 'en') as SupportedLocale;
     setLang(profileLang);
-    writeStoredLang(profileLang);
-  }, [profile?.language, isLoading]);
+  }, [profile?.language, isLoading, setLang]);
   // Note: `profile?.language` (not `profile`) as the dep so the effect only
   // fires when the actual language string changes — not on every profile
   // object reference change (e.g. display_name update).
@@ -80,8 +93,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // ── Value ─────────────────────────────────────────────────────────────────
   // Memoize on `lang` — only rebuilds when the language actually changes.
   const value = useMemo<I18nContextValue>(
-    () => ({ lang, t: getTranslations(lang) }),
-    [lang]
+    () => ({ lang, t: getTranslations(lang), setLang }),
+    [lang, setLang]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
