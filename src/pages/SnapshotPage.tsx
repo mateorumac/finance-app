@@ -8,8 +8,6 @@ import { SnapshotWizard } from '../components/snapshot';
 import { Button, Card } from '../components/ui';
 import './SnapshotPage.css';
 
-type PageMode = 'view' | 'create';
-
 function formatDate(dateString: string, lang: string): string {
   return new Date(dateString).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
 }
@@ -90,16 +88,34 @@ function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
 }
 
 export function SnapshotPage() {
-  const { createSnapshot, snapshots, activeSnapshotId, getSnapshot } = useAppData();
+  const { createSnapshot, snapshots, activeSnapshotId, getSnapshot, isLoading } = useAppData();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const existingNames = snapshots.map(s => s.name);
 
   const activeSnapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : null;
-  const hasActiveSnapshot = !!activeSnapshot;
 
-  const [mode, setMode] = useState<PageMode>(hasActiveSnapshot ? 'view' : 'create');
+  // Derive mode from data rather than storing it — this way the page
+  // automatically shows 'view' once Supabase resolves with an existing snapshot,
+  // and users can explicitly request 'create' with a local flag.
+  const [forceCreate, setForceCreate] = useState(false);
+  const showCreate = forceCreate || !activeSnapshot;
+
   const [isSaving, setIsSaving] = useState(false);
+
+  // While the initial load is in flight (no cache, first boot) show nothing —
+  // avoids the wizard flashing before the existing snapshot arrives.
+  if (isLoading && snapshots.length === 0) {
+    return (
+      <div className="snapshot-page">
+        <div className="page-content">
+          <div className="snapshot-page__header">
+            <h1>{t.snapshot.pageTitle}</h1>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSave = async (data: CreateSnapshotDTO) => {
     setIsSaving(true);
@@ -113,12 +129,8 @@ export function SnapshotPage() {
     }
   };
 
-  const handleCreateNew = () => {
-    setMode('create');
-  };
-
   // VIEW mode
-  if (mode === 'view' && activeSnapshot) {
+  if (!showCreate && activeSnapshot) {
     return (
       <div className="snapshot-page">
         <div className="page-content">
@@ -128,7 +140,7 @@ export function SnapshotPage() {
           </div>
 
           <div className="snapshot-page__content">
-            <SnapshotView snapshot={activeSnapshot} onCreateNew={handleCreateNew} />
+            <SnapshotView snapshot={activeSnapshot} onCreateNew={() => setForceCreate(true)} />
           </div>
         </div>
       </div>

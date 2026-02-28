@@ -1,6 +1,7 @@
 export { localDataService, storage } from './localDataService';
 export type { DataService } from './types';
+export { snapshotsService } from './snapshotsService';
+export type { FetchedSnapshot } from './snapshotsService';
 
-// Use localStorage implementation by default
-// Swap to apiDataService when backend is ready
+// Scenarios still use the localStorage implementation until migrated to Supabase
 export { localDataService as dataService } from './localDataService';
