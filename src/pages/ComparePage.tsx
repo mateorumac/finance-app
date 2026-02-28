@@ -11,7 +11,7 @@ import {
   calculateMonthlyCashFlow,
 } from "../utils/calculations";
 import { resolveScenarioLabel } from "../utils/scenarios";
-import { formatCurrency, formatMonths as formatMonthsBase, ZONE_COLORS } from "../constants";
+import { formatCurrency, ZONE_COLORS } from "../constants";
 import type { Scenario, CalculationResults } from "../types";
 import "./ComparePage.css";
 
@@ -694,7 +694,11 @@ function CompareColumn({
   const cashFlow = results.monthlyCashFlow.realistic;
   const runway = results.runway.realistic;
 
-  const fmtMonths = (m: number) => m === Infinity ? t.results.indefinite : formatMonthsBase(m);
+  const fmtMonths = (m: number): string => {
+    if (m === Infinity) return t.results.indefinite;
+    if (m >= 12) return t.snapshot.runwayYears.replace('{n}', (m / 12).toFixed(1));
+    return t.snapshot.runwayMonths.replace('{n}', String(Math.round(m)));
+  };
 
   return (
     <div className="compare-col">
@@ -1155,13 +1159,13 @@ function BufferStrength({
     inlineLabel = tC.bufferStable;
   } else if (baselineInfinite) {
     label = tC.bufferCollapse;
-    description = `${scenarioName}: ${formatMonthsBase(scenarioRunway)}.`;
+    description = `${scenarioName}: ${shortMonths(scenarioRunway)}.`;
     barPct = 15;
     tone = "negative";
     inlineLabel = shortMonths(scenarioRunway);
   } else if (scenarioInfinite) {
     label = tC.bufferUpgrade;
-    description = `${scenarioName}: ${formatMonthsBase(baselineRunway)} → ${tC.bufferIndefinite}.`;
+    description = `${scenarioName}: ${shortMonths(baselineRunway)} → ${tC.bufferIndefinite}.`;
     barPct = 100;
     tone = "positive";
     inlineLabel = tC.bufferIndefinite;
@@ -1177,7 +1181,7 @@ function BufferStrength({
       label = tC.bufferReduced.replace('{pct}', String(pct));
       tone = "negative";
     }
-    description = `${scenarioName}: ${formatMonthsBase(scenarioRunway)} vs ${formatMonthsBase(baselineRunway)}.`;
+    description = `${scenarioName}: ${shortMonths(scenarioRunway)} vs ${shortMonths(baselineRunway)}.`;
     inlineLabel = shortMonths(scenarioRunway);
   }
 

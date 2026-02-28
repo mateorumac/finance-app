@@ -6,7 +6,7 @@ import { useTranslation } from '../context/I18nContext';
 import { Card, CardHeader, CardContent, ScenarioHealthCard } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
 import { resolveScenarioLabel } from '../utils/scenarios';
-import { formatMonths as formatMonthsBase, ZONE_COLORS } from '../constants';
+import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
 // Arrow left icon component
@@ -34,7 +34,11 @@ export function ResultsPage() {
   const { getScenario, getSnapshot } = useAppData();
   const { t } = useTranslation();
 
-  const fmtMonths = (m: number) => m === Infinity ? t.results.indefinite : formatMonthsBase(m);
+  const fmtMonths = (m: number): string => {
+    if (m === Infinity) return t.results.indefinite;
+    if (m >= 12) return t.snapshot.runwayYears.replace('{n}', (m / 12).toFixed(1));
+    return t.snapshot.runwayMonths.replace('{n}', String(Math.round(m)));
+  };
 
   const scenario = scenarioId ? getScenario(scenarioId) : undefined;
   const snapshot = scenario ? getSnapshot(scenario.snapshotId) : undefined;
