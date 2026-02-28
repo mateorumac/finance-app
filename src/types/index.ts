@@ -49,6 +49,8 @@ export interface Scenario {
   name: string;
   type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
   description?: string;
+  /** Persisted computation result. Source of truth; recomputed on the fly only if absent. */
+  results?: CalculationResults;
 
   // Adjustments override snapshot values (null = use snapshot value)
   adjustments: {

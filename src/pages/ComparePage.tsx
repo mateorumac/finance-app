@@ -352,12 +352,12 @@ export function ComparePage() {
 
   const leftResults = useMemo(() => {
     if (!snapshot || !leftScenario) return null;
-    return calculateScenarioResults(snapshot, leftScenario);
+    return leftScenario.results ?? calculateScenarioResults(snapshot, leftScenario);
   }, [snapshot, leftScenario]);
 
   const rightResults = useMemo(() => {
     if (!snapshot || !rightScenario) return null;
-    return calculateScenarioResults(snapshot, rightScenario);
+    return rightScenario.results ?? calculateScenarioResults(snapshot, rightScenario);
   }, [snapshot, rightScenario]);
 
   const leftTimeline = useMemo(() => {

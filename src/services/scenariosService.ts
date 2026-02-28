@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import type { Scenario, CreateScenarioDTO } from '../types';
+import type { Scenario, CreateScenarioDTO, CalculationResults } from '../types';
 import { TEMPLATE_KEY_DEFAULT_NAMES } from '../utils/scenarios';
 
 // ─── DB row shape (mirrors public.scenarios columns) ─────────────────────────
@@ -16,6 +16,36 @@ interface ScenarioRow {
   results: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
+}
+
+// ─── Results serialization ────────────────────────────────────────────────────
+//
+// JSON.stringify converts Infinity → null. We reverse that when reading back
+// so downstream code can rely on Infinity for "indefinite runway".
+
+function parseStoredResults(raw: Record<string, unknown>): CalculationResults {
+  const r = raw as {
+    scenarioId: string;
+    calculatedAt: string;
+    runway: { optimistic: number | null; realistic: number | null; pessimistic: number | null };
+    monthlyCashFlow: { optimistic: number; realistic: number; pessimistic: number };
+    zone: CalculationResults['zone'];
+    zoneThresholds: { safe: number; caution: number; stress: number };
+    comparison?: CalculationResults['comparison'];
+  };
+  return {
+    scenarioId: r.scenarioId,
+    calculatedAt: r.calculatedAt,
+    runway: {
+      optimistic:  r.runway.optimistic  ?? Infinity,
+      realistic:   r.runway.realistic   ?? Infinity,
+      pessimistic: r.runway.pessimistic ?? Infinity,
+    },
+    monthlyCashFlow: r.monthlyCashFlow,
+    zone: r.zone,
+    zoneThresholds: r.zoneThresholds,
+    comparison: r.comparison,
+  };
 }
 
 // ─── Mapper ──────────────────────────────────────────────────────────────────
@@ -40,6 +70,7 @@ function toScenario(row: ScenarioRow): Scenario {
     name: row.name_override ?? defaultName,
     type: (row.type ?? 'custom') as Scenario['type'],
     adjustments: adj,
+    results: row.results ? parseStoredResults(row.results) : undefined,
   };
 }
 
@@ -47,6 +78,7 @@ function toScenario(row: ScenarioRow): Scenario {
 
 export interface UpdateScenarioDTO {
   name_override?: string | null;
+  results?: CalculationResults;
 }
 
 // ─── Service ─────────────────────────────────────────────────────────────────
@@ -98,10 +130,12 @@ export const scenariosService = {
     return toScenario(data as ScenarioRow);
   },
 
-  /** Partial update (e.g. rename via name_override). */
+  /** Partial update (e.g. rename via name_override, or persist computed results). */
   async updateScenario(id: string, patch: UpdateScenarioDTO): Promise<Scenario> {
     const update: Record<string, unknown> = {};
     if ('name_override' in patch) update.name_override = patch.name_override;
+    // results: Infinity values serialise to null via JSON — parseStoredResults reverses this on read
+    if ('results' in patch) update.results = patch.results ?? null;
 
     const { data, error } = await supabase
       .from('scenarios')

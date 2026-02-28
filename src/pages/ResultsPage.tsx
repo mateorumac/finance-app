@@ -46,7 +46,8 @@ export function ResultsPage() {
 
   const results = useMemo(() => {
     if (!snapshot || !scenario) return null;
-    return calculateScenarioResults(snapshot, scenario);
+    // Use stored results as source of truth; recompute only if absent (e.g. legacy rows)
+    return scenario.results ?? calculateScenarioResults(snapshot, scenario);
   }, [snapshot, scenario]);
 
   if (!scenario || !snapshot || !results) {

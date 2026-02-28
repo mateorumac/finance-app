@@ -71,11 +71,11 @@ export async function generatePDF(options: PDFExportOptions): Promise<void> {
   // Header
   y = renderHeader(doc, logoBase64, y, appearance);
 
-  // Compute results for selected scenarios
+  // Use stored results as source of truth; recompute only for legacy rows without results
   const selectedScenarios = scenarios.filter(s => selections.scenarioIds.includes(s.id));
   const scenarioResults = selectedScenarios.map(s => ({
     scenario: s,
-    results: calculateScenarioResults(snapshot, s),
+    results: s.results ?? calculateScenarioResults(snapshot, s),
   }));
 
   // 1. My Current Situation

@@ -2,6 +2,7 @@ import { createContext, useContext, useReducer, useEffect, type ReactNode } from
 import type { Snapshot, Scenario, AppState, CreateSnapshotDTO, UpdateSnapshotDTO, CreateScenarioDTO } from '../types';
 import { snapshotsService, scenariosService } from '../services';
 import type { UpdateScenarioDTO } from '../services';
+import { calculateScenarioResults } from '../utils/calculations';
 import { useAuth } from './AuthContext';
 
 // ─── Snapshot localStorage cache ──────────────────────────────────────────────
@@ -313,11 +314,26 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const createScenario = async (data: CreateScenarioDTO): Promise<Scenario> => {
     const scenario = await scenariosService.createScenario(data);
-    dispatch({ type: 'ADD_SCENARIO', payload: scenario });
-    // Prepend to cache
+
+    // Compute results and persist to Supabase so History/Compare/PDF can use them
+    // without recomputation. Infinity serialises to null in JSON; parseStoredResults reverses it.
+    const snapshot = state.snapshots.find(s => s.id === data.snapshotId);
+    let scenarioWithResults = scenario;
+    if (snapshot) {
+      const results = calculateScenarioResults(snapshot, scenario);
+      scenarioWithResults = { ...scenario, results };
+      try {
+        await scenariosService.updateScenario(scenario.id, { results });
+      } catch (err) {
+        console.error('[AppData] Failed to persist scenario results:', err);
+        // Non-fatal: scenario is created; results will be recomputed on demand
+      }
+    }
+
+    dispatch({ type: 'ADD_SCENARIO', payload: scenarioWithResults });
     const current = readScenariosCache(data.snapshotId) ?? [];
-    writeScenariosCache(data.snapshotId, [scenario, ...current]);
-    return scenario;
+    writeScenariosCache(data.snapshotId, [scenarioWithResults, ...current]);
+    return scenarioWithResults;
   };
 
   const updateScenario = async (id: string, patch: UpdateScenarioDTO): Promise<void> => {

@@ -33,9 +33,10 @@ function buildPageList(options: PDFExportOptions, strings: typeof DEFAULT_PDF_ST
   const selectedScenarios = scenarios.filter(s =>
     selections.scenarioIds.includes(s.id)
   );
+  // Use stored results as source of truth; recompute only for legacy rows without results
   const scenarioResults: ScenarioWithResults[] = selectedScenarios.map(s => ({
     scenario: s,
-    results:  calculateScenarioResults(snapshot, s),
+    results: s.results ?? calculateScenarioResults(snapshot, s),
   }));
 
   // Baseline metrics for cover
