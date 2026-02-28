@@ -100,7 +100,7 @@ export const en = {
 
     // ── Actions ───────────────────────────────────────────────────────────────
     cancel: 'Cancel',
-    generate: 'Generate PDF',
+    generate: 'Export',
     generating: 'Generating…',
   },
 
@@ -182,6 +182,7 @@ export const en = {
     none: 'None',
     indefinite: 'Indefinite',
     runwaySuffix: 'runway',
+    monthUnit: 'mo',
 
     // ── Cash flow labels ──────────────────────────────────────────────────────
     monthlySurplus: 'Monthly surplus',

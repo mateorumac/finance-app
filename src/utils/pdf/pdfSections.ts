@@ -13,6 +13,7 @@ import {
   type TimelineMilestone,
   type WhatIfResult,
   type ResilienceCheck,
+  type HealthStrings,
   ZONE_LABEL,
   COMFORT_BUFFER_MONTHS,
   buildRiskTimeline,
@@ -482,7 +483,8 @@ export function renderZoneSummarySection(
 export function computeScenarioHealth(
   snapshot: Snapshot,
   scenario: Scenario,
-  fmt: (v: number) => string = formatCurrency
+  fmt: (v: number) => string = formatCurrency,
+  strings?: HealthStrings
 ) {
   const adjusted = applyAdjustments(snapshot, scenario);
   const availableFunds = calculateAvailableFunds(adjusted);
@@ -494,12 +496,12 @@ export function computeScenarioHealth(
   const isSafeMode = currentZone === 'safe';
 
   const timeline = isSafeMode
-    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway, fmt)
-    : buildRiskTimeline(currentZone, realisticRunway, realisticCashFlow, availableFunds, comfortBufferAmount);
+    ? buildSafeTimeline(availableFunds, realisticCashFlow, comfortBufferAmount, realisticRunway, fmt, strings)
+    : buildRiskTimeline(currentZone, realisticRunway, realisticCashFlow, availableFunds, comfortBufferAmount, strings);
 
-  const whatIfs = isSafeMode ? [] : buildRiskWhatIfs(adjusted, scenario.type, fmt);
+  const whatIfs = isSafeMode ? [] : buildRiskWhatIfs(adjusted, scenario.type, fmt, strings);
   const resilienceChecks = isSafeMode
-    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount, fmt)
+    ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount, fmt, strings)
     : [];
 
   return { timeline, whatIfs, resilienceChecks, isSafeMode };

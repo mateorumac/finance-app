@@ -125,7 +125,7 @@ export const hr: Translations = {
 
     // ── Actions ───────────────────────────────────────────────────────────────
     cancel: 'Odustani',
-    generate: 'Generiraj PDF',
+    generate: 'Izvezi',
     generating: 'Generiram…',
   },
 
@@ -207,6 +207,7 @@ export const hr: Translations = {
     none: 'Nema',
     indefinite: 'Neograničeno',
     runwaySuffix: 'trajanja',
+    monthUnit: 'mj.',
 
     // ── Cash flow labels ──────────────────────────────────────────────────────
     monthlySurplus: 'Mjes. višak',

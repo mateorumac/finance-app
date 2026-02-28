@@ -956,9 +956,10 @@
   font-size: 12px;
   font-weight: 600;
   color: #8882a0;
-  width: 78px;
+  min-width: 78px;
   text-align: right;
   flex-shrink: 0;
+  white-space: nowrap;
   line-height: 1;
 }
 

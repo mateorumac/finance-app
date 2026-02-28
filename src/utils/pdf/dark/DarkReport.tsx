@@ -17,7 +17,7 @@ export interface PdfStrings {
   financialZone: string; runway: string; netMonthly: string;
   basedOnSnapshot: string; monthlyIncome: string; monthlyExpenses: string;
   liquidAssets: string; totalDebt: string; none: string; indefinite: string;
-  runwaySuffix: string;
+  runwaySuffix: string; monthUnit: string;
   // Cash flow labels
   monthlySurplus: string; monthlyDeficit: string;
   // Stability snapshot
@@ -84,6 +84,7 @@ export const DEFAULT_PDF_STRINGS: PdfStrings = {
   none: 'None',
   indefinite: 'Indefinite',
   runwaySuffix: 'runway',
+  monthUnit: 'mo',
   monthlySurplus: 'Monthly surplus',
   monthlyDeficit: 'Monthly deficit',
   riskCritical: 'Risk level: Critical',
@@ -172,6 +173,21 @@ export const DEFAULT_PDF_STRINGS: PdfStrings = {
 
 const PdfStringsContext = createContext<PdfStrings>(DEFAULT_PDF_STRINGS);
 const usePdfStrings = () => useContext(PdfStringsContext);
+
+// Scenario name resolver: maps stored English names → display names (localized)
+type NameResolver = (name: string) => string;
+const ScenarioNameContext = createContext<NameResolver>((n: string) => n);
+const useScenarioName = () => useContext(ScenarioNameContext);
+
+// Subject resolver: maps scenario names → grammatical subjects for conclusion prose
+// Default uses scenarioSubject() (hoisted function declaration below)
+const ScenarioSubjectContext = createContext<NameResolver>((n: string) => scenarioSubject(n));
+const useScenarioSubject = () => useContext(ScenarioSubjectContext);
+
+// Localized month formatter
+type MonthFmt = (months: number) => string;
+const MonthFmtContext = createContext<MonthFmt>(formatMonths);
+const useFmtMonths = () => useContext(MonthFmtContext);
 
 // Zone label/explanation helpers
 function getZoneLabelStr(zone: ZoneType, s: PdfStrings): string {
@@ -375,10 +391,11 @@ function CoverPage({
   totalDebt,
 }: CoverPageProps) {
   const s = usePdfStrings();
-  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
+  const fmtMo = useFmtMonths();
+  const runwayStr = runway === Infinity ? s.indefinite : fmtMo(runway);
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
   const fmt = useFmt();
-  const cfStr = `${cfSign} ${fmt(Math.abs(Math.round(cashFlow)))} / mo`;
+  const cfStr = `${cfSign} ${fmt(Math.abs(Math.round(cashFlow)))} / ${s.monthUnit}`;
   const { cfPositive, cfNegative } = useTheme();
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
 
@@ -535,10 +552,12 @@ function ScenarioCard({
   const { zoneColor, cfPositive, cfNegative } = useTheme();
   const fmt = useFmt();
   const s = usePdfStrings();
+  const resolveName = useScenarioName();
+  const fmtMo = useFmtMonths();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
-  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
+  const runwayStr = runway === Infinity ? s.indefinite : fmtMo(runway);
   const cfLabel = cashFlow >= 0 ? s.monthlySurplus : s.monthlyDeficit;
   const cfValueStr =
     cashFlow >= 0
@@ -564,7 +583,7 @@ function ScenarioCard({
       />
       <div className="dr-scenario-card__body">
         {/* A) Header: name + status line */}
-        <div className="dr-scenario-card__name">{scenario.name}</div>
+        <div className="dr-scenario-card__name">{resolveName(scenario.name)}</div>
         <div className="dr-scenario-card__status-row">
           <ZoneBadge zone={results.zone} />
           <span className="dr-scenario-card__status-sep">•</span>
@@ -579,7 +598,7 @@ function ScenarioCard({
               >
                 {" "}
                 {delta >= 0 ? "+" : ""}
-                {Math.round(delta)}mo
+                {Math.round(delta)}{s.monthUnit}
               </span>
             )}
           </span>
@@ -732,6 +751,8 @@ function getComparisonConclusion(
   b: ScenarioWithResults,
   fmt: (v: number) => string = formatCurrency,
   s: PdfStrings = DEFAULT_PDF_STRINGS,
+  subjectFn: NameResolver = scenarioSubject,
+  fmtMo: MonthFmt = formatMonths,
 ): string {
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
@@ -742,8 +763,8 @@ function getComparisonConclusion(
 
   if (zoneA !== zoneB) {
     const betterIsA = ZONE_ORDER[zoneA] < ZONE_ORDER[zoneB];
-    const betterSubject = scenarioSubject(betterIsA ? a.scenario.name : b.scenario.name);
-    const worseSubject = scenarioSubject(betterIsA ? b.scenario.name : a.scenario.name);
+    const betterSubject = subjectFn(betterIsA ? a.scenario.name : b.scenario.name);
+    const worseSubject = subjectFn(betterIsA ? b.scenario.name : a.scenario.name);
     const betterZone = betterIsA ? zoneA : zoneB;
     const worseZone = betterIsA ? zoneB : zoneA;
     return s.conclusionBetterZone
@@ -754,22 +775,22 @@ function getComparisonConclusion(
   }
 
   if (runwayA === Infinity && runwayB === Infinity) {
-    const strongerSubject = scenarioSubject(cfA >= cfB ? a.scenario.name : b.scenario.name);
+    const strongerSubject = subjectFn(cfA >= cfB ? a.scenario.name : b.scenario.name);
     return s.conclusionBothIndefinite.replace('{strongerSubject}', strongerSubject);
   }
 
   if (runwayA === Infinity) {
     return s.conclusionAIndefinite
-      .replace('{aSubject}', scenarioSubject(a.scenario.name))
-      .replace('{bSubject}', scenarioSubject(b.scenario.name))
-      .replace('{runway}', formatMonths(runwayB));
+      .replace('{aSubject}', subjectFn(a.scenario.name))
+      .replace('{bSubject}', subjectFn(b.scenario.name))
+      .replace('{runway}', fmtMo(runwayB));
   }
 
   if (runwayB === Infinity) {
     return s.conclusionBIndefinite
-      .replace('{bSubject}', scenarioSubject(b.scenario.name))
-      .replace('{aSubject}', scenarioSubject(a.scenario.name))
-      .replace('{runway}', formatMonths(runwayA));
+      .replace('{bSubject}', subjectFn(b.scenario.name))
+      .replace('{aSubject}', subjectFn(a.scenario.name))
+      .replace('{runway}', fmtMo(runwayA));
   }
 
   const diff = Math.abs(runwayA - runwayB);
@@ -777,10 +798,10 @@ function getComparisonConclusion(
     return s.conclusionSimilarRunway
       .replace('{cashDiff}', fmt(Math.round(Math.abs(cfA - cfB))));
   }
-  const longerSubject = scenarioSubject(runwayA > runwayB ? a.scenario.name : b.scenario.name);
+  const longerSubject = subjectFn(runwayA > runwayB ? a.scenario.name : b.scenario.name);
   return s.conclusionLonger
     .replace('{longerSubject}', longerSubject)
-    .replace('{diff}', formatMonths(Math.round(diff)));
+    .replace('{diff}', fmtMo(Math.round(diff)));
 }
 
 function CompactCard({ item }: { item: ScenarioWithResults }) {
@@ -788,9 +809,11 @@ function CompactCard({ item }: { item: ScenarioWithResults }) {
   const { zoneColor, cfPositive, cfNegative } = useTheme();
   const fmt = useFmt();
   const s = usePdfStrings();
+  const resolveName = useScenarioName();
+  const fmtMo = useFmtMonths();
   const runway = results.runway.realistic;
   const cashFlow = results.monthlyCashFlow.realistic;
-  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
+  const runwayStr = runway === Infinity ? s.indefinite : fmtMo(runway);
   const cfLabel = cashFlow >= 0 ? s.monthlySurplus : s.monthlyDeficit;
   const cfSign = cashFlow >= 0 ? "+" : "\u2212";
   const cfColor = cashFlow >= 0 ? cfPositive : cfNegative;
@@ -803,7 +826,7 @@ function CompactCard({ item }: { item: ScenarioWithResults }) {
         style={{ background: zoneColor[results.zone] }}
       />
       <div className="dr-cmp-card__body">
-        <div className="dr-cmp-card__name">{scenario.name}</div>
+        <div className="dr-cmp-card__name">{resolveName(scenario.name)}</div>
         <div className="dr-cmp-card__status">
           <ZoneBadge zone={results.zone} />
           <span className="dr-cmp-card__runway">{runwayStr} {s.runwaySuffix}</span>
@@ -832,6 +855,9 @@ function ComparisonPage({
   const { zoneColor, brand, cfPositive, cfNegative, bufferFromColor } = tokens;
   const fmt = useFmt();
   const s = usePdfStrings();
+  const resolveName = useScenarioName();
+  const subjectFn = useScenarioSubject();
+  const fmtMo = useFmtMonths();
   const runwayA = a.results.runway.realistic;
   const runwayB = b.results.runway.realistic;
   const cfA = a.results.monthlyCashFlow.realistic;
@@ -850,11 +876,11 @@ function ComparisonPage({
     runwayMetricColor = zoneColor.safe;
   } else if (runwayA === Infinity) {
     runwayVal = s.indefinite;
-    runwaySub = a.scenario.name;
+    runwaySub = resolveName(a.scenario.name);
     runwayMetricColor = zoneColor.safe;
   } else if (runwayB === Infinity) {
     runwayVal = s.indefinite;
-    runwaySub = b.scenario.name;
+    runwaySub = resolveName(b.scenario.name);
     runwayMetricColor = zoneColor.safe;
   } else {
     const diff = Math.abs(runwayA - runwayB);
@@ -863,8 +889,8 @@ function ComparisonPage({
       runwaySub = s.runwaySimilar;
       runwayMetricColor = brand;
     } else {
-      runwayVal = `+${formatMonths(Math.round(diff))}`;
-      runwaySub = runwayA > runwayB ? a.scenario.name : b.scenario.name;
+      runwayVal = `+${fmtMo(Math.round(diff))}`;
+      runwaySub = resolveName(runwayA > runwayB ? a.scenario.name : b.scenario.name);
       runwayMetricColor = zoneColor.safe;
     }
   }
@@ -879,7 +905,7 @@ function ComparisonPage({
     cfSub = s.cfSimilarFlow;
   } else {
     cfVal = `+ ${fmt(Math.round(cfDiff))}`;
-    cfSub = cfA > cfB ? a.scenario.name : b.scenario.name;
+    cfSub = resolveName(cfA > cfB ? a.scenario.name : b.scenario.name);
   }
 
   // ── Metric 3: Financial zone ───────────────────────────────────────────────
@@ -900,11 +926,11 @@ function ComparisonPage({
     zoneMetricColor = zoneColor[betterZone];
   }
 
-  const conclusion = getComparisonConclusion(a, b, fmt, s);
+  const conclusion = getComparisonConclusion(a, b, fmt, s, subjectFn, fmtMo);
 
   // ── Buffer band variables ──────────────────────────────────────────────────
-  const bufRunwayA = runwayA === Infinity ? s.indefinite : formatMonths(Math.round(runwayA));
-  const bufRunwayB = runwayB === Infinity ? s.indefinite : formatMonths(Math.round(runwayB));
+  const bufRunwayA = runwayA === Infinity ? s.indefinite : fmtMo(Math.round(runwayA));
+  const bufRunwayB = runwayB === Infinity ? s.indefinite : fmtMo(Math.round(runwayB));
   const posSign = (v: number) => (v >= 0 ? "+" : "\u2212");
   const bufCfA = `${posSign(cfA)} ${fmt(Math.abs(Math.round(cfA)))}`;
   const bufCfB = `${posSign(cfB)} ${fmt(Math.abs(Math.round(cfB)))}`;
@@ -931,9 +957,9 @@ function ComparisonPage({
         ? Math.round(runwayB - baseB)
         : null;
     recoveryColLabel = s.deltaFromBaseline;
-    recoveryAVal = `${deltaA >= 0 ? "+" : ""}${deltaA} mo`;
+    recoveryAVal = `${deltaA >= 0 ? "+" : ""}${deltaA} ${s.monthUnit}`;
     recoveryAColor = deltaA >= 0 ? zoneColor.safe : zoneColor.stress;
-    recoveryBVal = deltaB !== null ? `${deltaB >= 0 ? "+" : ""}${deltaB} mo` : "—";
+    recoveryBVal = deltaB !== null ? `${deltaB >= 0 ? "+" : ""}${deltaB} ${s.monthUnit}` : "—";
     recoveryBColor =
       deltaB !== null
         ? deltaB >= 0
@@ -1102,9 +1128,10 @@ function OutcomeBar({
   isRealistic?: boolean;
 }) {
   const s = usePdfStrings();
+  const fmtMo = useFmtMonths();
   const pct =
     months === Infinity ? 100 : Math.min(100, (months / maxMonths) * 100);
-  const display = months === Infinity ? s.outcomeIndefinite : formatMonths(months);
+  const display = months === Infinity ? s.outcomeIndefinite : fmtMo(months);
   return (
     <div className={`dr-outcome-bar-row${isRealistic ? " dr-outcome-bar-row--realistic" : ""}`}>
       <span className={`dr-outcome-bar-label${isRealistic ? " dr-outcome-bar-label--realistic" : ""}`}>
@@ -1161,6 +1188,8 @@ function OutcomesPage({
 }: OutcomesPageProps) {
   const { zoneColor, brand } = useTheme();
   const s = usePdfStrings();
+  const resolveName = useScenarioName();
+  const fmtMo = useFmtMonths();
   const allFinite = items
     .flatMap(({ results }) => [
       results.runway.optimistic,
@@ -1224,7 +1253,7 @@ function OutcomesPage({
               ? s.outcomeIndefinite
               : spreadRaw === 0
                 ? s.outcomeNone
-                : formatMonths(spreadRaw);
+                : fmtMo(spreadRaw);
 
           return (
             <div
@@ -1233,7 +1262,7 @@ function OutcomesPage({
               style={{ borderTop: `3px solid ${zoneColor[results.zone]}` }}
             >
               <div className="dr-outcomes-card-header">
-                <div className="dr-outcomes-scenario-name">{scenario.name}</div>
+                <div className="dr-outcomes-scenario-name">{resolveName(scenario.name)}</div>
                 <div className="dr-outcomes-spread">
                   <span className="dr-outcomes-spread__label">{s.outcomeSpread}</span>
                   <span className="dr-outcomes-spread__value">{spreadDisplay}</span>
@@ -1579,12 +1608,13 @@ function CombinedInsightsPage({
 }: CombinedInsightsPageProps) {
   const { zoneColor: zoneColorMap } = useTheme();
   const s = usePdfStrings();
+  const fmtMo = useFmtMonths();
   const zoneColor = zone ? zoneColorMap[zone] : undefined;
   const runwayStr =
     runway !== undefined
       ? runway === Infinity
         ? s.indefinite
-        : formatMonths(runway)
+        : fmtMo(runway)
       : undefined;
   return (
     <PageShell
@@ -1665,9 +1695,10 @@ function TimelineZonePage({
 }: TimelineZonePageProps) {
   const { zoneColor, zoneBg } = useTheme();
   const s = usePdfStrings();
+  const fmtMo = useFmtMonths();
   const color = zoneColor[zone];
   const bg = zoneBg[zone];
-  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
+  const runwayStr = runway === Infinity ? s.indefinite : fmtMo(runway);
 
   return (
     <PageShell
@@ -1736,9 +1767,10 @@ function ZoneSummaryPage({
 }: ZoneSummaryPageProps) {
   const { zoneColor, zoneBg } = useTheme();
   const s = usePdfStrings();
+  const fmtMo = useFmtMonths();
   const color = zoneColor[zone];
   const bg = zoneBg[zone];
-  const runwayStr = runway === Infinity ? s.indefinite : formatMonths(runway);
+  const runwayStr = runway === Infinity ? s.indefinite : fmtMo(runway);
 
   return (
     <PageShell
@@ -1827,6 +1859,10 @@ export interface DarkReportProps {
   currency?: string;
   /** Localized PDF strings. Defaults to English (DEFAULT_PDF_STRINGS). */
   strings?: PdfStrings;
+  /** Maps stored English scenario names to localized display names. */
+  resolveScenarioName?: (name: string) => string;
+  /** Localized month formatter (e.g. "3 mj." in Croatian). */
+  fmtMonths?: (months: number) => string;
 }
 
 const BG_CYCLE: BgVariant[] = ["A", "B", "C"];
@@ -1940,11 +1976,16 @@ export function DarkReport({
   theme = 'dark',
   currency = 'EUR',
   strings,
+  resolveScenarioName,
+  fmtMonths: fmtMonthsProp,
 }: DarkReportProps) {
   const tokens = theme === 'light' ? LIGHT_TOKENS : DARK_TOKENS;
   const fmt = (v: number) => formatCurrency(v, currency);
   return (
     <PdfStringsContext.Provider value={strings ?? DEFAULT_PDF_STRINGS}>
+    <ScenarioNameContext.Provider value={resolveScenarioName ?? ((n) => n)}>
+    <ScenarioSubjectContext.Provider value={resolveScenarioName ?? scenarioSubject}>
+    <MonthFmtContext.Provider value={fmtMonthsProp ?? formatMonths}>
     <ThemeContext.Provider value={tokens}>
       <FmtContext.Provider value={fmt}>
       <div className={theme === 'light' ? 'dr-theme-light' : undefined}>
@@ -1964,6 +2005,9 @@ export function DarkReport({
       </div>
       </FmtContext.Provider>
     </ThemeContext.Provider>
+    </MonthFmtContext.Provider>
+    </ScenarioSubjectContext.Provider>
+    </ScenarioNameContext.Provider>
     </PdfStringsContext.Provider>
   );
 }

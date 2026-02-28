@@ -4,10 +4,11 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { DarkReport, type DarkReportProps, type PageSpec, type ScenarioWithResults, DEFAULT_PDF_STRINGS } from './DarkReport';
 import type { PDFExportOptions } from '../pdfGenerator';
-import { getTranslations } from '../../../i18n';
+import { getTranslations, type SupportedLocale } from '../../../i18n';
 import { loadLogoAsBase64, loadLogoTextAsBase64, loadLogoTextDarkAsBase64, formatPDFDate } from '../pdfHelpers';
 import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, determineZone } from '../../calculations';
 import { computeScenarioHealth } from '../pdfSections';
+import type { HealthStrings } from '../../healthCalculations';
 import { formatCurrency } from '../../../constants';
 
 // ─── Utility ──────────────────────────────────────────────────────────────────
@@ -24,7 +25,7 @@ function midVal(r: { min: number; max: number }): number {
 
 // ─── Page list builder ────────────────────────────────────────────────────────
 
-function buildPageList(options: PDFExportOptions): PageSpec[] {
+function buildPageList(options: PDFExportOptions, strings: typeof DEFAULT_PDF_STRINGS, healthStrings?: HealthStrings): PageSpec[] {
   const { selections, snapshot, scenarios } = options;
   const currency = options.currency ?? 'EUR';
   const fmt = (v: number) => formatCurrency(v, currency);
@@ -66,7 +67,9 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
     const chunks = chunkArray(scenarioResults, 6);
     chunks.forEach((chunk, idx) => {
       const pageLabel =
-        chunks.length > 1 ? `Scenarios (${idx + 1}/${chunks.length})` : 'Scenarios';
+        chunks.length > 1
+          ? `${strings.scenariosTitle} (${idx + 1}/${chunks.length})`
+          : strings.scenariosTitle;
       pages.push({ type: 'scenarios', items: chunk, pageLabel });
     });
   }
@@ -84,8 +87,8 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
     const outcomeChunks = chunkArray(scenarioResults, OUTCOMES_PER_PAGE);
     outcomeChunks.forEach((chunk, idx) => {
       const pageLabel = outcomeChunks.length > 1
-        ? `Outcomes (${idx + 1}/${outcomeChunks.length})`
-        : 'Range of Outcomes';
+        ? `${strings.outcomesTitle} (${idx + 1}/${outcomeChunks.length})`
+        : strings.outcomesTitle;
       pages.push({
         type:         'outcomes',
         items:        chunk,
@@ -99,7 +102,7 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
   let zoneHandled = false;
 
   if ((selections.riskTimeline || selections.whatIfs) && scenarioResults.length > 0) {
-    const health = computeScenarioHealth(snapshot, scenarioResults[0].scenario, fmt);
+    const health = computeScenarioHealth(snapshot, scenarioResults[0].scenario, fmt, healthStrings);
     const hasWhatIfItems = health.isSafeMode
       ? health.resilienceChecks.length > 0
       : health.whatIfs.length > 0;
@@ -163,14 +166,15 @@ function buildPageList(options: PDFExportOptions): PageSpec[] {
 // ─── Filename ─────────────────────────────────────────────────────────────────
 
 function buildFilename(options: PDFExportOptions): string {
+  const prefix = options.lang === 'hr' ? 'Sažetak-odluke' : 'Decision-Summary';
   const selected = options.scenarios.filter(s =>
     options.selections.scenarioIds.includes(s.id)
   );
   if (options.context === 'single' && selected.length === 1) {
     const safe = selected[0].name.replace(/[^a-z0-9]/gi, '-').substring(0, 40);
-    return `Decision-Summary-${safe}.pdf`;
+    return `${prefix}-${safe}.pdf`;
   }
-  return 'Decision-Summary.pdf';
+  return `${prefix}.pdf`;
 }
 
 // ─── html2canvas baseline alignment fix ───────────────────────────────────────
@@ -214,10 +218,40 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     Promise.resolve(formatPDFDate()),
   ]);
 
-  const pageSpecs = buildPageList(options);
-  const strings = options.lang
-    ? getTranslations(options.lang as import('../../../i18n').SupportedLocale).pdf
+  const lang = options.lang as SupportedLocale | undefined;
+  const strings = lang
+    ? getTranslations(lang).pdf
     : DEFAULT_PDF_STRINGS;
+
+  const healthStrings = lang ? getTranslations(lang).health as unknown as HealthStrings : undefined;
+  const pageSpecs = buildPageList(options, strings, healthStrings);
+
+  // Scenario name resolver: maps stored English names → localized names
+  const resolveScenarioName = lang
+    ? (() => {
+        const t = getTranslations(lang).scenarios;
+        const nameMap: Record<string, string> = {
+          'Stay at Current Job': t.nameStay,
+          'Stay': t.nameStay,
+          'Quit Job': t.nameQuit,
+          'Quit': t.nameQuit,
+          'Quit Job + Side Income': t.nameQuitSide,
+          'New Job / Raise': t.nameRaise,
+          'Move to a new place': t.nameMove,
+          'Buy something big': t.nameBuy,
+        };
+        return (name: string) => nameMap[name] ?? name;
+      })()
+    : undefined;
+
+  // Localized month formatter
+  const fmtMonths = lang === 'hr'
+    ? (months: number): string => {
+        if (months < 1) return 'Manje od 1 mj.';
+        if (months < 24) return `${Math.round(months)} mj.`;
+        return `${(months / 12).toFixed(1)} god.`;
+      }
+    : undefined;
 
   // 1. Create hidden off-screen container.
   //    Use top:-9999px (not left:-9999px) so getBoundingClientRect x is 0 —
@@ -232,14 +266,16 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
 
   // 2. Render all pages as a React tree
   const reportProps: DarkReportProps = {
-    specs:           pageSpecs,
+    specs:                pageSpecs,
     logoBase64,
     logoTextBase64,
     date,
-    snapshotName:    options.snapshot.name,
+    snapshotName:         options.snapshot.name,
     theme,
-    currency:        options.currency ?? 'EUR',
+    currency:             options.currency ?? 'EUR',
     strings,
+    resolveScenarioName,
+    fmtMonths,
   };
 
   const root = createRoot(container);
