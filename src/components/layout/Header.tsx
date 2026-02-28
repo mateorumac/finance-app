@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../context/I18nContext';
+import { useNavigation } from '../../context/NavigationContext';
 import { useAppData } from '../../context/AppDataContext';
 import { ExportModal } from '../ui';
 import logo from '../../assets/logo-icon-text-transparent.png';
@@ -46,8 +47,8 @@ function ExportIcon() {
 }
 
 export function Header() {
-  const navigate = useNavigate();
   const location = useLocation();
+  const { navigateNonSwipe } = useNavigation();
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
@@ -124,7 +125,7 @@ export function Header() {
 
   const handleProfileClick = () => {
     setMenuOpen(false);
-    navigate('/profile');
+    navigateNonSwipe('/profile');
   };
 
   const handleLogout = async () => {
