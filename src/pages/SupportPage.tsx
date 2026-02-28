@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button, Card, CardContent } from '../components/ui';
 import { useTranslation } from '../context/I18nContext';
+import { useNavigation } from '../context/NavigationContext';
 import './SupportPage.css';
 
 const MAX_ATTACHMENTS = 3;
@@ -68,7 +68,7 @@ interface Attachment {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function SupportPage() {
-  const navigate = useNavigate();
+  const { navigateBack } = useNavigation();
   const { t } = useTranslation();
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
@@ -118,7 +118,7 @@ export function SupportPage() {
         <div className="support-page__header">
           <button
             className="back-button back-button--icon"
-            onClick={() => navigate(-1)}
+            onClick={() => navigateBack()}
             aria-label={t.support.goBack}
           >
             <ArrowLeftIcon />

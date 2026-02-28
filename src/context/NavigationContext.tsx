@@ -13,6 +13,8 @@ interface NavigationContextValue {
   prefersReducedMotion: boolean;
   navigateWithSwipe: (targetPath: string, swipeDirection: NavigationDirection) => void;
   navigateNonSwipe: (targetPath: string) => void;
+  /** Go back in browser history with a slide-right (reverse) animation. */
+  navigateBack: () => void;
   setNonSwipeIntent: () => void;
 }
 
@@ -51,6 +53,13 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     navigate(targetPath);
   }, [navigate]);
 
+  // Navigate back in browser history with a slide-right (backward) animation
+  const navigateBack = useCallback(() => {
+    setIntent('swipe');
+    setDirection(-1);
+    navigate(-1);
+  }, [navigate]);
+
   // Set non-swipe intent (for NavLink clicks that use their own navigation)
   const setNonSwipeIntent = useCallback(() => {
     setIntent('nonSwipe');
@@ -63,8 +72,9 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     prefersReducedMotion,
     navigateWithSwipe,
     navigateNonSwipe,
+    navigateBack,
     setNonSwipeIntent,
-  }), [direction, intent, prefersReducedMotion, navigateWithSwipe, navigateNonSwipe, setNonSwipeIntent]);
+  }), [direction, intent, prefersReducedMotion, navigateWithSwipe, navigateNonSwipe, navigateBack, setNonSwipeIntent]);
 
   return (
     <NavigationContext.Provider value={value}>
