@@ -1,0 +1,290 @@
+.support-page {
+  min-height: 100%;
+  padding-bottom: 1rem;
+}
+
+/* ─── Header ──────────────────────────────── */
+
+.support-page__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.support-page__header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.support-page__header h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.375rem 0;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.support-page__header p {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ─── Card spacing ────────────────────────── */
+
+.support-card {
+  margin-bottom: 0.875rem;
+}
+
+/* ─── Reason list ─────────────────────────── */
+
+.support-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.support-reasons__item--bordered {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.support-reason {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0.75rem 0.625rem;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 400;
+  min-height: 44px;
+  text-align: left;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.support-reason:hover {
+  color: var(--color-text);
+  background: var(--color-surface-elevated);
+}
+
+/* Selected: accent color + weight + checkmark. No backgrounds or borders. */
+.support-reason--selected {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.support-reason--selected:hover {
+  color: var(--color-primary);
+  background: none;
+}
+
+.support-reason svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* ─── Message field ───────────────────────── */
+
+/* Wrapper acts as the visual container; focus-within drives a subtle inner border */
+.support-message-field {
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition: border-color var(--transition-fast);
+}
+
+.support-message-field:focus-within {
+  border-color: rgba(139, 124, 247, 0.35);
+}
+
+.support-message-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin: 0 0 0.5rem;
+  display: block;
+  letter-spacing: 0.01em;
+}
+
+.support-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  resize: none;
+  min-height: 110px;
+  outline: none;
+  line-height: 1.55;
+}
+
+.support-textarea::placeholder {
+  color: var(--color-text-subtle);
+}
+
+/* ─── Message field ───────────────────────── */
+
+.support-message-field {
+  border-radius: var(--radius-md);
+  border: none; /* no outer border */
+}
+
+/* Label */
+.support-message-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin: 0 0 0.6rem;
+  display: block;
+  letter-spacing: 0.01em;
+}
+
+/* Textarea base */
+.support-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  resize: none;
+  min-height: 110px;
+  line-height: 1.55;
+
+  border-radius: var(--radius-md);
+  outline: none;
+}
+
+/* Placeholder */
+.support-textarea::placeholder {
+  color: var(--color-text-subtle);
+}
+
+/* Focus state — single rounded inner ring */
+.support-textarea:focus,
+.support-textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(139, 124, 247, 0.35);
+}
+
+/* ─── Attachments ────────────────────────── */
+
+.support-attach {
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.support-attach__input {
+  display: none;
+}
+
+/* Inline link style — no border, no padding box */
+.support-attach__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.support-attach__trigger:hover {
+  color: var(--color-text-muted);
+}
+
+.support-attach__thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+
+.support-attach__thumb {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.support-attach__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.support-attach__remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(15, 15, 20, 0.72);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  padding: 0;
+  transition: background var(--transition-fast);
+}
+
+.support-attach__remove:hover {
+  background: rgba(15, 15, 20, 0.92);
+}
+
+/* ─── Actions ─────────────────────────────── */
+
+.support-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.support-coming-soon {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  text-align: center;
+}
+
+/* ─── Responsive ──────────────────────────── */
+
+@media (max-width: 400px) {
+  .support-page__header h1 {
+    font-size: 1.125rem;
+  }
+
+  .support-reason {
+    font-size: 0.8125rem;
+    padding: 0.625rem 0.5rem;
+  }
+
+  .support-textarea {
+    font-size: 0.875rem;
+  }
+}

@@ -828,6 +828,26 @@ export const en = {
     RON: 'Romanian Leu (lei)',
   },
 
+  // ─── Support page ─────────────────────────────────────────────────────────────
+
+  support: {
+    title: 'Support',
+    subtitle: 'How can we help?',
+    goBack: 'Go back',
+    reasonAccount: 'Account issue',
+    reasonScenario: 'Scenario issue',
+    reasonBilling: 'Billing issue',
+    reasonFeature: 'Feature request',
+    reasonBug: 'Report a bug',
+    reasonOther: 'Something else',
+    messageLabel: 'Describe your issue',
+    messagePlaceholder: 'Tell us what\'s happening…',
+    attachLabel: 'Attach screenshot (optional)',
+    attachRemove: 'Remove attachment',
+    send: 'Send',
+    comingSoon: 'Messaging support will be available soon.',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────

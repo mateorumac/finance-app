@@ -713,6 +713,26 @@ export const hr: Translations = {
     logOut: 'Odjavi se',
   },
 
+  // ─── Support page ─────────────────────────────────────────────────────────────
+
+  support: {
+    title: 'Podrška',
+    subtitle: 'Kako ti možemo pomoći danas?',
+    goBack: 'Natrag',
+    reasonAccount: 'Poteškoća s računom',
+    reasonScenario: 'Poteškoća sa scenarijem',
+    reasonBilling: 'Pitanje o naplati',
+    reasonFeature: 'Prijedlog nove mogućnosti',
+    reasonBug: 'Prijava greške',
+    reasonOther: 'Nešto drugo',
+    messageLabel: 'Opiši problem',
+    messagePlaceholder: 'Opiši nam što se dogodilo…',
+    attachLabel: 'Priloži fotografiju (nije obavezno)',
+    attachRemove: 'Ukloni prilog',
+    send: 'Pošalji',
+    comingSoon: 'Odgovor možeš očekivati unutar 24–48 sati.',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────

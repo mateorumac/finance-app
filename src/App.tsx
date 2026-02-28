@@ -15,6 +15,7 @@ import {
   HistoryPage,
   ComparePage,
   ProfilePage,
+  SupportPage,
 } from './pages';
 import { AppUpdateBanner } from './components/ui/AppUpdateBanner';
 import './App.css';
@@ -47,6 +48,7 @@ function App() {
                   <Route path="/history" element={<HistoryPage />} />
                   <Route path="/compare/:scenarioId?" element={<ComparePage />} />
                   <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/support" element={<SupportPage />} />
                 </Route>
               </Route>
 

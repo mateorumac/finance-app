@@ -7,3 +7,4 @@ export { ResultsPage } from './ResultsPage';
 export { HistoryPage } from './HistoryPage';
 export { ComparePage } from './ComparePage';
 export { ProfilePage } from './ProfilePage';
+export { SupportPage } from './SupportPage';

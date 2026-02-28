@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
+import { useNavigation } from '../context/NavigationContext';
 import { supabase } from '../lib/supabase';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
 import type { SelectOption } from '../components/ui';
@@ -70,6 +71,7 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const { user, profile, logout, updateProfile } = useAuth();
   const { t, lang } = useTranslation();
+  const { navigateWithSwipe } = useNavigation();
 
   const CURRENCY_OPTIONS: SelectOption[] = [
     { value: 'EUR', label: t.currencies.EUR },
@@ -297,7 +299,7 @@ export function ProfilePage() {
           <CardContent>
             <button
               className="profile-support__row"
-              onClick={() => showToast(t.profile.supportComingSoon)}
+              onClick={() => navigateWithSwipe('/support', 1)}
             >
               <span className="profile-support__label">{t.profile.contactSupport}</span>
               <svg
