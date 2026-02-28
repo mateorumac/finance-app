@@ -27,6 +27,18 @@ export interface SelectOption {
   label: string;
 }
 
+// Splits "Euro (€)" → { name: "Euro", symbol: "(€)" }
+// Returns null for symbol when the pattern isn't present.
+function LabelWithSymbol({ label }: { label: string }) {
+  const m = label.match(/^(.+?)\s*(\([^)]+\))$/);
+  if (!m) return <>{label}</>;
+  return (
+    <>
+      {m[1]} <strong className="cselect__symbol">{m[2]}</strong>
+    </>
+  );
+}
+
 interface SelectProps {
   options: SelectOption[];
   value: string;
@@ -81,7 +93,7 @@ export function Select({
         <span
           className={`cselect__value${!selectedLabel ? ' cselect__value--placeholder' : ''}`}
         >
-          {selectedLabel ?? placeholder}
+          {selectedLabel ? <LabelWithSymbol label={selectedLabel} /> : placeholder}
         </span>
         <svg
           className={`cselect__chevron${isOpen ? ' cselect__chevron--open' : ''}`}
@@ -123,7 +135,7 @@ export function Select({
                     setIsOpen(false);
                   }}
                 >
-                  <span>{opt.label}</span>
+                  <span><LabelWithSymbol label={opt.label} /></span>
                   {opt.value === value && (
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                       <path

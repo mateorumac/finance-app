@@ -809,6 +809,25 @@ export const en = {
     skip: 'Skip for now',
   },
 
+  // ─── Currencies ───────────────────────────────────────────────────────────────
+
+  currencies: {
+    EUR: 'Euro (€)',
+    USD: 'US Dollar ($)',
+    GBP: 'British Pound (£)',
+    CHF: 'Swiss Franc (CHF)',
+    JPY: 'Japanese Yen (¥)',
+    CAD: 'Canadian Dollar (CA$)',
+    AUD: 'Australian Dollar (A$)',
+    SEK: 'Swedish Krona (SEK)',
+    NOK: 'Norwegian Krone (NOK)',
+    DKK: 'Danish Krone (DKK)',
+    PLN: 'Polish Złoty (zł)',
+    CZK: 'Czech Koruna (Kč)',
+    HUF: 'Hungarian Forint (Ft)',
+    RON: 'Romanian Leu (lei)',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────

@@ -97,6 +97,25 @@ export const hr: Translations = {
     skip: 'Preskoči za sad',
   },
 
+  // ─── Currencies ───────────────────────────────────────────────────────────────
+
+  currencies: {
+    EUR: 'Euro (€)',
+    USD: 'Američki dolar ($)',
+    GBP: 'Britanska funta (£)',
+    CHF: 'Švicarski franak (CHF)',
+    JPY: 'Japanski jen (¥)',
+    CAD: 'Kanadski dolar (CA$)',
+    AUD: 'Australski dolar (A$)',
+    SEK: 'Švedska kruna (SEK)',
+    NOK: 'Norveška kruna (NOK)',
+    DKK: 'Danska kruna (DKK)',
+    PLN: 'Poljski zlot (zł)',
+    CZK: 'Češka kruna (Kč)',
+    HUF: 'Mađarska forinta (Ft)',
+    RON: 'Rumunjski lej (lei)',
+  },
+
   // ─── Export modal ─────────────────────────────────────────────────────────────
   export: {
     // ── Loader ────────────────────────────────────────────────────────────────

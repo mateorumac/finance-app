@@ -141,6 +141,11 @@
   color: var(--color-primary);
 }
 
+.cselect__symbol {
+  font-weight: 600;
+  font-style: normal;
+}
+
 /* ─── Responsive ──────────────────────────── */
 
 @media (max-width: 400px) {

@@ -19,22 +19,6 @@ const LANGUAGE_OPTIONS: SelectOption[] = [
   { value: "hr", label: "Hrvatski" },
 ];
 
-const CURRENCY_OPTIONS: SelectOption[] = [
-  { value: "EUR", label: "EUR — Euro" },
-  { value: "USD", label: "USD — US Dollar" },
-  { value: "GBP", label: "GBP — British Pound" },
-  { value: "CHF", label: "CHF — Swiss Franc" },
-  { value: "JPY", label: "JPY — Japanese Yen" },
-  { value: "CAD", label: "CAD — Canadian Dollar" },
-  { value: "AUD", label: "AUD — Australian Dollar" },
-  { value: "SEK", label: "SEK — Swedish Krona" },
-  { value: "NOK", label: "NOK — Norwegian Krone" },
-  { value: "DKK", label: "DKK — Danish Krone" },
-  { value: "PLN", label: "PLN — Polish Złoty" },
-  { value: "CZK", label: "CZK — Czech Koruna" },
-  { value: "HUF", label: "HUF — Hungarian Forint" },
-  { value: "RON", label: "RON — Romanian Leu" },
-];
 
 const LOCALE_CURRENCY_MAP: Record<string, string> = {
   "en-US": "USD",
@@ -90,12 +74,16 @@ function getBrowserLanguage(): string {
   return locale.startsWith("hr") ? "hr" : "en";
 }
 
+const SUPPORTED_CURRENCIES = new Set([
+  "EUR", "USD", "GBP", "CHF", "JPY", "CAD", "AUD",
+  "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON",
+]);
+
 function getBrowserCurrency(): string {
   const locale = navigator.language ?? "en";
   const candidate =
     LOCALE_CURRENCY_MAP[locale] ?? LOCALE_CURRENCY_MAP[locale.split("-")[0]];
-  return candidate !== undefined &&
-    CURRENCY_OPTIONS.some((c) => c.value === candidate)
+  return candidate !== undefined && SUPPORTED_CURRENCIES.has(candidate)
     ? candidate
     : "EUR";
 }
@@ -176,6 +164,23 @@ export function OnboardingPage() {
   const { profile, updateProfile } = useAuth();
   const { t, setLang } = useTranslation();
   const navigate = useNavigate();
+
+  const CURRENCY_OPTIONS: SelectOption[] = [
+    { value: "EUR", label: t.currencies.EUR },
+    { value: "USD", label: t.currencies.USD },
+    { value: "GBP", label: t.currencies.GBP },
+    { value: "CHF", label: t.currencies.CHF },
+    { value: "JPY", label: t.currencies.JPY },
+    { value: "CAD", label: t.currencies.CAD },
+    { value: "AUD", label: t.currencies.AUD },
+    { value: "SEK", label: t.currencies.SEK },
+    { value: "NOK", label: t.currencies.NOK },
+    { value: "DKK", label: t.currencies.DKK },
+    { value: "PLN", label: t.currencies.PLN },
+    { value: "CZK", label: t.currencies.CZK },
+    { value: "HUF", label: t.currencies.HUF },
+    { value: "RON", label: t.currencies.RON },
+  ];
 
   // If user already completed onboarding, skip straight to the app
   useEffect(() => {
