@@ -162,7 +162,7 @@ export const hr: Translations = {
     // ── Card labels ───────────────────────────────────────────────────────────
     activeBadge: 'Aktivno',
     activeHint: 'Svi scenariji temelje se na ovom stanju',
-    avgIncome: 'Prosj. mjes. prihodi',
+    avgIncome: 'Prosj. mjesečni prihodi',
     savings: 'Štednja',
     scenariosLabel: 'Scenariji',
 
@@ -224,8 +224,8 @@ export const hr: Translations = {
     runway: 'Trajanje',
     netMonthly: 'Neto mj.',
     basedOnSnapshot: 'Temelji se na stanju',
-    monthlyIncome: 'Mjes. prihodi',
-    monthlyExpenses: 'Mjes. troškovi',
+    monthlyIncome: 'Mjesečni prihodi',
+    monthlyExpenses: 'Mjesečni troškovi',
     liquidAssets: 'Likvidna imovina',
     totalDebt: 'Ukupni dug',
     none: 'Nema',
@@ -234,8 +234,8 @@ export const hr: Translations = {
     monthUnit: 'mj.',
 
     // ── Cash flow labels ──────────────────────────────────────────────────────
-    monthlySurplus: 'Mjes. višak',
-    monthlyDeficit: 'Mjes. manjak',
+    monthlySurplus: 'Mjesečni višak',
+    monthlyDeficit: 'Mjesečni manjak',
 
     // ── Stability snapshot (scenario card) ────────────────────────────────────
     riskCritical: 'Razina rizika: Kritično',
@@ -269,14 +269,14 @@ export const hr: Translations = {
     runwayApproxEqual: '≈ Jednako',
     runwaySimilar: 'Slično trajanje',
     cfApproxEqual: '≈ Jednako',
-    cfSimilarFlow: 'Sličan mjes. tok',
+    cfSimilarFlow: 'Sličan mjesečni tok',
     bothScenarios: 'Oba scenarija',
     vsZone: 'nasuprot {zone}',
     runwayAdvantage: 'Prednost trajanja',
-    monthlyAdvantage: 'Mjes. prednost',
+    monthlyAdvantage: 'Mjesečna prednost',
     financialZoneMetric: 'Financijska zona',
     bufferStrength: 'Snaga rezerve',
-    monthlyPosition: 'Mjes. pozicija',
+    monthlyPosition: 'Mjesečna pozicija',
     deltaFromBaseline: 'Razlika od baze',
     financialZoneFallback: 'Financijska zona',
     structuralConsequence: 'Strukturna posljedica',
@@ -286,7 +286,7 @@ export const hr: Translations = {
     conclusionBothIndefinite: 'Oba puta su neograničeno održiva. „{strongerSubject}" nosi jaču mjesečnu rezervu, prednost koja se tiho, ali dosljedno gomila kroz vrijeme.',
     conclusionAIndefinite: '„{aSubject}" se neograničeno samostalno održava. „{bSubject}" pruža otprilike {runway} trajanja, definirani horizont koji ograničava dugoročnu fleksibilnost.',
     conclusionBIndefinite: '„{bSubject}" se neograničeno samostalno održava. „{aSubject}" pruža otprilike {runway} trajanja, definirani horizont koji ograničava dugoročnu fleksibilnost.',
-    conclusionSimilarRunway: 'Oba scenarija ostavljaju te s gotovo jednakim trajanjem. Prava razlika je u mjes. novčanom toku, razlika od {cashDiff} koja se kroz vrijeme kreće u jednom ili drugom smjeru.',
+    conclusionSimilarRunway: 'Oba scenarija ostavljaju te s gotovo jednakim trajanjem. Prava razlika je u mjesečnom novčanom toku, razlika od {cashDiff} koja se kroz vrijeme kreće u jednom ili drugom smjeru.',
     conclusionLonger: '„{longerSubject}" produžuje tvoju financijsku stabilnost za otprilike {diff}. To predstavlja znatno širi horizont planiranja, više vremena za prilagodbu ako se okolnosti promijene.',
 
     // ── Zone labels (shown in PDF badges and metric values) ───────────────────
@@ -589,7 +589,7 @@ export const hr: Translations = {
     choosePlaceholder: 'Odaberi scenarij…',
     selectPrompt: 'Odaberi dva različita scenarija gore kako bi ih usporedio.',
     runway: 'Trajanje',
-    monthlyCashFlow: 'Mjes. novčani tok',
+    monthlyCashFlow: 'Mjesečni novčani tok',
     lowestSavingsPoint: 'Najniža točka štednje',
     runwayDifference: 'Razlika u trajanju',
     cashFlowLabel: 'Novčani tok',
@@ -610,8 +610,8 @@ export const hr: Translations = {
     exceedsRunway: 'Premašuje {n}-mjes. trajanje',
     cashFlowMore: '{amount} više',
     cashFlowLess: '{amount} manje',
-    stabilityImproves: 'Mjes. stabilnost raste za {amount}',
-    stabilityDrops: 'Mjes. stabilnost pada za {amount}',
+    stabilityImproves: 'Mjesečna stabilnost raste za {amount}',
+    stabilityDrops: 'Mjesečna stabilnost pada za {amount}',
     impactTitle: 'Utjecaj odluke',
     impactSubtitle: 'Ukupan pomak od osnovne stabilnosti',
     impactAxisLeft: 'Jače',

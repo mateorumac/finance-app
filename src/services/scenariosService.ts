@@ -26,16 +26,21 @@ interface ScenarioRow {
 function parseStoredResults(raw: Record<string, unknown>): CalculationResults {
   const r = raw as {
     scenarioId: string;
-    calculatedAt: string;
+    calculatedAt?: string;
+    calc_version?: number;
+    computed_at?: string;
     runway: { optimistic: number | null; realistic: number | null; pessimistic: number | null };
     monthlyCashFlow: { optimistic: number; realistic: number; pessimistic: number };
     zone: CalculationResults['zone'];
     zoneThresholds: { safe: number; caution: number; stress: number };
     comparison?: CalculationResults['comparison'];
+    exportModel?: CalculationResults['exportModel'];
   };
   return {
     scenarioId: r.scenarioId,
-    calculatedAt: r.calculatedAt,
+    calculatedAt: r.calculatedAt ?? r.computed_at ?? '',
+    calc_version: r.calc_version ?? 0,
+    computed_at: r.computed_at ?? r.calculatedAt ?? '',
     runway: {
       optimistic:  r.runway.optimistic  ?? Infinity,
       realistic:   r.runway.realistic   ?? Infinity,
@@ -45,6 +50,7 @@ function parseStoredResults(raw: Record<string, unknown>): CalculationResults {
     zone: r.zone,
     zoneThresholds: r.zoneThresholds,
     comparison: r.comparison,
+    exportModel: r.exportModel ?? undefined,
   };
 }
 

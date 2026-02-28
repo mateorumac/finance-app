@@ -1,5 +1,5 @@
 import type { jsPDF } from 'jspdf';
-import type { Snapshot, Scenario, CalculationResults, ZoneType } from '../../types';
+import type { Snapshot, Scenario, CalculationResults, ZoneType, ExportModel } from '../../types';
 import { formatCurrency, formatMonths } from '../../constants';
 import {
   applyAdjustments,
@@ -20,6 +20,8 @@ import {
   buildSafeTimeline,
   buildRiskWhatIfs,
   buildSafeResilienceChecks,
+  getZoneLabel,
+  DEFAULT_HEALTH_STRINGS,
 } from '../healthCalculations';
 import { PDF, getThemeColors, type PDFAppearance } from './pdfStyles';
 import {
@@ -503,6 +505,80 @@ export function computeScenarioHealth(
   const resilienceChecks = isSafeMode
     ? buildSafeResilienceChecks(realisticCashFlow, realisticExpenses, availableFunds, comfortBufferAmount, fmt, strings)
     : [];
+
+  return { timeline, whatIfs, resilienceChecks, isSafeMode };
+}
+
+// ============================================
+// Fast health data from stored exportModel
+// ============================================
+
+/**
+ * Reconstruct PDF health data from stored exportModel without calling applyAdjustments
+ * or running any heavy simulations. Drop-in replacement for computeScenarioHealth.
+ *
+ * Timeline milestones are rebuilt by calling the same builders as computeScenarioHealth,
+ * but using stored availableFunds/realisticExpenses instead of recomputing them.
+ * What-ifs and resilience are reconstructed inline from stored numeric data + i18n strings.
+ */
+export function computeScenarioHealthFast(
+  exportModel: ExportModel,
+  results: CalculationResults,
+  fmt: (v: number) => string = formatCurrency,
+  strings?: HealthStrings,
+): ReturnType<typeof computeScenarioHealth> {
+  const s = strings ?? DEFAULT_HEALTH_STRINGS;
+  const { availableFunds, realisticExpenses, isSafeMode } = exportModel;
+  const comfortBuffer = realisticExpenses * COMFORT_BUFFER_MONTHS;
+  const cashFlow = results.monthlyCashFlow.realistic;
+  const runway = results.runway.realistic;
+
+  // Timeline: call existing builders with stored values — no applyAdjustments needed
+  const timeline = isSafeMode
+    ? buildSafeTimeline(availableFunds, cashFlow, comfortBuffer, runway, fmt, s)
+    : buildRiskTimeline(results.zone, runway, cashFlow, availableFunds, comfortBuffer, s);
+
+  // What-ifs: inline reconstruction from stored numerics + runtime i18n strings
+  const whatIfs: WhatIfResult[] = [];
+  if (!isSafeMode && exportModel.whatIfs) {
+    const { sideIncome: si, expenseReduction: er } = exportModel.whatIfs;
+    if (si) {
+      whatIfs.push({
+        condition: s.sideIncomeCondition.replace('{amount}', fmt(si.amount)),
+        zone: si.zone,
+        label: getZoneLabel(si.zone, s),
+        runway: si.runway !== null ? si.runway : undefined,
+      });
+    }
+    if (er) {
+      whatIfs.push({
+        condition: s.expenseDropCondition.replace('{amount}', fmt(er.amount)),
+        zone: er.zone,
+        label: getZoneLabel(er.zone, s),
+        runway: er.runway !== null ? er.runway : undefined,
+      });
+    }
+  }
+
+  // Resilience: inline reconstruction from stored numerics + runtime i18n strings
+  const resilienceChecks: ResilienceCheck[] = [];
+  if (isSafeMode && exportModel.resilience) {
+    const { breakEvenMargin, stressAmount, stressMonthBelowBuffer } = exportModel.resilience;
+    resilienceChecks.push({
+      label: s.breakEvenMarginLabel,
+      description: breakEvenMargin > 0
+        ? s.breakEvenCanLose.replace('{amount}', fmt(breakEvenMargin))
+        : s.breakEvenAtBreakEven,
+      type: 'margin',
+    });
+    resilienceChecks.push({
+      label: s.stressTestLabel,
+      description: stressMonthBelowBuffer !== null
+        ? s.stressBreaks.replace('{amount}', fmt(stressAmount)).replace('{month}', String(stressMonthBelowBuffer))
+        : s.stressNotBreached.replace('{amount}', fmt(stressAmount)),
+      type: 'stress',
+    });
+  }
 
   return { timeline, whatIfs, resilienceChecks, isSafeMode };
 }

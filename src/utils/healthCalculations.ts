@@ -47,7 +47,7 @@ export interface HealthStrings {
   stressNotBreached: string;
 }
 
-const DEFAULT_HEALTH_STRINGS: HealthStrings = {
+export const DEFAULT_HEALTH_STRINGS: HealthStrings = {
   zoneSafe: 'SAFE',
   zoneCaution: 'CAUTION',
   zoneStress: 'STRESS',
@@ -82,6 +82,69 @@ export interface TimelineMilestone {
   zone?: ZoneType;
 }
 
+/**
+ * Numeric-only timeline data for the Compare page.
+ * Stored in exportModel.compareTimeline; read directly without reconstruction.
+ */
+export interface TimelineData {
+  lowestSavings: number;
+  /** Month when savings first start declining (first negative delta). null = never. */
+  monthDeclineStarts: number | null;
+  /** Month when the lowest savings point occurs. */
+  monthOfLowest: number;
+  /** Month when savings hit 0. null = never depleted within 60-month horizon. */
+  monthDepleted: number | null;
+  /** First month after lowest where savings trend turns positive. null = never recovers. */
+  monthRecoveryBegins: number | null;
+}
+
+/**
+ * Simulate savings month-by-month over a 60-month horizon.
+ * Used by Compare page and stored in exportModel.compareTimeline.
+ */
+export function simulateTimeline(
+  availableFunds: number,
+  monthlyCashFlow: number,
+): TimelineData {
+  // Positive cash flow — savings only grow
+  if (monthlyCashFlow >= 0) {
+    return {
+      lowestSavings: availableFunds,
+      monthDeclineStarts: null,
+      monthOfLowest: 0,
+      monthDepleted: null,
+      monthRecoveryBegins: null,
+    };
+  }
+
+  let lowest = availableFunds;
+  let monthOfLowest = 0;
+  let monthDepleted: number | null = null;
+
+  for (let month = 1; month <= TIMELINE_HORIZON_MONTHS; month++) {
+    const savings = availableFunds + month * monthlyCashFlow;
+
+    if (savings < lowest) {
+      lowest = savings;
+      monthOfLowest = month;
+    }
+
+    if (savings <= 0) {
+      monthDepleted = month;
+      break;
+    }
+  }
+
+  // Constant negative cash flow — savings never recover
+  return {
+    lowestSavings: Math.max(0, lowest),
+    monthDeclineStarts: 1,
+    monthOfLowest,
+    monthDepleted,
+    monthRecoveryBegins: null,
+  };
+}
+
 export interface WhatIfResult {
   condition: string;
   zone: ZoneType;
@@ -106,7 +169,7 @@ export const ZONE_LABEL: Record<ZoneType, string> = {
   critical: 'CRITICAL',
 };
 
-function getZoneLabel(zone: ZoneType, strings: HealthStrings): string {
+export function getZoneLabel(zone: ZoneType, strings: HealthStrings): string {
   switch (zone) {
     case 'safe': return strings.zoneSafe;
     case 'caution': return strings.zoneCaution;

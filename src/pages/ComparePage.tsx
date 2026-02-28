@@ -10,6 +10,7 @@ import {
   calculateAvailableFunds,
   calculateMonthlyCashFlow,
 } from "../utils/calculations";
+import { type TimelineData, simulateTimeline } from "../utils/healthCalculations";
 import { resolveScenarioLabel } from "../utils/scenarios";
 import { formatCurrency, ZONE_COLORS } from "../constants";
 import type { Scenario, CalculationResults } from "../types";
@@ -49,72 +50,6 @@ function ChevronDownIcon() {
       <path d="M6 9l6 6 6-6" />
     </svg>
   );
-}
-
-/** Timeline horizon for lowest savings simulation */
-const TIMELINE_HORIZON_MONTHS = 60;
-
-/* ============================================
-   Timeline simulation — richer than before
-   ============================================ */
-
-interface TimelineData {
-  lowestSavings: number;
-  /** Month when savings start declining (first negative delta). null = never declines */
-  monthDeclineStarts: number | null;
-  /** Month when lowest savings point occurs */
-  monthOfLowest: number;
-  /** Month when savings hit 0. null = never depleted within horizon */
-  monthDepleted: number | null;
-  /** First month after lowest point where savings trend turns positive. null = never recovers */
-  monthRecoveryBegins: number | null;
-}
-
-/**
- * Simulate savings month-by-month.
- * Same linear projection as ScenarioHealthCard's simulateSavingsOverTime.
- */
-function simulateTimeline(
-  availableFunds: number,
-  monthlyCashFlow: number,
-): TimelineData {
-  // Positive cash flow — savings only grow
-  if (monthlyCashFlow >= 0) {
-    return {
-      lowestSavings: availableFunds,
-      monthDeclineStarts: null,
-      monthOfLowest: 0,
-      monthDepleted: null,
-      monthRecoveryBegins: null,
-    };
-  }
-
-  let lowest = availableFunds;
-  let monthOfLowest = 0;
-  let monthDepleted: number | null = null;
-
-  for (let month = 1; month <= TIMELINE_HORIZON_MONTHS; month++) {
-    const savings = availableFunds + month * monthlyCashFlow;
-
-    if (savings < lowest) {
-      lowest = savings;
-      monthOfLowest = month;
-    }
-
-    if (savings <= 0) {
-      monthDepleted = month;
-      break;
-    }
-  }
-
-  // With constant negative cash flow, savings never recover
-  return {
-    lowestSavings: Math.max(0, lowest),
-    monthDeclineStarts: 1,
-    monthOfLowest,
-    monthDepleted,
-    monthRecoveryBegins: null,
-  };
 }
 
 /* ============================================
@@ -361,19 +296,21 @@ export function ComparePage() {
   }, [snapshot, rightScenario]);
 
   const leftTimeline = useMemo(() => {
-    if (!snapshot || !leftScenario) return null;
+    if (!leftScenario) return null;
+    if (leftScenario.results?.exportModel?.compareTimeline)
+      return leftScenario.results.exportModel.compareTimeline;
+    if (!snapshot) return null;
     const adjusted = applyAdjustments(snapshot, leftScenario);
-    const funds = calculateAvailableFunds(adjusted);
-    const cashFlow = calculateMonthlyCashFlow(adjusted, "realistic");
-    return simulateTimeline(funds, cashFlow);
+    return simulateTimeline(calculateAvailableFunds(adjusted), calculateMonthlyCashFlow(adjusted, "realistic"));
   }, [snapshot, leftScenario]);
 
   const rightTimeline = useMemo(() => {
-    if (!snapshot || !rightScenario) return null;
+    if (!rightScenario) return null;
+    if (rightScenario.results?.exportModel?.compareTimeline)
+      return rightScenario.results.exportModel.compareTimeline;
+    if (!snapshot) return null;
     const adjusted = applyAdjustments(snapshot, rightScenario);
-    const funds = calculateAvailableFunds(adjusted);
-    const cashFlow = calculateMonthlyCashFlow(adjusted, "realistic");
-    return simulateTimeline(funds, cashFlow);
+    return simulateTimeline(calculateAvailableFunds(adjusted), calculateMonthlyCashFlow(adjusted, "realistic"));
   }, [snapshot, rightScenario]);
 
   const tC = t.compare as unknown as Record<string, string>;

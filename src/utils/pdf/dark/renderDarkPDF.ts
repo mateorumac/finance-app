@@ -7,7 +7,7 @@ import type { PDFExportOptions } from '../pdfGenerator';
 import { getTranslations, type SupportedLocale } from '../../../i18n';
 import { loadLogoAsBase64, loadLogoTextAsBase64, loadLogoTextDarkAsBase64, formatPDFDate } from '../pdfHelpers';
 import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, determineZone } from '../../calculations';
-import { computeScenarioHealth } from '../pdfSections';
+import { computeScenarioHealth, computeScenarioHealthFast } from '../pdfSections';
 import type { HealthStrings } from '../../healthCalculations';
 import { formatCurrency } from '../../../constants';
 
@@ -103,14 +103,17 @@ function buildPageList(options: PDFExportOptions, strings: typeof DEFAULT_PDF_ST
   let zoneHandled = false;
 
   if ((selections.riskTimeline || selections.whatIfs) && scenarioResults.length > 0) {
-    const health = computeScenarioHealth(snapshot, scenarioResults[0].scenario, fmt, healthStrings);
+    const primary = scenarioResults[0];
+    const health = primary.results.exportModel
+      ? computeScenarioHealthFast(primary.results.exportModel, primary.results, fmt, healthStrings)
+      : (console.warn('[PDF] exportModel missing for scenario', primary.scenario.id, '— recomputing from snapshot'),
+         computeScenarioHealth(snapshot, primary.scenario, fmt, healthStrings));
     const hasWhatIfItems = health.isSafeMode
       ? health.resilienceChecks.length > 0
       : health.whatIfs.length > 0;
 
     if (selections.riskTimeline && selections.whatIfs && hasWhatIfItems) {
       // Both selected → two-column combined page; zone merged in at bottom if selected
-      const primary = scenarioResults[0];
       pages.push({
         type:             'insights',
         milestones:       health.timeline,
@@ -126,7 +129,6 @@ function buildPageList(options: PDFExportOptions, strings: typeof DEFAULT_PDF_ST
 
     } else if (selections.riskTimeline && !selections.whatIfs && selections.zoneSummary && scenarioResults.length > 0) {
       // Timeline only + zone selected → stack both on one page
-      const primary = scenarioResults[0];
       pages.push({
         type:       'timeline-zone',
         milestones: health.timeline,

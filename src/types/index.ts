@@ -71,11 +71,55 @@ export type EstimateType = 'optimistic' | 'realistic' | 'pessimistic';
 export type ZoneType = 'safe' | 'caution' | 'stress' | 'critical';
 
 /**
+ * Export-ready model stored inside CalculationResults.
+ * Contains all numeric/key data needed by Compare and PDF without recalculation.
+ * No localized strings — i18n applied at render time.
+ */
+export interface ExportModel {
+  /** calculateAvailableFunds(adjustedSnapshot) */
+  availableFunds: number;
+  /** calculateMonthlyExpenses(adjustedSnapshot, 'realistic') */
+  realisticExpenses: number;
+  /** zone === 'safe' */
+  isSafeMode: boolean;
+
+  /** Compare page timeline — read directly, no reconstruction needed */
+  compareTimeline: {
+    lowestSavings: number;
+    monthDeclineStarts: number | null;
+    monthOfLowest: number;
+    monthDepleted: number | null;
+    monthRecoveryBegins: number | null;
+  };
+
+  /**
+   * PDF what-ifs (risk zone only; null when isSafeMode = true).
+   * runway: null means Infinity/indefinite; strings built at render time.
+   */
+  whatIfs: {
+    sideIncome:       { amount: number; zone: ZoneType; runway: number | null } | null;
+    expenseReduction: { amount: number; zone: ZoneType; runway: number | null } | null;
+  } | null;
+
+  /** PDF resilience checks (safe zone only; null when isSafeMode = false) */
+  resilience: {
+    breakEvenMargin: number;
+    stressAmount: number;
+    stressMonthBelowBuffer: number | null;
+  } | null;
+}
+
+/**
  * Results from financial calculations
  */
 export interface CalculationResults {
   scenarioId: string;
+  /** Legacy timestamp field — kept for backward compat. Prefer computed_at. */
   calculatedAt: string;
+  /** Schema version. 0 = legacy row (no exportModel). 1 = current. */
+  calc_version: number;
+  /** ISO timestamp of when results were computed. */
+  computed_at: string;
 
   runway: {
     optimistic: number;
@@ -101,6 +145,9 @@ export interface CalculationResults {
     runwayDifference: number;
     riskChange: 'lower' | 'same' | 'higher';
   };
+
+  /** Complete export-ready payload. Undefined on legacy rows — triggers self-heal. */
+  exportModel?: ExportModel;
 }
 
 /**

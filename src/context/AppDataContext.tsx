@@ -2,7 +2,7 @@ import { createContext, useContext, useReducer, useEffect, type ReactNode } from
 import type { Snapshot, Scenario, AppState, CreateSnapshotDTO, UpdateSnapshotDTO, CreateScenarioDTO } from '../types';
 import { snapshotsService, scenariosService } from '../services';
 import type { UpdateScenarioDTO } from '../services';
-import { calculateScenarioResults } from '../utils/calculations';
+import { buildFullResults } from '../utils/resultBuilder';
 import { useAuth } from './AuthContext';
 
 // ─── Snapshot localStorage cache ──────────────────────────────────────────────
@@ -303,6 +303,27 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       const scenarios = await scenariosService.fetchScenarios(snapshotId);
       dispatch({ type: 'SET_SCENARIOS', payload: scenarios });
       writeScenariosCache(snapshotId, scenarios);
+
+      // 3. Self-heal: legacy rows have results but no exportModel (calc_version < 1).
+      //    Recompute once and update DB — concurrency-limited to avoid spamming Supabase.
+      const snapshot = state.snapshots.find(s => s.id === snapshotId);
+      const toHeal = scenarios.filter(s => s.results && !s.results.exportModel);
+      if (toHeal.length > 0 && snapshot) {
+        const CONCURRENCY = 4;
+        const heal = async (s: Scenario) => {
+          const results = buildFullResults(snapshot, s);
+          try {
+            await scenariosService.updateScenario(s.id, { results });
+            dispatch({ type: 'UPDATE_SCENARIO', payload: { ...s, results } });
+          } catch (err) {
+            console.warn('[AppData] Self-heal failed for scenario', s.id, err);
+          }
+        };
+        // Process in batches of CONCURRENCY
+        for (let i = 0; i < toHeal.length; i += CONCURRENCY) {
+          void Promise.all(toHeal.slice(i, i + CONCURRENCY).map(heal));
+        }
+      }
     } catch (err) {
       console.error('[AppData] loadScenariosForSnapshot failed:', err);
       // If no cache either, clear state gracefully
@@ -315,12 +336,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const createScenario = async (data: CreateScenarioDTO): Promise<Scenario> => {
     const scenario = await scenariosService.createScenario(data);
 
-    // Compute results and persist to Supabase so History/Compare/PDF can use them
-    // without recomputation. Infinity serialises to null in JSON; parseStoredResults reverses it.
+    // Compute full results (including exportModel) and persist to Supabase so
+    // Compare/PDF can use DB-only data without recalculation.
     const snapshot = state.snapshots.find(s => s.id === data.snapshotId);
     let scenarioWithResults = scenario;
     if (snapshot) {
-      const results = calculateScenarioResults(snapshot, scenario);
+      const results = buildFullResults(snapshot, scenario);
       scenarioWithResults = { ...scenario, results };
       try {
         await scenariosService.updateScenario(scenario.id, { results });

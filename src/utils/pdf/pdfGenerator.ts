@@ -13,6 +13,7 @@ import {
   renderWhatIfsSection,
   renderZoneSummarySection,
   computeScenarioHealth,
+  computeScenarioHealthFast,
 } from './pdfSections';
 import { PDF, type PDFAppearance } from './pdfStyles';
 import { renderDarkPDF } from './dark/renderDarkPDF';
@@ -109,22 +110,29 @@ export async function generatePDF(options: PDFExportOptions): Promise<void> {
     y = renderOutcomesSection(doc, scenarioResults, selections.includeWorstCase, y, appearance);
   }
 
+  // Compute health data once and reuse for both timeline and what-ifs sections
+  const primaryHealth = (() => {
+    if (scenarioResults.length === 0) return null;
+    const { scenario, results } = scenarioResults[0];
+    if (results.exportModel) {
+      return computeScenarioHealthFast(results.exportModel, results, fmt);
+    }
+    console.warn('[PDF] exportModel missing for scenario', scenario.id, '— recomputing from snapshot');
+    return computeScenarioHealth(snapshot, scenario, fmt);
+  })();
+
   // 5. Risk Timeline (for first scenario, or most relevant)
-  if (selections.riskTimeline && scenarioResults.length > 0) {
-    const primary = scenarioResults[0];
-    const health = computeScenarioHealth(snapshot, primary.scenario, fmt);
-    y = renderRiskTimelineSection(doc, health.timeline, y, appearance);
+  if (selections.riskTimeline && primaryHealth) {
+    y = renderRiskTimelineSection(doc, primaryHealth.timeline, y, appearance);
   }
 
   // 6. What Needs to Go Right
-  if (selections.whatIfs && scenarioResults.length > 0) {
-    const primary = scenarioResults[0];
-    const health = computeScenarioHealth(snapshot, primary.scenario, fmt);
+  if (selections.whatIfs && primaryHealth) {
     y = renderWhatIfsSection(
       doc,
-      health.whatIfs,
-      health.resilienceChecks,
-      health.isSafeMode,
+      primaryHealth.whatIfs,
+      primaryHealth.resilienceChecks,
+      primaryHealth.isSafeMode,
       y,
       appearance
     );
