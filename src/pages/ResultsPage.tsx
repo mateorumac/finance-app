@@ -5,6 +5,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { Card, CardHeader, CardContent, ScenarioHealthCard } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
+import { resolveScenarioLabel } from '../utils/scenarios';
 import { formatMonths as formatMonthsBase, ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
@@ -34,20 +35,6 @@ export function ResultsPage() {
   const { t } = useTranslation();
 
   const fmtMonths = (m: number) => m === Infinity ? t.results.indefinite : formatMonthsBase(m);
-
-  const resolveScenarioName = (name: string) => {
-    const map: Record<string, string> = {
-      'Stay at Current Job': t.scenarios.nameStay,
-      'Stay': t.scenarios.nameStay,
-      'Quit Job': t.scenarios.nameQuit,
-      'Quit': t.scenarios.nameQuit,
-      'Quit Job + Side Income': t.scenarios.nameQuitSide,
-      'New Job / Raise': t.scenarios.nameRaise,
-      'Move to a new place': t.scenarios.nameMove,
-      'Buy something big': t.scenarios.nameBuy,
-    };
-    return map[name] ?? name;
-  };
 
   const scenario = scenarioId ? getScenario(scenarioId) : undefined;
   const snapshot = scenario ? getSnapshot(scenario.snapshotId) : undefined;
@@ -92,7 +79,7 @@ export function ResultsPage() {
           <ArrowLeftIcon />
         </button>
         <div className="results-page__header-text">
-          <h1>{resolveScenarioName(scenario.name)}</h1>
+          <h1>{resolveScenarioLabel(scenario, t)}</h1>
           <p>{t.results.basedOn.replace('{name}', snapshot.name)}</p>
         </div>
       </div>

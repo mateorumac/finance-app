@@ -1,4 +1,4 @@
-import type { Snapshot, Scenario, Range, CalculationResults, EstimateType, ZoneType } from '../types';
+import type { Snapshot, Scenario, Range, CalculationResults, EstimateType, ZoneType, CreateScenarioDTO } from '../types';
 import { DEFAULT_THRESHOLDS } from '../constants';
 
 /**
@@ -209,10 +209,11 @@ export function compareScenarios(
 /**
  * Create a "Stay" scenario from a snapshot (no changes)
  */
-export function createStayScenario(snapshotId: string): Omit<Scenario, 'id' | 'createdAt'> {
+export function createStayScenario(snapshotId: string): CreateScenarioDTO {
   return {
     snapshotId,
-    name: 'Stay at Current Job',
+    template_key: 'stay_current_job',
+    name_override: null,
     type: 'stay',
     adjustments: {
       primaryIncome: null,
@@ -226,10 +227,11 @@ export function createStayScenario(snapshotId: string): Omit<Scenario, 'id' | 'c
 /**
  * Create a "Quit" scenario from a snapshot (zero primary income)
  */
-export function createQuitScenario(snapshotId: string): Omit<Scenario, 'id' | 'createdAt'> {
+export function createQuitScenario(snapshotId: string): CreateScenarioDTO {
   return {
     snapshotId,
-    name: 'Quit Job',
+    template_key: 'quit_job',
+    name_override: null,
     type: 'quit',
     adjustments: {
       primaryIncome: { min: 0, max: 0 },

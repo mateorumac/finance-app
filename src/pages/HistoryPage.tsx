@@ -5,6 +5,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { Button, Card, ConfirmModal, Input } from '../components/ui';
 import { calculateRunway, determineZone } from '../utils/calculations';
+import { resolveScenarioLabel } from '../utils/scenarios';
 import type { Snapshot, ZoneType } from '../types';
 import type { Translations } from '../i18n';
 import './HistoryPage.css';
@@ -84,6 +85,7 @@ export function HistoryPage() {
     deleteSnapshot,
     deleteScenario,
     updateSnapshot,
+    updateScenario,
     getScenariosForSnapshot,
   } = useAppData();
 
@@ -91,23 +93,11 @@ export function HistoryPage() {
   const { formatMoney } = useSettings();
   const { t, lang } = useTranslation();
 
-  const resolveScenarioName = (name: string) => {
-    const map: Record<string, string> = {
-      'Stay at Current Job': t.scenarios.nameStay,
-      'Stay': t.scenarios.nameStay,
-      'Quit Job': t.scenarios.nameQuit,
-      'Quit': t.scenarios.nameQuit,
-      'Quit Job + Side Income': t.scenarios.nameQuitSide,
-      'New Job / Raise': t.scenarios.nameRaise,
-      'Move to a new place': t.scenarios.nameMove,
-      'Buy something big': t.scenarios.nameBuy,
-    };
-    return map[name] ?? name;
-  };
-
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [renameScenarioTarget, setRenameScenarioTarget] = useState<{ id: string; currentLabel: string } | null>(null);
+  const [renameScenarioValue, setRenameScenarioValue] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close menu when clicking outside
@@ -166,6 +156,24 @@ export function HistoryPage() {
   const handleRenameCancel = () => {
     setRenameTarget(null);
     setRenameValue('');
+  };
+
+  const handleRenameScenarioClick = (id: string, currentLabel: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRenameScenarioTarget({ id, currentLabel });
+    setRenameScenarioValue(currentLabel);
+  };
+
+  const handleRenameScenarioConfirm = async () => {
+    if (!renameScenarioTarget || !renameScenarioValue.trim()) return;
+    await updateScenario(renameScenarioTarget.id, { name_override: renameScenarioValue.trim() });
+    setRenameScenarioTarget(null);
+    setRenameScenarioValue('');
+  };
+
+  const handleRenameScenarioCancel = () => {
+    setRenameScenarioTarget(null);
+    setRenameScenarioValue('');
   };
 
   const handleSetActive = (id: string) => {
@@ -289,42 +297,56 @@ export function HistoryPage() {
                 <div className="history-card__scenarios">
                   <span className="history-card__scenarios-label">{t.history.scenariosLabel}:</span>
                   <div className="history-card__scenario-list">
-                    {snapshotScenarios.map(scenario => (
-                      <div
-                        key={scenario.id}
-                        className="history-scenario"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleViewResults(scenario.id);
-                        }}
-                      >
-                        <span className="history-scenario__name">{resolveScenarioName(scenario.name)}</span>
-                        <div className="history-scenario__actions">
-                          <button
-                            className="history-scenario__action-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`/compare/${scenario.id}`);
-                            }}
-                            aria-label={t.history.compareAriaLabel}
-                            title={t.history.compareAriaLabel}
-                          >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <line x1="18" y1="20" x2="18" y2="10" />
-                              <line x1="12" y1="20" x2="12" y2="4" />
-                              <line x1="6" y1="20" x2="6" y2="14" />
-                            </svg>
-                          </button>
-                          <button
-                            className="history-scenario__action-btn history-scenario__action-btn--delete"
-                            onClick={(e) => handleDeleteScenarioClick(scenario.id, scenario.name, e)}
-                            aria-label={t.history.deleteScenarioAriaLabel}
-                          >
-                            ×
-                          </button>
+                    {snapshotScenarios.map(scenario => {
+                      const scenarioLabel = resolveScenarioLabel(scenario, t);
+                      return (
+                        <div
+                          key={scenario.id}
+                          className="history-scenario"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleViewResults(scenario.id);
+                          }}
+                        >
+                          <span className="history-scenario__name">{scenarioLabel}</span>
+                          <div className="history-scenario__actions">
+                            <button
+                              className="history-scenario__action-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/compare/${scenario.id}`);
+                              }}
+                              aria-label={t.history.compareAriaLabel}
+                              title={t.history.compareAriaLabel}
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10" />
+                                <line x1="12" y1="20" x2="12" y2="4" />
+                                <line x1="6" y1="20" x2="6" y2="14" />
+                              </svg>
+                            </button>
+                            <button
+                              className="history-scenario__action-btn"
+                              onClick={(e) => handleRenameScenarioClick(scenario.id, scenarioLabel, e)}
+                              aria-label={t.history.renameScenarioAriaLabel}
+                              title={t.history.renameScenarioAriaLabel}
+                            >
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                              </svg>
+                            </button>
+                            <button
+                              className="history-scenario__action-btn history-scenario__action-btn--delete"
+                              onClick={(e) => handleDeleteScenarioClick(scenario.id, scenarioLabel, e)}
+                              aria-label={t.history.deleteScenarioAriaLabel}
+                            >
+                              ×
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -372,7 +394,7 @@ export function HistoryPage() {
         onCancel={handleCancelDelete}
       />
 
-      {/* Rename Modal */}
+      {/* Rename Snapshot Modal */}
       {renameTarget && (
         <div className="rename-modal__backdrop" onClick={handleRenameCancel}>
           <div
@@ -404,6 +426,46 @@ export function HistoryPage() {
                 className="rename-modal__btn rename-modal__btn--confirm"
                 onClick={handleRenameConfirm}
                 disabled={!renameValue.trim()}
+              >
+                {t.history.renameSave}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Rename Scenario Modal */}
+      {renameScenarioTarget && (
+        <div className="rename-modal__backdrop" onClick={handleRenameScenarioCancel}>
+          <div
+            className="rename-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rename-scenario-modal-title"
+          >
+            <h2 id="rename-scenario-modal-title" className="rename-modal__title">
+              {t.history.renameScenarioTitle}
+            </h2>
+            <div className="rename-modal__input">
+              <Input
+                label={t.history.renameScenarioLabel}
+                value={renameScenarioValue}
+                onChange={(e) => setRenameScenarioValue(e.target.value)}
+                autoFocus
+              />
+            </div>
+            <div className="rename-modal__actions">
+              <button
+                className="rename-modal__btn rename-modal__btn--cancel"
+                onClick={handleRenameScenarioCancel}
+              >
+                {t.history.renameCancel}
+              </button>
+              <button
+                className="rename-modal__btn rename-modal__btn--confirm"
+                onClick={handleRenameScenarioConfirm}
+                disabled={!renameScenarioValue.trim()}
               >
                 {t.history.renameSave}
               </button>

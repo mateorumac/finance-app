@@ -202,11 +202,16 @@ export const hr: Translations = {
     deleteConfirm: 'Obriši',
     deleteCancel: 'Odustani',
 
-    // ── Rename modal ──────────────────────────────────────────────────────────
+    // ── Rename snapshot modal ─────────────────────────────────────────────────
     renameTitle: 'Preimenuj stanje',
     renameLabel: 'Naziv stanja',
     renameCancel: 'Odustani',
     renameSave: 'Spremi',
+
+    // ── Rename scenario modal ─────────────────────────────────────────────────
+    renameScenarioTitle: 'Preimenuj scenarij',
+    renameScenarioLabel: 'Naziv scenarija',
+    renameScenarioAriaLabel: 'Preimenuj scenarij',
   },
 
   // ─── PDF content (DarkReport in-PDF strings) ──────────────────────────────────
@@ -407,10 +412,10 @@ export const hr: Translations = {
     monthlyDebtPaymentHelp: 'Minimalni obavezni mjesečni iznosi',
 
     // ── Summary step ──────────────────────────────────────────────────────────
-    summaryIntro: 'Evo tvog financijskog stanja. Ovo je tvoja trenutna situacija na jednom mjestu.',
+    summaryIntro: 'Sve je ovdje, prihodi, troškovi i tvoj balans.',
     monthlyIncome: 'Mjesečni prihodi',
     primaryLabel: 'Osnovna',
-    averageTotal: 'Prosječni ukupno',
+    averageTotal: 'Prosjek',
     monthlyExpenses: 'Mjesečni troškovi',
     debtPayments: 'Otplate duga',
     monthlyBalance: 'Mjesečni balans',

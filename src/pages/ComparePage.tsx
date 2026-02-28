@@ -10,6 +10,7 @@ import {
   calculateAvailableFunds,
   calculateMonthlyCashFlow,
 } from "../utils/calculations";
+import { resolveScenarioLabel } from "../utils/scenarios";
 import { formatCurrency, formatMonths as formatMonthsBase, ZONE_COLORS } from "../constants";
 import type { Scenario, CalculationResults } from "../types";
 import "./ComparePage.css";
@@ -377,20 +378,6 @@ export function ComparePage() {
 
   const tC = t.compare as unknown as Record<string, string>;
 
-  const resolveScenarioName = (name: string) => {
-    const map: Record<string, string> = {
-      'Stay at Current Job': t.scenarios.nameStay,
-      'Stay': t.scenarios.nameStay,
-      'Quit Job': t.scenarios.nameQuit,
-      'Quit': t.scenarios.nameQuit,
-      'Quit Job + Side Income': t.scenarios.nameQuitSide,
-      'New Job / Raise': t.scenarios.nameRaise,
-      'Move to a new place': t.scenarios.nameMove,
-      'Buy something big': t.scenarios.nameBuy,
-    };
-    return map[name] ?? name;
-  };
-
   const summary = useMemo(() => {
     if (!leftResults || !rightResults) return null;
     const cashA = leftResults.monthlyCashFlow.realistic;
@@ -533,8 +520,8 @@ export function ComparePage() {
               />
               <CardContent>
                 <BreakEvenTable
-                  leftName={resolveScenarioName(leftScenario.name)}
-                  rightName={resolveScenarioName(rightScenario.name)}
+                  leftName={resolveScenarioLabel(leftScenario, t)}
+                  rightName={resolveScenarioLabel(rightScenario, t)}
                   leftTimeline={leftTimeline}
                   rightTimeline={rightTimeline}
                 />
@@ -542,7 +529,7 @@ export function ComparePage() {
                 <BufferStrength
                   baselineRunway={leftResults.runway.realistic}
                   scenarioRunway={rightResults.runway.realistic}
-                  scenarioName={resolveScenarioName(rightScenario.name)}
+                  scenarioName={resolveScenarioLabel(rightScenario, t)}
                 />
               </CardContent>
             </Card>
@@ -617,20 +604,6 @@ function ScenarioSelect({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
 
-  const resolveScenarioName = (name: string) => {
-    const map: Record<string, string> = {
-      'Stay at Current Job': t.scenarios.nameStay,
-      'Stay': t.scenarios.nameStay,
-      'Quit Job': t.scenarios.nameQuit,
-      'Quit': t.scenarios.nameQuit,
-      'Quit Job + Side Income': t.scenarios.nameQuitSide,
-      'New Job / Raise': t.scenarios.nameRaise,
-      'Move to a new place': t.scenarios.nameMove,
-      'Buy something big': t.scenarios.nameBuy,
-    };
-    return map[name] ?? name;
-  };
-
   // Close on click outside
   useEffect(() => {
     if (!isOpen) return;
@@ -646,7 +619,7 @@ function ScenarioSelect({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
-  const selectedName = options.find((s) => s.id === value)?.name;
+  const selectedScenario = options.find((s) => s.id === value);
 
   return (
     <div className="compare-select" ref={wrapperRef}>
@@ -659,9 +632,9 @@ function ScenarioSelect({
         aria-haspopup="listbox"
       >
         <span
-          className={`compare-select__text ${!selectedName ? "compare-select__text--placeholder" : ""}`}
+          className={`compare-select__text ${!selectedScenario ? "compare-select__text--placeholder" : ""}`}
         >
-          {selectedName ? resolveScenarioName(selectedName) : placeholder}
+          {selectedScenario ? resolveScenarioLabel(selectedScenario, t) : placeholder}
         </span>
         <ChevronDownIcon />
       </button>
@@ -679,7 +652,7 @@ function ScenarioSelect({
                 setIsOpen(false);
               }}
             >
-              {resolveScenarioName(s.name)}
+              {resolveScenarioLabel(s, t)}
               {s.id === value && (
                 <svg
                   width="14"
@@ -722,23 +695,10 @@ function CompareColumn({
   const runway = results.runway.realistic;
 
   const fmtMonths = (m: number) => m === Infinity ? t.results.indefinite : formatMonthsBase(m);
-  const resolveScenarioName = (name: string) => {
-    const map: Record<string, string> = {
-      'Stay at Current Job': t.scenarios.nameStay,
-      'Stay': t.scenarios.nameStay,
-      'Quit Job': t.scenarios.nameQuit,
-      'Quit': t.scenarios.nameQuit,
-      'Quit Job + Side Income': t.scenarios.nameQuitSide,
-      'New Job / Raise': t.scenarios.nameRaise,
-      'Move to a new place': t.scenarios.nameMove,
-      'Buy something big': t.scenarios.nameBuy,
-    };
-    return map[name] ?? name;
-  };
 
   return (
     <div className="compare-col">
-      <div className="compare-col__name">{resolveScenarioName(scenario.name)}</div>
+      <div className="compare-col__name">{resolveScenarioLabel(scenario, t)}</div>
 
       <div
         className="compare-col__zone"

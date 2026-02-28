@@ -158,11 +158,16 @@ export const en = {
     deleteConfirm: 'Delete',
     deleteCancel: 'Cancel',
 
-    // ── Rename modal ──────────────────────────────────────────────────────────
+    // ── Rename snapshot modal ─────────────────────────────────────────────────
     renameTitle: 'Rename snapshot',
     renameLabel: 'Snapshot name',
     renameCancel: 'Cancel',
     renameSave: 'Save',
+
+    // ── Rename scenario modal ─────────────────────────────────────────────────
+    renameScenarioTitle: 'Rename scenario',
+    renameScenarioLabel: 'Scenario name',
+    renameScenarioAriaLabel: 'Rename scenario',
   },
 
   // ─── PDF content (DarkReport in-PDF strings) ──────────────────────────────────

@@ -1,9 +1,10 @@
 import { createContext, useContext, useReducer, useEffect, type ReactNode } from 'react';
 import type { Snapshot, Scenario, AppState, CreateSnapshotDTO, UpdateSnapshotDTO, CreateScenarioDTO } from '../types';
-import { snapshotsService, dataService } from '../services';
+import { snapshotsService, scenariosService } from '../services';
+import type { UpdateScenarioDTO } from '../services';
 import { useAuth } from './AuthContext';
 
-// ─── localStorage cache (active snapshot + full list for offline/fast boot) ──
+// ─── Snapshot localStorage cache ──────────────────────────────────────────────
 
 const CACHE_KEY = 'easeful_snapshots_cache';
 
@@ -35,6 +36,34 @@ function clearCache(): void {
   } catch { /* ignore */ }
 }
 
+// ─── Scenario localStorage cache (per snapshotId) ─────────────────────────────
+
+const SCENARIOS_CACHE_PREFIX = 'easeful_scenarios_cache_';
+
+function readScenariosCache(snapshotId: string): Scenario[] | null {
+  try {
+    const raw = localStorage.getItem(SCENARIOS_CACHE_PREFIX + snapshotId);
+    return raw ? (JSON.parse(raw) as Scenario[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeScenariosCache(snapshotId: string, scenarios: Scenario[]): void {
+  try {
+    localStorage.setItem(SCENARIOS_CACHE_PREFIX + snapshotId, JSON.stringify(scenarios));
+  } catch { /* ignore */ }
+}
+
+function clearScenariosCache(): void {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(SCENARIOS_CACHE_PREFIX)) localStorage.removeItem(key);
+    }
+  } catch { /* ignore */ }
+}
+
 // ─── Reducer ─────────────────────────────────────────────────────────────────
 
 type AppAction =
@@ -47,6 +76,7 @@ type AppAction =
   | { type: 'SET_ACTIVE_SNAPSHOT'; payload: string | null }
   | { type: 'SET_SCENARIOS'; payload: Scenario[] }
   | { type: 'ADD_SCENARIO'; payload: Scenario }
+  | { type: 'UPDATE_SCENARIO'; payload: Scenario }
   | { type: 'DELETE_SCENARIO'; payload: string }
   | { type: 'RESET' };
 
@@ -60,8 +90,9 @@ interface AppDataContextValue extends AppState {
   getSnapshot: (id: string) => Snapshot | undefined;
 
   // Scenario operations
-  loadScenarios: (snapshotId?: string) => Promise<void>;
+  loadScenariosForSnapshot: (snapshotId: string) => Promise<void>;
   createScenario: (data: CreateScenarioDTO) => Promise<Scenario>;
+  updateScenario: (id: string, patch: UpdateScenarioDTO) => Promise<void>;
   deleteScenario: (id: string) => Promise<void>;
   getScenario: (id: string) => Scenario | undefined;
   getScenariosForSnapshot: (snapshotId: string) => Scenario[];
@@ -114,6 +145,13 @@ function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, scenarios: action.payload };
     case 'ADD_SCENARIO':
       return { ...state, scenarios: [action.payload, ...state.scenarios] };
+    case 'UPDATE_SCENARIO':
+      return {
+        ...state,
+        scenarios: state.scenarios.map(s =>
+          s.id === action.payload.id ? action.payload : s
+        ),
+      };
     case 'DELETE_SCENARIO':
       return { ...state, scenarios: state.scenarios.filter(s => s.id !== action.payload) };
     case 'RESET':
@@ -134,9 +172,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isAuthenticated) {
       loadSnapshots();
-      loadScenarios();
     } else {
       clearCache();
+      clearScenariosCache();
       dispatch({ type: 'RESET' });
     }
   }, [isAuthenticated]);
@@ -149,6 +187,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     if (cache) {
       dispatch({ type: 'SET_SNAPSHOTS', payload: cache.snapshots });
       dispatch({ type: 'SET_ACTIVE_SNAPSHOT', payload: cache.activeSnapshotId });
+      // Show cached scenarios too while Supabase loads
+      if (cache.activeSnapshotId) {
+        const cachedScenarios = readScenariosCache(cache.activeSnapshotId);
+        if (cachedScenarios) {
+          dispatch({ type: 'SET_SCENARIOS', payload: cachedScenarios });
+        }
+      }
     } else {
       dispatch({ type: 'SET_LOADING', payload: true });
     }
@@ -164,6 +209,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       dispatch({ type: 'SET_SNAPSHOTS', payload: snapshots });
       dispatch({ type: 'SET_ACTIVE_SNAPSHOT', payload: activeSnapshotId });
       writeCache(snapshots, activeSnapshotId);
+
+      // 3. Load scenarios for the active snapshot
+      if (activeSnapshotId) {
+        await loadScenariosForSnapshot(activeSnapshotId);
+      }
     } catch (err) {
       console.error('[AppData] loadSnapshots failed:', err);
       // If we had cache data already, keep showing it without an error banner
@@ -184,6 +234,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'ADD_SNAPSHOT', payload: snapshot });
     // Refresh cache so the next boot picks up the new snapshot instantly
     writeCache([snapshot, ...state.snapshots], snapshot.id);
+    // New snapshot has no scenarios yet
+    writeScenariosCache(snapshot.id, []);
+    dispatch({ type: 'SET_SCENARIOS', payload: [] });
     return snapshot;
   };
 
@@ -204,6 +257,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     const nextActiveId = wasActive ? (remaining[0]?.id ?? null) : state.activeSnapshotId;
 
     dispatch({ type: 'DELETE_SNAPSHOT', payload: id });
+    // Clear scenario cache for the deleted snapshot
+    try { localStorage.removeItem(SCENARIOS_CACHE_PREFIX + id); } catch { /* ignore */ }
     writeCache(remaining, nextActiveId);
 
     // If the deleted snapshot was active, promote the next one in the DB
@@ -211,6 +266,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       snapshotsService.setActiveSnapshot(nextActiveId).catch(err => {
         console.error('[AppData] setActiveSnapshot after delete failed:', err);
       });
+      // Load scenarios for the newly active snapshot
+      await loadScenariosForSnapshot(nextActiveId);
+    } else if (wasActive) {
+      dispatch({ type: 'SET_SCENARIOS', payload: [] });
     }
   };
 
@@ -222,32 +281,67 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       snapshotsService.setActiveSnapshot(id).catch(err => {
         console.error('[AppData] setActiveSnapshot RPC failed:', err);
       });
+      loadScenariosForSnapshot(id);
     }
   };
 
   const getSnapshot = (id: string): Snapshot | undefined =>
     state.snapshots.find(s => s.id === id);
 
-  // ── Scenarios (localStorage — migrated to Supabase separately) ───────────
+  // ── Scenarios (Supabase, with per-snapshot localStorage cache) ─────────────
 
-  const loadScenarios = async (snapshotId?: string) => {
+  const loadScenariosForSnapshot = async (snapshotId: string): Promise<void> => {
+    // 1. Show cached scenarios immediately
+    const cache = readScenariosCache(snapshotId);
+    if (cache) {
+      dispatch({ type: 'SET_SCENARIOS', payload: cache });
+    }
+
+    // 2. Fetch from Supabase and replace
     try {
-      const scenarios = await dataService.getScenarios(snapshotId);
+      const scenarios = await scenariosService.fetchScenarios(snapshotId);
       dispatch({ type: 'SET_SCENARIOS', payload: scenarios });
+      writeScenariosCache(snapshotId, scenarios);
     } catch (err) {
-      console.error('[AppData] loadScenarios failed:', err);
+      console.error('[AppData] loadScenariosForSnapshot failed:', err);
+      // If no cache either, clear state gracefully
+      if (!cache) {
+        dispatch({ type: 'SET_SCENARIOS', payload: [] });
+      }
     }
   };
 
   const createScenario = async (data: CreateScenarioDTO): Promise<Scenario> => {
-    const scenario = await dataService.createScenario(data);
+    const scenario = await scenariosService.createScenario(data);
     dispatch({ type: 'ADD_SCENARIO', payload: scenario });
+    // Prepend to cache
+    const current = readScenariosCache(data.snapshotId) ?? [];
+    writeScenariosCache(data.snapshotId, [scenario, ...current]);
     return scenario;
   };
 
+  const updateScenario = async (id: string, patch: UpdateScenarioDTO): Promise<void> => {
+    const updated = await scenariosService.updateScenario(id, patch);
+    dispatch({ type: 'UPDATE_SCENARIO', payload: updated });
+    // Update cache
+    const current = readScenariosCache(updated.snapshotId);
+    if (current) {
+      writeScenariosCache(updated.snapshotId, current.map(s => s.id === id ? updated : s));
+    }
+  };
+
   const deleteScenario = async (id: string): Promise<void> => {
-    await dataService.deleteScenario(id);
+    // Capture snapshotId before deleting from state
+    const scenario = state.scenarios.find(s => s.id === id);
+    await scenariosService.deleteScenario(id);
     dispatch({ type: 'DELETE_SCENARIO', payload: id });
+    // Update cache
+    if (scenario) {
+      const current = readScenariosCache(scenario.snapshotId);
+      if (current) {
+        writeScenariosCache(scenario.snapshotId, current.filter(s => s.id !== id));
+      }
+    }
   };
 
   const getScenario = (id: string): Scenario | undefined =>
@@ -266,8 +360,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         deleteSnapshot,
         setActiveSnapshot,
         getSnapshot,
-        loadScenarios,
+        loadScenariosForSnapshot,
         createScenario,
+        updateScenario,
         deleteScenario,
         getScenario,
         getScenariosForSnapshot,

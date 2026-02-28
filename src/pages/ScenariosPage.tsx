@@ -8,6 +8,7 @@ import { Button, Card, RangeSlider, Input } from '../components/ui';
 import { MonthlyCheckIn } from '../components/snapshot';
 import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
+import { resolveScenarioLabel, resolveScenarioTypeLabel } from '../utils/scenarios';
 import './ScenariosPage.css';
 
 type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
@@ -16,34 +17,6 @@ export function ScenariosPage() {
   const navigate = useNavigate();
   const { snapshots, activeSnapshotId, createScenario, getScenariosForSnapshot } = useAppData();
   const { t } = useTranslation();
-
-  const resolveScenarioName = (name: string) => {
-    const map: Record<string, string> = {
-      'Stay at Current Job': t.scenarios.nameStay,
-      'Stay': t.scenarios.nameStay,
-      'Quit Job': t.scenarios.nameQuit,
-      'Quit': t.scenarios.nameQuit,
-      'Quit Job + Side Income': t.scenarios.nameQuitSide,
-      'New Job / Raise': t.scenarios.nameRaise,
-      'Move to a new place': t.scenarios.nameMove,
-      'Buy something big': t.scenarios.nameBuy,
-    };
-    return map[name] ?? name;
-  };
-
-  const resolveScenarioType = (type: string) => {
-    const map: Record<string, string> = {
-      'stay': t.scenarios.typeStay,
-      'quit': t.scenarios.typeQuit,
-      'quit-side': t.scenarios.typeQuitSide,
-      'reduce': t.scenarios.typeReduce,
-      'raise': t.scenarios.typeRaise,
-      'move': t.scenarios.typeMove,
-      'buy': t.scenarios.typeBuy,
-      'custom': t.scenarios.typeCustom,
-    };
-    return map[type] ?? type;
-  };
 
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
   const [customName, setCustomName] = useState(t.scenarios.customNameDefault);
@@ -77,8 +50,8 @@ export function ScenariosPage() {
   // Find the previous snapshot for the check-in banner (newest first, so index 1 is previous)
   const previousSnapshot = snapshots.length > 1 ? snapshots[1] : null;
 
-  // Show only 2 most recent scenarios (assume array is chronological, take last 2)
-  const recentScenarios = existingScenarios.slice(-2).reverse();
+  // Show only 2 most recent scenarios (Supabase returns newest-first)
+  const recentScenarios = existingScenarios.slice(0, 2);
   const hasMoreScenarios = existingScenarios.length > 2;
 
   // Floating CTA should show for simple scenarios (stay/quit) when no modal is open
@@ -138,13 +111,14 @@ export function ScenariosPage() {
       let scenarioData: CreateScenarioDTO;
 
       if (selectedType === 'stay') {
-        scenarioData = { ...createStayScenario(activeSnapshotId), name: t.scenarios.nameStay };
+        scenarioData = createStayScenario(activeSnapshotId);
       } else if (selectedType === 'quit') {
-        scenarioData = { ...createQuitScenario(activeSnapshotId), name: t.scenarios.nameQuit };
+        scenarioData = createQuitScenario(activeSnapshotId);
       } else if (selectedType === 'quit-side') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: t.scenarios.nameQuitSide,
+          template_key: 'quit_job_side_income',
+          name_override: null,
           type: 'quit-side',
           adjustments: {
             primaryIncome: { min: 0, max: 0 },
@@ -158,7 +132,8 @@ export function ScenariosPage() {
         const reductionFactor = 1 - expenseReduction / 100;
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: t.scenarios.nameCutExpenses.replace('{pct}', String(expenseReduction)),
+          template_key: 'cut_expenses',
+          name_override: null,
           type: 'reduce',
           adjustments: {
             primaryIncome: null,
@@ -171,12 +146,14 @@ export function ScenariosPage() {
               min: Math.round(activeSnapshot.variableCosts.min * reductionFactor),
               max: Math.round(activeSnapshot.variableCosts.max * reductionFactor),
             },
+            reductionPct: expenseReduction,
           },
         };
       } else if (selectedType === 'raise') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: t.scenarios.nameRaise,
+          template_key: 'new_job_raise',
+          name_override: null,
           type: 'raise',
           adjustments: {
             primaryIncome: newIncome,
@@ -188,7 +165,8 @@ export function ScenariosPage() {
       } else if (selectedType === 'move') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: t.scenarios.nameMove,
+          template_key: 'move',
+          name_override: null,
           type: 'move',
           adjustments: {
             primaryIncome: null,
@@ -202,7 +180,8 @@ export function ScenariosPage() {
       } else if (selectedType === 'buy') {
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: t.scenarios.nameBuy,
+          template_key: 'buy_big',
+          name_override: null,
           type: 'buy',
           adjustments: {
             primaryIncome: null,
@@ -214,9 +193,11 @@ export function ScenariosPage() {
           },
         };
       } else {
+        // custom
         scenarioData = {
           snapshotId: activeSnapshotId,
-          name: customName,
+          template_key: 'custom',
+          name_override: customName || null,
           type: 'custom',
           adjustments: {
             primaryIncome: customIncome,
@@ -283,8 +264,8 @@ export function ScenariosPage() {
               <Card key={scenario.id} padding="md" className="scenario-card">
                 <div className="scenario-card__content">
                   <div className="scenario-card__info">
-                    <h3>{resolveScenarioName(scenario.name)}</h3>
-                    <span className="scenario-card__type">{resolveScenarioType(scenario.type)}</span>
+                    <h3>{resolveScenarioLabel(scenario, t)}</h3>
+                    <span className="scenario-card__type">{resolveScenarioTypeLabel(scenario, t)}</span>
                   </div>
                   <Button size="sm" onClick={() => handleViewResults(scenario.id)}>
                     {t.scenarios.viewResults}

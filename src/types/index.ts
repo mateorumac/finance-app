@@ -40,6 +40,12 @@ export interface Scenario {
   id: string;
   snapshotId: string;
   createdAt: string;
+  updatedAt: string;
+  /** Stable i18n key (e.g. 'stay_current_job', 'quit_job'). Never localised. */
+  template_key: string;
+  /** User-supplied rename. Overrides the translated template_key label. */
+  name_override: string | null;
+  /** Backward-compat display name — derived by the service mapper, not stored. */
   name: string;
   type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
   description?: string;
@@ -54,6 +60,8 @@ export interface Scenario {
     savingsAdjustment?: number;
     // Monthly expense change (positive = more expensive, negative = cheaper)
     monthlyExpenseChange?: number;
+    // Percentage stored for 'cut_expenses' label reconstruction
+    reductionPct?: number;
   };
 }
 
@@ -148,4 +156,5 @@ export interface AppState {
 // DTOs for create/update operations
 export type CreateSnapshotDTO = Omit<Snapshot, 'id' | 'createdAt' | 'updatedAt'>;
 export type UpdateSnapshotDTO = Partial<Omit<Snapshot, 'id' | 'createdAt'>>;
-export type CreateScenarioDTO = Omit<Scenario, 'id' | 'createdAt'>;
+// name and updatedAt are DB-managed; name is derived from template_key + name_override
+export type CreateScenarioDTO = Omit<Scenario, 'id' | 'createdAt' | 'updatedAt' | 'name'>;
