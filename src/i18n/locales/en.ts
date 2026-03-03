@@ -251,6 +251,12 @@ export const en = {
     zoneLabelStress: 'Stress',
     zoneLabelCritical: 'Critical',
 
+    // ── Zone forms used inline in conclusion sentences ────────────────────────
+    zoneInSentenceSafe: 'safe',
+    zoneInSentenceCaution: 'caution',
+    zoneInSentenceStress: 'stress',
+    zoneInSentenceCritical: 'critical',
+
     // ── Zone explanations (in-PDF prose) ─────────────────────────────────────
     zoneExplanationSafe: 'Your financial situation is stable. You have enough runway and positive or neutral cash flow to sustain this path comfortably.',
     zoneExplanationCaution: 'You have some time, but it is worth keeping a close eye. Consider building a buffer or adjusting spending if possible.',

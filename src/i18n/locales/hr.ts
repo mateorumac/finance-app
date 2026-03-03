@@ -282,18 +282,24 @@ export const hr: Translations = {
     structuralConsequence: 'Strukturna posljedica',
 
     // ── Comparison conclusion templates ───────────────────────────────────────
-    conclusionBetterZone: '„{betterSubject}" zadržava {betterZone} financijsku poziciju. „{worseSubject}" stavlja te u zonu {worseZone}, drugačiji razred rizika koji mijenja tvoje financijske mogućnosti u nadolazećim mjesecima.',
-    conclusionBothIndefinite: 'Oba puta su neograničeno održiva. „{strongerSubject}" nosi jaču mjesečnu rezervu, prednost koja se tiho, ali dosljedno gomila kroz vrijeme.',
-    conclusionAIndefinite: '„{aSubject}" se neograničeno samostalno održava. „{bSubject}" pruža otprilike {runway} trajanja, definirani horizont koji ograničava dugoročnu fleksibilnost.',
-    conclusionBIndefinite: '„{bSubject}" se neograničeno samostalno održava. „{aSubject}" pruža otprilike {runway} trajanja, definirani horizont koji ograničava dugoročnu fleksibilnost.',
+    conclusionBetterZone: '{betterSubject} zadržava {betterZone} financijsku poziciju. {worseSubject} stavlja te u {worseZone} financijsku zonu, drugačiji razred rizika koji mijenja tvoje mogućnosti u nadolazećim mjesecima.',
+    conclusionBothIndefinite: 'Oba puta su neograničeno održiva. {strongerSubject} nosi jaču mjesečnu rezervu, prednost koja se tiho, ali dosljedno gomila kroz vrijeme.',
+    conclusionAIndefinite: '{aSubject} se neograničeno samostalno održava. {bSubject} pruža otprilike {runway} trajanja, definirani horizont koji ograničava dugoročnu fleksibilnost.',
+    conclusionBIndefinite: '{bSubject} se neograničeno samostalno održava. {aSubject} pruža otprilike {runway} trajanja, definirani horizont koji ograničava dugoročnu fleksibilnost.',
     conclusionSimilarRunway: 'Oba scenarija ostavljaju te s gotovo jednakim trajanjem. Prava razlika je u mjesečnom novčanom toku, razlika od {cashDiff} koja se kroz vrijeme kreće u jednom ili drugom smjeru.',
-    conclusionLonger: '„{longerSubject}" produžuje tvoju financijsku stabilnost za otprilike {diff}. To predstavlja znatno širi horizont planiranja, više vremena za prilagodbu ako se okolnosti promijene.',
+    conclusionLonger: '{longerSubject} produžuje tvoju financijsku stabilnost za otprilike {diff}. To predstavlja znatno širi horizont planiranja, više vremena za prilagodbu ako se okolnosti promijene.',
 
     // ── Zone labels (shown in PDF badges and metric values) ───────────────────
     zoneLabelSafe: 'SIGURNO',
     zoneLabelCaution: 'OPREZ',
     zoneLabelStress: 'STRES',
     zoneLabelCritical: 'KRITIČNO',
+
+    // ── Zone forms used inline in conclusion sentences (accusative) ───────────
+    zoneInSentenceSafe: 'sigurnu',
+    zoneInSentenceCaution: 'opreznu',
+    zoneInSentenceStress: 'stresnu',
+    zoneInSentenceCritical: 'kritičnu',
 
     // ── Zone explanations (in-PDF prose) ─────────────────────────────────────
     zoneExplanationSafe: 'Tvoja financijska situacija je stabilna. Imaš dovoljno trajanja i pozitivan ili neutralan novčani tok za udobno održavanje ovog puta.',

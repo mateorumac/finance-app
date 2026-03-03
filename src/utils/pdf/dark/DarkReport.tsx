@@ -42,8 +42,10 @@ export interface PdfStrings {
   conclusionBetterZone: string; conclusionBothIndefinite: string;
   conclusionAIndefinite: string; conclusionBIndefinite: string;
   conclusionSimilarRunway: string; conclusionLonger: string;
-  // Zone labels
+  // Zone labels (badges / metric values)
   zoneLabelSafe: string; zoneLabelCaution: string; zoneLabelStress: string; zoneLabelCritical: string;
+  // Zone labels in sentence context (grammatically declined; same as label in EN)
+  zoneInSentenceSafe: string; zoneInSentenceCaution: string; zoneInSentenceStress: string; zoneInSentenceCritical: string;
   // Zone explanations
   zoneExplanationSafe: string; zoneExplanationCaution: string;
   zoneExplanationStress: string; zoneExplanationCritical: string;
@@ -133,6 +135,10 @@ export const DEFAULT_PDF_STRINGS: PdfStrings = {
   zoneLabelCaution: 'Caution',
   zoneLabelStress: 'Stress',
   zoneLabelCritical: 'Critical',
+  zoneInSentenceSafe: 'safe',
+  zoneInSentenceCaution: 'caution',
+  zoneInSentenceStress: 'stress',
+  zoneInSentenceCritical: 'critical',
   zoneExplanationSafe: 'Your financial situation is stable. You have enough runway and positive or neutral cash flow to sustain this path comfortably.',
   zoneExplanationCaution: 'You have some time, but it is worth keeping a close eye. Consider building a buffer or adjusting spending if possible.',
   zoneExplanationStress: 'Your runway is limited. This is a signal to plan carefully and consider adjustments sooner rather than later.',
@@ -196,6 +202,15 @@ function getZoneLabelStr(zone: ZoneType, s: PdfStrings): string {
     case 'caution': return s.zoneLabelCaution;
     case 'stress': return s.zoneLabelStress;
     case 'critical': return s.zoneLabelCritical;
+  }
+}
+
+function getZoneInSentenceStr(zone: ZoneType, s: PdfStrings): string {
+  switch (zone) {
+    case 'safe': return s.zoneInSentenceSafe;
+    case 'caution': return s.zoneInSentenceCaution;
+    case 'stress': return s.zoneInSentenceStress;
+    case 'critical': return s.zoneInSentenceCritical;
   }
 }
 
@@ -769,9 +784,9 @@ function getComparisonConclusion(
     const worseZone = betterIsA ? zoneB : zoneA;
     return s.conclusionBetterZone
       .replace('{betterSubject}', betterSubject)
-      .replace('{betterZone}', getZoneLabelStr(betterZone, s))
+      .replace('{betterZone}', getZoneInSentenceStr(betterZone, s))
       .replace('{worseSubject}', worseSubject)
-      .replace('{worseZone}', getZoneLabelStr(worseZone, s));
+      .replace('{worseZone}', getZoneInSentenceStr(worseZone, s));
   }
 
   if (runwayA === Infinity && runwayB === Infinity) {
@@ -1095,7 +1110,7 @@ function ComparisonPage({
       {/* 5. Structural Consequence — editorial statement */}
       <div className="dr-cmp-statement">
         <div className="dr-cmp-statement__eyebrow">{s.structuralConsequence}</div>
-        <div className="dr-cmp-statement__text">{colorizeZones(conclusion, tokens, { safe: s.zoneLabelSafe, caution: s.zoneLabelCaution, stress: s.zoneLabelStress, critical: s.zoneLabelCritical })}</div>
+        <div className="dr-cmp-statement__text">{colorizeZones(conclusion, tokens, { safe: s.zoneInSentenceSafe, caution: s.zoneInSentenceCaution, stress: s.zoneInSentenceStress, critical: s.zoneInSentenceCritical })}</div>
       </div>
     </PageShell>
   );
@@ -1873,6 +1888,8 @@ export interface DarkReportProps {
   strings?: PdfStrings;
   /** Maps stored English scenario names to localized display names. */
   resolveScenarioName?: (name: string) => string;
+  /** Maps stored English scenario names to grammatical subject phrases for conclusion prose. */
+  resolveScenarioSubject?: (name: string) => string;
   /** Localized month formatter (e.g. "3 mj." in Croatian). */
   fmtMonths?: (months: number) => string;
 }
@@ -1989,6 +2006,7 @@ export function DarkReport({
   currency = 'EUR',
   strings,
   resolveScenarioName,
+  resolveScenarioSubject,
   fmtMonths: fmtMonthsProp,
 }: DarkReportProps) {
   const tokens = theme === 'light' ? LIGHT_TOKENS : DARK_TOKENS;
@@ -1996,7 +2014,7 @@ export function DarkReport({
   return (
     <PdfStringsContext.Provider value={strings ?? DEFAULT_PDF_STRINGS}>
     <ScenarioNameContext.Provider value={resolveScenarioName ?? ((n) => n)}>
-    <ScenarioSubjectContext.Provider value={resolveScenarioName ?? scenarioSubject}>
+    <ScenarioSubjectContext.Provider value={resolveScenarioSubject ?? scenarioSubject}>
     <MonthFmtContext.Provider value={fmtMonthsProp ?? formatMonths}>
     <ThemeContext.Provider value={tokens}>
       <FmtContext.Provider value={fmt}>

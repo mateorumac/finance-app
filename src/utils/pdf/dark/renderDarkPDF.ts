@@ -247,6 +247,26 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
       })()
     : undefined;
 
+  // Subject resolver: maps stored English names → grammatical subject phrases for conclusion prose
+  const PREDEFINED_SUBJECTS_HR: Record<string, string> = {
+    'Stay at Current Job': 'Ostanak na poslu',
+    'Stay at Job':         'Ostanak na poslu',
+    'Stay':                'Ostanak na poslu',
+    'Quit Job':            'Davanje otkaza',
+    'Quit':                'Davanje otkaza',
+    'Quit Job + Side Income': 'Davanje otkaza uz dodatni prihod',
+    'New Job / Raise':     'Novi posao ili povišica',
+    'Move to a new place': 'Preseljenje',
+    'Buy something big':   'Velika kupovina',
+  };
+  const resolveScenarioSubject = lang === 'hr'
+    ? (name: string): string => {
+        if (PREDEFINED_SUBJECTS_HR[name]) return PREDEFINED_SUBJECTS_HR[name];
+        if (/^Cut expenses \(\d+%\)$/.test(name)) return 'Smanjenje troškova';
+        return `\u201E${name}\u201C`; // „name" (Croatian quotation marks)
+      }
+    : undefined;
+
   // Localized month formatter
   const fmtMonths = lang === 'hr'
     ? (months: number): string => {
@@ -273,6 +293,7 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     currency:             options.currency ?? 'EUR',
     strings,
     resolveScenarioName,
+    resolveScenarioSubject,
     fmtMonths,
   };
 
