@@ -848,3 +848,19 @@
     font-size: 0.9375rem;
   }
 }
+
+/* Desktop: align fixed elements to the centered 560px content column */
+@media (min-width: 768px) {
+  /* FAB: anchor to right inner edge of content column, above fixed bottom nav */
+  .scenarios-fab {
+    right: calc(50% - 280px + 2rem);
+    bottom: calc(80px + var(--fab-gap));
+  }
+
+  /* Floating CTA: span inner width of content column, above fixed bottom nav */
+  .scenarios-floating-cta {
+    left: calc(50% - 280px + 2rem);
+    right: calc(50% - 280px + 2rem);
+    bottom: calc(80px + var(--fab-gap));
+  }
+}

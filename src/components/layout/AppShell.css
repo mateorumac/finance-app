@@ -44,7 +44,7 @@
 @media (min-width: 768px) {
   .app-shell__content {
     padding-top: 2rem;
-    padding-bottom: calc(2rem + 80px);
+    padding-bottom: calc(2rem + 80px); /* content clears fixed bottom nav */
     max-width: 560px;
   }
 }

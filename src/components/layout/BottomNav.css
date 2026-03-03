@@ -94,9 +94,14 @@
   }
 }
 
-/* Hide on larger screens */
+/* Full-width bar on larger screens — anchored to bottom edge like header to top */
 @media (min-width: 768px) {
   .bottom-nav {
-    display: none;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 0;
+    width: auto;
+    transform: none;
   }
 }
