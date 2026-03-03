@@ -110,6 +110,7 @@ export function ProfilePage() {
   // Delete account modal
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteInput, setDeleteInput] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Settings modal
   const [showSettings, setShowSettings] = useState(false);
@@ -139,11 +140,12 @@ export function ProfilePage() {
     }
   }, [showEditName, profile]);
 
-  // ESC closes whichever modal is open
+  // ESC closes whichever modal is open (blocked while a deletion is in progress)
   useEffect(() => {
     if (!showSettings && !showEditName && !showDeleteModal) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (isDeleting) return;
         setShowSettings(false);
         setShowEditName(false);
         setShowDeleteModal(false);
@@ -151,7 +153,7 @@ export function ProfilePage() {
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [showSettings, showEditName, showDeleteModal]);
+  }, [showSettings, showEditName, showDeleteModal, isDeleting]);
 
   // Prevent body scroll while a modal is open
   useEffect(() => {
@@ -173,6 +175,61 @@ export function ProfilePage() {
   const handleLogout = async () => {
     setShowLogoutConfirm(false);
     await logout();
+  };
+
+  // Real account deletion
+  // Requires a SECURITY DEFINER RPC in Supabase:
+  //   CREATE OR REPLACE FUNCTION public.delete_user()
+  //   RETURNS void LANGUAGE plpgsql SECURITY DEFINER AS $$
+  //   BEGIN DELETE FROM auth.users WHERE id = auth.uid(); END; $$;
+  const handleDeleteAccount = async () => {
+    if (isDeleting || deleteInput !== 'DELETE') return;
+    setIsDeleting(true);
+
+    try {
+      console.log('[DeleteAccount] Deleting scenarios…');
+      const { error: scenariosErr } = await supabase
+        .from('scenarios')
+        .delete()
+        .eq('user_id', user!.id);
+      if (scenariosErr) throw scenariosErr;
+
+      console.log('[DeleteAccount] Deleting snapshots…');
+      const { error: snapshotsErr } = await supabase
+        .from('snapshots')
+        .delete()
+        .eq('user_id', user!.id);
+      if (snapshotsErr) throw snapshotsErr;
+
+      console.log('[DeleteAccount] Deleting profile row…');
+      const { error: profileErr } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', user!.id);
+      if (profileErr) throw profileErr;
+
+      // Delete auth user via DB function with SECURITY DEFINER
+      console.log('[DeleteAccount] Deleting auth user…');
+      const { error: rpcErr } = await supabase.rpc('delete_user');
+      if (rpcErr) throw rpcErr;
+
+      // Clear all easeful_ localStorage keys
+      console.log('[DeleteAccount] Clearing local caches…');
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('easeful_')) keysToRemove.push(key);
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+
+      console.log('[DeleteAccount] Done — signing out and redirecting.');
+      await supabase.auth.signOut();
+      window.location.href = '/';
+    } catch (err) {
+      console.error('[DeleteAccount] Error:', err);
+      setIsDeleting(false);
+      showToast(t.profile.deleteAccountError);
+    }
   };
 
   // Auto-save a single settings field
@@ -465,7 +522,7 @@ export function ProfilePage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              onClick={() => setShowDeleteModal(false)}
+              onClick={() => { if (!isDeleting) setShowDeleteModal(false); }}
             >
               <motion.div
                 className="pmodal dmodal"
@@ -485,8 +542,9 @@ export function ProfilePage() {
                   </div>
                   <button
                     className="pmodal__close"
-                    onClick={() => setShowDeleteModal(false)}
+                    onClick={() => { if (!isDeleting) setShowDeleteModal(false); }}
                     aria-label={t.profile.cancel}
+                    disabled={isDeleting}
                   >
                     <CloseIcon />
                   </button>
@@ -504,28 +562,24 @@ export function ProfilePage() {
                     placeholder="DELETE"
                     autoComplete="off"
                     autoFocus
+                    disabled={isDeleting}
                   />
                 </div>
 
                 <div className="pmodal__actions">
                   <button
                     className="dmodal__cancel-btn"
-                    onClick={() => setShowDeleteModal(false)}
+                    onClick={() => { if (!isDeleting) setShowDeleteModal(false); }}
+                    disabled={isDeleting}
                   >
                     {t.profile.deleteModalCancel}
                   </button>
                   <button
                     className="dmodal__confirm-btn"
-                    disabled={deleteInput !== 'DELETE'}
-                    onClick={() => {
-                      // TODO: Implement real account deletion via Supabase service role key
-                      // This must be done server-side (Edge Function) to bypass RLS and delete
-                      // auth.users entry + cascade-delete all user data (profiles, scenarios, etc.)
-                      setShowDeleteModal(false);
-                      showToast(t.profile.deleteAccountComingSoon);
-                    }}
+                    disabled={deleteInput !== 'DELETE' || isDeleting}
+                    onClick={handleDeleteAccount}
                   >
-                    {t.profile.deleteModalConfirm}
+                    {isDeleting ? t.profile.deleteAccountDeleting : t.profile.deleteModalConfirm}
                   </button>
                 </div>
               </motion.div>

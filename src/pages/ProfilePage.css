@@ -484,9 +484,14 @@
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.dmodal__cancel-btn:hover {
+.dmodal__cancel-btn:hover:not(:disabled) {
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+.dmodal__cancel-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .dmodal__confirm-btn {

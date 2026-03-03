@@ -960,6 +960,8 @@ export const en = {
     deleteModalConfirm: 'Delete permanently',
     deleteModalCancel: 'Cancel',
     deleteAccountComingSoon: 'Account deletion is not yet available in this version.',
+    deleteAccountError: 'Something went wrong. Your account was not deleted.',
+    deleteAccountDeleting: 'Deleting…',
   },
 } as const;
 

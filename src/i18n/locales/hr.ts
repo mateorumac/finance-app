@@ -844,5 +844,7 @@ export const hr: Translations = {
     deleteModalConfirm: 'Trajno obriši',
     deleteModalCancel: 'Odustani',
     deleteAccountComingSoon: 'Brisanje računa nije još dostupno u ovoj verziji.',
+    deleteAccountError: 'Nešto je pošlo po krivu. Tvoj račun nije obrisan.',
+    deleteAccountDeleting: 'Brisanje…',
   },
 };
