@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from '../../context/I18nContext';
 import { Button } from './Button';
+import illustrationStep0 from '../../assets/pro/step0.png';
 import illustrationStep1 from '../../assets/pro/step1.png';
 import illustrationStep2 from '../../assets/pro/step2.png';
 import illustrationStep3 from '../../assets/pro/step3.png';
@@ -141,52 +142,56 @@ export function WelcomeProModal({ isOpen, onClose }: WelcomeProModalProps) {
             <motion.div
               key="welcome"
               exit={{ opacity: 0, transition: { duration: 0.2 } }}
-              className="wpm-welcome-wrap"
+              className="wpm-inner wpm-inner--welcome"
             >
-              {/* Illustration — step3 asset, 10 % larger than feature steps */}
-              <motion.img
-                className="wpm-welcome__illustration"
-                src={illustrationStep3}
-                alt=""
-                aria-hidden="true"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.08, ease: EASE }}
-              />
+              {/* Illustration — step0 asset, 10 % larger than feature steps */}
+              <div className="wpm-content wpm-content--welcome">
+                <div className="wpm-welcome-wrap">
+                  <motion.img
+                    className="wpm-welcome__illustration"
+                    src={illustrationStep0}
+                    alt=""
+                    aria-hidden="true"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.08, ease: EASE }}
+                  />
 
-              {/* Badge + title + subtitle */}
-              <div className="wpm-welcome__text">
-                <motion.span
-                  className="wpm-badge"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.12, ease: EASE }}
-                >
-                  {t.upgrade.proBadge}
-                </motion.span>
+                  {/* Badge + title + subtitle */}
+                  <div className="wpm-welcome__text">
+                    <motion.span
+                      className="wpm-badge"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.12, ease: EASE }}
+                    >
+                      {t.upgrade.proBadge}
+                    </motion.span>
 
-                <motion.h1
-                  className="wpm-welcome__title"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.16, ease: EASE }}
-                >
-                  {t.welcomePro.welcomeTitle}
-                </motion.h1>
+                    <motion.h1
+                      className="wpm-welcome__title"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.16, ease: EASE }}
+                    >
+                      {t.welcomePro.welcomeTitle}
+                    </motion.h1>
 
-                <motion.p
-                  className="wpm-welcome__subtitle"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.20, ease: EASE }}
-                >
-                  {t.welcomePro.welcomeSubtitle}
-                </motion.p>
+                    <motion.p
+                      className="wpm-welcome__subtitle"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.20, ease: EASE }}
+                    >
+                      {t.welcomePro.welcomeSubtitle}
+                    </motion.p>
+                  </div>
+                </div>
               </div>
 
               {/* CTA */}
               <motion.div
-                className="wpm-welcome__actions"
+                className="wpm-actions wpm-welcome__actions"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.26, ease: EASE }}
@@ -194,6 +199,7 @@ export function WelcomeProModal({ isOpen, onClose }: WelcomeProModalProps) {
                 <Button fullWidth onClick={handleNext}>
                   {t.welcomePro.welcomeCta}
                 </Button>
+                <span className="wpm-skip wpm-skip--placeholder" aria-hidden="true" />
               </motion.div>
             </motion.div>
           ) : (
