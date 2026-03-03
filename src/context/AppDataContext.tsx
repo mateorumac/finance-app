@@ -305,12 +305,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       writeScenariosCache(snapshotId, scenarios);
 
       // 3. Self-heal: legacy rows have results but no exportModel (calc_version < 1).
-      //    Recompute once and update DB — concurrency-limited to avoid spamming Supabase.
+      //    Recompute once and update DB — sequential batches, CPU work deferred to idle
+      //    macrotasks so export and UI are never blocked.
       const snapshot = state.snapshots.find(s => s.id === snapshotId);
       const toHeal = scenarios.filter(s => s.results && !s.results.exportModel);
       if (toHeal.length > 0 && snapshot) {
         const CONCURRENCY = 4;
         const heal = async (s: Scenario) => {
+          // Yield to the event loop BEFORE the synchronous CPU work so we don't
+          // block the main thread for a long unbroken run when many scenarios
+          // need healing at once.
+          await new Promise<void>(r => setTimeout(r, 0));
           const results = buildFullResults(snapshot, s);
           try {
             await scenariosService.updateScenario(s.id, { results });
@@ -319,10 +324,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             console.warn('[AppData] Self-heal failed for scenario', s.id, err);
           }
         };
-        // Process in batches of CONCURRENCY
-        for (let i = 0; i < toHeal.length; i += CONCURRENCY) {
-          void Promise.all(toHeal.slice(i, i + CONCURRENCY).map(heal));
-        }
+        // Fire-and-forget but process batches sequentially (previous code started
+        // ALL batches at once, making all buildFullResults() run synchronously).
+        void (async () => {
+          for (let i = 0; i < toHeal.length; i += CONCURRENCY) {
+            await Promise.allSettled(toHeal.slice(i, i + CONCURRENCY).map(heal));
+          }
+        })();
       }
     } catch (err) {
       console.error('[AppData] loadScenariosForSnapshot failed:', err);

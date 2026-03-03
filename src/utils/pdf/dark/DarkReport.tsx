@@ -1377,6 +1377,7 @@ function InsightsMiddleSection({
   whatIfs: WhatIfResult[];
 }) {
   const { resilienceAccents, zoneColor, whatIfConditionText } = useTheme();
+  const s = usePdfStrings();
 
   if (isSafeMode) {
     return (
@@ -1394,25 +1395,35 @@ function InsightsMiddleSection({
       </div>
     );
   }
+
+  const items = whatIfs.slice(0, 4);
+  // Single what-if: collapse to one centred column so the card doesn't
+  // sit alone in the left half of a two-column grid.
+  const gridStyle: React.CSSProperties = items.length === 1
+    ? { gridTemplateColumns: '1fr', maxWidth: 440 }
+    : {};
+
   return (
-    <div className="dr-h-resilience">
-      {whatIfs.slice(0, 4).map((wi, i) => (
+    <div className="dr-h-resilience" style={gridStyle}>
+      {items.map((wi, i) => (
         <div
           key={i}
           className="dr-h-resilience__item"
           style={{ borderLeft: `3px solid ${zoneColor[wi.zone]}` }}
         >
+          {/* Condition — what has to change */}
           <div className="dr-h-resilience__label" style={{ color: whatIfConditionText }}>
             {wi.condition}
           </div>
-          {wi.runway !== undefined && (
-            <div
-              className="dr-h-resilience__desc"
-              style={{ color: zoneColor[wi.zone], fontWeight: 600 }}
-            >
-              {wi.runway}mo
-            </div>
-          )}
+          {/* Outcome — always shown: zone label + runway (or Indefinite) */}
+          <div
+            className="dr-h-resilience__desc"
+            style={{ color: zoneColor[wi.zone], fontWeight: 600 }}
+          >
+            {wi.label}
+            {' · '}
+            {wi.runway !== undefined ? `${wi.runway}mo` : s.outcomeIndefinite}
+          </div>
         </div>
       ))}
     </div>
@@ -1506,6 +1517,7 @@ function WhatIfsList({
   isSafeMode: boolean;
 }) {
   const { zoneColor } = useTheme();
+  const s = usePdfStrings();
   if (isSafeMode) {
     return (
       <>
@@ -1529,9 +1541,9 @@ function WhatIfsList({
           <div className="dr-whatif-item__condition">{wi.condition}</div>
           <div className="dr-whatif-item__right">
             <ZoneBadge zone={wi.zone} />
-            {wi.runway !== undefined && (
-              <span className="dr-whatif-item__runway">{wi.runway}mo</span>
-            )}
+            <span className="dr-whatif-item__runway">
+              {wi.runway !== undefined ? `${wi.runway}mo` : s.outcomeIndefinite}
+            </span>
           </div>
         </div>
       ))}

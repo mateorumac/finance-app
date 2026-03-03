@@ -3,78 +3,66 @@ import type { ZoneType } from '../../types';
 import { PDF, getThemeColors, type PDFAppearance } from './pdfStyles';
 import { ZONE_LABEL } from '../healthCalculations';
 
+// ─── Logo cache ───────────────────────────────────────────────────────────────
+// Each loader memoizes its Promise so the fetch + FileReader only ever runs
+// once per session — subsequent exports (or parallel calls) reuse the result.
+
+let _logoCache: Promise<string> | null = null;
+let _logoTextCache: Promise<string> | null = null;
+let _logoTextDarkCache: Promise<string> | null = null;
+
+async function fetchAsBase64(url: string): Promise<string> {
+  if (url.startsWith('data:')) return url;
+  const res = await fetch(url);
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 /**
  * Load the logo image as a base64 data URL.
  * Uses dynamic import so the asset goes through Vite's pipeline.
+ * Result is cached for the lifetime of the session.
  */
-export async function loadLogoAsBase64(): Promise<string> {
-  try {
-    const logoModule = await import('../../assets/logo.png');
-    const url: string = logoModule.default;
-
-    // If it's already a data URL (inline by Vite), return directly
-    if (url.startsWith('data:')) return url;
-
-    // Otherwise fetch and convert
-    const res = await fetch(url);
-    const blob = await res.blob();
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return '';
+export function loadLogoAsBase64(): Promise<string> {
+  if (!_logoCache) {
+    _logoCache = import('../../assets/logo.png')
+      .then(m => fetchAsBase64(m.default))
+      .catch(() => '');
   }
+  return _logoCache;
 }
 
 /**
  * Load the combined icon+text logo as a base64 data URL.
  * Used in PDF page headers so icon and brand name are pre-aligned.
+ * Result is cached for the lifetime of the session.
  */
-export async function loadLogoTextAsBase64(): Promise<string> {
-  try {
-    const logoModule = await import('../../assets/logo-icon-text-transparent.png');
-    const url: string = logoModule.default;
-
-    if (url.startsWith('data:')) return url;
-
-    const res = await fetch(url);
-    const blob = await res.blob();
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return '';
+export function loadLogoTextAsBase64(): Promise<string> {
+  if (!_logoTextCache) {
+    _logoTextCache = import('../../assets/logo-icon-text-transparent.png')
+      .then(m => fetchAsBase64(m.default))
+      .catch(() => '');
   }
+  return _logoTextCache;
 }
 
 /**
  * Loads logo-icon-text-transparent-dark.png as a base64 data URI.
  * Used for the light/print PDF export where the white logo is not visible.
+ * Result is cached for the lifetime of the session.
  */
-export async function loadLogoTextDarkAsBase64(): Promise<string> {
-  try {
-    const logoModule = await import('../../assets/logo-icon-text-transparent-dark.png');
-    const url: string = logoModule.default;
-
-    if (url.startsWith('data:')) return url;
-
-    const res = await fetch(url);
-    const blob = await res.blob();
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return '';
+export function loadLogoTextDarkAsBase64(): Promise<string> {
+  if (!_logoTextDarkCache) {
+    _logoTextDarkCache = import('../../assets/logo-icon-text-transparent-dark.png')
+      .then(m => fetchAsBase64(m.default))
+      .catch(() => '');
   }
+  return _logoTextDarkCache;
 }
 
 /**

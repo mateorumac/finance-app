@@ -181,23 +181,7 @@ function buildFilename(options: PDFExportOptions): string {
 }
 
 // ─── html2canvas baseline alignment fix ───────────────────────────────────────
-//
-// html2canvas measures each font's baseline by appending a hidden test element
-// to <body> using line-height:normal.  When a captured element has a different
-// line-height (e.g. line-height:1), the measured offset is applied against a
-// shorter line box, shifting text ~1 px lower than the browser renders it.
-// This produces the persistent dot/label, bar/title, and footer drift.
-//
-// Solution: immediately before the capture loop, inject a temporary <style>
-// that forces line-height:normal on every element inside whatever div
-// html2canvas last appended to <body> (its internal clone container).  This
-// makes html2canvas's baseline measurement and the clone's own line boxes
-// agree, eliminating the drift.  The img rule additionally stabilises image
-// vertical-align inside the clone.
-//
-// The <style> element is removed as soon as all pages are captured so it
-// never touches the main app UI.
-//
+
 function injectH2CAlignmentFix(): HTMLStyleElement {
   const style = document.createElement('style');
   document.head.appendChild(style);
@@ -210,17 +194,32 @@ function injectH2CAlignmentFix(): HTMLStyleElement {
   return style;
 }
 
+const H2C_SCALE = 1.5;
+
+// ─── Profiling helper ─────────────────────────────────────────────────────────
+
+function lap(label: string, t0: number): number {
+  const now = performance.now();
+  console.log(`[PDF] ${label}: ${(now - t0).toFixed(0)}ms`);
+  return now;
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
+  const T_START = performance.now();
   const theme = options.appearance === 'light' ? 'light' : 'dark';
 
+  // ── Step 1: logos (cached after first load) ──────────────────────────────
+  let t = performance.now();
   const [logoBase64, logoTextBase64, date] = await Promise.all([
     loadLogoAsBase64(),
     theme === 'light' ? loadLogoTextDarkAsBase64() : loadLogoTextAsBase64(),
     Promise.resolve(formatPDFDate()),
   ]);
+  t = lap('Logo loading', t);
 
+  // ── Step 2: build page data (sync; uses exportModel when available) ──────
   const lang = options.lang as SupportedLocale | undefined;
   const strings = lang
     ? getTranslations(lang).pdf
@@ -228,20 +227,21 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
 
   const healthStrings = lang ? getTranslations(lang).health as unknown as HealthStrings : undefined;
   const pageSpecs = buildPageList(options, strings, healthStrings);
+  t = lap(`buildPageList (${pageSpecs.length} pages)`, t);
 
   // Scenario name resolver: maps stored English names → localized names
   const resolveScenarioName = lang
     ? (() => {
-        const t = getTranslations(lang).scenarios;
+        const tr = getTranslations(lang).scenarios;
         const nameMap: Record<string, string> = {
-          'Stay at Current Job': t.nameStay,
-          'Stay': t.nameStay,
-          'Quit Job': t.nameQuit,
-          'Quit': t.nameQuit,
-          'Quit Job + Side Income': t.nameQuitSide,
-          'New Job / Raise': t.nameRaise,
-          'Move to a new place': t.nameMove,
-          'Buy something big': t.nameBuy,
+          'Stay at Current Job': tr.nameStay,
+          'Stay': tr.nameStay,
+          'Quit Job': tr.nameQuit,
+          'Quit': tr.nameQuit,
+          'Quit Job + Side Income': tr.nameQuitSide,
+          'New Job / Raise': tr.nameRaise,
+          'Move to a new place': tr.nameMove,
+          'Buy something big': tr.nameBuy,
         };
         return (name: string) => nameMap[name] ?? name;
       })()
@@ -256,10 +256,6 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
       }
     : undefined;
 
-  // 1. Create hidden off-screen container.
-  //    Use top:-9999px (not left:-9999px) so getBoundingClientRect x is 0 —
-  //    html2canvas can have coordinate drift when the captured element sits at
-  //    a large negative x position.
   const pageBg = theme === 'light' ? '#ffffff' : '#0f0f14';
 
   const container = document.createElement('div');
@@ -267,7 +263,6 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     'position:fixed;left:0;top:-9999px;pointer-events:none;width:1123px;';
   document.body.appendChild(container);
 
-  // 2. Render all pages as a React tree
   const reportProps: DarkReportProps = {
     specs:                pageSpecs,
     logoBase64,
@@ -284,17 +279,18 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
   const root = createRoot(container);
   root.render(createElement(DarkReport, reportProps));
 
-  // 3. Wait for React paint (2× rAF + 200ms settle)
+  // Wait for React paint (2× rAF + 200ms settle)
   await new Promise<void>(res =>
     requestAnimationFrame(() =>
       requestAnimationFrame(() => setTimeout(res, 200))
     )
   );
+  t = lap('React render + settle', t);
 
-  // 4. Inject baseline-alignment fix immediately before html2canvas runs
+  // ── Step 4: capture each page ────────────────────────────────────────────
+  // Inject baseline-alignment fix immediately before html2canvas runs
   const h2cStyle = injectH2CAlignmentFix();
 
-  // Capture each page and stitch into landscape PDF
   const pageEls = Array.from(
     container.querySelectorAll<HTMLElement>('[data-pdf-page]')
   );
@@ -303,26 +299,40 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   let isFirst = true;
 
-  for (const el of pageEls) {
+  for (let i = 0; i < pageEls.length; i++) {
+    const el = pageEls[i];
     const pageEl = (el.firstElementChild as HTMLElement | null) ?? el;
 
+    const tPage = performance.now();
     const canvas = await html2canvas(pageEl, {
-      scale:           2,
+      scale:           H2C_SCALE,
       useCORS:         true,
       logging:         false,
       backgroundColor: pageBg,
     });
+    const tEncode = performance.now();
+    console.log(`[PDF] html2canvas page ${i + 1}/${pageEls.length}: ${(tEncode - tPage).toFixed(0)}ms`);
 
-    // JPEG at 0.88 quality: dark radial gradients compress 10-20× better than
-    // lossless PNG. Text stays sharp at scale 2. Expected: ~600KB/page vs ~10MB/page.
+    // JPEG at 0.88: dark radial gradients compress 10-20× better than PNG.
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    console.log(`[PDF] JPEG encode page ${i + 1}: ${(performance.now() - tEncode).toFixed(0)}ms`);
+
     if (!isFirst) doc.addPage();
-    doc.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 297, 210);
+    doc.addImage(dataUrl, 'JPEG', 0, 0, 297, 210);
     isFirst = false;
+
+    // Yield after each page so the UI can repaint (progress indicator) and
+    // any concurrent background work (state updates) gets a turn on the thread.
+    await new Promise<void>(r => setTimeout(r, 0));
   }
 
-  // 5. Remove injected style immediately after capture, then clean up and save
+  lap(`Total capture (${pageEls.length} pages)`, t);
+
+  // ── Step 5: cleanup and save ─────────────────────────────────────────────
   h2cStyle.remove();
   root.unmount();
   document.body.removeChild(container);
   doc.save(buildFilename(options));
+
+  console.log(`[PDF] Grand total: ${(performance.now() - T_START).toFixed(0)}ms`);
 }
