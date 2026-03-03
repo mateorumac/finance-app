@@ -4,7 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../context/I18nContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { useAppData } from '../../context/AppDataContext';
-import { ExportModal } from '../ui';
+import { ExportModal, UpgradeModal } from '../ui';
+import { getCapabilities } from '../../utils/capabilities';
 import logo from '../../assets/logo-icon-text-transparent.png';
 import './Header.css';
 
@@ -49,11 +50,13 @@ function ExportIcon() {
 export function Header() {
   const location = useLocation();
   const { navigateNonSwipe } = useNavigation();
-  const { user, logout } = useAuth();
+  const { user, logout, profile } = useAuth();
   const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
+  const capabilities = getCapabilities(profile?.plan);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showExport, setShowExport] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Route-aware export context
@@ -145,8 +148,8 @@ export function Header() {
             <div className="header__actions">
               <button
                 className="header__export-btn"
-                onClick={() => setShowExport(true)}
-                disabled={!exportContext}
+                onClick={() => capabilities.canExportPDF ? setShowExport(true) : setShowUpgrade(true)}
+                disabled={!exportContext && capabilities.canExportPDF}
                 aria-label={t.header.exportSummary}
               >
                 <ExportIcon />
@@ -193,6 +196,12 @@ export function Header() {
           onClose={() => setShowExport(false)}
         />
       )}
+
+      <UpgradeModal
+        isOpen={showUpgrade}
+        reason="pdf"
+        onClose={() => setShowUpgrade(false)}
+      />
     </>
   );
 }

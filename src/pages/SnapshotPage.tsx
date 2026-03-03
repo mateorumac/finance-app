@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import type { CreateSnapshotDTO, Snapshot } from '../types';
 import { useAppData } from '../context/AppDataContext';
+import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
-import { Button, Card } from '../components/ui';
+import { Button, Card, UpgradeModal } from '../components/ui';
+import { getCapabilities } from '../utils/capabilities';
 import './SnapshotPage.css';
 
 function formatDate(dateString: string, lang: string): string {
@@ -89,6 +91,8 @@ function SnapshotView({ snapshot, onCreateNew }: SnapshotViewProps) {
 
 export function SnapshotPage() {
   const { createSnapshot, snapshots, activeSnapshotId, getSnapshot, isLoading } = useAppData();
+  const { profile } = useAuth();
+  const capabilities = getCapabilities(profile?.plan);
   const navigate = useNavigate();
   const { t } = useTranslation();
   const existingNames = snapshots.map(s => s.name);
@@ -102,6 +106,15 @@ export function SnapshotPage() {
   const showCreate = forceCreate || !activeSnapshot;
 
   const [isSaving, setIsSaving] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+
+  const handleCreateNew = () => {
+    if (snapshots.length >= capabilities.maxSnapshots) {
+      setShowUpgrade(true);
+      return;
+    }
+    setForceCreate(true);
+  };
 
   // While the initial load is in flight (no cache, first boot) show nothing —
   // avoids the wizard flashing before the existing snapshot arrives.
@@ -132,18 +145,26 @@ export function SnapshotPage() {
   // VIEW mode
   if (!showCreate && activeSnapshot) {
     return (
-      <div className="snapshot-page">
-        <div className="page-content">
-          <div className="snapshot-page__header">
-            <h1>{t.snapshot.pageTitle}</h1>
-            <p>{t.snapshot.pageSubtitleView}</p>
-          </div>
+      <>
+        <div className="snapshot-page">
+          <div className="page-content">
+            <div className="snapshot-page__header">
+              <h1>{t.snapshot.pageTitle}</h1>
+              <p>{t.snapshot.pageSubtitleView}</p>
+            </div>
 
-          <div className="snapshot-page__content">
-            <SnapshotView snapshot={activeSnapshot} onCreateNew={() => setForceCreate(true)} />
+            <div className="snapshot-page__content">
+              <SnapshotView snapshot={activeSnapshot} onCreateNew={handleCreateNew} />
+            </div>
           </div>
         </div>
-      </div>
+
+        <UpgradeModal
+          isOpen={showUpgrade}
+          reason="snapshot-limit"
+          onClose={() => setShowUpgrade(false)}
+        />
+      </>
     );
   }
 

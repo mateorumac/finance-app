@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
+import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
-import { Button, Card, RangeSlider, Input } from '../components/ui';
+import { Button, Card, RangeSlider, Input, UpgradeModal } from '../components/ui';
 import { MonthlyCheckIn } from '../components/snapshot';
 import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
 import { resolveScenarioLabel, resolveScenarioTypeLabel } from '../utils/scenarios';
+import { getCapabilities } from '../utils/capabilities';
 import './ScenariosPage.css';
 
 type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
@@ -16,8 +18,11 @@ type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' 
 export function ScenariosPage() {
   const navigate = useNavigate();
   const { snapshots, activeSnapshotId, createScenario, getScenariosForSnapshot } = useAppData();
+  const { profile } = useAuth();
+  const capabilities = getCapabilities(profile?.plan);
   const { t } = useTranslation();
 
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
   const [customName, setCustomName] = useState(t.scenarios.customNameDefault);
   const [customIncome, setCustomIncome] = useState<Range>({ min: 0, max: 0 });
@@ -74,11 +79,19 @@ export function ScenariosPage() {
   }, [activeSnapshot]);
 
   const handleOpenCustomModal = () => {
+    if (existingScenarios.length >= capabilities.maxScenariosPerSnapshot) {
+      setShowUpgrade(true);
+      return;
+    }
     setSelectedType('custom');
     setConfigModalType('custom');
   };
 
   const handleScenarioSelect = (type: ScenarioType) => {
+    if (existingScenarios.length >= capabilities.maxScenariosPerSnapshot) {
+      setShowUpgrade(true);
+      return;
+    }
     if (scenariosWithInput.includes(type)) {
       // Open modal for scenarios requiring input
       setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy');
@@ -601,6 +614,12 @@ export function ScenariosPage() {
         </div>,
         document.body
       )}
+
+      <UpgradeModal
+        isOpen={showUpgrade}
+        reason="scenario-limit"
+        onClose={() => setShowUpgrade(false)}
+      />
     </div>
   );
 }

@@ -859,6 +859,25 @@ export const en = {
     comingSoon: 'Messaging support will be available soon.',
   },
 
+  // ─── Upgrade modal ────────────────────────────────────────────────────────────
+  upgrade: {
+    title: 'Unlock Pro',
+    proBadge: 'Pro',
+    featureUnlimited: 'Unlimited snapshots & scenarios',
+    featurePDF: 'PDF export & shareable reports',
+    featureCompare: 'Side-by-side scenario comparison',
+    cta: 'Upgrade to Pro',
+    dismiss: 'Not now',
+    reasonSnapshotLimit: "You've reached the snapshot limit on the Free plan.",
+    reasonScenarioLimit: "You've reached the scenario limit on the Free plan.",
+    reasonPDF: 'Export your decision summary as a PDF, available on Pro.',
+    reasonCompare: 'Compare scenarios side by side, available on Pro.',
+    // Compare page inline locked state
+    compareLocked: 'Scenario Comparison',
+    compareLockedDesc: 'Compare scenarios side by side and understand the structural difference between paths.',
+    compareLearnMore: 'Upgrade to Pro',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────

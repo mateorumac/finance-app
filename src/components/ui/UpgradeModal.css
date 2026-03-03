@@ -1,0 +1,202 @@
+/* ============================================
+   UpgradeModal — calm, premium upgrade prompt
+   ============================================ */
+
+/* ── Backdrop ─────────────────────────────── */
+
+.upgrade-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 1000;
+  animation: upgrade-backdrop-in 200ms ease-out;
+}
+
+.upgrade-modal__backdrop--closing {
+  animation: upgrade-backdrop-out 180ms ease-in forwards;
+}
+
+@keyframes upgrade-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes upgrade-backdrop-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ── Modal shell ──────────────────────────── */
+
+.upgrade-modal {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 2rem 1.75rem;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 40px rgba(139, 124, 247, 0.1);
+  animation: upgrade-modal-in 250ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.upgrade-modal--closing {
+  animation: upgrade-modal-out 180ms ease-in forwards;
+}
+
+@keyframes upgrade-modal-in {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes upgrade-modal-out {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to   { opacity: 0; transform: scale(0.94) translateY(8px); }
+}
+
+/* ── Lock icon ────────────────────────────── */
+
+.upgrade-modal__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: rgba(139, 124, 247, 0.1);
+  border: 1px solid rgba(139, 124, 247, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  margin-bottom: 0.25rem;
+}
+
+/* ── PRO badge ────────────────────────────── */
+
+.upgrade-modal__badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  background: rgba(139, 124, 247, 0.1);
+  border: 1px solid rgba(139, 124, 247, 0.25);
+  border-radius: var(--radius-full);
+  padding: 0.2rem 0.625rem;
+}
+
+/* ── Heading & reason ─────────────────────── */
+
+.upgrade-modal__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.upgrade-modal__reason {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ── Feature list ─────────────────────────── */
+
+.upgrade-modal__features {
+  list-style: none;
+  padding: 0.875rem 1rem;
+  margin: 0.125rem 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.upgrade-modal__features li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.upgrade-modal__features li svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+/* ── Actions ──────────────────────────────── */
+
+.upgrade-modal__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+/* Primary CTA */
+.upgrade-modal__cta {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    opacity var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.upgrade-modal__cta:hover {
+  opacity: 0.9;
+  box-shadow: 0 0 20px var(--color-primary-glow);
+}
+
+.upgrade-modal__cta:active {
+  transform: scale(0.98);
+}
+
+.upgrade-modal__cta:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-background),
+    0 0 0 4px var(--color-border-focus);
+}
+
+/* Secondary dismiss */
+.upgrade-modal__secondary {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.upgrade-modal__secondary:hover {
+  color: var(--color-text-secondary);
+}

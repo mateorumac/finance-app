@@ -744,6 +744,24 @@ export const hr: Translations = {
     comingSoon: 'Odgovor možeš očekivati unutar 24–48 sati.',
   },
 
+  // ─── Upgrade modal ────────────────────────────────────────────────────────────
+  upgrade: {
+    title: 'Otključaj Pro',
+    proBadge: 'Pro',
+    featureUnlimited: 'Neograničeni snapshotovi i scenariji',
+    featurePDF: 'PDF izvoz i dijeljivi izvještaji',
+    featureCompare: 'Usporedba scenarija jedan uz drugog',
+    cta: 'Nadogradi na Pro',
+    dismiss: 'Možda kasnije',
+    reasonSnapshotLimit: 'Dostigao si limit snapshotova na Besplatnom planu.',
+    reasonScenarioLimit: 'Dostigao si limit scenarija na Besplatnom planu.',
+    reasonPDF: 'Izvezi odluku kao PDF, dostupno na Pro planu.',
+    reasonCompare: 'Usporedi scenarije jedan uz drugog, dostupno na Pro planu.',
+    compareLocked: 'Usporedba scenarija',
+    compareLockedDesc: 'Usporedi scenarije jedan uz drugog i razumij strukturnu razliku između puteva.',
+    compareLearnMore: 'Nadogradi na Pro',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────
