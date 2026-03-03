@@ -49,6 +49,16 @@ function CloseIcon() {
   );
 }
 
+function WarningIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="dmodal__warning-icon" aria-hidden="true">
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function getInitials(name: string): string {
@@ -97,6 +107,10 @@ export function ProfilePage() {
   // Logout confirm
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
+  // Delete account modal
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteInput, setDeleteInput] = useState('');
+
   // Settings modal
   const [showSettings, setShowSettings] = useState(false);
   const [settingsLang, setSettingsLang] = useState('en');
@@ -127,23 +141,29 @@ export function ProfilePage() {
 
   // ESC closes whichever modal is open
   useEffect(() => {
-    if (!showSettings && !showEditName) return;
+    if (!showSettings && !showEditName && !showDeleteModal) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShowSettings(false);
         setShowEditName(false);
+        setShowDeleteModal(false);
       }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [showSettings, showEditName]);
+  }, [showSettings, showEditName, showDeleteModal]);
 
   // Prevent body scroll while a modal is open
   useEffect(() => {
-    if (!showSettings && !showEditName) return;
+    if (!showSettings && !showEditName && !showDeleteModal) return;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = ''; };
-  }, [showSettings, showEditName]);
+  }, [showSettings, showEditName, showDeleteModal]);
+
+  // Reset delete input when modal closes
+  useEffect(() => {
+    if (!showDeleteModal) setDeleteInput('');
+  }, [showDeleteModal]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -320,6 +340,21 @@ export function ProfilePage() {
           </CardContent>
         </Card>
 
+        {/* ── Account ── */}
+        <Card className="profile-card">
+          <CardHeader title={t.profile.accountTitle} />
+          <CardContent>
+            <span className="profile-account__delete-label">{t.profile.deleteAccount}</span>
+            <p className="profile-account__delete-hint">{t.profile.deleteAccountHint}</p>
+            <button
+              className="profile-account__delete-btn"
+              onClick={() => setShowDeleteModal(true)}
+            >
+              {t.profile.deleteAccount}
+            </button>
+          </CardContent>
+        </Card>
+
         {/* ── Log out ── */}
         <div className="profile-page__logout">
           <Button
@@ -411,6 +446,87 @@ export function ProfilePage() {
                     }}
                     disabled={isSavingSettings}
                   />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
+      {/* ── Delete Account modal ── */}
+      {createPortal(
+        <AnimatePresence>
+          {showDeleteModal && (
+            <motion.div
+              key="delete-backdrop"
+              className="pmodal__backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setShowDeleteModal(false)}
+            >
+              <motion.div
+                className="pmodal dmodal"
+                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="dmodal-title"
+              >
+                <div className="pmodal__head">
+                  <div className="dmodal__title-row">
+                    <WarningIcon />
+                    <span className="pmodal__title" id="dmodal-title">{t.profile.deleteModalTitle}</span>
+                  </div>
+                  <button
+                    className="pmodal__close"
+                    onClick={() => setShowDeleteModal(false)}
+                    aria-label={t.profile.cancel}
+                  >
+                    <CloseIcon />
+                  </button>
+                </div>
+
+                <p className="dmodal__body">{t.profile.deleteModalBody}</p>
+
+                <div className="pmodal__section">
+                  <span className="dmodal__input-label">{t.profile.deleteModalInputPlaceholder}</span>
+                  <Input
+                    className="dmodal__input"
+                    type="text"
+                    value={deleteInput}
+                    onChange={(e) => setDeleteInput(e.target.value)}
+                    placeholder="DELETE"
+                    autoComplete="off"
+                    autoFocus
+                  />
+                </div>
+
+                <div className="pmodal__actions">
+                  <button
+                    className="dmodal__cancel-btn"
+                    onClick={() => setShowDeleteModal(false)}
+                  >
+                    {t.profile.deleteModalCancel}
+                  </button>
+                  <button
+                    className="dmodal__confirm-btn"
+                    disabled={deleteInput !== 'DELETE'}
+                    onClick={() => {
+                      // TODO: Implement real account deletion via Supabase service role key
+                      // This must be done server-side (Edge Function) to bypass RLS and delete
+                      // auth.users entry + cascade-delete all user data (profiles, scenarios, etc.)
+                      setShowDeleteModal(false);
+                      showToast(t.profile.deleteAccountComingSoon);
+                    }}
+                  >
+                    {t.profile.deleteModalConfirm}
+                  </button>
                 </div>
               </motion.div>
             </motion.div>

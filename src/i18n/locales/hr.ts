@@ -831,5 +831,18 @@ export const hr: Translations = {
     nameUpdatedToast: 'Ime je ažurirano.',
     saveBtn: 'Spremi',
     savingBtn: 'Spremam…',
+
+    // ── Account card ──────────────────────────────────────────────────────────
+    accountTitle: 'Račun',
+    deleteAccount: 'Obriši račun',
+    deleteAccountHint: 'Ova radnja trajno uklanja sve tvoje podatke.',
+
+    // ── Delete account confirmation modal ─────────────────────────────────────
+    deleteModalTitle: 'Obrisati račun?',
+    deleteModalBody: 'Ova radnja je trajna. Svi scenariji i podaci bit će obrisani.',
+    deleteModalInputPlaceholder: 'Upiši DELETE za potvrdu',
+    deleteModalConfirm: 'Trajno obriši',
+    deleteModalCancel: 'Odustani',
+    deleteAccountComingSoon: 'Brisanje računa nije još dostupno u ovoj verziji.',
   },
 };

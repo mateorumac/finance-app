@@ -947,6 +947,19 @@ export const en = {
     nameUpdatedToast: 'Name updated.',
     saveBtn: 'Save',
     savingBtn: 'Saving…',
+
+    // ── Account card ──────────────────────────────────────────────────────────
+    accountTitle: 'Account',
+    deleteAccount: 'Delete account',
+    deleteAccountHint: 'This action permanently removes all your data.',
+
+    // ── Delete account confirmation modal ─────────────────────────────────────
+    deleteModalTitle: 'Delete your account?',
+    deleteModalBody: 'This action is permanent. All scenarios and data will be deleted.',
+    deleteModalInputPlaceholder: 'Type DELETE to confirm',
+    deleteModalConfirm: 'Delete permanently',
+    deleteModalCancel: 'Cancel',
+    deleteAccountComingSoon: 'Account deletion is not yet available in this version.',
   },
 } as const;
 
