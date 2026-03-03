@@ -764,7 +764,7 @@ export const hr: Translations = {
 
   // ─── Welcome to Pro modal ─────────────────────────────────────────────────────
   welcomePro: {
-    welcomeTitle: 'Otključao si Pro.',
+    welcomeTitle: 'Dobrodošao u Pro',
     welcomeSubtitle: 'Modeliraj odluke bez ograničenja. Kreni naprijed s jasnoćom.',
     welcomeCta: 'Nastavi',
     step1Title: 'Neograničeni scenariji',

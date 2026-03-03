@@ -17,7 +17,10 @@ interface WelcomeProModalProps {
 // Steps 1-3 = feature steps (dots, skip)
 const TOTAL_STEPS = 3;
 
-// Same timing/easing as OnboardingPage
+// Premium easing — cubic-bezier, no bounce
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+// Horizontal slide for feature step transitions (matches OnboardingPage)
 const stepVariants = {
   enter: (dir: number) => ({
     opacity: 0,
@@ -26,10 +29,7 @@ const stepVariants = {
   center: {
     opacity: 1,
     x: 0,
-    transition: {
-      duration: 0.42,
-      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-    },
+    transition: { duration: 0.42, ease: EASE },
   },
   exit: {
     opacity: 0,
@@ -69,12 +69,10 @@ function DotProgress({ total, current }: { total: number; current: number }) {
 
 export function WelcomeProModal({ isOpen, onClose }: WelcomeProModalProps) {
   const { t } = useTranslation();
-  // Start at 0 (Welcome screen); steps 1-3 are feature steps
   const [step, setStep] = useState(0);
   const [isClosing, setIsClosing] = useState(false);
   const direction = useRef(1);
 
-  // Reset to Welcome screen whenever the flow opens
   useEffect(() => {
     if (isOpen) {
       setIsClosing(false);
@@ -97,7 +95,6 @@ export function WelcomeProModal({ isOpen, onClose }: WelcomeProModalProps) {
     }
   }, [step, handleClose]);
 
-  // Escape key + body scroll lock
   useEffect(() => {
     if (!isOpen) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -121,95 +118,121 @@ export function WelcomeProModal({ isOpen, onClose }: WelcomeProModalProps) {
     { title: t.welcomePro.step3Title, desc: t.welcomePro.step3Desc },
   ];
 
-  const isWelcome = step === 0;
   const isLastStep = step === TOTAL_STEPS;
-
-  const ctaLabel = isWelcome
-    ? t.welcomePro.welcomeCta
-    : isLastStep
-      ? t.welcomePro.ctaFinish
-      : t.welcomePro.ctaContinue;
 
   return createPortal(
     <div className={`wpm-screen${isClosing ? ' wpm-screen--closing' : ''}`}>
-      {/* ── Top bar: spacer · dots (feature steps only) · spacer ── */}
+      {/* ── Top bar — dots only on feature steps ── */}
       <div className="wpm-top">
         <div className="wpm-spacer" aria-hidden="true" />
-        {!isWelcome && <DotProgress total={TOTAL_STEPS} current={step} />}
+        {step > 0 && <DotProgress total={TOTAL_STEPS} current={step} />}
         <div className="wpm-spacer" aria-hidden="true" />
       </div>
 
-      {/* ── Body ── */}
+      {/*
+       * Body — AnimatePresence at this level lets the welcome branch and the
+       * feature-step branch be completely independent layouts. Welcome uses
+       * staggered individual motion elements; steps use a single horizontal slide.
+       */}
       <div className="wpm-body">
-        <div className="wpm-inner">
-          {/* ── Animated content area ── */}
-          <div className="wpm-content">
-            {/*
-             * initial={false}: the welcome screen skips its enter animation on
-             * first mount — the wpm-screen fade-in handles the overall appearance.
-             * Subsequent step transitions animate normally.
-             */}
-            <AnimatePresence mode="wait" custom={direction.current} initial={false}>
-              {isWelcome ? (
-                <motion.div
-                  key="welcome"
-                  custom={direction.current}
-                  variants={stepVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="wpm-step-wrapper"
-                >
-                  <div className="wpm-welcome">
-                    <span className="wpm-badge">{t.upgrade.proBadge}</span>
-                    <h1 className="wpm-welcome__title">{t.welcomePro.welcomeTitle}</h1>
-                    <p className="wpm-welcome__subtitle">{t.welcomePro.welcomeSubtitle}</p>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key={step}
-                  custom={direction.current}
-                  variants={stepVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="wpm-step-wrapper"
-                >
-                  <div className="wpm-step">
-                    <img
-                      className="wpm-step__illustration"
-                      src={illustrations[step - 1]}
-                      alt=""
-                      aria-hidden="true"
-                    />
-                    <div className="wpm-step__head">
-                      <h1 className="wpm-step__title">{steps[step - 1].title}</h1>
-                      <p className="wpm-step__desc">{steps[step - 1].desc}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* ── Actions ── */}
-          <div className="wpm-actions">
-            <Button fullWidth onClick={handleNext}>
-              {ctaLabel}
-            </Button>
-            {/* Always rendered; invisible on welcome to preserve button-row height */}
-            <button
-              type="button"
-              className={`wpm-skip${isWelcome ? ' wpm-skip--hidden' : ''}`}
-              onClick={handleClose}
-              tabIndex={isWelcome ? -1 : undefined}
-              aria-hidden={isWelcome}
+        <AnimatePresence mode="wait" custom={direction.current}>
+          {step === 0 ? (
+            /* ── Welcome: staggered premium reveal ── */
+            <motion.div
+              key="welcome"
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              className="wpm-welcome-wrap"
             >
-              {t.welcomePro.skip}
-            </button>
-          </div>
-        </div>
+              {/* Illustration — step3 asset, 10 % larger than feature steps */}
+              <motion.img
+                className="wpm-welcome__illustration"
+                src={illustrationStep3}
+                alt=""
+                aria-hidden="true"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.08, ease: EASE }}
+              />
+
+              {/* Badge + title + subtitle */}
+              <div className="wpm-welcome__text">
+                <motion.span
+                  className="wpm-badge"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.12, ease: EASE }}
+                >
+                  {t.upgrade.proBadge}
+                </motion.span>
+
+                <motion.h1
+                  className="wpm-welcome__title"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.16, ease: EASE }}
+                >
+                  {t.welcomePro.welcomeTitle}
+                </motion.h1>
+
+                <motion.p
+                  className="wpm-welcome__subtitle"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.20, ease: EASE }}
+                >
+                  {t.welcomePro.welcomeSubtitle}
+                </motion.p>
+              </div>
+
+              {/* CTA */}
+              <motion.div
+                className="wpm-welcome__actions"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.26, ease: EASE }}
+              >
+                <Button fullWidth onClick={handleNext}>
+                  {t.welcomePro.welcomeCta}
+                </Button>
+              </motion.div>
+            </motion.div>
+          ) : (
+            /* ── Feature steps: horizontal slide ── */
+            <motion.div
+              key={step}
+              custom={direction.current}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="wpm-inner"
+            >
+              <div className="wpm-content">
+                <div className="wpm-step">
+                  <img
+                    className="wpm-step__illustration"
+                    src={illustrations[step - 1]}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div className="wpm-step__head">
+                    <h1 className="wpm-step__title">{steps[step - 1].title}</h1>
+                    <p className="wpm-step__desc">{steps[step - 1].desc}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="wpm-actions">
+                <Button fullWidth onClick={handleNext}>
+                  {isLastStep ? t.welcomePro.ctaFinish : t.welcomePro.ctaContinue}
+                </Button>
+                <button type="button" className="wpm-skip" onClick={handleClose}>
+                  {t.welcomePro.skip}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>,
     document.body

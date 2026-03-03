@@ -880,7 +880,7 @@ export const en = {
 
   // ─── Welcome to Pro modal ─────────────────────────────────────────────────────
   welcomePro: {
-    welcomeTitle: "You've unlocked Pro.",
+    welcomeTitle: 'Welcome to Pro',
     welcomeSubtitle: 'Model decisions without limits. Move forward with clarity.',
     welcomeCta: 'Continue',
     step1Title: 'Unlimited scenarios',
