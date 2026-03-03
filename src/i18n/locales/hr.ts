@@ -762,6 +762,22 @@ export const hr: Translations = {
     compareLearnMore: 'Nadogradi na Pro',
   },
 
+  // ─── Welcome to Pro modal ─────────────────────────────────────────────────────
+  welcomePro: {
+    welcomeTitle: 'Otključao si Pro.',
+    welcomeSubtitle: 'Modeliraj odluke bez ograničenja. Kreni naprijed s jasnoćom.',
+    welcomeCta: 'Nastavi',
+    step1Title: 'Neograničeni scenariji',
+    step1Desc: 'Kreiraj koliko god snapshotova i puteva odlučivanja trebaš.',
+    step2Title: 'Usporedba scenarija',
+    step2Desc: 'Vidi strukturnu razliku između bilo koja dva scenarija jednim pogledom.',
+    step3Title: 'Izvezi odluke',
+    step3Desc: 'Generiraj čist, djeljivi izvještaj kad god budeš spreman.',
+    ctaContinue: 'Nastavi',
+    ctaFinish: 'Počni istraživati',
+    skip: 'Preskoči',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────

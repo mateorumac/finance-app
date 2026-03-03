@@ -878,6 +878,22 @@ export const en = {
     compareLearnMore: 'Upgrade to Pro',
   },
 
+  // ─── Welcome to Pro modal ─────────────────────────────────────────────────────
+  welcomePro: {
+    welcomeTitle: "You've unlocked Pro.",
+    welcomeSubtitle: 'Model decisions without limits. Move forward with clarity.',
+    welcomeCta: 'Continue',
+    step1Title: 'Unlimited scenarios',
+    step1Desc: 'Create as many snapshots and decision paths as you need.',
+    step2Title: 'Side-by-side comparison',
+    step2Desc: 'See structural differences between any two scenarios at a glance.',
+    step3Title: 'Export your decisions',
+    step3Desc: "Generate a clean, shareable report whenever you're ready.",
+    ctaContinue: 'Continue',
+    ctaFinish: 'Start exploring',
+    skip: 'Skip',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────

@@ -1,0 +1,359 @@
+/* ─── WelcomeProModal — full-screen Pro unlock flow ──────────────────────── */
+
+/* ── Screen (full-screen overlay, rendered via portal to document.body) ── */
+
+.wpm-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: clip;
+  background: var(--color-background);
+
+  /* Top glow — matches OnboardingPage */
+  background-image: radial-gradient(
+    ellipse 70% 45% at 50% -5%,
+    rgba(139, 124, 247, 0.1) 0%,
+    transparent 70%
+  );
+
+  animation: wpm-screen-in 220ms ease-out forwards;
+}
+
+.wpm-screen--closing {
+  animation: wpm-screen-out 200ms ease-in forwards;
+}
+
+@keyframes wpm-screen-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes wpm-screen-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* Ambient blobs — matches OnboardingPage::before */
+.wpm-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      560px 560px at -8% 110%,
+      rgba(125, 117, 248, 0.13) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      420px 420px at 112% 8%,
+      rgba(102, 90, 210, 0.2) 0%,
+      transparent 70%
+    );
+  filter: blur(52px);
+}
+
+/* Noise texture — matches OnboardingPage::after */
+.wpm-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ── Top bar ── */
+
+.wpm-top {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 1.25rem 0.5rem;
+  position: relative;
+  z-index: 3;
+}
+
+/* Invisible spacer mirrors a 40×40 icon button so dots stay centred */
+.wpm-spacer {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+/* ── Dot progress ── */
+
+.wpm-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.wpm-dot {
+  height: 8px;
+  width: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  transition:
+    width var(--transition-normal),
+    background var(--transition-normal);
+}
+
+.wpm-dot--done {
+  background: rgba(139, 124, 247, 0.4);
+}
+
+.wpm-dot--active {
+  width: 24px;
+  background: var(--color-primary);
+}
+
+/* ── Body ── */
+
+.wpm-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.5rem 2.5rem;
+  position: relative;
+  z-index: 3;
+}
+
+/* ── Inner content block ── */
+
+/*
+ * Contains both the animated step content AND wpm-actions.
+ * Because wpm-actions is here (not in a pinned footer), the
+ * primary button position is determined solely by the content
+ * above it — it never jumps when the skip button is added.
+ */
+.wpm-inner {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* ── Animated content area ── */
+
+/*
+ * position:relative + height gives a stable container so the
+ * exiting and entering motion.div can coexist (AnimatePresence mode="wait")
+ * without stacking vertically and causing a layout jump.
+ * overflow-x:clip prevents the translateX slide from widening the screen.
+ * Height = illustration (190px + 0.75rem margin) + gap (1.5rem) + head (5.5rem)
+ */
+.wpm-content {
+  position: relative;
+  height: 20rem;
+  overflow-x: clip;
+}
+
+/* ── Step wrapper — fills wpm-content; flex column so wpm-welcome can centre ── */
+
+.wpm-step-wrapper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Welcome screen content (centred within the fixed-height wpm-content) ── */
+
+.wpm-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.25rem;
+}
+
+.wpm-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.15) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #f59e0b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.wpm-welcome__title {
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.wpm-welcome__subtitle {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.6;
+  max-width: 26ch;
+}
+
+/* ── Step content ── */
+
+.wpm-step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Illustration ── */
+
+.wpm-step__illustration {
+  display: block;
+  height: 190px;
+  width: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+  margin-bottom: 0.75rem;
+}
+
+/* ── Step text ── */
+
+.wpm-step__head {
+  text-align: center;
+  /* min-height reserves space for the tallest subtitle across all steps */
+  min-height: 5.5rem;
+}
+
+.wpm-step__title {
+  font-size: 1.625rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.625rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.wpm-step__desc {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ── Actions ── */
+
+.wpm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  will-change: transform;
+}
+
+/* Glass depth on primary CTA — matches ob-actions .btn--primary */
+.wpm-actions .btn--primary {
+  box-shadow:
+    0 3px 15px rgba(12, 11, 30, 0.22),
+    inset 0 -9px 14px rgba(30, 26, 72, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Skip — quiet tertiary action */
+.wpm-skip {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0.625rem;
+  text-align: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  transition: color var(--transition-fast);
+}
+
+.wpm-skip:hover {
+  color: var(--color-text);
+}
+
+/*
+ * Hidden (not removed): preserves the skip button's space so the
+ * primary CTA never shifts position when moving from welcome → step 1.
+ */
+.wpm-skip--hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 400px) {
+  .wpm-top {
+    padding: 1.25rem 1rem 0.25rem;
+  }
+
+  .wpm-body {
+    padding: 1.25rem 1.25rem 2rem;
+  }
+
+  .wpm-inner {
+    gap: 2rem;
+  }
+
+  .wpm-content {
+    height: 18rem;
+  }
+
+  .wpm-step {
+    gap: 1.25rem;
+  }
+
+  .wpm-step__illustration {
+    height: 166px;
+    margin-bottom: 0.5rem;
+  }
+
+  .wpm-step__head {
+    min-height: 5rem;
+  }
+
+  .wpm-welcome__title {
+    font-size: 1.625rem;
+  }
+
+  .wpm-step__title {
+    font-size: 1.375rem;
+  }
+
+  .wpm-step__desc {
+    font-size: 0.875rem;
+  }
+}
+
+/* Safe-area inset for notch devices */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .wpm-body {
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  }
+}

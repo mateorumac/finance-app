@@ -30,7 +30,25 @@ const PRO: Capabilities = {
   canAccessHistory: true,
 };
 
+/**
+ * Normalizes a raw plan string from the DB to a canonical lowercase value.
+ * Handles 'Pro', 'PRO', 'pro' → 'pro'. Anything else → 'free'.
+ */
+export function normalizePlan(plan: string | null | undefined): 'free' | 'pro' {
+  return (plan ?? '').toLowerCase() === 'pro' ? 'pro' : 'free';
+}
+
 /** Returns capabilities for the given plan string. Defaults to FREE for unknown/null plans. */
 export function getCapabilities(plan: string | null | undefined): Capabilities {
-  return plan === 'pro' ? PRO : FREE;
+  return normalizePlan(plan) === 'pro' ? PRO : FREE;
+}
+
+/**
+ * Returns a display-ready plan label for UI surfaces.
+ * 'pro' → 'Pro'  (product tier name — intentionally not translated)
+ * anything else → 'Free'
+ * Use t.profile.planFree / t.profile.freePlan for the Free plan's *translated* label.
+ */
+export function formatPlan(plan: string | null | undefined): string {
+  return normalizePlan(plan) === 'pro' ? 'Pro' : 'Free';
 }

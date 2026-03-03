@@ -1,8 +1,9 @@
-import { createContext, useContext, useReducer, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useReducer, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import type { User as SupabaseUser, Session } from '@supabase/supabase-js';
 import type { User, AuthState } from '../types';
 import { supabase } from '../lib/supabase';
 import { DEFAULT_PREFERENCES } from '../constants';
+import { normalizePlan } from '../utils/capabilities';
 
 // ─── Dev-only logger ─────────────────────────────────────────────────────────
 
@@ -27,11 +28,13 @@ export interface Profile {
 
 interface FullAuthState extends AuthState {
   profile: Profile | null;
+  didUpgradeToPro: boolean;
 }
 
 interface AuthContextValue extends FullAuthState {
   logout: () => Promise<void>;
   updateProfile: (profile: Profile) => void;
+  clearProUpgrade: () => void;
 }
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
@@ -39,7 +42,9 @@ interface AuthContextValue extends FullAuthState {
 type AuthAction =
   | { type: 'SET_USER'; payload: { user: User; profile: Profile } }
   | { type: 'LOGOUT' }
-  | { type: 'UPDATE_PROFILE'; payload: Profile };
+  | { type: 'UPDATE_PROFILE'; payload: Profile }
+  | { type: 'PLAN_UPGRADED_TO_PRO'; payload: Profile }
+  | { type: 'CLEAR_PRO_UPGRADE' };
 
 const initialState: FullAuthState = {
   isAuthenticated: false,
@@ -48,6 +53,7 @@ const initialState: FullAuthState = {
   // the Supabase session is being resolved on page load.
   isLoading: true,
   profile: null,
+  didUpgradeToPro: false,
 };
 
 function authReducer(state: FullAuthState, action: AuthAction): FullAuthState {
@@ -76,6 +82,19 @@ function authReducer(state: FullAuthState, action: AuthAction): FullAuthState {
           name: action.payload.display_name ?? state.user.email.split('@')[0],
         },
       };
+    case 'PLAN_UPGRADED_TO_PRO':
+      if (!state.user) return state;
+      return {
+        ...state,
+        profile: action.payload,
+        user: {
+          ...state.user,
+          name: action.payload.display_name ?? state.user.email.split('@')[0],
+        },
+        didUpgradeToPro: true,
+      };
+    case 'CLEAR_PRO_UPGRADE':
+      return { ...state, didUpgradeToPro: false };
     default:
       return state;
   }
@@ -157,8 +176,10 @@ async function ensureProfile(supabaseUser: SupabaseUser): Promise<Profile> {
 
   if (fetchError) throw fetchError;
   if (existing) {
-    log('ensureProfile: found', { onboarding_done: existing.onboarding_done });
-    return existing as Profile;
+    log('ensureProfile: found', { onboarding_done: existing.onboarding_done, plan: existing.plan });
+    // Normalize plan to lowercase canonical form so the rest of the app never
+    // has to deal with 'Pro', 'PRO', etc. coming from manual DB edits.
+    return { ...existing, plan: normalizePlan(existing.plan) } as Profile;
   }
 
   // First sign-in — create the profile row.
@@ -202,6 +223,13 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, initialState);
+
+  // Track current plan in a ref so the Realtime callback always has a fresh
+  // value without needing it as a reactive dependency.
+  const currentPlanRef = useRef<string | null>(null);
+  useEffect(() => {
+    currentPlanRef.current = state.profile?.plan ?? null;
+  }, [state.profile?.plan]);
 
   useEffect(() => {
     // `ignore` is the StrictMode guard.  React 18 mounts → cleanup → remounts.
@@ -273,6 +301,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []); // empty deps — intentional, runs exactly once per mount cycle
 
+  // Subscribe to Realtime changes on the current user's profile row.
+  // Detects plan upgrades (free → pro) and updates app state immediately.
+  const userId = state.user?.id;
+  useEffect(() => {
+    if (!userId) return;
+
+    const channel = supabase
+      .channel(`profile-plan:${userId}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` },
+        (payload) => {
+          log('Realtime: raw payload received', payload);
+          const rawProfile = payload.new as Profile;
+          // Normalize plan so 'Pro' / 'PRO' / 'pro' all compare correctly.
+          const newProfile = { ...rawProfile, plan: normalizePlan(rawProfile.plan) };
+          const prevPlan = normalizePlan(currentPlanRef.current);
+          const newPlan = newProfile.plan;
+          log('Realtime: plan transition', { prevPlan, newPlan });
+          if (prevPlan !== 'pro' && newPlan === 'pro') {
+            log('Realtime: free → pro upgrade detected, dispatching PLAN_UPGRADED_TO_PRO');
+            dispatch({ type: 'PLAN_UPGRADED_TO_PRO', payload: newProfile });
+          } else {
+            log('Realtime: profile updated via Realtime (no plan upgrade)');
+            dispatch({ type: 'UPDATE_PROFILE', payload: newProfile });
+          }
+        }
+      )
+      .subscribe();
+
+    log('Realtime: subscribed to profile changes for', userId);
+
+    return () => {
+      log('Realtime: unsubscribing from profile changes');
+      supabase.removeChannel(channel);
+    };
+  }, [userId]);
+
   const logout = async () => {
     log('logout called');
     await supabase.auth.signOut();
@@ -283,8 +349,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'UPDATE_PROFILE', payload: profile });
   };
 
+  // useCallback with empty deps: dispatch is guaranteed stable by React,
+  // so this function never changes reference across renders.
+  const clearProUpgrade = useCallback(() => {
+    dispatch({ type: 'CLEAR_PRO_UPGRADE' });
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ ...state, logout, updateProfile }}>
+    <AuthContext.Provider value={{ ...state, logout, updateProfile, clearProUpgrade }}>
       {children}
     </AuthContext.Provider>
   );

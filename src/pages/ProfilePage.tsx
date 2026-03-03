@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
 import { useNavigation } from '../context/NavigationContext';
 import { supabase } from '../lib/supabase';
+import { formatPlan } from '../utils/capabilities';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
 import type { SelectOption } from '../components/ui';
 import settingsIcon from '../assets/icons/settings.png';
@@ -207,7 +208,7 @@ export function ProfilePage() {
 
   const displayName = profile.display_name || user.email;
   const initials = getInitials(profile.display_name || user.email);
-  const planLabel = profile.plan === 'free' ? t.profile.freePlan : profile.plan;
+  const planLabel = profile.plan === 'free' ? t.profile.freePlan : formatPlan(profile.plan);
 
   return (
     <div className="profile-page">
@@ -272,7 +273,7 @@ export function ProfilePage() {
             <div className="profile-subscription">
               <div className="profile-subscription__top">
                 <span className="profile-subscription__plan-name">
-                  {profile.plan === 'free' ? t.profile.planFree : profile.plan}
+                  {profile.plan === 'free' ? t.profile.planFree : formatPlan(profile.plan)}
                 </span>
                 <span className={`profile-subscription__badge ${profile.plan === 'free' ? 'profile-subscription__badge--neutral' : 'profile-subscription__badge--active'}`}>
                   {profile.plan === 'free' ? t.profile.planFree : t.profile.planActive}
