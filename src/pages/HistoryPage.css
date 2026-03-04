@@ -224,13 +224,26 @@
   top: 100%;
   right: 0;
   margin-top: 0.25rem;
-  min-width: 140px;
+  width: max-content;
+  max-width: 140px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   z-index: 50;
   overflow: hidden;
+  animation: history-menu-enter 140ms ease-out;
+}
+
+@keyframes history-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .history-card__menu-item {
@@ -241,6 +254,7 @@
   border: none;
   text-align: left;
   font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--color-text-secondary);
   cursor: pointer;
   transition:
@@ -581,7 +595,7 @@
   }
 
   .history-card__menu {
-    min-width: 150px;
+    max-width: 150px;
   }
 
   .history-card__menu-item {
