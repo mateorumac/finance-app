@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useNavigation } from '../../context/NavigationContext';
 import { useTranslation } from '../../context/I18nContext';
 import type { Translations } from '../../i18n';
@@ -41,24 +42,39 @@ const navItems: { to: string; labelKey: keyof Translations['nav']; icon: React.R
 ];
 
 export function BottomNav() {
+  const location = useLocation();
   const { setNonSwipeIntent } = useNavigation();
   const { t } = useTranslation();
 
   return (
     <nav className="bottom-nav">
-      {navItems.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          onClick={setNonSwipeIntent}
-          className={({ isActive }) =>
-            `bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`
-          }
-        >
-          <span className="bottom-nav__icon">{item.icon}</span>
-          <span className="bottom-nav__label">{t.nav[item.labelKey]}</span>
-        </NavLink>
-      ))}
+      {navItems.map((item) => {
+        const isActive = location.pathname === item.to;
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            onClick={setNonSwipeIntent}
+            className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`}
+          >
+            {isActive && (
+              <motion.span
+                className="bottom-nav__indicator"
+                layoutId="bottom-nav-indicator"
+                transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+              />
+            )}
+            <motion.span
+              className="bottom-nav__icon"
+              animate={{ scale: isActive ? 1.05 : 1 }}
+              transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+            >
+              {item.icon}
+            </motion.span>
+            <span className="bottom-nav__label">{t.nav[item.labelKey]}</span>
+          </NavLink>
+        );
+      })}
     </nav>
   );
 }
