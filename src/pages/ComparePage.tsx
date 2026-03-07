@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAppData } from "../context/AppDataContext";
 import { useAuth } from "../context/AuthContext";
@@ -473,81 +474,92 @@ export function ComparePage() {
               />
             </div>
 
-            {/* Delta indicators */}
-            <DeltaIndicators
-              leftResults={leftResults}
-              rightResults={rightResults}
-              leftLowest={leftTimeline.lowestSavings}
-              rightLowest={rightTimeline.lowestSavings}
-            />
-
-            {/* Decision Impact */}
-            <DecisionImpact
-              resultsA={leftResults}
-              resultsB={rightResults}
-              timelineA={leftTimeline}
-              timelineB={rightTimeline}
-            />
-
-            {/* Risk Over Time */}
-            <Card className="compare-page__risk-section">
-              <CardHeader
-                title={t.compare.bufferTitle}
-                subtitle={t.compare.bufferSubtitle}
-              />
-              <CardContent>
-                <BreakEvenTable
-                  leftName={resolveScenarioLabel(leftScenario, t)}
-                  rightName={resolveScenarioLabel(rightScenario, t)}
-                  leftTimeline={leftTimeline}
-                  rightTimeline={rightTimeline}
+            {/* Analysis sections — animate together when either scenario changes */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${leftId}-${rightId}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.24, ease: [0.25, 0, 0.35, 1] }}
+              >
+                {/* Delta indicators */}
+                <DeltaIndicators
+                  leftResults={leftResults}
+                  rightResults={rightResults}
+                  leftLowest={leftTimeline.lowestSavings}
+                  rightLowest={rightTimeline.lowestSavings}
                 />
 
-                <BufferStrength
-                  baselineRunway={leftResults.runway.realistic}
-                  scenarioRunway={rightResults.runway.realistic}
-                  scenarioName={resolveScenarioLabel(rightScenario, t)}
+                {/* Decision Impact */}
+                <DecisionImpact
+                  resultsA={leftResults}
+                  resultsB={rightResults}
+                  timelineA={leftTimeline}
+                  timelineB={rightTimeline}
                 />
-              </CardContent>
-            </Card>
 
-            {/* Insight card: impact + summary */}
-            {impactLevel && (
-              <Card className="compare-insight" padding="md">
-                <div className="compare-insight__top">
-                  <span
-                    className={`compare-impact__badge compare-impact__badge--${impactLevel}`}
-                  >
-                    {getImpactLabel(impactLevel, tC)}
-                  </span>
-                </div>
-                <p className="compare-insight__body">
-                  {symmetric
-                    ? t.compare.symmetricInsight
-                    : getImpactExplanation(
-                        impactLevel,
-                        tC,
-                        leftResults,
-                        rightResults,
-                        leftTimeline &&
-                          rightTimeline &&
-                          leftResults.monthlyCashFlow.realistic > 0
-                          ? Math.round(
-                              (leftTimeline.lowestSavings -
-                                rightTimeline.lowestSavings) /
-                                leftResults.monthlyCashFlow.realistic,
-                            )
-                          : null,
-                      )}
-                </p>
-                {summary && (
-                  <>
-                    <div className="compare-insight__divider" />
-                    <p className="compare-insight__summary">{summary}</p>
-                  </>
+                {/* Risk Over Time */}
+                <Card className="compare-page__risk-section">
+                  <CardHeader
+                    title={t.compare.bufferTitle}
+                    subtitle={t.compare.bufferSubtitle}
+                  />
+                  <CardContent>
+                    <BreakEvenTable
+                      leftName={resolveScenarioLabel(leftScenario, t)}
+                      rightName={resolveScenarioLabel(rightScenario, t)}
+                      leftTimeline={leftTimeline}
+                      rightTimeline={rightTimeline}
+                    />
+
+                    <BufferStrength
+                      baselineRunway={leftResults.runway.realistic}
+                      scenarioRunway={rightResults.runway.realistic}
+                      scenarioName={resolveScenarioLabel(rightScenario, t)}
+                    />
+                  </CardContent>
+                </Card>
+
+                {/* Insight card: impact + summary */}
+                {impactLevel && (
+                  <Card className="compare-insight" padding="md">
+                    <div className="compare-insight__top">
+                      <span
+                        className={`compare-impact__badge compare-impact__badge--${impactLevel}`}
+                      >
+                        {getImpactLabel(impactLevel, tC)}
+                      </span>
+                    </div>
+                    <p className="compare-insight__body">
+                      {symmetric
+                        ? t.compare.symmetricInsight
+                        : getImpactExplanation(
+                            impactLevel,
+                            tC,
+                            leftResults,
+                            rightResults,
+                            leftTimeline &&
+                              rightTimeline &&
+                              leftResults.monthlyCashFlow.realistic > 0
+                              ? Math.round(
+                                  (leftTimeline.lowestSavings -
+                                    rightTimeline.lowestSavings) /
+                                    leftResults.monthlyCashFlow.realistic,
+                                )
+                              : null,
+                          )}
+                    </p>
+                    {summary && (
+                      <>
+                        <div className="compare-insight__divider" />
+                        <p className="compare-insight__summary">{summary}</p>
+                      </>
+                    )}
+                  </Card>
                 )}
-              </Card>
-            )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         ) : (
           <div className="compare-page__prompt">
@@ -679,48 +691,58 @@ function CompareColumn({
 
   return (
     <div className="compare-col">
-      <div className="compare-col__name">{resolveScenarioLabel(scenario, t)}</div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={scenario.id}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.22, ease: [0.25, 0, 0.35, 1] }}
+        >
+          <div className="compare-col__name">{resolveScenarioLabel(scenario, t)}</div>
 
-      <div
-        className="compare-col__zone"
-        style={
-          {
-            "--zone-bg": zoneColors.bg,
-            "--zone-text": zoneColors.text,
-            "--zone-border": zoneColors.border,
-          } as React.CSSProperties
-        }
-      >
-        {({ safe: t.health.zoneSafe, caution: t.health.zoneCaution, stress: t.health.zoneStress, critical: t.health.zoneCritical } as Record<string, string>)[results.zone]}
-      </div>
-
-      <div className="compare-col__metrics">
-        <div className="compare-col__metric">
-          <span className="compare-col__metric-label">{t.compare.runway}</span>
-          <span className="compare-col__metric-value">
-            {fmtMonths(runway)}
-          </span>
-        </div>
-        <div className="compare-col__metric">
-          <span className="compare-col__metric-label">{t.compare.monthlyCashFlow}</span>
-          <span
-            className={`compare-col__metric-value ${
-              cashFlow >= 0 ? "positive" : "negative"
-            }`}
+          <div
+            className="compare-col__zone"
+            style={
+              {
+                "--zone-bg": zoneColors.bg,
+                "--zone-text": zoneColors.text,
+                "--zone-border": zoneColors.border,
+              } as React.CSSProperties
+            }
           >
-            {cashFlow >= 0 ? "+" : ""}
-            {formatMoney(cashFlow)}
-          </span>
-        </div>
-        <div className="compare-col__metric">
-          <span className="compare-col__metric-label">
-            {t.compare.lowestSavingsPoint}
-          </span>
-          <span className="compare-col__metric-value">
-            {formatMoney(lowestSavings)}
-          </span>
-        </div>
-      </div>
+            {({ safe: t.health.zoneSafe, caution: t.health.zoneCaution, stress: t.health.zoneStress, critical: t.health.zoneCritical } as Record<string, string>)[results.zone]}
+          </div>
+
+          <div className="compare-col__metrics">
+            <div className="compare-col__metric">
+              <span className="compare-col__metric-label">{t.compare.runway}</span>
+              <span className="compare-col__metric-value">
+                {fmtMonths(runway)}
+              </span>
+            </div>
+            <div className="compare-col__metric">
+              <span className="compare-col__metric-label">{t.compare.monthlyCashFlow}</span>
+              <span
+                className={`compare-col__metric-value ${
+                  cashFlow >= 0 ? "positive" : "negative"
+                }`}
+              >
+                {cashFlow >= 0 ? "+" : ""}
+                {formatMoney(cashFlow)}
+              </span>
+            </div>
+            <div className="compare-col__metric">
+              <span className="compare-col__metric-label">
+                {t.compare.lowestSavingsPoint}
+              </span>
+              <span className="compare-col__metric-value">
+                {formatMoney(lowestSavings)}
+              </span>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
