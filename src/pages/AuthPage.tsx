@@ -70,7 +70,7 @@ export function AuthPage() {
     if (!isLoading && isAuthenticated && profile !== null && !navigated.current) {
       navigated.current = true;
       const dest = profile.onboarding_done ? '/snapshot' : '/onboarding';
-      navigate(dest, { replace: true });
+      navigate(dest, { replace: true, state: { fromAuth: true } });
     }
   }, [isAuthenticated, isLoading, profile, navigate]);
 
