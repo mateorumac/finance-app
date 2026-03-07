@@ -1,11 +1,22 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
 import { supabase } from '../lib/supabase';
 import { Button, Card, Input, PasswordInput } from '../components/ui';
 import logoIcon from '../assets/logo.png';
 import './AuthPage.css';
+
+const container = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.25, 0, 0.35, 1] } },
+};
 
 type AuthMode = 'login' | 'signup' | 'magic';
 
@@ -154,20 +165,20 @@ export function AuthPage() {
   if (magicLinkSent) {
     return (
       <div className="auth">
-        <div className="auth__content page-content">
-          <div className="auth__header">
+        <motion.div className="auth__content page-content" variants={container} initial="hidden" animate="visible">
+          <motion.div className="auth__header" variants={item}>
             <img src={logoIcon} alt="Easeful" className="auth__logo" width={56} height={56} loading="eager" decoding="async" />
             <h1 className="auth__title">{t.auth.magicSentTitle}</h1>
             <p className="auth__subtitle">
               {t.auth.magicSentPre} <strong>{email}</strong>. {t.auth.magicSentPost}
             </p>
-          </div>
-          <p className="auth__toggle">
+          </motion.div>
+          <motion.p className="auth__toggle" variants={item}>
             <button onClick={() => switchMode('login')} className="auth__toggle-btn" type="button">
               {t.auth.backToSignIn}
             </button>
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
       </div>
     );
   }
@@ -175,20 +186,20 @@ export function AuthPage() {
   if (signupPending) {
     return (
       <div className="auth">
-        <div className="auth__content page-content">
-          <div className="auth__header">
+        <motion.div className="auth__content page-content" variants={container} initial="hidden" animate="visible">
+          <motion.div className="auth__header" variants={item}>
             <img src={logoIcon} alt="Easeful" className="auth__logo" width={56} height={56} loading="eager" decoding="async" />
             <h1 className="auth__title">{t.auth.signupPendingTitle}</h1>
             <p className="auth__subtitle">
               {t.auth.signupPendingPre} <strong>{email}</strong>. {t.auth.signupPendingPost}
             </p>
-          </div>
-          <p className="auth__toggle">
+          </motion.div>
+          <motion.p className="auth__toggle" variants={item}>
             <button onClick={() => switchMode('login')} className="auth__toggle-btn" type="button">
               {t.auth.backToSignIn}
             </button>
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
       </div>
     );
   }
@@ -206,8 +217,8 @@ export function AuthPage() {
 
   return (
     <div className="auth">
-      <div className="auth__content page-content">
-        <div className="auth__header">
+      <motion.div className="auth__content page-content" variants={container} initial="hidden" animate="visible">
+        <motion.div className="auth__header" variants={item}>
           <img
             src={logoIcon}
             alt="Easeful"
@@ -219,8 +230,9 @@ export function AuthPage() {
           />
           <h1 className="auth__title">{title}</h1>
           <p className="auth__subtitle">{subtitle}</p>
-        </div>
+        </motion.div>
 
+        <motion.div variants={item}>
         <Card padding="lg">
           {mode === 'magic' ? (
             <form onSubmit={handleMagicLink} className="auth__form">
@@ -285,9 +297,10 @@ export function AuthPage() {
             </form>
           )}
         </Card>
+        </motion.div>
 
         {/* Mode toggles */}
-        <p className="auth__toggle">
+        <motion.p className="auth__toggle" variants={item}>
           {mode === 'login' && (
             <>
               {t.auth.noAccountPre}{' '}
@@ -312,25 +325,29 @@ export function AuthPage() {
               </button>
             </>
           )}
-        </p>
+        </motion.p>
 
         {/* "or" divider + Google OAuth */}
-        <div className="auth__divider">
-          <span>{t.auth.or}</span>
-        </div>
+        <motion.div variants={item}>
+          <div className="auth__divider">
+            <span>{t.auth.or}</span>
+          </div>
 
-        <button
-          type="button"
-          className="auth__oauth-btn"
-          onClick={handleGoogle}
-          disabled={isSubmitting}
-        >
-          <GoogleIcon />
-          {t.auth.continueGoogle}
-        </button>
+          <button
+            type="button"
+            className="auth__oauth-btn"
+            onClick={handleGoogle}
+            disabled={isSubmitting}
+          >
+            <GoogleIcon />
+            {t.auth.continueGoogle}
+          </button>
+        </motion.div>
 
-        <p className="auth__note">{t.auth.privacyNote}</p>
-      </div>
+        <motion.p className="auth__note" variants={item}>
+          {t.auth.privacyNote}
+        </motion.p>
+      </motion.div>
     </div>
   );
 }

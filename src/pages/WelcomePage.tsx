@@ -1,9 +1,20 @@
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "../context/I18nContext";
 import { Button } from "../components/ui";
 import "./WelcomePage.css";
 import logoIcon from "../assets/logo.png";
+
+const container = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.25, 0, 0.35, 1] } },
+};
 
 export function WelcomePage() {
   const navigate = useNavigate();
@@ -20,8 +31,13 @@ export function WelcomePage() {
 
   return (
     <div className="welcome">
-      <div className="welcome__content page-content">
-        <div className="welcome__hero">
+      <motion.div
+        className="welcome__content page-content"
+        variants={container}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div className="welcome__hero" variants={item}>
           <div className="welcome__brand">
             <img
               src={logoIcon}
@@ -36,9 +52,9 @@ export function WelcomePage() {
           </div>
 
           <p className="welcome__subtitle">{t.welcome.subtitle}</p>
-        </div>
+        </motion.div>
 
-        <div className="welcome__features">
+        <motion.div className="welcome__features" variants={item}>
           <div className="welcome__feature">
             <span className="welcome__feature-icon">?</span>
             <div>
@@ -62,22 +78,26 @@ export function WelcomePage() {
               <p>{t.welcome.businessDesc}</p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="welcome__value-prop">
+        <motion.div className="welcome__value-prop" variants={item}>
           <p>
             {t.welcome.valueProp1}
             <br />
             {t.welcome.valueProp2}
           </p>
-        </div>
+        </motion.div>
 
-        <Button size="lg" fullWidth onClick={handleGetStarted}>
-          {t.welcome.cta}
-        </Button>
+        <motion.div variants={item}>
+          <Button size="lg" fullWidth onClick={handleGetStarted}>
+            {t.welcome.cta}
+          </Button>
+        </motion.div>
 
-        <p className="welcome__privacy">{t.welcome.privacy}</p>
-      </div>
+        <motion.p className="welcome__privacy" variants={item}>
+          {t.welcome.privacy}
+        </motion.p>
+      </motion.div>
     </div>
   );
 }
