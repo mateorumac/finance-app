@@ -621,11 +621,11 @@ export const en = {
 
     // Delta values (use {n} for month counts, {amount} for money)
     noChange: 'No change',
-    monthsLonger: '{n} months longer',
-    monthsShorter: '{n} months shorter',
-    gainsIndefinite: 'Gains indefinite buffer',
-    runwayBecomesIndefinite: 'Runway becomes indefinite',
-    safetyLimited: 'Safety becomes time-limited',
+    monthsLonger: '+{n} months',
+    monthsShorter: '−{n} months',
+    gainsIndefinite: 'No limit',
+    runwayBecomesIndefinite: 'Runway now indefinite',
+    safetyLimited: 'Safety now limited',
     // Use {n} for month count
     toNMonths: '→ {n} months',
     notRecoverable: 'Not recoverable',
@@ -634,9 +634,9 @@ export const en = {
     noDip: "Scenario doesn't dip below baseline",
     // Use {n} for month count
     approxMonths: '~{n} months',
-    timeToRebuild: 'Time to rebuild baseline buffer',
+    timeToRebuild: 'Time to rebuild baseline',
     // Use {n} for runway month count
-    exceedsRunway: 'Exceeds {n}-month runway',
+    exceedsRunway: 'Over {n}-mo. buffer',
     // Use {amount} for money
     cashFlowMore: '{amount} more',
     cashFlowLess: '{amount} less',
