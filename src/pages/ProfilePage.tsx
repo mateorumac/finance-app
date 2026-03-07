@@ -400,37 +400,29 @@ export function ProfilePage() {
         </Card>
 
         {/* ── App ── */}
-        {(isInstallable || isInstalled) && (
+        {isInstallable && !isInstalled && (
           <Card className="profile-card">
             <CardHeader title={t.profile.appTitle} />
             <CardContent>
-              {isInstalled ? (
-                <div className="profile-support__row" style={{ cursor: 'default' }}>
-                  <span className="profile-support__label">{t.profile.appInstalled}</span>
-                </div>
-              ) : (
-                <>
-                  <button
-                    className="profile-support__row"
-                    onClick={install}
-                  >
-                    <span className="profile-support__label">{t.profile.appInstall}</span>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M9 18l6-6-6-6" />
-                    </svg>
-                  </button>
-                  <p className="profile-support__hint">{t.profile.appInstallDesc}</p>
-                </>
-              )}
+              <button
+                className="profile-support__row"
+                onClick={install}
+              >
+                <span className="profile-support__label">{t.profile.appInstall}</span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+              <p className="profile-support__hint">{t.profile.appInstallDesc}</p>
             </CardContent>
           </Card>
         )}
