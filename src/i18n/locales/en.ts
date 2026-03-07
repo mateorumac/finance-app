@@ -894,6 +894,13 @@ export const en = {
     skip: 'Skip',
   },
 
+  // ─── PWA install banner ───────────────────────────────────────────────────────
+  installBanner: {
+    text: 'Add to your home screen',
+    install: 'Install',
+    later: 'Not now',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────
@@ -962,6 +969,12 @@ export const en = {
     deleteAccountComingSoon: 'Account deletion is not yet available in this version.',
     deleteAccountError: 'Something went wrong. Your account was not deleted.',
     deleteAccountDeleting: 'Deleting…',
+
+    // ── App card ──────────────────────────────────────────────────────────────
+    appTitle: 'App',
+    appInstall: 'Install Easeful',
+    appInstallDesc: 'Install the app on your phone for a smoother, more focused experience.',
+    appInstalled: 'Easeful is installed on this device',
   },
 } as const;
 

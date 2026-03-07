@@ -15,7 +15,7 @@ const container = {
 
 const item = {
   hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.25, 0, 0.35, 1] } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.25, 0, 0.35, 1] as [number, number, number, number] } },
 };
 
 type AuthMode = 'login' | 'signup' | 'magic';

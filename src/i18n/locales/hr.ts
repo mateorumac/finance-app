@@ -846,5 +846,18 @@ export const hr: Translations = {
     deleteAccountComingSoon: 'Brisanje računa nije još dostupno u ovoj verziji.',
     deleteAccountError: 'Nešto je pošlo po krivu. Tvoj račun nije obrisan.',
     deleteAccountDeleting: 'Brisanje…',
+
+    // ── App card ──────────────────────────────────────────────────────────────
+    appTitle: 'Aplikacija',
+    appInstall: 'Preuzmi Easeful',
+    appInstallDesc: 'Instaliraj aplikaciju na svoj mobitel za još ugodnije korisničko iskustvo.',
+    appInstalled: 'Easeful je instaliran na ovom uređaju',
+  },
+
+  // ─── PWA install banner ───────────────────────────────────────────────────────
+  installBanner: {
+    text: 'Dodaj na početni zaslon',
+    install: 'Instaliraj',
+    later: 'Ne sada',
   },
 };

@@ -64,6 +64,7 @@ function authReducer(state: FullAuthState, action: AuthAction): FullAuthState {
         profile: action.payload.profile,
         isAuthenticated: true,
         isLoading: false,
+        didUpgradeToPro: false,
       };
     case 'LOGOUT':
       return {
@@ -71,6 +72,7 @@ function authReducer(state: FullAuthState, action: AuthAction): FullAuthState {
         profile: null,
         isAuthenticated: false,
         isLoading: false,
+        didUpgradeToPro: false,
       };
     case 'UPDATE_PROFILE':
       if (!state.user) return state;

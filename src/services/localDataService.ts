@@ -159,6 +159,8 @@ export const localDataService: DataService = {
       ...dto,
       id: generateId(),
       createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      name: dto.name_override ?? dto.template_key,
     };
 
     data.scenarios.push(scenario);

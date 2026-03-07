@@ -18,9 +18,10 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
   const { t } = useTranslation();
 
   const zoneLabels: Record<ZoneType, string> = {
-    safe: t.snapshot.zoneSafe,
-    stretch: t.snapshot.zoneStretch,
-    stress: t.snapshot.zoneStress,
+    safe: t.history.zoneSafe,
+    caution: t.history.zoneCaution,
+    stress: t.history.zoneStress,
+    critical: t.history.zoneCritical,
   };
   // Calculate values for current snapshot (baseline = "Stay at Job")
   const currentRunway = calculateRunway(currentSnapshot, 'realistic');

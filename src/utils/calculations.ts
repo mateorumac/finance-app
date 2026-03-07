@@ -164,6 +164,8 @@ export function calculateScenarioResults(
   return {
     scenarioId: scenario.id,
     calculatedAt: new Date().toISOString(),
+    calc_version: 1,
+    computed_at: new Date().toISOString(),
     runway,
     monthlyCashFlow,
     zone,

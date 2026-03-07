@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
 import { useNavigation } from '../context/NavigationContext';
+import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { supabase } from '../lib/supabase';
 import { formatPlan } from '../utils/capabilities';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
@@ -83,6 +84,7 @@ export function ProfilePage() {
   const { user, profile, logout, updateProfile } = useAuth();
   const { t, lang } = useTranslation();
   const { navigateWithSwipe } = useNavigation();
+  const { isInstallable, isInstalled, install } = useInstallPrompt();
 
   const CURRENCY_OPTIONS: SelectOption[] = [
     { value: 'EUR', label: t.currencies.EUR },
@@ -396,6 +398,42 @@ export function ProfilePage() {
             <p className="profile-support__hint">{t.profile.supportHint}</p>
           </CardContent>
         </Card>
+
+        {/* ── App ── */}
+        {(isInstallable || isInstalled) && (
+          <Card className="profile-card">
+            <CardHeader title={t.profile.appTitle} />
+            <CardContent>
+              {isInstalled ? (
+                <div className="profile-support__row" style={{ cursor: 'default' }}>
+                  <span className="profile-support__label">{t.profile.appInstalled}</span>
+                </div>
+              ) : (
+                <>
+                  <button
+                    className="profile-support__row"
+                    onClick={install}
+                  >
+                    <span className="profile-support__label">{t.profile.appInstall}</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                  <p className="profile-support__hint">{t.profile.appInstallDesc}</p>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* ── Account ── */}
         <Card className="profile-card">
