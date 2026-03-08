@@ -857,6 +857,10 @@ export const en = {
     attachRemove: 'Remove attachment',
     send: 'Send',
     sending: 'Sending…',
+    successTitle: 'Request sent',
+    successMessage: 'Your support request has been submitted successfully. We\'ll get back to you within 24–48 hours.',
+    errorTitle: 'Something went wrong',
+    errorMessage: 'We couldn\'t send your request right now. Please try again.',
     comingSoon: 'Messaging support will be available soon.',
   },
 

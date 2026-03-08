@@ -742,6 +742,10 @@ export const hr: Translations = {
     attachRemove: 'Ukloni prilog',
     send: 'Pošalji',
     sending: 'Slanje…',
+    successTitle: 'Zahtjev poslan',
+    successMessage: 'Tvoj zahtjev za podršku je uspješno poslan. Javit ćemo ti se u roku 24–48 sati.',
+    errorTitle: 'Nešto je pošlo po krivu',
+    errorMessage: 'Nismo uspjeli poslati tvoj zahtjev. Pokušaj ponovo.',
     comingSoon: 'Odgovor možeš očekivati unutar 24–48 sati.',
   },
 

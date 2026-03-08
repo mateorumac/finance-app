@@ -149,14 +149,14 @@ export function SupportPage() {
       resetForm();
       showToast({
         kind: 'success',
-        title: 'Request sent',
-        message: 'Your support request has been submitted successfully. We\'ll get back to you within 24–48 hours.',
+        title: t.support.successTitle,
+        message: t.support.successMessage,
       }, 5000);
     } catch {
       showToast({
         kind: 'error',
-        title: 'Something went wrong',
-        message: 'We couldn\'t send your request right now. Please try again.',
+        title: t.support.errorTitle,
+        message: t.support.errorMessage,
       });
     } finally {
       setIsSubmitting(false);
