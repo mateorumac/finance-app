@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../context/I18nContext';
+import { openCheckout } from '../../utils/billing';
 import './UpgradeModal.css';
 
 export type UpgradeReason = 'snapshot-limit' | 'scenario-limit' | 'pdf' | 'compare';
@@ -48,8 +48,7 @@ function CheckIcon() {
 }
 
 export function UpgradeModal({ isOpen, reason, onClose }: UpgradeModalProps) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { t, lang } = useTranslation();
   const [isClosing, setIsClosing] = useState(false);
 
   // Reset closing state each time the modal opens
@@ -66,9 +65,9 @@ export function UpgradeModal({ isOpen, reason, onClose }: UpgradeModalProps) {
     setIsClosing(true);
     setTimeout(() => {
       onClose();
-      navigate('/profile');
+      openCheckout(lang);
     }, 180);
-  }, [onClose, navigate]);
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;

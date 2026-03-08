@@ -8,6 +8,7 @@ import { useNavigation } from '../context/NavigationContext';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { supabase } from '../lib/supabase';
 import { formatPlan } from '../utils/capabilities';
+import { openCheckout, openManage } from '../utils/billing';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
 import type { SelectOption } from '../components/ui';
 import settingsIcon from '../assets/icons/settings.png';
@@ -366,7 +367,10 @@ export function ProfilePage() {
               </div>
             </div>
             <div className="profile-subscription__actions">
-              <Button fullWidth onClick={() => showToast(t.profile.subscriptionComingSoon)}>
+              <Button
+                fullWidth
+                onClick={profile.plan === 'free' ? () => openCheckout(lang) : () => openManage(lang)}
+              >
                 {profile.plan === 'free' ? t.profile.upgradePlan : t.profile.manageSubscription}
               </Button>
             </div>
