@@ -741,6 +741,7 @@ export const hr: Translations = {
     attachLabel: 'Priloži fotografiju (nije obavezno)',
     attachRemove: 'Ukloni prilog',
     send: 'Pošalji',
+    sending: 'Slanje…',
     comingSoon: 'Odgovor možeš očekivati unutar 24–48 sati.',
   },
 

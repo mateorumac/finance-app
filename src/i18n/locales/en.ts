@@ -856,6 +856,7 @@ export const en = {
     attachLabel: 'Attach screenshot (optional)',
     attachRemove: 'Remove attachment',
     send: 'Send',
+    sending: 'Sending…',
     comingSoon: 'Messaging support will be available soon.',
   },
 

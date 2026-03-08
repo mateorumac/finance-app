@@ -5,11 +5,6 @@ import { supabase } from '../lib/supabase';
 import { DEFAULT_PREFERENCES } from '../constants';
 import { normalizePlan } from '../utils/capabilities';
 
-// ─── Dev-only logger ─────────────────────────────────────────────────────────
-
-const log = import.meta.env.DEV
-  ? (...args: unknown[]) => console.log('[Auth]', ...args)
-  : () => {};
 
 // ─── Profile (mirrors public.profiles table) ──────────────────────────────────
 
@@ -168,8 +163,6 @@ function makeFallbackProfile(user: SupabaseUser): Profile {
 }
 
 async function ensureProfile(supabaseUser: SupabaseUser): Promise<Profile> {
-  log('ensureProfile: fetching for', supabaseUser.id);
-
   const { data: existing, error: fetchError } = await supabase
     .from('profiles')
     .select('*')
@@ -178,7 +171,6 @@ async function ensureProfile(supabaseUser: SupabaseUser): Promise<Profile> {
 
   if (fetchError) throw fetchError;
   if (existing) {
-    log('ensureProfile: found', { onboarding_done: existing.onboarding_done, plan: existing.plan });
     // Normalize plan to lowercase canonical form so the rest of the app never
     // has to deal with 'Pro', 'PRO', etc. coming from manual DB edits.
     return { ...existing, plan: normalizePlan(existing.plan) } as Profile;
@@ -187,7 +179,6 @@ async function ensureProfile(supabaseUser: SupabaseUser): Promise<Profile> {
   // First sign-in — create the profile row.
   // upsert (ignoreDuplicates) is safe if two concurrent calls race
   // (can happen in React StrictMode without the ignore flag).
-  log('ensureProfile: creating new profile');
   const newProfile: Profile = {
     id: supabaseUser.id,
     email: supabaseUser.email ?? null,
@@ -205,7 +196,6 @@ async function ensureProfile(supabaseUser: SupabaseUser): Promise<Profile> {
     .single();
 
   if (upsertError) throw upsertError;
-  log('ensureProfile: created', upserted);
   return upserted as Profile;
 }
 
@@ -249,23 +239,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // SDK is mid-exchange — SIGNED_IN will fire shortly.  Don't dispatch
         // LOGOUT here or ProtectedRoute will briefly redirect to /auth.
         if (!isAuthCallback()) {
-          log('handleSession: no session, not a callback → LOGOUT');
           dispatch({ type: 'LOGOUT' });
-        } else {
-          log('handleSession: no session but auth callback detected — waiting for SIGNED_IN');
         }
         return;
       }
 
-      log('handleSession: session present, user =', session.user.email);
       try {
         const profile = await ensureProfile(session.user);
         if (ignore) return; // cleanup fired while we were awaiting DB
-        log('handleSession: SET_USER, onboarding_done =', profile.onboarding_done);
         dispatch({ type: 'SET_USER', payload: { user: toLocalUser(session.user, profile), profile } });
       } catch (err) {
         if (ignore) return;
-        log('handleSession: ensureProfile error (using fallback)', err);
+        console.error('[Auth] ensureProfile error (using fallback)', err);
         const fallback = makeFallbackProfile(session.user);
         dispatch({ type: 'SET_USER', payload: { user: toLocalUser(session.user, fallback), profile: fallback } });
       }
@@ -275,8 +260,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (event, session) => {
         // Bail immediately if this subscription has been cleaned up.
         if (ignore) return;
-
-        log('onAuthStateChange:', event, '| session:', session ? 'present' : 'null');
 
         // SIGNED_OUT is always synchronous — dispatch directly, no DB needed.
         if (event === 'SIGNED_OUT') {
@@ -294,10 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     );
 
-    log('onAuthStateChange: subscribed');
-
     return () => {
-      log('onAuthStateChange: cleanup (StrictMode re-mount or unmount)');
       ignore = true;
       subscription.unsubscribe();
     };
@@ -315,34 +295,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` },
         (payload) => {
-          log('Realtime: raw payload received', payload);
           const rawProfile = payload.new as Profile;
           // Normalize plan so 'Pro' / 'PRO' / 'pro' all compare correctly.
           const newProfile = { ...rawProfile, plan: normalizePlan(rawProfile.plan) };
           const prevPlan = normalizePlan(currentPlanRef.current);
-          const newPlan = newProfile.plan;
-          log('Realtime: plan transition', { prevPlan, newPlan });
-          if (prevPlan !== 'pro' && newPlan === 'pro') {
-            log('Realtime: free → pro upgrade detected, dispatching PLAN_UPGRADED_TO_PRO');
+          if (prevPlan !== 'pro' && newProfile.plan === 'pro') {
             dispatch({ type: 'PLAN_UPGRADED_TO_PRO', payload: newProfile });
           } else {
-            log('Realtime: profile updated via Realtime (no plan upgrade)');
             dispatch({ type: 'UPDATE_PROFILE', payload: newProfile });
           }
         }
       )
       .subscribe();
 
-    log('Realtime: subscribed to profile changes for', userId);
-
     return () => {
-      log('Realtime: unsubscribing from profile changes');
       supabase.removeChannel(channel);
     };
   }, [userId]);
 
   const logout = async () => {
-    log('logout called');
     await supabase.auth.signOut();
     // The SIGNED_OUT event from onAuthStateChange will dispatch LOGOUT.
   };

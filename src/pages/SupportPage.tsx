@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Button, Card, CardContent } from '../components/ui';
 import { useTranslation } from '../context/I18nContext';
 import { useNavigation } from '../context/NavigationContext';
+import { submitSupportRequest } from '../services/supportService';
 import './SupportPage.css';
 
 const MAX_ATTACHMENTS = 3;
@@ -42,7 +43,7 @@ function XSmallIcon() {
   );
 }
 
-// ─── Reveal animation ─────────────────────────────────────────────────────────
+// ─── Animation variants ────────────────────────────────────────────────────────
 
 const revealVariants = {
   enter: { opacity: 0, y: 8 },
@@ -58,6 +59,22 @@ const revealVariants = {
   },
 };
 
+const toastVariants = {
+  enter: { opacity: 0, y: 12, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.22, ease: [0.25, 0.1, 0.25, 1] as const },
+  },
+  exit: {
+    opacity: 0,
+    y: 6,
+    scale: 0.97,
+    transition: { duration: 0.18, ease: [0.4, 0, 1, 1] as const },
+  },
+};
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Attachment {
@@ -65,21 +82,31 @@ interface Attachment {
   url: string;
 }
 
+type ToastState = { kind: 'success' | 'error'; title: string; message: string } | null;
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function SupportPage() {
   const { navigateBack } = useNavigation();
   const { t } = useTranslation();
+
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [toast, setToast] = useState<ToastState>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Track latest attachments for cleanup on unmount
   const attachmentsRef = useRef<Attachment[]>([]);
   useEffect(() => { attachmentsRef.current = attachments; }, [attachments]);
   useEffect(() => {
-    return () => { attachmentsRef.current.forEach(a => URL.revokeObjectURL(a.url)); };
+    return () => {
+      attachmentsRef.current.forEach(a => URL.revokeObjectURL(a.url));
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   const reasons = [
@@ -91,7 +118,50 @@ export function SupportPage() {
     { id: 'other',    label: t.support.reasonOther    },
   ];
 
-  const canSend = reason !== '' && message.trim() !== '';
+  const canSend = reason !== '' && message.trim() !== '' && !isSubmitting;
+
+  function showToast(next: ToastState, durationMs = 4000) {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast(next);
+    if (next) {
+      toastTimerRef.current = setTimeout(() => setToast(null), durationMs);
+    }
+  }
+
+  function resetForm() {
+    setReason('');
+    setMessage('');
+    attachmentsRef.current.forEach(a => URL.revokeObjectURL(a.url));
+    setAttachments([]);
+  }
+
+  async function handleSend() {
+    if (!canSend) return;
+
+    setIsSubmitting(true);
+    try {
+      await submitSupportRequest({
+        reason,
+        message,
+        files: attachments.map(a => a.file),
+      });
+
+      resetForm();
+      showToast({
+        kind: 'success',
+        title: 'Request sent',
+        message: 'Your support request has been submitted successfully. We\'ll get back to you within 24–48 hours.',
+      }, 5000);
+    } catch {
+      showToast({
+        kind: 'error',
+        title: 'Something went wrong',
+        message: 'We couldn\'t send your request right now. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -141,6 +211,7 @@ export function SupportPage() {
                     aria-selected={reason === r.id}
                     className={`support-reason${reason === r.id ? ' support-reason--selected' : ''}`}
                     onClick={() => setReason(r.id)}
+                    disabled={isSubmitting}
                   >
                     <span>{r.label}</span>
                     {reason === r.id && <CheckIcon />}
@@ -172,6 +243,7 @@ export function SupportPage() {
                       placeholder={t.support.messagePlaceholder}
                       rows={5}
                       aria-label={t.support.messageLabel}
+                      disabled={isSubmitting}
                     />
                   </div>
 
@@ -188,11 +260,13 @@ export function SupportPage() {
                           onChange={handleFileChange}
                           tabIndex={-1}
                           aria-hidden="true"
+                          disabled={isSubmitting}
                         />
                         <button
                           type="button"
                           className="support-attach__trigger"
                           onClick={() => fileInputRef.current?.click()}
+                          disabled={isSubmitting}
                         >
                           <PaperclipIcon />
                           {t.support.attachLabel}
@@ -210,6 +284,7 @@ export function SupportPage() {
                               className="support-attach__remove"
                               onClick={() => removeAttachment(idx)}
                               aria-label={t.support.attachRemove}
+                              disabled={isSubmitting}
                             >
                               <XSmallIcon />
                             </button>
@@ -222,16 +297,34 @@ export function SupportPage() {
               </Card>
 
               <div className="support-actions">
-                <Button fullWidth disabled={!canSend} onClick={() => { /* UI only */ }}>
-                  {t.support.send}
+                <Button fullWidth disabled={!canSend} onClick={handleSend}>
+                  {isSubmitting ? t.support.sending : t.support.send}
                 </Button>
-                <p className="support-coming-soon">{t.support.comingSoon}</p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
       </div>
+
+      {/* ── Toast notification ── */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key="support-toast"
+            className={`support-toast support-toast--${toast.kind}`}
+            variants={toastVariants}
+            initial="enter"
+            animate="visible"
+            exit="exit"
+            role="status"
+            aria-live="polite"
+          >
+            <p className="support-toast__title">{toast.title}</p>
+            <p className="support-toast__message">{toast.message}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
