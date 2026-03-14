@@ -67,6 +67,11 @@ export interface Scenario {
     monthlyExpenseChange?: number;
     // Percentage stored for 'cut_expenses' label reconstruction
     reductionPct?: number;
+    // Custom scenario: absolute value overrides (null = use snapshot value)
+    liquidSavings?: number | null;
+    investments?: number | null;
+    totalDebt?: number | null;
+    monthlyDebtPayment?: Range | null;
   };
 }
 

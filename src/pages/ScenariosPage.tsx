@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
-import { Button, Card, RangeSlider, Input, UpgradeModal } from '../components/ui';
+import { Button, Card, RangeSlider, Input, UpgradeModal, StepIndicator } from '../components/ui';
 import { MonthlyCheckIn } from '../components/snapshot';
 import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
@@ -14,6 +15,17 @@ import { getCapabilities } from '../utils/capabilities';
 import './ScenariosPage.css';
 
 type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
+type CustomStep = 1 | 2 | 3;
+
+// Fields that use Range values
+const RANGE_FIELDS = new Set(['primaryIncome', 'sideIncome', 'fixedCosts', 'variableCosts', 'monthlyDebtPayment']);
+
+const CUSTOM_STEP_TRANSITION = { duration: 0.18, ease: [0.4, 0, 0.2, 1] as const };
+const customStepVariants = {
+  enter: { opacity: 0, scale: 0.985 },
+  center: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.985 },
+};
 
 export function ScenariosPage() {
   const navigate = useNavigate();
@@ -25,8 +37,6 @@ export function ScenariosPage() {
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
   const [customName, setCustomName] = useState(t.scenarios.customNameDefault);
-  const [customIncome, setCustomIncome] = useState<Range>({ min: 0, max: 0 });
-  const [customSideIncome, setCustomSideIncome] = useState<Range>({ min: 0, max: 500 });
   const [isCreating, setIsCreating] = useState(false);
 
   // Modal state for scenarios with required input
@@ -45,6 +55,19 @@ export function ScenariosPage() {
   // Buy scenario inputs
   const [buyUpfrontCost, setBuyUpfrontCost] = useState(10000);
   const [buyMonthlyCostChange, setBuyMonthlyCostChange] = useState(0);
+
+  // ── Custom scenario multi-step state ──────────────────────────────────────
+  const [customStep, setCustomStep] = useState<CustomStep>(1);
+  const [customEnabledFields, setCustomEnabledFields] = useState<Set<string>>(new Set());
+  // Field values — initialised from the active snapshot when the modal opens
+  const [customPrimaryIncome, setCustomPrimaryIncome] = useState<Range>({ min: 0, max: 0 });
+  const [customSideIncome, setCustomSideIncome] = useState<Range>({ min: 0, max: 0 });
+  const [customFixedCosts, setCustomFixedCosts] = useState<Range>({ min: 0, max: 0 });
+  const [customVariableCosts, setCustomVariableCosts] = useState<Range>({ min: 0, max: 0 });
+  const [customLiquidSavings, setCustomLiquidSavings] = useState(0);
+  const [customInvestments, setCustomInvestments] = useState(0);
+  const [customTotalDebt, setCustomTotalDebt] = useState(0);
+  const [customMonthlyDebtPayment, setCustomMonthlyDebtPayment] = useState<Range>({ min: 0, max: 0 });
 
   // Scenarios that require input configuration
   const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise', 'move', 'buy'];
@@ -83,6 +106,20 @@ export function ScenariosPage() {
       setShowUpgrade(true);
       return;
     }
+    // Initialise field values from the active snapshot
+    if (activeSnapshot) {
+      setCustomPrimaryIncome(activeSnapshot.primaryIncome);
+      setCustomSideIncome(activeSnapshot.sideIncome);
+      setCustomFixedCosts(activeSnapshot.fixedCosts);
+      setCustomVariableCosts(activeSnapshot.variableCosts);
+      setCustomLiquidSavings(activeSnapshot.liquidSavings);
+      setCustomInvestments(activeSnapshot.investments);
+      setCustomTotalDebt(activeSnapshot.totalDebt);
+      setCustomMonthlyDebtPayment(activeSnapshot.monthlyDebtPayment);
+    }
+    setCustomStep(1);
+    setCustomEnabledFields(new Set());
+    setCustomName(t.scenarios.customNameDefault);
     setSelectedType('custom');
     setConfigModalType('custom');
   };
@@ -93,11 +130,9 @@ export function ScenariosPage() {
       return;
     }
     if (scenariosWithInput.includes(type)) {
-      // Open modal for scenarios requiring input
       setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy');
       setSelectedType(type);
     } else {
-      // Direct selection for simple scenarios
       setConfigModalType(null);
       setSelectedType(type);
     }
@@ -109,7 +144,28 @@ export function ScenariosPage() {
       setConfigModalType(null);
       setSelectedType(null);
       setIsModalClosing(false);
-    }, 200); // Match animation duration
+      setCustomStep(1);
+      setCustomEnabledFields(new Set());
+    }, 200);
+  };
+
+  // ── Custom modal step navigation ──────────────────────────────────────────
+  const toggleCustomField = (field: string) => {
+    setCustomEnabledFields(prev => {
+      const next = new Set(prev);
+      if (next.has(field)) next.delete(field);
+      else next.add(field);
+      return next;
+    });
+  };
+
+  const handleCustomNext = () => {
+    if (customStep === 2 && customEnabledFields.size === 0) return;
+    setCustomStep(s => (s + 1) as CustomStep);
+  };
+
+  const handleCustomBack = () => {
+    setCustomStep(s => (s - 1) as CustomStep);
   };
 
   const handleConfigModalCreate = () => {
@@ -141,7 +197,6 @@ export function ScenariosPage() {
           },
         };
       } else if (selectedType === 'reduce') {
-        // Apply percentage reduction to both fixed and variable costs
         const reductionFactor = 1 - expenseReduction / 100;
         scenarioData = {
           snapshotId: activeSnapshotId,
@@ -206,17 +261,22 @@ export function ScenariosPage() {
           },
         };
       } else {
-        // custom
+        // custom — only include fields that were enabled by the user
+        const enabled = customEnabledFields;
         scenarioData = {
           snapshotId: activeSnapshotId,
           template_key: 'custom',
           name_override: customName || null,
           type: 'custom',
           adjustments: {
-            primaryIncome: customIncome,
-            sideIncome: customSideIncome,
-            fixedCosts: null,
-            variableCosts: null,
+            primaryIncome: enabled.has('primaryIncome') ? customPrimaryIncome : null,
+            sideIncome: enabled.has('sideIncome') ? customSideIncome : null,
+            fixedCosts: enabled.has('fixedCosts') ? customFixedCosts : null,
+            variableCosts: enabled.has('variableCosts') ? customVariableCosts : null,
+            liquidSavings: enabled.has('liquidSavings') ? customLiquidSavings : null,
+            investments: enabled.has('investments') ? customInvestments : null,
+            totalDebt: enabled.has('totalDebt') ? customTotalDebt : null,
+            monthlyDebtPayment: enabled.has('monthlyDebtPayment') ? customMonthlyDebtPayment : null,
           },
         };
       }
@@ -247,6 +307,163 @@ export function ScenariosPage() {
       </div>
     );
   }
+
+  // ── Custom modal field definitions ────────────────────────────────────────
+  const customFieldGroups = [
+    {
+      titleKey: t.scenarios.customGroupIncome,
+      fields: [
+        { key: 'primaryIncome', label: t.scenarios.customPrimaryLabel },
+        { key: 'sideIncome', label: t.scenarios.customSideLabel },
+      ],
+    },
+    {
+      titleKey: t.scenarios.customGroupExpenses,
+      fields: [
+        { key: 'fixedCosts', label: t.scenarios.customFixedLabel },
+        { key: 'variableCosts', label: t.scenarios.customVariableLabel },
+      ],
+    },
+    {
+      titleKey: t.scenarios.customGroupSavings,
+      fields: [
+        { key: 'liquidSavings', label: t.scenarios.customLiquidLabel },
+        { key: 'investments', label: t.scenarios.customInvestmentsLabel },
+      ],
+    },
+    {
+      titleKey: t.scenarios.customGroupDebt,
+      fields: [
+        { key: 'totalDebt', label: t.scenarios.customTotalDebtLabel },
+        { key: 'monthlyDebtPayment', label: t.scenarios.customDebtPaymentLabel },
+      ],
+    },
+  ] as const;
+
+  // Ordered list of enabled fields for step 3 rendering
+  const orderedEnabledFields = [
+    'primaryIncome', 'sideIncome',
+    'fixedCosts', 'variableCosts',
+    'liquidSavings', 'investments',
+    'totalDebt', 'monthlyDebtPayment',
+  ].filter(f => customEnabledFields.has(f));
+
+  const renderCustomFieldInput = (fieldKey: string) => {
+    switch (fieldKey) {
+      case 'primaryIncome':
+        return (
+          <RangeSlider
+            key="primaryIncome"
+            label={t.scenarios.customPrimaryLabel}
+            value={customPrimaryIncome}
+            onChange={setCustomPrimaryIncome}
+            min={SLIDER_CONFIGS.income.min}
+            max={SLIDER_CONFIGS.income.max}
+            step={SLIDER_CONFIGS.income.step}
+            helpText={t.scenarios.customPrimaryHelp}
+          />
+        );
+      case 'sideIncome':
+        return (
+          <RangeSlider
+            key="sideIncome"
+            label={t.scenarios.customSideLabel}
+            value={customSideIncome}
+            onChange={setCustomSideIncome}
+            min={SLIDER_CONFIGS.sideIncome.min}
+            max={SLIDER_CONFIGS.sideIncome.max}
+            step={SLIDER_CONFIGS.sideIncome.step}
+            helpText={t.scenarios.customSideHelp}
+          />
+        );
+      case 'fixedCosts':
+        return (
+          <RangeSlider
+            key="fixedCosts"
+            label={t.scenarios.customFixedLabel}
+            value={customFixedCosts}
+            onChange={setCustomFixedCosts}
+            min={SLIDER_CONFIGS.fixedCosts.min}
+            max={SLIDER_CONFIGS.fixedCosts.max}
+            step={SLIDER_CONFIGS.fixedCosts.step}
+            helpText={t.scenarios.customFixedHelp}
+          />
+        );
+      case 'variableCosts':
+        return (
+          <RangeSlider
+            key="variableCosts"
+            label={t.scenarios.customVariableLabel}
+            value={customVariableCosts}
+            onChange={setCustomVariableCosts}
+            min={SLIDER_CONFIGS.variableCosts.min}
+            max={SLIDER_CONFIGS.variableCosts.max}
+            step={SLIDER_CONFIGS.variableCosts.step}
+            helpText={t.scenarios.customVariableHelp}
+          />
+        );
+      case 'liquidSavings':
+        return (
+          <div key="liquidSavings" className="scenario-input-group">
+            <label className="scenario-input-group__label">{t.scenarios.customLiquidLabel}</label>
+            <p className="scenario-input-group__help">{t.scenarios.customLiquidHelp}</p>
+            <input
+              type="number"
+              className="scenario-input-group__input"
+              value={customLiquidSavings}
+              onChange={e => setCustomLiquidSavings(Math.max(0, Number(e.target.value)))}
+              min={0}
+              step={SLIDER_CONFIGS.savings.step}
+            />
+          </div>
+        );
+      case 'investments':
+        return (
+          <div key="investments" className="scenario-input-group">
+            <label className="scenario-input-group__label">{t.scenarios.customInvestmentsLabel}</label>
+            <p className="scenario-input-group__help">{t.scenarios.customInvestmentsHelp}</p>
+            <input
+              type="number"
+              className="scenario-input-group__input"
+              value={customInvestments}
+              onChange={e => setCustomInvestments(Math.max(0, Number(e.target.value)))}
+              min={0}
+              step={SLIDER_CONFIGS.investments.step}
+            />
+          </div>
+        );
+      case 'totalDebt':
+        return (
+          <div key="totalDebt" className="scenario-input-group">
+            <label className="scenario-input-group__label">{t.scenarios.customTotalDebtLabel}</label>
+            <p className="scenario-input-group__help">{t.scenarios.customTotalDebtHelp}</p>
+            <input
+              type="number"
+              className="scenario-input-group__input"
+              value={customTotalDebt}
+              onChange={e => setCustomTotalDebt(Math.max(0, Number(e.target.value)))}
+              min={0}
+              step={SLIDER_CONFIGS.debt.step}
+            />
+          </div>
+        );
+      case 'monthlyDebtPayment':
+        return (
+          <RangeSlider
+            key="monthlyDebtPayment"
+            label={t.scenarios.customDebtPaymentLabel}
+            value={customMonthlyDebtPayment}
+            onChange={setCustomMonthlyDebtPayment}
+            min={SLIDER_CONFIGS.debtPayment.min}
+            max={SLIDER_CONFIGS.debtPayment.max}
+            step={SLIDER_CONFIGS.debtPayment.step}
+            helpText={t.scenarios.customDebtPaymentHelp}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className={`scenarios-page${showFloatingCTA ? ' scenarios-page--with-cta' : ''}`}>
@@ -420,11 +637,12 @@ export function ScenariosPage() {
           onClick={handleCloseConfigModal}
         >
           <div
-            className={`scenario-modal${isModalClosing ? ' scenario-modal--closing' : ''}`}
+            className={`scenario-modal${configModalType === 'custom' ? ' scenario-modal--custom' : ''}${isModalClosing ? ' scenario-modal--closing' : ''}`}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
           >
+            {/* ── Non-custom modals ───────────────────────────────────────────── */}
             {configModalType === 'quit-side' && (
               <>
                 <h2 className="scenario-modal__title">{t.scenarios.quitSideModalTitle}</h2>
@@ -560,55 +778,126 @@ export function ScenariosPage() {
               </>
             )}
 
+            {/* ── Custom scenario 3-step flow ─────────────────────────────────── */}
             {configModalType === 'custom' && (
               <>
-                <h2 className="scenario-modal__title">{t.scenarios.customModalTitle}</h2>
-                <p className="scenario-modal__description">
-                  {t.scenarios.customModalDesc}
-                </p>
-                <div className="scenario-modal__content">
-                  <Input
-                    label={t.scenarios.customNameLabel}
-                    value={customName}
-                    onChange={(e) => setCustomName(e.target.value)}
-                    placeholder={t.scenarios.customNamePlaceholder}
-                  />
-                  <RangeSlider
-                    label={t.scenarios.customPrimaryLabel}
-                    value={customIncome}
-                    onChange={setCustomIncome}
-                    min={SLIDER_CONFIGS.income.min}
-                    max={SLIDER_CONFIGS.income.max}
-                    step={SLIDER_CONFIGS.income.step}
-                    helpText={t.scenarios.customPrimaryHelp}
-                  />
-                  <RangeSlider
-                    label={t.scenarios.customSideLabel}
-                    value={customSideIncome}
-                    onChange={setCustomSideIncome}
-                    min={SLIDER_CONFIGS.sideIncome.min}
-                    max={SLIDER_CONFIGS.sideIncome.max}
-                    step={SLIDER_CONFIGS.sideIncome.step}
-                    helpText={t.scenarios.customSideHelp}
-                  />
-                </div>
+                <StepIndicator
+                  currentStep={customStep}
+                  totalSteps={3}
+                  labels={[t.scenarios.customStep1, t.scenarios.customStep2, t.scenarios.customStep3]}
+                />
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={customStep}
+                    variants={customStepVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={CUSTOM_STEP_TRANSITION}
+                    className="scenario-modal__step"
+                  >
+                    {/* Step 1 — Name */}
+                    {customStep === 1 && (
+                      <>
+                        <h2 className="scenario-modal__title">{t.scenarios.customModalTitle}</h2>
+                        <p className="scenario-modal__description">{t.scenarios.customModalDesc}</p>
+                        <div className="scenario-modal__content">
+                          <Input
+                            label={t.scenarios.customNameLabel}
+                            value={customName}
+                            onChange={(e) => setCustomName(e.target.value)}
+                            placeholder={t.scenarios.customNamePlaceholder}
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {/* Step 2 — Choose What Changes */}
+                    {customStep === 2 && (
+                      <>
+                        <h2 className="scenario-modal__title">{t.scenarios.customStep2}</h2>
+                        <p className="scenario-modal__description custom-step-hint">
+                          {t.scenarios.customFieldsHint}
+                        </p>
+                        <div className="scenario-modal__content">
+                          <div className="custom-field-groups">
+                            {customFieldGroups.map(group => (
+                              <div key={group.titleKey} className="custom-field-group">
+                                <span className="custom-field-group__title">{group.titleKey}</span>
+                                {group.fields.map(field => (
+                                  <label key={field.key} className="custom-field-toggle">
+                                    <input
+                                      type="checkbox"
+                                      className="custom-field-toggle__input"
+                                      checked={customEnabledFields.has(field.key)}
+                                      onChange={() => toggleCustomField(field.key)}
+                                    />
+                                    <span className="custom-field-toggle__track" />
+                                    <span className="custom-field-toggle__label">{field.label}</span>
+                                  </label>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                          {customEnabledFields.size === 0 && (
+                            <p className="custom-step-empty">{t.scenarios.customNoChanges}</p>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {/* Step 3 — Configure Changes */}
+                    {customStep === 3 && (
+                      <>
+                        <h2 className="scenario-modal__title">{t.scenarios.customStep3}</h2>
+                        <div className="scenario-modal__content">
+                          {orderedEnabledFields.map(fieldKey => renderCustomFieldInput(fieldKey))}
+                        </div>
+                      </>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </>
             )}
 
+            {/* ── Actions ──────────────────────────────────────────────────────── */}
             <div className="scenario-modal__actions">
-              <button
-                type="button"
-                className="scenario-modal__btn scenario-modal__btn--cancel"
-                onClick={handleCloseConfigModal}
-              >
-                {t.scenarios.cancel}
-              </button>
-              <Button
-                onClick={handleConfigModalCreate}
-                disabled={isCreating}
-              >
-                {isCreating ? t.scenarios.calculating : t.scenarios.calculateResults}
-              </Button>
+              {/* Left button: Cancel on step 1 / non-custom; Back on steps 2-3 */}
+              {configModalType === 'custom' && customStep > 1 ? (
+                <button
+                  type="button"
+                  className="scenario-modal__btn scenario-modal__btn--cancel"
+                  onClick={handleCustomBack}
+                >
+                  {t.scenarios.customBack}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="scenario-modal__btn scenario-modal__btn--cancel"
+                  onClick={handleCloseConfigModal}
+                >
+                  {t.scenarios.cancel}
+                </button>
+              )}
+
+              {/* Right button: Next on steps 1-2; Calculate on step 3 / non-custom */}
+              {configModalType === 'custom' && customStep < 3 ? (
+                <Button
+                  onClick={handleCustomNext}
+                  disabled={customStep === 2 && customEnabledFields.size === 0}
+                >
+                  {t.scenarios.customNext}
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleConfigModalCreate}
+                  disabled={isCreating}
+                >
+                  {isCreating ? t.scenarios.calculating : t.scenarios.calculateResults}
+                </Button>
+              )}
             </div>
           </div>
         </div>,

@@ -32,10 +32,14 @@ export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapsh
     };
   }
 
-  // Apply one-time savings adjustment
+  // Apply one-time savings adjustment (move/buy scenarios)
   let liquidSavings = snapshot.liquidSavings;
   if (scenario.adjustments.savingsAdjustment) {
     liquidSavings = Math.max(0, liquidSavings - scenario.adjustments.savingsAdjustment);
+  }
+  // Absolute savings override (custom scenarios — applied after delta)
+  if (scenario.adjustments.liquidSavings != null) {
+    liquidSavings = scenario.adjustments.liquidSavings;
   }
 
   return {
@@ -45,6 +49,9 @@ export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapsh
     fixedCosts,
     variableCosts: scenario.adjustments.variableCosts ?? snapshot.variableCosts,
     liquidSavings,
+    investments: scenario.adjustments.investments ?? snapshot.investments,
+    totalDebt: scenario.adjustments.totalDebt ?? snapshot.totalDebt,
+    monthlyDebtPayment: scenario.adjustments.monthlyDebtPayment ?? snapshot.monthlyDebtPayment,
   };
 }
 

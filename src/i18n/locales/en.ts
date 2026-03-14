@@ -516,7 +516,7 @@ export const en = {
 
     // ── Modal: custom ─────────────────────────────────────────────────────────
     customModalTitle: 'Custom Scenario',
-    customModalDesc: 'Create your own scenario with custom income adjustments.',
+    customModalDesc: 'Create a custom scenario by adjusting income, expenses, savings or debts to see how your finances could change.',
     customNameDefault: 'Custom Scenario',
     customNameLabel: 'Scenario Name',
     customNamePlaceholder: 'e.g., Part-time + Freelance',
@@ -524,6 +524,30 @@ export const en = {
     customPrimaryHelp: 'What would your job income become?',
     customSideLabel: 'Side Income',
     customSideHelp: 'Any additional income you expect',
+    // ── Custom scenario multi-step modal ──────────────────────────────────────
+    customStep1: 'Name',
+    customStep2: 'Changes',
+    customStep3: 'Configure',
+    customFieldsHint: "Fields you don't enable will stay the same as in your current snapshot.",
+    customNoChanges: 'Enable at least one field to continue.',
+    customGroupIncome: 'Income',
+    customGroupExpenses: 'Expenses',
+    customGroupSavings: 'Savings & Investments',
+    customGroupDebt: 'Debt',
+    customFixedLabel: 'Fixed costs',
+    customFixedHelp: 'Rent, utilities, subscriptions — regular fixed expenses',
+    customVariableLabel: 'Variable costs',
+    customVariableHelp: 'Food, transport, entertainment — expenses that vary month to month',
+    customLiquidLabel: 'Liquid savings',
+    customLiquidHelp: 'Cash and easily accessible funds',
+    customInvestmentsLabel: 'Investments',
+    customInvestmentsHelp: 'Stocks, pension funds (may have early withdrawal penalties)',
+    customTotalDebtLabel: 'Total debt',
+    customTotalDebtHelp: 'Credit cards, personal loans (excluding mortgage)',
+    customDebtPaymentLabel: 'Monthly debt payment',
+    customDebtPaymentHelp: 'Minimum required monthly amounts',
+    customBack: 'Back',
+    customNext: 'Next',
 
     // ── Scenario creation names ────────────────────────────────────────────────
     // Use {pct} as placeholder for percentage
