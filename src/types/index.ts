@@ -31,6 +31,9 @@ export interface Snapshot {
   investments: number;
   totalDebt: number;
   monthlyDebtPayment: Range;
+
+  // Plan gating — set server-side; optional so cached data pre-migration stays valid
+  isLocked?: boolean;
 }
 
 /**
@@ -203,7 +206,8 @@ export interface AppState {
 }
 
 // DTOs for create/update operations
-export type CreateSnapshotDTO = Omit<Snapshot, 'id' | 'createdAt' | 'updatedAt'>;
+// isLocked is server-managed — never supplied by callers
+export type CreateSnapshotDTO = Omit<Snapshot, 'id' | 'createdAt' | 'updatedAt' | 'isLocked'>;
 export type UpdateSnapshotDTO = Partial<Omit<Snapshot, 'id' | 'createdAt'>>;
 // name and updatedAt are DB-managed; name is derived from template_key + name_override
 export type CreateScenarioDTO = Omit<Scenario, 'id' | 'createdAt' | 'updatedAt' | 'name'>;

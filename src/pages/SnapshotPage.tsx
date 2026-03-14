@@ -8,7 +8,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
 import { Button, Card, UpgradeModal } from '../components/ui';
-import { getCapabilities } from '../utils/capabilities';
+import { getCapabilities, normalizePlan } from '../utils/capabilities';
 import './SnapshotPage.css';
 
 const pageContainer = {
@@ -135,7 +135,15 @@ export function SnapshotPage() {
   const [showUpgrade, setShowUpgrade] = useState(false);
 
   const handleCreateNew = () => {
-    if (snapshots.length >= capabilities.maxSnapshots) {
+    // Free users: count only unlocked snapshots against the limit.
+    // Locked snapshots are inaccessible on Free but should not consume the slot.
+    const plan = normalizePlan(profile?.plan);
+    const countAgainstLimit =
+      plan === 'free'
+        ? snapshots.filter(s => !s.isLocked).length
+        : snapshots.length;
+
+    if (countAgainstLimit >= capabilities.maxSnapshots) {
       setShowUpgrade(true);
       return;
     }

@@ -754,3 +754,78 @@
     margin-top: 2.5rem;
   }
 }
+
+/* ========== Locked snapshot state ========== */
+
+.history-card--locked {
+  position: relative;
+  /* Light desaturation — card stays readable, not "disabled" */
+  filter: saturate(0.6) brightness(0.92);
+  /* Block pointer events on the card; wrapper and menu re-enable theirs */
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Frosted purple-tinted overlay — blurs the card content beneath it and
+   applies a soft brand-coloured wash */
+.history-card__lock-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    150deg,
+    rgba(139, 124, 247, 0.10) 0%,
+    rgba(15, 15, 25, 0.22) 100%
+  );
+  backdrop-filter: blur(2px) saturate(0.8);
+  -webkit-backdrop-filter: blur(2px) saturate(0.8);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Card content layers above the overlay */
+.history-card--locked .history-card__header,
+.history-card--locked .history-card__locked-hint {
+  position: relative;
+  z-index: 1;
+}
+
+/* Wrapper handles the clickable area for locked cards */
+.history-card-wrapper:has(.history-card--locked) {
+  pointer-events: auto;
+}
+
+/* Menu stays fully interactive and above the overlay */
+.history-card--locked .history-card__menu-wrapper {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+.history-card--locked .history-card__menu-btn,
+.history-card--locked .history-card__menu {
+  pointer-events: auto;
+}
+
+/* Lock badge — soft purple pill */
+.history-card__locked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: rgba(167, 139, 250, 0.13);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  letter-spacing: 0.01em;
+}
+
+/* Hint text below the header */
+.history-card__locked-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-subtle);
+  margin: 0.625rem 0 0.125rem;
+  padding: 0 0.125rem;
+  font-style: italic;
+}

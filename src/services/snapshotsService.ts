@@ -8,6 +8,7 @@ interface SnapshotRow {
   user_id: string;
   name: string;
   is_active: boolean;
+  is_locked: boolean;
   created_at: string;
   updated_at: string;
   primary_income_min: number;
@@ -33,6 +34,7 @@ function toSnapshot(row: SnapshotRow): Snapshot {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     name: row.name,
+    isLocked: row.is_locked,
     primaryIncome: { min: row.primary_income_min, max: row.primary_income_max },
     sideIncome: { min: row.side_income_min, max: row.side_income_max },
     fixedCosts: { min: row.fixed_costs_min, max: row.fixed_costs_max },
@@ -45,7 +47,7 @@ function toSnapshot(row: SnapshotRow): Snapshot {
 }
 
 // InsertRow excludes DB-managed columns; user_id is added explicitly at call time
-type InsertRow = Omit<SnapshotRow, 'id' | 'is_active' | 'created_at' | 'updated_at'>;
+type InsertRow = Omit<SnapshotRow, 'id' | 'is_active' | 'is_locked' | 'created_at' | 'updated_at'>;
 
 function toInsertRow(dto: CreateSnapshotDTO, userId: string): InsertRow {
   return {
@@ -178,6 +180,24 @@ export const snapshotsService = {
    */
   async setActiveSnapshot(id: string): Promise<void> {
     const { error } = await supabase.rpc('set_active_snapshot', { p_snapshot_id: id });
+    if (error) throw error;
+  },
+
+  /**
+   * Called on Pro → Free downgrade.
+   * Keeps the active snapshot unlocked; locks all others for the user.
+   */
+  async handlePlanDowngrade(userId: string): Promise<void> {
+    const { error } = await supabase.rpc('handle_plan_downgrade', { p_user_id: userId });
+    if (error) throw error;
+  },
+
+  /**
+   * Called on Free → Pro upgrade.
+   * Unlocks all snapshots for the user so prior Pro data is accessible again.
+   */
+  async handlePlanUpgrade(userId: string): Promise<void> {
+    const { error } = await supabase.rpc('handle_plan_upgrade', { p_user_id: userId });
     if (error) throw error;
   },
 };

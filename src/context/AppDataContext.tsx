@@ -1,8 +1,9 @@
-import { createContext, useContext, useReducer, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useReducer, useEffect, useRef, type ReactNode } from 'react';
 import type { Snapshot, Scenario, AppState, CreateSnapshotDTO, UpdateSnapshotDTO, CreateScenarioDTO } from '../types';
 import { snapshotsService, scenariosService } from '../services';
 import type { UpdateScenarioDTO } from '../services';
 import { buildFullResults } from '../utils/resultBuilder';
+import { normalizePlan } from '../utils/capabilities';
 import { useAuth } from './AuthContext';
 
 // ─── Snapshot localStorage cache ──────────────────────────────────────────────
@@ -168,17 +169,55 @@ const AppDataContext = createContext<AppDataContextValue | null>(null);
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, profile, user } = useAuth();
+
+  // Track the previous plan to detect Free ↔ Pro transitions
+  const prevPlanRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (isAuthenticated) {
       loadSnapshots();
     } else {
+      prevPlanRef.current = null;
       clearCache();
       clearScenariosCache();
       dispatch({ type: 'RESET' });
     }
   }, [isAuthenticated]);
+
+  // Detect plan changes and apply lock/unlock logic
+  useEffect(() => {
+    const cur = profile?.plan ?? null;
+    const prev = prevPlanRef.current;
+
+    // On first load (prev is null) just record the value — no action needed
+    if (prev === null) {
+      prevPlanRef.current = cur;
+      return;
+    }
+
+    // No change
+    if (prev === cur) return;
+
+    prevPlanRef.current = cur;
+
+    const prevNorm = normalizePlan(prev);
+    const curNorm = normalizePlan(cur);
+
+    if (!user) return;
+
+    if (prevNorm === 'pro' && curNorm === 'free') {
+      // Downgrade: lock all non-active snapshots, then reload
+      snapshotsService.handlePlanDowngrade(user.id)
+        .then(() => loadSnapshots())
+        .catch(err => console.error('[AppData] handlePlanDowngrade failed:', err));
+    } else if (prevNorm === 'free' && curNorm === 'pro') {
+      // Upgrade: unlock all snapshots, then reload
+      snapshotsService.handlePlanUpgrade(user.id)
+        .then(() => loadSnapshots())
+        .catch(err => console.error('[AppData] handlePlanUpgrade failed:', err));
+    }
+  }, [profile?.plan]);
 
   // ── Snapshots (Supabase) ────────────────────────────────────────────────────
 
@@ -202,10 +241,33 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     // 2. Fetch from Supabase and replace
     try {
       const fetched = await snapshotsService.fetchSnapshots();
-      const snapshots = fetched.map(f => f.snapshot);
+      let snapshots = fetched.map(f => f.snapshot);
       // Prefer is_active flag; fall back to most-recent if none is flagged
-      const activeSnapshotId =
+      let activeSnapshotId =
         fetched.find(f => f.isActive)?.snapshot.id ?? snapshots[0]?.id ?? null;
+
+      // Enforcement: free users should never have more than 1 unlocked snapshot.
+      // This catches existing users who had multiple snapshots before the locking
+      // feature was introduced, or who downgraded while offline.
+      // Wrapped in its own try/catch so a DB error (e.g. migration not yet applied)
+      // never prevents snapshots from being dispatched to the UI.
+      if (normalizePlan(profile?.plan) === 'free' && user) {
+        const unlockedCount = snapshots.filter(s => !s.isLocked).length;
+        if (unlockedCount > 1) {
+          try {
+            console.log('[AppData] Enforcing free-plan snapshot limit — calling downgrade RPC');
+            await snapshotsService.handlePlanDowngrade(user.id);
+            // Re-fetch so the UI sees the corrected lock states
+            const refetched = await snapshotsService.fetchSnapshots();
+            snapshots = refetched.map(f => f.snapshot);
+            activeSnapshotId =
+              refetched.find(f => f.isActive)?.snapshot.id ?? snapshots[0]?.id ?? null;
+          } catch (enforcementErr) {
+            console.warn('[AppData] Snapshot enforcement failed (migration may not be applied yet):', enforcementErr);
+            // Non-fatal — continue with the already-fetched data
+          }
+        }
+      }
 
       dispatch({ type: 'SET_SNAPSHOTS', payload: snapshots });
       dispatch({ type: 'SET_ACTIVE_SNAPSHOT', payload: activeSnapshotId });

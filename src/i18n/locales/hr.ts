@@ -372,6 +372,15 @@ export const hr: Translations = {
     viewScenarios: 'Pregledaj scenarije',
     manageSnapshots: 'Upravljaj stanjima',
 
+    // ── Locked snapshot state ──────────────────────────────────────────────────
+    lockedBadge: 'Zaključana snimka',
+    lockedHint: 'Stvoreno tijekom Pro pretplate',
+    lockedModalTitle: 'Ova snimka je zaključana',
+    lockedModalBody: 'Ova snimka je stvorena dok ste imali Pro pretplatu. Nadogradite na Pro za pristup i mogućnost prebacivanja.',
+    lockedModalUpgrade: 'Nadogradi na Pro',
+    lockedModalDelete: 'Izbriši snimku',
+    lockedModalCancel: 'Odustani',
+
     // ── Wizard step titles ────────────────────────────────────────────────────
     stepIncome: 'Prihodi',
     stepExpenses: 'Troškovi',

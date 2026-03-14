@@ -12,3 +12,4 @@ export { StepIndicator } from './StepIndicator';
 export { UpgradeModal } from './UpgradeModal';
 export type { UpgradeReason } from './UpgradeModal';
 export { WelcomeProModal } from './WelcomeProModal';
+export { LockedSnapshotModal } from './LockedSnapshotModal';

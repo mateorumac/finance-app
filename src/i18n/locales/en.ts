@@ -328,6 +328,15 @@ export const en = {
     viewScenarios: 'View Scenarios',
     manageSnapshots: 'Manage snapshots',
 
+    // ── Locked snapshot state ──────────────────────────────────────────────────
+    lockedBadge: 'Locked snapshot',
+    lockedHint: 'Created during your Pro subscription',
+    lockedModalTitle: 'This snapshot is locked',
+    lockedModalBody: 'This snapshot was created while you had a Pro subscription. Upgrade to Pro to access and switch to it again.',
+    lockedModalUpgrade: 'Upgrade to Pro',
+    lockedModalDelete: 'Delete Snapshot',
+    lockedModalCancel: 'Cancel',
+
     // ── Wizard step titles ────────────────────────────────────────────────────
     stepIncome: 'Income',
     stepExpenses: 'Expenses',
