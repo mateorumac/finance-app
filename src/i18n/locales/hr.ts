@@ -179,6 +179,7 @@ export const hr: Translations = {
     // ── Hints ─────────────────────────────────────────────────────────────────
     sparseHint: 'Stvori novo stanje kad se nešto promijeni u tvojim prihodima, troškovima ili planovima.',
     createBtn: 'Stvori novo stanje',
+    createBtnUpgrade: 'Nadogradi za više snimki',
 
     // ── Zone badge labels ──────────────────────────────────────────────────────
     zoneSafe: 'Sigurno',

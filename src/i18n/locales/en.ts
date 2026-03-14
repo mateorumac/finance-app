@@ -135,6 +135,7 @@ export const en = {
     // ── Hints ─────────────────────────────────────────────────────────────────
     sparseHint: 'Create a new snapshot when something changes in your income, expenses, or plans.',
     createBtn: 'Create New Snapshot',
+    createBtnUpgrade: 'Upgrade for more snapshots',
 
     // ── Zone badge labels ──────────────────────────────────────────────────────
     zoneSafe: 'Safe',

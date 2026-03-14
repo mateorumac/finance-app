@@ -400,9 +400,15 @@ export function HistoryPage() {
         )}
 
         <div className="history-page__actions">
-          <Button fullWidth onClick={() => navigate('/snapshot')}>
-            {t.history.createBtn}
-          </Button>
+          {normalizePlan(profile?.plan) === 'free' && snapshots.filter(s => !s.isLocked).length >= 1 ? (
+            <Button fullWidth onClick={() => openCheckout(lang)}>
+              {t.history.createBtnUpgrade}
+            </Button>
+          ) : (
+            <Button fullWidth onClick={() => navigate('/snapshot')}>
+              {t.history.createBtn}
+            </Button>
+          )}
         </div>
       </div>
 
