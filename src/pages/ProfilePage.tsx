@@ -121,6 +121,46 @@ export function ProfilePage() {
   const [settingsCurrency, setSettingsCurrency] = useState('EUR');
   const [isSavingSettings, setIsSavingSettings] = useState(false);
 
+  // Subscription billing info
+  type SubInfo =
+    | { status: 'loading' }
+    | { status: 'none' }
+    | { status: 'payment_issue' }
+    | { status: 'renews'; date: Date }
+    | { status: 'expires'; date: Date };
+
+  const [subInfo, setSubInfo] = useState<SubInfo>({ status: 'loading' });
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+
+    supabase
+      .from('subscriptions')
+      .select('status, current_period_end, cancel_at_period_end')
+      .eq('user_id', user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error || !data) { setSubInfo({ status: 'none' }); return; }
+
+        const { status, current_period_end, cancel_at_period_end } = data;
+
+        if (status === 'past_due') { setSubInfo({ status: 'payment_issue' }); return; }
+        if (status !== 'active' && status !== 'trialing') { setSubInfo({ status: 'none' }); return; }
+
+        const epochMs = typeof current_period_end === 'number' ? current_period_end * 1000 : NaN;
+        const date = new Date(epochMs);
+        if (isNaN(date.getTime())) { setSubInfo({ status: 'none' }); return; }
+
+        setSubInfo(cancel_at_period_end
+          ? { status: 'expires', date }
+          : { status: 'renews', date });
+      });
+
+    return () => { cancelled = true; };
+  }, [user]);
+
   // Edit Name modal
   const [showEditName, setShowEditName] = useState(false);
   const [editName, setEditName] = useState('');
@@ -362,7 +402,15 @@ export function ProfilePage() {
               <div className="profile-subscription__detail">
                 <span className="profile-subscription__label">{t.profile.nextBilling}</span>
                 <span className="profile-subscription__value profile-subscription__value--muted">
-                  {t.profile.noUpcomingCharges}
+                  {subInfo.status === 'loading' && '—'}
+                  {subInfo.status === 'none' && t.profile.noActiveSubscription}
+                  {subInfo.status === 'payment_issue' && t.profile.paymentIssue}
+                  {(subInfo.status === 'renews' || subInfo.status === 'expires') && (
+                    <>
+                      {subInfo.status === 'renews' ? t.profile.renewsOn : t.profile.expiresOn}{' '}
+                      {subInfo.date.toLocaleDateString(lang, { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </>
+                  )}
                 </span>
               </div>
             </div>
