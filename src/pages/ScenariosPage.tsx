@@ -574,6 +574,7 @@ export function ScenariosPage() {
               className="scenario-input-group__input"
               value={customLiquidSavings}
               onChange={e => setCustomLiquidSavings(Math.max(0, Number(e.target.value)))}
+              onFocus={e => e.target.select()}
               min={0}
               step={SLIDER_CONFIGS.savings.step}
             />
@@ -589,6 +590,7 @@ export function ScenariosPage() {
               className="scenario-input-group__input"
               value={customInvestments}
               onChange={e => setCustomInvestments(Math.max(0, Number(e.target.value)))}
+              onFocus={e => e.target.select()}
               min={0}
               step={SLIDER_CONFIGS.investments.step}
             />
@@ -604,6 +606,7 @@ export function ScenariosPage() {
               className="scenario-input-group__input"
               value={customTotalDebt}
               onChange={e => setCustomTotalDebt(Math.max(0, Number(e.target.value)))}
+              onFocus={e => e.target.select()}
               min={0}
               step={SLIDER_CONFIGS.debt.step}
             />
@@ -940,6 +943,7 @@ export function ScenariosPage() {
                       className="scenario-input-group__input"
                       value={moveUpfrontCost}
                       onChange={(e) => setMoveUpfrontCost(Math.max(0, Number(e.target.value)))}
+                      onFocus={e => e.target.select()}
                       min={0}
                       step={100}
                     />
@@ -952,6 +956,7 @@ export function ScenariosPage() {
                       className="scenario-input-group__input"
                       value={moveMonthlyCostChange}
                       onChange={(e) => setMoveMonthlyCostChange(Number(e.target.value))}
+                      onFocus={e => e.target.select()}
                       step={50}
                     />
                   </div>
@@ -974,6 +979,7 @@ export function ScenariosPage() {
                       className="scenario-input-group__input"
                       value={buyUpfrontCost}
                       onChange={(e) => setBuyUpfrontCost(Math.max(0, Number(e.target.value)))}
+                      onFocus={e => e.target.select()}
                       min={0}
                       step={100}
                     />
@@ -986,6 +992,7 @@ export function ScenariosPage() {
                       className="scenario-input-group__input"
                       value={buyMonthlyCostChange}
                       onChange={(e) => setBuyMonthlyCostChange(Math.max(0, Number(e.target.value)))}
+                      onFocus={e => e.target.select()}
                       min={0}
                       step={10}
                     />
@@ -1106,6 +1113,7 @@ export function ScenariosPage() {
                       className="scenario-input-group__input"
                       value={investAmount}
                       onChange={(e) => setInvestAmount(Math.max(0, Math.min(Number(e.target.value), activeSnapshot.liquidSavings)))}
+                      onFocus={e => e.target.select()}
                       min={0}
                       max={activeSnapshot.liquidSavings}
                       step={SLIDER_CONFIGS.savings.step}
@@ -1130,6 +1138,7 @@ export function ScenariosPage() {
                       className="scenario-input-group__input"
                       value={debtPayoffAmount}
                       onChange={(e) => setDebtPayoffAmount(Math.max(0, Number(e.target.value)))}
+                      onFocus={e => e.target.select()}
                       min={0}
                       step={SLIDER_CONFIGS.debt.step}
                     />
@@ -1180,6 +1189,7 @@ export function ScenariosPage() {
                       className="scenario-input-group__input"
                       value={emergencyAmount}
                       onChange={(e) => setEmergencyAmount(Math.max(0, Math.min(Number(e.target.value), activeSnapshot.liquidSavings)))}
+                      onFocus={e => e.target.select()}
                       min={0}
                       max={activeSnapshot.liquidSavings}
                       step={SLIDER_CONFIGS.savings.step}
