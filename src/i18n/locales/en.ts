@@ -466,6 +466,12 @@ export const en = {
     raiseTitle: 'New Job / Raise',
     raiseDesc: 'Test how a higher income would change your financial outlook.',
 
+    // ── Work & Income — new scenarios ──────────────────────────────────────────
+    reduceHoursTitle: 'Reduced Working Hours',
+    reduceHoursDesc: 'Work fewer hours with reduced income but slightly lower expenses.',
+    freelanceTitle: 'Freelance / Self-Employed',
+    freelanceDesc: 'Replace your stable salary with a more uncertain freelance income range.',
+
     // ── Life Decisions category ────────────────────────────────────────────────
     categoryLife: 'Life Decisions',
     reduceTitle: 'Cut monthly expenses',
@@ -474,6 +480,20 @@ export const en = {
     moveDesc: 'Test how a move changes your monthly costs and runway.',
     buyTitle: 'Buy something big',
     buyDesc: 'See how a large one-time purchase affects your safety buffer and runway.',
+    roommateTitle: 'Share Housing / Roommate',
+    roommateDesc: 'Split housing costs with someone and reduce monthly expenses.',
+
+    // ── Financial Decisions category ───────────────────────────────────────────
+    categoryFinancial: 'Financial Decisions',
+    investTitle: 'Start Investing',
+    investDesc: 'Move part of your liquid savings into investments and see the impact on your runway.',
+    payDebtTitle: 'Pay Off Part of Your Debt',
+    payDebtDesc: 'Use savings to reduce total debt and lower your monthly payment.',
+
+    // ── Risks category ─────────────────────────────────────────────────────────
+    categoryRisks: 'Risks',
+    inflationTitle: 'Inflation Increase',
+    inflationDesc: 'Simulate rising living costs affecting both fixed and variable expenses.',
 
     // ── FAB / floating CTA ────────────────────────────────────────────────────
     fabAriaLabel: 'Create custom scenario',
@@ -513,6 +533,43 @@ export const en = {
     raiseModalDesc: 'Test how a higher income would change your financial outlook.',
     raiseIncomeLabel: 'New Monthly Income',
     raiseIncomeHelp: 'Your expected income after the raise or new job',
+
+    // ── Modal: reduce-hours ───────────────────────────────────────────────────
+    reduceHoursModalTitle: 'Reduced Working Hours',
+    reduceHoursModalDesc: 'Work fewer hours with reduced income. Variable costs will also decrease slightly.',
+    reduceHoursBy: 'Reduce income by',
+    reduceHoursNote: 'Variable costs will decrease by half of the income reduction rate.',
+
+    // ── Modal: freelance ──────────────────────────────────────────────────────
+    freelanceModalTitle: 'Freelance / Self-Employed',
+    freelanceModalDesc: 'Replace your salary with freelance income. Side income is zeroed and variable costs increase slightly.',
+    freelanceIncomeLabel: 'Freelance Monthly Income',
+    freelanceIncomeHelp: 'Set a wider range to reflect freelance income uncertainty',
+    freelanceNote: 'Side income will be set to zero. Variable costs increase ~10% for business expenses.',
+
+    // ── Modal: roommate ───────────────────────────────────────────────────────
+    roommateModalTitle: 'Share Housing / Roommate',
+    roommateModalDesc: 'Split housing costs with someone. Fixed and variable costs both decrease.',
+    roommateBy: 'Reduce housing costs by',
+    roommateNote: 'Variable costs will also decrease by 10%.',
+
+    // ── Modal: invest ─────────────────────────────────────────────────────────
+    investModalTitle: 'Start Investing',
+    investModalDesc: 'Move part of your liquid savings into investments.',
+    investAmountLabel: 'Amount to invest',
+    investAmountHelp: 'This amount moves from liquid savings to investments',
+    investNote: 'Investments carry a 30% early withdrawal discount in runway calculations.',
+
+    // ── Modal: pay-debt ───────────────────────────────────────────────────────
+    payDebtModalTitle: 'Pay Off Part of Your Debt',
+    payDebtModalDesc: 'Use liquid savings to reduce your debt and lower your monthly payment.',
+    payDebtAmountLabel: 'Amount to pay off',
+    payDebtAmountHelp: 'Reduces total debt and monthly payment proportionally',
+
+    // ── Modal: inflation ──────────────────────────────────────────────────────
+    inflationModalTitle: 'Inflation Increase',
+    inflationModalDesc: 'Simulate a rise in living costs. Both fixed and variable expenses increase.',
+    inflationBy: 'Increase expenses by',
 
     // ── Modal: custom ─────────────────────────────────────────────────────────
     customModalTitle: 'Custom Scenario',
@@ -558,6 +615,12 @@ export const en = {
     nameRaise: 'New Job / Raise',
     nameMove: 'Move to a new place',
     nameBuy: 'Buy something big',
+    nameReduceHours: 'Reduced Hours (−{pct}%)',
+    nameFreelance: 'Freelance / Self-Employed',
+    nameRoommate: 'Share Housing (−{pct}%)',
+    nameInvest: 'Start Investing',
+    namePayDebt: 'Pay Off Debt',
+    nameInflation: 'Inflation (+{pct}%)',
 
     // ── Scenario type labels (subtitle badge in scenario list) ────────────────
     typeStay: 'Stay',
@@ -568,6 +631,12 @@ export const en = {
     typeMove: 'Move',
     typeBuy: 'Purchase',
     typeCustom: 'Custom',
+    typeReduceHours: 'Reduced Hours',
+    typeFreelance: 'Freelance',
+    typeRoommate: 'Roommate',
+    typeInvest: 'Invest',
+    typePayDebt: 'Debt Payoff',
+    typeInflation: 'Inflation',
   },
 
   // ─── Results page ─────────────────────────────────────────────────────────────

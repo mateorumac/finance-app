@@ -62,9 +62,11 @@ function toScenario(row: ScenarioRow): Scenario {
 
   // Build backward-compat `name` field for PDF and any code that reads it
   const defaultName =
-    row.template_key === 'cut_expenses' && pct != null
-      ? `Cut expenses (${pct}%)`
-      : TEMPLATE_KEY_DEFAULT_NAMES[row.template_key] ?? row.template_key;
+    row.template_key === 'cut_expenses'   && pct != null ? `Cut expenses (${pct}%)` :
+    row.template_key === 'reduce_hours'   && pct != null ? `Reduced Hours (−${pct}%)` :
+    row.template_key === 'roommate'       && pct != null ? `Share Housing (−${pct}%)` :
+    row.template_key === 'inflation'      && pct != null ? `Inflation (+${pct}%)` :
+    TEMPLATE_KEY_DEFAULT_NAMES[row.template_key] ?? row.template_key;
 
   return {
     id: row.id,

@@ -14,7 +14,7 @@ import { resolveScenarioLabel, resolveScenarioTypeLabel } from '../utils/scenari
 import { getCapabilities } from '../utils/capabilities';
 import './ScenariosPage.css';
 
-type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom';
+type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation';
 type CustomStep = 1 | 2 | 3;
 
 // Fields that use Range values
@@ -40,7 +40,7 @@ export function ScenariosPage() {
   const [isCreating, setIsCreating] = useState(false);
 
   // Modal state for scenarios with required input
-  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | null>(null);
+  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | null>(null);
   const [isModalClosing, setIsModalClosing] = useState(false);
 
   // Scenario inputs
@@ -56,6 +56,24 @@ export function ScenariosPage() {
   const [buyUpfrontCost, setBuyUpfrontCost] = useState(10000);
   const [buyMonthlyCostChange, setBuyMonthlyCostChange] = useState(0);
 
+  // ── Reduce hours inputs ───────────────────────────────────────────────────
+  const [hoursReduction, setHoursReduction] = useState<20 | 30 | 40>(20);
+
+  // ── Freelance inputs ──────────────────────────────────────────────────────
+  const [freelanceIncome, setFreelanceIncome] = useState<Range>({ min: 2000, max: 4000 });
+
+  // ── Roommate inputs ───────────────────────────────────────────────────────
+  const [roommateReduction, setRoommateReduction] = useState<25 | 40 | 50>(40);
+
+  // ── Invest inputs ─────────────────────────────────────────────────────────
+  const [investAmount, setInvestAmount] = useState(0);
+
+  // ── Pay-debt inputs ───────────────────────────────────────────────────────
+  const [debtPayoffAmount, setDebtPayoffAmount] = useState(0);
+
+  // ── Inflation inputs ──────────────────────────────────────────────────────
+  const [inflationRate, setInflationRate] = useState<5 | 10 | 15>(10);
+
   // ── Custom scenario multi-step state ──────────────────────────────────────
   const [customStep, setCustomStep] = useState<CustomStep>(1);
   const [customEnabledFields, setCustomEnabledFields] = useState<Set<string>>(new Set());
@@ -70,7 +88,7 @@ export function ScenariosPage() {
   const [customMonthlyDebtPayment, setCustomMonthlyDebtPayment] = useState<Range>({ min: 0, max: 0 });
 
   // Scenarios that require input configuration
-  const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise', 'move', 'buy'];
+  const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise', 'move', 'buy', 'reduce-hours', 'freelance', 'roommate', 'invest', 'pay-debt', 'inflation'];
 
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
@@ -88,16 +106,18 @@ export function ScenariosPage() {
     selectedType !== 'custom' &&
     configModalType === null;
 
-  // Initialize new income based on current income (with a modest increase)
+  // Initialize income-based modal defaults when snapshot changes
   useEffect(() => {
     if (activeSnapshot) {
       const currentMin = activeSnapshot.primaryIncome.min;
       const currentMax = activeSnapshot.primaryIncome.max;
-      // Default to ~20% increase
+      // Raise: default to ~20% increase
       setNewIncome({
         min: Math.round(currentMin * 1.2 / 100) * 100,
         max: Math.round(currentMax * 1.2 / 100) * 100,
       });
+      // Freelance: start from current income (user adjusts range wider)
+      setFreelanceIncome({ min: currentMin, max: currentMax });
     }
   }, [activeSnapshot]);
 
@@ -130,7 +150,7 @@ export function ScenariosPage() {
       return;
     }
     if (scenariosWithInput.includes(type)) {
-      setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy');
+      setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation');
       setSelectedType(type);
     } else {
       setConfigModalType(null);
@@ -258,6 +278,127 @@ export function ScenariosPage() {
             variableCosts: null,
             savingsAdjustment: buyUpfrontCost,
             monthlyExpenseChange: buyMonthlyCostChange,
+          },
+        };
+      } else if (selectedType === 'reduce-hours') {
+        const pct = hoursReduction;
+        const factor = 1 - pct / 100;
+        const varFactor = 1 - (pct / 2) / 100;
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          template_key: 'reduce_hours',
+          name_override: null,
+          type: 'reduce-hours',
+          adjustments: {
+            primaryIncome: {
+              min: Math.round(activeSnapshot.primaryIncome.min * factor),
+              max: Math.round(activeSnapshot.primaryIncome.max * factor),
+            },
+            sideIncome: null,
+            fixedCosts: null,
+            variableCosts: {
+              min: Math.round(activeSnapshot.variableCosts.min * varFactor),
+              max: Math.round(activeSnapshot.variableCosts.max * varFactor),
+            },
+            reductionPct: pct,
+          },
+        };
+      } else if (selectedType === 'freelance') {
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          template_key: 'freelance',
+          name_override: null,
+          type: 'freelance',
+          adjustments: {
+            primaryIncome: freelanceIncome,
+            sideIncome: { min: 0, max: 0 },
+            fixedCosts: null,
+            variableCosts: {
+              min: Math.round(activeSnapshot.variableCosts.min * 1.1),
+              max: Math.round(activeSnapshot.variableCosts.max * 1.1),
+            },
+          },
+        };
+      } else if (selectedType === 'roommate') {
+        const pct = roommateReduction;
+        const factor = 1 - pct / 100;
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          template_key: 'roommate',
+          name_override: null,
+          type: 'roommate',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: {
+              min: Math.round(activeSnapshot.fixedCosts.min * factor),
+              max: Math.round(activeSnapshot.fixedCosts.max * factor),
+            },
+            variableCosts: {
+              min: Math.round(activeSnapshot.variableCosts.min * 0.9),
+              max: Math.round(activeSnapshot.variableCosts.max * 0.9),
+            },
+            reductionPct: pct,
+          },
+        };
+      } else if (selectedType === 'invest') {
+        const amount = Math.min(investAmount, activeSnapshot.liquidSavings);
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          template_key: 'start_investing',
+          name_override: null,
+          type: 'invest',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: null,
+            variableCosts: null,
+            liquidSavings: Math.max(0, activeSnapshot.liquidSavings - amount),
+            investments: activeSnapshot.investments + amount,
+          },
+        };
+      } else if (selectedType === 'pay-debt') {
+        const payoff = Math.min(debtPayoffAmount, activeSnapshot.liquidSavings, activeSnapshot.totalDebt);
+        const newTotalDebt = Math.max(0, activeSnapshot.totalDebt - payoff);
+        const paymentRatio = activeSnapshot.totalDebt > 0 ? newTotalDebt / activeSnapshot.totalDebt : 0;
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          template_key: 'pay_off_debt',
+          name_override: null,
+          type: 'pay-debt',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: null,
+            variableCosts: null,
+            liquidSavings: Math.max(0, activeSnapshot.liquidSavings - payoff),
+            totalDebt: newTotalDebt,
+            monthlyDebtPayment: {
+              min: Math.round(activeSnapshot.monthlyDebtPayment.min * paymentRatio),
+              max: Math.round(activeSnapshot.monthlyDebtPayment.max * paymentRatio),
+            },
+          },
+        };
+      } else if (selectedType === 'inflation') {
+        const pct = inflationRate;
+        const factor = 1 + pct / 100;
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          template_key: 'inflation',
+          name_override: null,
+          type: 'inflation',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: {
+              min: Math.round(activeSnapshot.fixedCosts.min * factor),
+              max: Math.round(activeSnapshot.fixedCosts.max * factor),
+            },
+            variableCosts: {
+              min: Math.round(activeSnapshot.variableCosts.min * factor),
+              max: Math.round(activeSnapshot.variableCosts.max * factor),
+            },
+            reductionPct: pct,
           },
         };
       } else {
@@ -557,6 +698,24 @@ export function ScenariosPage() {
             <h3>{t.scenarios.raiseTitle}</h3>
             <p>{t.scenarios.raiseDesc}</p>
           </Card>
+
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('reduce-hours')}
+          >
+            <h3>{t.scenarios.reduceHoursTitle}</h3>
+            <p>{t.scenarios.reduceHoursDesc}</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('freelance')}
+          >
+            <h3>{t.scenarios.freelanceTitle}</h3>
+            <p>{t.scenarios.freelanceDesc}</p>
+          </Card>
         </div>
 
         {/* Life Decisions category */}
@@ -587,6 +746,50 @@ export function ScenariosPage() {
           >
             <h3>{t.scenarios.buyTitle}</h3>
             <p>{t.scenarios.buyDesc}</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('roommate')}
+          >
+            <h3>{t.scenarios.roommateTitle}</h3>
+            <p>{t.scenarios.roommateDesc}</p>
+          </Card>
+        </div>
+
+        {/* Financial Decisions category */}
+        <h3 className="scenario-category__title">{t.scenarios.categoryFinancial}</h3>
+        <div className="scenario-types">
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('invest')}
+          >
+            <h3>{t.scenarios.investTitle}</h3>
+            <p>{t.scenarios.investDesc}</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('pay-debt')}
+          >
+            <h3>{t.scenarios.payDebtTitle}</h3>
+            <p>{t.scenarios.payDebtDesc}</p>
+          </Card>
+        </div>
+
+        {/* Risks category */}
+        <h3 className="scenario-category__title">{t.scenarios.categoryRisks}</h3>
+        <div className="scenario-types">
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('inflation')}
+          >
+            <h3>{t.scenarios.inflationTitle}</h3>
+            <p>{t.scenarios.inflationDesc}</p>
           </Card>
         </div>
         </section>
@@ -774,6 +977,155 @@ export function ScenariosPage() {
                     step={SLIDER_CONFIGS.income.step}
                     helpText={t.scenarios.raiseIncomeHelp}
                   />
+                </div>
+              </>
+            )}
+
+            {/* ── Reduce hours ─────────────────────────────────────────────────── */}
+            {configModalType === 'reduce-hours' && (
+              <>
+                <h2 className="scenario-modal__title">{t.scenarios.reduceHoursModalTitle}</h2>
+                <p className="scenario-modal__description">{t.scenarios.reduceHoursModalDesc}</p>
+                <div className="scenario-modal__content">
+                  <div className="expense-presets">
+                    <span className="expense-presets__label">{t.scenarios.reduceHoursBy}</span>
+                    <div className="expense-presets__options">
+                      {([20, 30, 40] as const).map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          className={`expense-preset ${hoursReduction === pct ? 'expense-preset--selected' : ''}`}
+                          onClick={() => setHoursReduction(pct)}
+                        >
+                          {pct}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="scenario-input-group__help" style={{ marginTop: '0.75rem' }}>
+                    {t.scenarios.reduceHoursNote}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {/* ── Freelance ─────────────────────────────────────────────────────── */}
+            {configModalType === 'freelance' && (
+              <>
+                <h2 className="scenario-modal__title">{t.scenarios.freelanceModalTitle}</h2>
+                <p className="scenario-modal__description">{t.scenarios.freelanceModalDesc}</p>
+                <div className="scenario-modal__content">
+                  <RangeSlider
+                    label={t.scenarios.freelanceIncomeLabel}
+                    value={freelanceIncome}
+                    onChange={setFreelanceIncome}
+                    min={SLIDER_CONFIGS.income.min}
+                    max={SLIDER_CONFIGS.income.max}
+                    step={SLIDER_CONFIGS.income.step}
+                    helpText={t.scenarios.freelanceIncomeHelp}
+                  />
+                  <p className="scenario-input-group__help" style={{ marginTop: '0.75rem' }}>
+                    {t.scenarios.freelanceNote}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {/* ── Roommate ──────────────────────────────────────────────────────── */}
+            {configModalType === 'roommate' && (
+              <>
+                <h2 className="scenario-modal__title">{t.scenarios.roommateModalTitle}</h2>
+                <p className="scenario-modal__description">{t.scenarios.roommateModalDesc}</p>
+                <div className="scenario-modal__content">
+                  <div className="expense-presets">
+                    <span className="expense-presets__label">{t.scenarios.roommateBy}</span>
+                    <div className="expense-presets__options">
+                      {([25, 40, 50] as const).map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          className={`expense-preset ${roommateReduction === pct ? 'expense-preset--selected' : ''}`}
+                          onClick={() => setRoommateReduction(pct)}
+                        >
+                          {pct}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="scenario-input-group__help" style={{ marginTop: '0.75rem' }}>
+                    {t.scenarios.roommateNote}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {/* ── Start Investing ───────────────────────────────────────────────── */}
+            {configModalType === 'invest' && (
+              <>
+                <h2 className="scenario-modal__title">{t.scenarios.investModalTitle}</h2>
+                <p className="scenario-modal__description">{t.scenarios.investModalDesc}</p>
+                <div className="scenario-modal__content">
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">{t.scenarios.investAmountLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.investAmountHelp}</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={investAmount}
+                      onChange={(e) => setInvestAmount(Math.max(0, Math.min(Number(e.target.value), activeSnapshot.liquidSavings)))}
+                      min={0}
+                      max={activeSnapshot.liquidSavings}
+                      step={SLIDER_CONFIGS.savings.step}
+                    />
+                  </div>
+                  <p className="scenario-input-group__help">{t.scenarios.investNote}</p>
+                </div>
+              </>
+            )}
+
+            {/* ── Pay Off Debt ──────────────────────────────────────────────────── */}
+            {configModalType === 'pay-debt' && (
+              <>
+                <h2 className="scenario-modal__title">{t.scenarios.payDebtModalTitle}</h2>
+                <p className="scenario-modal__description">{t.scenarios.payDebtModalDesc}</p>
+                <div className="scenario-modal__content">
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">{t.scenarios.payDebtAmountLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.payDebtAmountHelp}</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={debtPayoffAmount}
+                      onChange={(e) => setDebtPayoffAmount(Math.max(0, Number(e.target.value)))}
+                      min={0}
+                      step={SLIDER_CONFIGS.debt.step}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* ── Inflation ─────────────────────────────────────────────────────── */}
+            {configModalType === 'inflation' && (
+              <>
+                <h2 className="scenario-modal__title">{t.scenarios.inflationModalTitle}</h2>
+                <p className="scenario-modal__description">{t.scenarios.inflationModalDesc}</p>
+                <div className="scenario-modal__content">
+                  <div className="expense-presets">
+                    <span className="expense-presets__label">{t.scenarios.inflationBy}</span>
+                    <div className="expense-presets__options">
+                      {([5, 10, 15] as const).map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          className={`expense-preset ${inflationRate === pct ? 'expense-preset--selected' : ''}`}
+                          onClick={() => setInflationRate(pct)}
+                        >
+                          {pct}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </>
             )}

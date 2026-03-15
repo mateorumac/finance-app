@@ -1,6 +1,7 @@
 import type { User, Snapshot, Scenario, AppData, CreateSnapshotDTO, UpdateSnapshotDTO, CreateScenarioDTO } from '../types';
 import type { DataService } from './types';
 import { STORAGE_KEY, STORAGE_VERSION, DEFAULT_PREFERENCES } from '../constants';
+import { TEMPLATE_KEY_DEFAULT_NAMES } from '../utils/scenarios';
 
 const generateId = (): string => crypto.randomUUID();
 
@@ -160,7 +161,7 @@ export const localDataService: DataService = {
       id: generateId(),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      name: dto.name_override ?? dto.template_key,
+      name: dto.name_override ?? TEMPLATE_KEY_DEFAULT_NAMES[dto.template_key] ?? dto.template_key,
     };
 
     data.scenarios.push(scenario);

@@ -242,27 +242,46 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
           'New Job / Raise': tr.nameRaise,
           'Move to a new place': tr.nameMove,
           'Buy something big': tr.nameBuy,
+          'Freelance / Self-Employed': tr.nameFreelance,
+          'Start Investing': tr.nameInvest,
+          'Pay Off Part of Debt': tr.namePayDebt,
         };
-        return (name: string) => nameMap[name] ?? name;
+        return (name: string) => {
+          if (nameMap[name]) return nameMap[name];
+          // Percentage-based names: match and substitute {pct}
+          const reduceMatch = /^Reduced Hours \(−(\d+)%\)$/.exec(name);
+          if (reduceMatch) return tr.nameReduceHours.replace('{pct}', reduceMatch[1]);
+          const roommateMatch = /^Share Housing \(−(\d+)%\)$/.exec(name);
+          if (roommateMatch) return tr.nameRoommate.replace('{pct}', roommateMatch[1]);
+          const inflationMatch = /^Inflation \(\+(\d+)%\)$/.exec(name);
+          if (inflationMatch) return tr.nameInflation.replace('{pct}', inflationMatch[1]);
+          return name;
+        };
       })()
     : undefined;
 
   // Subject resolver: maps stored English names → grammatical subject phrases for conclusion prose
   const PREDEFINED_SUBJECTS_HR: Record<string, string> = {
-    'Stay at Current Job': 'Ostanak na poslu',
-    'Stay at Job':         'Ostanak na poslu',
-    'Stay':                'Ostanak na poslu',
-    'Quit Job':            'Davanje otkaza',
-    'Quit':                'Davanje otkaza',
-    'Quit Job + Side Income': 'Davanje otkaza uz dodatni prihod',
-    'New Job / Raise':     'Novi posao ili povišica',
-    'Move to a new place': 'Preseljenje',
-    'Buy something big':   'Velika kupovina',
+    'Stay at Current Job':      'Ostanak na poslu',
+    'Stay at Job':              'Ostanak na poslu',
+    'Stay':                     'Ostanak na poslu',
+    'Quit Job':                 'Davanje otkaza',
+    'Quit':                     'Davanje otkaza',
+    'Quit Job + Side Income':   'Davanje otkaza uz dodatni prihod',
+    'New Job / Raise':          'Novi posao ili povišica',
+    'Move to a new place':      'Preseljenje',
+    'Buy something big':        'Velika kupovina',
+    'Freelance / Self-Employed':'Prelazak na freelance',
+    'Start Investing':          'Početak investiranja',
+    'Pay Off Part of Debt':     'Otplata dijela duga',
   };
   const resolveScenarioSubject = lang === 'hr'
     ? (name: string): string => {
         if (PREDEFINED_SUBJECTS_HR[name]) return PREDEFINED_SUBJECTS_HR[name];
-        if (/^Cut expenses \(\d+%\)$/.test(name)) return 'Smanjenje troškova';
+        if (/^Cut expenses \(\d+%\)$/.test(name))        return 'Smanjenje troškova';
+        if (/^Reduced Hours \(−\d+%\)$/.test(name))      return 'Smanjenje radnog vremena';
+        if (/^Share Housing \(−\d+%\)$/.test(name))      return 'Dijeljenje stanovanja';
+        if (/^Inflation \(\+\d+%\)$/.test(name))         return 'Rast cijena';
         return `\u201E${name}\u201C`; // „name" (Croatian quotation marks)
       }
     : undefined;
