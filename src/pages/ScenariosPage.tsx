@@ -14,7 +14,7 @@ import { resolveScenarioLabel, resolveScenarioTypeLabel } from '../utils/scenari
 import { getCapabilities } from '../utils/capabilities';
 import './ScenariosPage.css';
 
-type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation';
+type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency';
 type CustomStep = 1 | 2 | 3;
 
 // Fields that use Range values
@@ -40,7 +40,7 @@ export function ScenariosPage() {
   const [isCreating, setIsCreating] = useState(false);
 
   // Modal state for scenarios with required input
-  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | null>(null);
+  const [configModalType, setConfigModalType] = useState<'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency' | null>(null);
   const [isModalClosing, setIsModalClosing] = useState(false);
 
   // Scenario inputs
@@ -74,6 +74,9 @@ export function ScenariosPage() {
   // ── Inflation inputs ──────────────────────────────────────────────────────
   const [inflationRate, setInflationRate] = useState<5 | 10 | 15>(10);
 
+  // ── Emergency expense inputs ──────────────────────────────────────────────
+  const [emergencyAmount, setEmergencyAmount] = useState(0);
+
   // ── Custom scenario multi-step state ──────────────────────────────────────
   const [customStep, setCustomStep] = useState<CustomStep>(1);
   const [customEnabledFields, setCustomEnabledFields] = useState<Set<string>>(new Set());
@@ -88,7 +91,7 @@ export function ScenariosPage() {
   const [customMonthlyDebtPayment, setCustomMonthlyDebtPayment] = useState<Range>({ min: 0, max: 0 });
 
   // Scenarios that require input configuration
-  const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise', 'move', 'buy', 'reduce-hours', 'freelance', 'roommate', 'invest', 'pay-debt', 'inflation'];
+  const scenariosWithInput: ScenarioType[] = ['quit-side', 'reduce', 'raise', 'move', 'buy', 'reduce-hours', 'freelance', 'roommate', 'invest', 'pay-debt', 'inflation', 'emergency'];
 
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
@@ -150,7 +153,7 @@ export function ScenariosPage() {
       return;
     }
     if (scenariosWithInput.includes(type)) {
-      setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation');
+      setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency');
       setSelectedType(type);
     } else {
       setConfigModalType(null);
@@ -381,7 +384,10 @@ export function ScenariosPage() {
         };
       } else if (selectedType === 'inflation') {
         const pct = inflationRate;
-        const factor = 1 + pct / 100;
+        // Fixed costs (rent, subscriptions) respond more slowly to inflation
+        const fixedFactor = 1 + (pct * 0.6) / 100;
+        // Variable costs (food, transport, fuel) track inflation more directly
+        const varFactor = 1 + pct / 100;
         scenarioData = {
           snapshotId: activeSnapshotId,
           template_key: 'inflation',
@@ -391,14 +397,29 @@ export function ScenariosPage() {
             primaryIncome: null,
             sideIncome: null,
             fixedCosts: {
-              min: Math.round(activeSnapshot.fixedCosts.min * factor),
-              max: Math.round(activeSnapshot.fixedCosts.max * factor),
+              min: Math.round(activeSnapshot.fixedCosts.min * fixedFactor),
+              max: Math.round(activeSnapshot.fixedCosts.max * fixedFactor),
             },
             variableCosts: {
-              min: Math.round(activeSnapshot.variableCosts.min * factor),
-              max: Math.round(activeSnapshot.variableCosts.max * factor),
+              min: Math.round(activeSnapshot.variableCosts.min * varFactor),
+              max: Math.round(activeSnapshot.variableCosts.max * varFactor),
             },
             reductionPct: pct,
+          },
+        };
+      } else if (selectedType === 'emergency') {
+        const expense = Math.min(emergencyAmount, activeSnapshot.liquidSavings);
+        scenarioData = {
+          snapshotId: activeSnapshotId,
+          template_key: 'emergency_expense',
+          name_override: null,
+          type: 'emergency',
+          adjustments: {
+            primaryIncome: null,
+            sideIncome: null,
+            fixedCosts: null,
+            variableCosts: null,
+            liquidSavings: Math.max(0, activeSnapshot.liquidSavings - expense),
           },
         };
       } else {
@@ -772,11 +793,14 @@ export function ScenariosPage() {
 
           <Card
             padding="md"
-            className="scenario-type-card"
-            onClick={() => handleScenarioSelect('pay-debt')}
+            className={`scenario-type-card${activeSnapshot && activeSnapshot.totalDebt === 0 ? ' scenario-type-card--disabled' : ''}`}
+            onClick={() => activeSnapshot && activeSnapshot.totalDebt > 0 && handleScenarioSelect('pay-debt')}
           >
             <h3>{t.scenarios.payDebtTitle}</h3>
             <p>{t.scenarios.payDebtDesc}</p>
+            {activeSnapshot && activeSnapshot.totalDebt === 0 && (
+              <p className="scenario-type-card__no-data">{t.scenarios.payDebtNoDebt}</p>
+            )}
           </Card>
         </div>
 
@@ -790,6 +814,15 @@ export function ScenariosPage() {
           >
             <h3>{t.scenarios.inflationTitle}</h3>
             <p>{t.scenarios.inflationDesc}</p>
+          </Card>
+
+          <Card
+            padding="md"
+            className="scenario-type-card"
+            onClick={() => handleScenarioSelect('emergency')}
+          >
+            <h3>{t.scenarios.emergencyTitle}</h3>
+            <p>{t.scenarios.emergencyDesc}</p>
           </Card>
         </div>
         </section>
@@ -1125,6 +1158,32 @@ export function ScenariosPage() {
                         </button>
                       ))}
                     </div>
+                  </div>
+                  <p className="scenario-input-group__help" style={{ marginTop: '0.75rem' }}>
+                    {t.scenarios.inflationNote}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {/* ── Emergency Expense ─────────────────────────────────────────────── */}
+            {configModalType === 'emergency' && (
+              <>
+                <h2 className="scenario-modal__title">{t.scenarios.emergencyModalTitle}</h2>
+                <p className="scenario-modal__description">{t.scenarios.emergencyModalDesc}</p>
+                <div className="scenario-modal__content">
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">{t.scenarios.emergencyAmountLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.emergencyAmountHelp}</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={emergencyAmount}
+                      onChange={(e) => setEmergencyAmount(Math.max(0, Math.min(Number(e.target.value), activeSnapshot.liquidSavings)))}
+                      min={0}
+                      max={activeSnapshot.liquidSavings}
+                      step={SLIDER_CONFIGS.savings.step}
+                    />
                   </div>
                 </div>
               </>

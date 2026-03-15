@@ -245,6 +245,7 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
           'Freelance / Self-Employed': tr.nameFreelance,
           'Start Investing': tr.nameInvest,
           'Pay Off Part of Debt': tr.namePayDebt,
+          'Emergency Expense': tr.nameEmergency,
         };
         return (name: string) => {
           if (nameMap[name]) return nameMap[name];
@@ -274,6 +275,7 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     'Freelance / Self-Employed':'Prelazak na freelance',
     'Start Investing':          'Početak investiranja',
     'Pay Off Part of Debt':     'Otplata dijela duga',
+    'Emergency Expense':        'Izvanredni trošak',
   };
   const resolveScenarioSubject = lang === 'hr'
     ? (name: string): string => {

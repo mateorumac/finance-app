@@ -50,7 +50,7 @@ export interface Scenario {
   name_override: string | null;
   /** Backward-compat display name — derived by the service mapper, not stored. */
   name: string;
-  type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation';
+  type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency';
   description?: string;
   /** Persisted computation result. Source of truth; recomputed on the fly only if absent. */
   results?: CalculationResults;

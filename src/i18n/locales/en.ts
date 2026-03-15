@@ -494,11 +494,13 @@ export const en = {
     categoryRisks: 'Risks',
     inflationTitle: 'Inflation Increase',
     inflationDesc: 'Simulate rising living costs affecting both fixed and variable expenses.',
+    emergencyTitle: 'Emergency Expense',
+    emergencyDesc: 'Simulate an unexpected one-time cost and see how it affects your runway.',
 
     // ── FAB / floating CTA ────────────────────────────────────────────────────
     fabAriaLabel: 'Create custom scenario',
     calculating: 'Creating...',
-    calculateResults: 'Calculate Results',
+    calculateResults: 'Calculate',
     cancel: 'Cancel',
 
     // ── Modal: quit-side ──────────────────────────────────────────────────────
@@ -565,11 +567,19 @@ export const en = {
     payDebtModalDesc: 'Use liquid savings to reduce your debt and lower your monthly payment.',
     payDebtAmountLabel: 'Amount to pay off',
     payDebtAmountHelp: 'Reduces total debt and monthly payment proportionally',
+    payDebtNoDebt: 'No debt in this snapshot',
 
     // ── Modal: inflation ──────────────────────────────────────────────────────
     inflationModalTitle: 'Inflation Increase',
     inflationModalDesc: 'Simulate a rise in living costs. Both fixed and variable expenses increase.',
     inflationBy: 'Increase expenses by',
+    inflationNote: 'Variable costs increase at the full rate. Fixed costs increase at 60% of that rate.',
+
+    // ── Modal: emergency ──────────────────────────────────────────────────────
+    emergencyModalTitle: 'Emergency Expense',
+    emergencyModalDesc: 'Simulate an unexpected one-time cost paid from your liquid savings.',
+    emergencyAmountLabel: 'Expense amount',
+    emergencyAmountHelp: 'This amount is deducted from your liquid savings immediately',
 
     // ── Modal: custom ─────────────────────────────────────────────────────────
     customModalTitle: 'Custom Scenario',
@@ -621,6 +631,7 @@ export const en = {
     nameInvest: 'Start Investing',
     namePayDebt: 'Pay Off Debt',
     nameInflation: 'Inflation (+{pct}%)',
+    nameEmergency: 'Emergency Expense',
 
     // ── Scenario type labels (subtitle badge in scenario list) ────────────────
     typeStay: 'Stay',
@@ -637,6 +648,7 @@ export const en = {
     typeInvest: 'Invest',
     typePayDebt: 'Debt Payoff',
     typeInflation: 'Inflation',
+    typeEmergency: 'Emergency',
   },
 
   // ─── Results page ─────────────────────────────────────────────────────────────

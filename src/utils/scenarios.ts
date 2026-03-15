@@ -18,6 +18,7 @@ export const TEMPLATE_KEY_DEFAULT_NAMES: Record<string, string> = {
   start_investing:     'Start Investing',
   pay_off_debt:        'Pay Off Part of Debt',
   inflation:           'Inflation Increase',
+  emergency_expense:   'Emergency Expense',
 };
 
 /**
@@ -52,6 +53,7 @@ export function resolveScenarioLabel(scenario: Scenario, t: Translations): strin
       const pct = (scenario.adjustments as { reductionPct?: number }).reductionPct ?? 0;
       return t.scenarios.nameInflation.replace('{pct}', String(pct));
     }
+    case 'emergency_expense': return t.scenarios.nameEmergency;
     default:              return scenario.name_override ?? scenario.template_key;
   }
 }
@@ -73,6 +75,7 @@ export function resolveScenarioTypeLabel(scenario: Scenario, t: Translations): s
     invest:          t.scenarios.typeInvest,
     'pay-debt':      t.scenarios.typePayDebt,
     inflation:       t.scenarios.typeInflation,
+    emergency:       t.scenarios.typeEmergency,
   };
   return map[scenario.type] ?? scenario.type;
 }
