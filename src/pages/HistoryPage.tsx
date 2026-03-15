@@ -9,6 +9,7 @@ import { normalizePlan } from '../utils/capabilities';
 import { Button, Card, ConfirmModal, Input, LockedSnapshotModal } from '../components/ui';
 import { calculateRunway, determineZone } from '../utils/calculations';
 import { resolveScenarioLabel } from '../utils/scenarios';
+import { trackEvent } from '../utils/analytics';
 import type { Snapshot, ZoneType } from '../types';
 import type { Translations } from '../i18n';
 import './HistoryPage.css';
@@ -72,6 +73,7 @@ interface DeleteTarget {
   type: 'snapshot' | 'scenario';
   id: string;
   name: string;
+  scenarioType?: string;
 }
 
 interface RenameTarget {
@@ -119,9 +121,9 @@ export function HistoryPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [menuOpenId]);
 
-  const handleDeleteScenarioClick = (id: string, name: string, e: React.MouseEvent) => {
+  const handleDeleteScenarioClick = (id: string, name: string, scenarioType: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setDeleteTarget({ type: 'scenario', id, name });
+    setDeleteTarget({ type: 'scenario', id, name, scenarioType });
   };
 
   const handleConfirmDelete = async () => {
@@ -131,6 +133,7 @@ export function HistoryPage() {
       await deleteSnapshot(deleteTarget.id);
     } else {
       await deleteScenario(deleteTarget.id);
+      trackEvent('scenario_deleted', { scenario_type: deleteTarget.scenarioType, scenario_name: deleteTarget.name });
     }
 
     setDeleteTarget(null);
@@ -368,7 +371,7 @@ export function HistoryPage() {
                                 </button>
                                 <button
                                   className="history-scenario__action-btn history-scenario__action-btn--delete"
-                                  onClick={(e) => handleDeleteScenarioClick(scenario.id, scenarioLabel, e)}
+                                  onClick={(e) => handleDeleteScenarioClick(scenario.id, scenarioLabel, scenario.type, e)}
                                   aria-label={t.history.deleteScenarioAriaLabel}
                                 >
                                   ×

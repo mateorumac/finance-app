@@ -9,6 +9,7 @@ import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
 import { Button, Card, UpgradeModal } from '../components/ui';
 import { getCapabilities, normalizePlan } from '../utils/capabilities';
+import { trackEvent } from '../utils/analytics';
 import './SnapshotPage.css';
 
 const pageContainer = {
@@ -167,7 +168,16 @@ export function SnapshotPage() {
   const handleSave = async (data: CreateSnapshotDTO) => {
     setIsSaving(true);
     try {
+      const isFirst = snapshots.length === 0;
       await createSnapshot(data);
+      trackEvent('snapshot_created');
+      if (isFirst && profile?.id) {
+        const key = `easeful_first_snapshot_${profile.id}`;
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, '1');
+          trackEvent('first_snapshot_created');
+        }
+      }
       navigate('/scenarios');
     } catch (error) {
       console.error('Failed to save snapshot:', error);

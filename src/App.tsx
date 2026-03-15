@@ -1,5 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { trackEvent, trackPageView } from './utils/analytics';
 import { AppDataProvider } from './context/AppDataContext';
 import { NavigationProvider } from './context/NavigationContext';
 import { SettingsProvider } from './context/SettingsContext';
@@ -21,7 +23,22 @@ import { AppUpdateBanner } from './components/ui/AppUpdateBanner';
 import { AppInstallBanner } from './components/ui/AppInstallBanner';
 import './App.css';
 
+function RouteTracker() {
+  const location = useLocation();
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location.pathname]);
+  return null;
+}
+
 function App() {
+  useEffect(() => {
+    if (!sessionStorage.getItem('easeful_app_opened')) {
+      sessionStorage.setItem('easeful_app_opened', '1');
+      trackEvent('app_opened');
+    }
+  }, []);
+
   return (
     <AuthProvider>
       <SettingsProvider>
@@ -29,6 +46,7 @@ function App() {
       <AppDataProvider>
         <BrowserRouter>
           <NavigationProvider>
+            <RouteTracker />
             <AppUpdateBanner />
             <AppInstallBanner />
             <Routes>
