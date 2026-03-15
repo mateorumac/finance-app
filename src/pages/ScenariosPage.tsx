@@ -18,8 +18,6 @@ import './ScenariosPage.css';
 type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency';
 type CustomStep = 1 | 2 | 3;
 
-// Fields that use Range values
-const RANGE_FIELDS = new Set(['primaryIncome', 'sideIncome', 'fixedCosts', 'variableCosts', 'monthlyDebtPayment']);
 
 const CUSTOM_STEP_TRANSITION = { duration: 0.18, ease: [0.4, 0, 0.2, 1] as const };
 const customStepVariants = {
