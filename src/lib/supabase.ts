@@ -40,5 +40,10 @@ const cookieStorage = {
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: onProductionDomain ? cookieStorage : localStorage,
+    // When using cookie storage the SDK strips the user object out of the
+    // cookie and stores it here instead.  This keeps the shared cookie small
+    // (tokens only, ~1 KB) so it never exceeds the 4096-byte browser limit.
+    // On localhost cookieStorage is not used, so this has no effect there.
+    userStorage: onProductionDomain ? localStorage : undefined,
   },
 });
