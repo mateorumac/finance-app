@@ -10,6 +10,11 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  transition:
+    background 280ms ease-out,
+    border-bottom-color 280ms ease-out,
+    backdrop-filter 280ms ease-out,
+    -webkit-backdrop-filter 280ms ease-out;
 }
 
 .header__content {
@@ -31,6 +36,35 @@
   width: auto;
   display: block;
   user-select: none;
+}
+
+/* Back arrow button (replaces logo on detail pages) */
+.header__back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+  margin-left: -6px; /* optically align with left edge */
+}
+
+.header__back-btn:hover {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.header__back-btn:active {
+  transform: scale(0.94);
 }
 
 /* ========== Actions group (export + profile) ========== */

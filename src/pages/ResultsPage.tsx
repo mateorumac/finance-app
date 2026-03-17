@@ -3,27 +3,19 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
-import { Card, CardHeader, CardContent, ScenarioHealthCard } from '../components/ui';
+import { ScenarioHealthCard } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
 import { resolveScenarioLabel } from '../utils/scenarios';
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
-// Arrow left icon component
-function ArrowLeftIcon() {
+function InfoIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M19 12H5" />
-      <path d="M12 19l-7-7 7-7" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
     </svg>
   );
 }
@@ -33,6 +25,7 @@ export function ResultsPage() {
   const navigate = useNavigate();
   const { getScenario, getSnapshot } = useAppData();
   const { t } = useTranslation();
+  const { formatMoney } = useSettings();
 
   const fmtMonths = (m: number): string => {
     if (m === Infinity) return t.results.indefinite;
@@ -42,26 +35,21 @@ export function ResultsPage() {
 
   const scenario = scenarioId ? getScenario(scenarioId) : undefined;
   const snapshot = scenario ? getSnapshot(scenario.snapshotId) : undefined;
-  const { formatMoney } = useSettings();
 
   const results = useMemo(() => {
     if (!snapshot || !scenario) return null;
-    // Use stored results as source of truth; recompute only if absent (e.g. legacy rows)
     return scenario.results ?? calculateScenarioResults(snapshot, scenario);
   }, [snapshot, scenario]);
 
   if (!scenario || !snapshot || !results) {
     return (
       <div className="results-page">
-        <div className="page-content">
-          <div className="results-page__empty">
-            <h2>{t.results.notFoundTitle}</h2>
-            <p>{t.results.notFoundDesc}</p>
-            <button className="back-button" onClick={() => navigate('/scenarios')}>
-              <ArrowLeftIcon />
-              <span>{t.results.backToScenarios}</span>
-            </button>
-          </div>
+        <div className="page-content results-empty">
+          <h2>{t.results.notFoundTitle}</h2>
+          <p>{t.results.notFoundDesc}</p>
+          <button className="results-back-inline" onClick={() => navigate('/scenarios')}>
+            {t.results.backToScenarios}
+          </button>
         </div>
       </div>
     );
@@ -72,214 +60,173 @@ export function ResultsPage() {
   const isInfinite = runwayRealistic === Infinity;
   const isNegativeCashFlow = results.monthlyCashFlow.realistic < 0;
 
+  const zoneLabel = ({
+    safe: t.health.zoneSafe,
+    caution: t.health.zoneCaution,
+    stress: t.health.zoneStress,
+    critical: t.health.zoneCritical,
+  } as Record<string, string>)[results.zone];
+
+  const zoneTagline =
+    results.zone === 'safe'
+      ? t.results.zoneSafeBase +
+        (isInfinite
+          ? t.results.zoneSafeInfinite
+          : t.results.zoneSafeFinite.replace('{runway}', fmtMonths(runwayRealistic)))
+      : results.zone === 'caution'
+        ? t.results.zoneCaution.replace('{runway}', fmtMonths(runwayRealistic))
+        : results.zone === 'stress'
+          ? t.results.zoneStress.replace('{runway}', fmtMonths(runwayRealistic))
+          : t.results.zoneCritical.replace('{runway}', fmtMonths(runwayRealistic));
+
+  const isUnifiedRunway =
+    results.runway.optimistic === results.runway.realistic &&
+    results.runway.realistic === results.runway.pessimistic;
+
+  const isUnifiedCashFlow =
+    results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic &&
+    results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic;
+
+  const heroStyle = {
+    '--zone-color': zoneColors.text,
+    '--zone-bg': zoneColors.bg,
+    '--zone-border': zoneColors.border,
+  } as React.CSSProperties;
+
   return (
     <div className="results-page">
-      <div className="page-content">
-        <div className="results-page__header">
-        <button
-          className="back-button back-button--icon"
-          onClick={() => navigate('/scenarios')}
-          aria-label={t.results.backAriaLabel}
-        >
-          <ArrowLeftIcon />
-        </button>
-        <div className="results-page__header-text">
-          <h1>{resolveScenarioLabel(scenario, t)}</h1>
-          <p>{t.results.basedOn.replace('{name}', snapshot.name)}</p>
+
+      {/* ── Hero ── */}
+      <div className="results-hero" style={heroStyle}>
+        <div className="results-hero__glow" aria-hidden="true" />
+        <div className="results-hero__glow results-hero__glow--secondary" aria-hidden="true" />
+
+        <div className="results-hero__inner">
+          <p className="results-hero__context">{resolveScenarioLabel(scenario, t)}</p>
+
+          <div className="results-hero__badge">
+            <span className="results-hero__badge-dot" />
+            <span className="results-hero__badge-text">{zoneLabel}</span>
+          </div>
+
+          <p className="results-hero__eyebrow">{t.results.yourRunway}</p>
+          <p className="results-hero__number">{fmtMonths(runwayRealistic)}</p>
+          <p className="results-hero__what-label">{t.results.whatThisMeans}</p>
+          <p className="results-hero__tagline">{zoneTagline}</p>
         </div>
+
+        <div className="results-hero__fade" aria-hidden="true" />
       </div>
 
-      {/* Main Zone Indicator */}
-      <Card
-        className="zone-card"
-        style={{
-          '--zone-bg': zoneColors.bg,
-          '--zone-text': zoneColors.text,
-          '--zone-border': zoneColors.border,
-        } as React.CSSProperties}
-      >
-        <div className="zone-card__content">
-          <div className="zone-card__status">
-            <span className="zone-card__label">{t.results.financialZone}</span>
-            <span className="zone-card__zone">
-              {({ safe: t.health.zoneSafe, caution: t.health.zoneCaution, stress: t.health.zoneStress, critical: t.health.zoneCritical } as Record<string, string>)[results.zone]}
-            </span>
-          </div>
-          <div className="zone-card__runway">
-            <span className="zone-card__runway-label">{t.results.yourRunway}</span>
-            <span className="zone-card__runway-value">
-              {fmtMonths(runwayRealistic)}
-            </span>
-          </div>
-        </div>
-      </Card>
+      {/* ── Content ── */}
+      <div className="results-stream page-content">
 
-      {/* Cash Flow Warning - if negative */}
-      {isNegativeCashFlow && (
-        <Card className="cashflow-note">
-          <CardContent>
-            <div className="cashflow-note__content">
-              <span className="cashflow-note__icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 16v-4" />
-                  <path d="M12 8h.01" />
-                </svg>
-              </span>
-              <div className="cashflow-note__text">
-                <p className="cashflow-note__title">{t.results.cashFlowNegTitle}</p>
-                <p className="cashflow-note__desc">{t.results.cashFlowNegDesc}</p>
+        {isNegativeCashFlow && (
+          <div className="results-notice">
+            <span className="results-notice__icon"><InfoIcon /></span>
+            <div>
+              <p className="results-notice__title">{t.results.cashFlowNegTitle}</p>
+              <p className="results-notice__desc">{t.results.cashFlowNegDesc}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Timeline + improvements */}
+        <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />
+
+        {/* ── Secondary data — always visible ── */}
+        <div className="results-data">
+
+          {/* Runway estimates */}
+          <div className="results-data__section">
+            <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
+            <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
+
+            {isUnifiedRunway ? (
+              <div className="results-data__unified">
+                <span className={`results-data__big results-data__big--${results.zone}`}>
+                  {fmtMonths(results.runway.realistic)}
+                </span>
+                <span className="results-data__unified-note">{t.results.runwayUnifiedDesc}</span>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Scenario Health - Timeline and What-ifs */}
-      <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />
-
-      {/* Zone Explanation */}
-      <Card padding="lg">
-        <CardHeader title={t.results.whatThisMeans} />
-        <CardContent>
-          <div className="zone-explanation">
-            {results.zone === 'safe' && (
-              <p>
-                {t.results.zoneSafeBase}
-                {isInfinite
-                  ? t.results.zoneSafeInfinite
-                  : t.results.zoneSafeFinite.replace('{runway}', fmtMonths(runwayRealistic))}
-              </p>
-            )}
-            {results.zone === 'caution' && (
-              <p>
-                {t.results.zoneCaution.replace('{runway}', fmtMonths(runwayRealistic))}
-              </p>
-            )}
-            {results.zone === 'stress' && (
-              <p>
-                {t.results.zoneStress.replace('{runway}', fmtMonths(runwayRealistic))}
-              </p>
-            )}
-            {results.zone === 'critical' && (
-              <p>
-                {t.results.zoneCritical.replace('{runway}', fmtMonths(runwayRealistic))}
-              </p>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Runway Details */}
-      <Card>
-        <CardHeader
-          title={t.results.runwayEstimatesTitle}
-          subtitle={results.runway.optimistic === results.runway.realistic && results.runway.realistic === results.runway.pessimistic
-            ? undefined
-            : t.results.runwayEstimatesSubtitle}
-        />
-        <CardContent>
-          {results.runway.optimistic === results.runway.realistic && results.runway.realistic === results.runway.pessimistic ? (
-            <div className="runway-unified">
-              <span className="runway-unified__value">
-                {fmtMonths(results.runway.realistic)}
-              </span>
-              <p className="runway-unified__desc">
-                {t.results.runwayUnifiedDesc}
-              </p>
-              <p className="runway-unified__note">
-                {t.results.runwayUnifiedNote}
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="runway-estimates">
-                <div className="runway-estimate">
-                  <span className="runway-estimate__label">{t.results.bestCase}</span>
-                  <span className="runway-estimate__value runway-estimate__value--optimistic">
+            ) : (
+              <div className="results-data__rows">
+                <div className="results-data__row">
+                  <span className="results-data__row-label">{t.results.bestCase}</span>
+                  <span className="results-data__row-value results-data__row-value--opt">
                     {fmtMonths(results.runway.optimistic)}
                   </span>
-                  <span className="runway-estimate__desc">{t.results.bestCaseDesc}</span>
                 </div>
-                <div className="runway-estimate runway-estimate--highlight">
-                  <span className="runway-estimate__label">{t.results.realistic}</span>
-                  <span className="runway-estimate__value">
+                <div className="results-data__row results-data__row--primary">
+                  <span className="results-data__row-label">{t.results.realistic}</span>
+                  <span className="results-data__row-value">
                     {fmtMonths(results.runway.realistic)}
                   </span>
-                  <span className="runway-estimate__desc">{t.results.realisticDesc}</span>
                 </div>
-                <div className="runway-estimate">
-                  <span className="runway-estimate__label">{t.results.worstCase}</span>
-                  <span className="runway-estimate__value runway-estimate__value--pessimistic">
+                <div className="results-data__row">
+                  <span className="results-data__row-label">{t.results.worstCase}</span>
+                  <span className="results-data__row-value results-data__row-value--pess">
                     {fmtMonths(results.runway.pessimistic)}
                   </span>
-                  <span className="runway-estimate__desc">{t.results.worstCaseDesc}</span>
                 </div>
               </div>
-              <p className="runway-estimates__helper">
-                {t.results.runwayHelper}
-              </p>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </div>
 
-      {/* Cash Flow */}
-      <Card>
-        <CardHeader
-          title={t.results.cashFlowTitle}
-          subtitle={results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic && results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic
-            ? undefined
-            : t.results.cashFlowSubtitle}
-        />
-        <CardContent>
-          {results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic && results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic ? (
-            <div className="cashflow-unified">
-              <span className={`cashflow-unified__value ${results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}`}>
-                {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
-                {formatMoney(results.monthlyCashFlow.realistic)}
-              </span>
-              <p className="cashflow-unified__desc">
-                {t.results.cashFlowUnifiedDesc}
-              </p>
-              <p className="cashflow-unified__note">
-                {t.results.cashFlowUnifiedNote}
-              </p>
-            </div>
-          ) : (
-            <div className="cash-flow">
-              <div className="cash-flow__row">
-                <span>{t.results.bestCase}</span>
-                <span className={results.monthlyCashFlow.optimistic >= 0 ? 'positive' : 'negative'}>
-                  {results.monthlyCashFlow.optimistic >= 0 ? '+' : ''}
-                  {formatMoney(results.monthlyCashFlow.optimistic)}
-                </span>
-              </div>
-              <div className="cash-flow__row cash-flow__row--main">
-                <span>{t.results.realistic}</span>
-                <span className={results.monthlyCashFlow.realistic >= 0 ? 'positive' : 'negative'}>
+          {/* Monthly cash flow */}
+          <div className="results-data__section">
+            <p className="results-data__label">{t.results.cashFlowTitle}</p>
+            <p className="results-data__subtitle">{t.results.cashFlowSubtitle}</p>
+
+            {isUnifiedCashFlow ? (
+              <div className="results-data__unified">
+                <span className={`results-data__big ${results.monthlyCashFlow.realistic >= 0 ? 'results-data__big--pos' : 'results-data__big--neg'}`}>
                   {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
                   {formatMoney(results.monthlyCashFlow.realistic)}
                 </span>
+                <span className="results-data__unified-note">{t.results.cashFlowUnifiedDesc}</span>
               </div>
-              <div className="cash-flow__row">
-                <span>{t.results.worstCase}</span>
-                <span className={results.monthlyCashFlow.pessimistic >= 0 ? 'positive' : 'negative'}>
-                  {results.monthlyCashFlow.pessimistic >= 0 ? '+' : ''}
-                  {formatMoney(results.monthlyCashFlow.pessimistic)}
-                </span>
+            ) : (
+              <div className="results-data__rows">
+                <div className="results-data__row">
+                  <span className="results-data__row-label">{t.results.bestCase}</span>
+                  <span className={`results-data__row-value ${results.monthlyCashFlow.optimistic >= 0 ? 'results-data__row-value--pos' : 'results-data__row-value--neg'}`}>
+                    {results.monthlyCashFlow.optimistic >= 0 ? '+' : ''}
+                    {formatMoney(results.monthlyCashFlow.optimistic)}
+                  </span>
+                </div>
+                <div className="results-data__row results-data__row--primary">
+                  <span className="results-data__row-label">{t.results.realistic}</span>
+                  <span className={`results-data__row-value ${results.monthlyCashFlow.realistic >= 0 ? 'results-data__row-value--pos' : 'results-data__row-value--neg'}`}>
+                    {results.monthlyCashFlow.realistic >= 0 ? '+' : ''}
+                    {formatMoney(results.monthlyCashFlow.realistic)}
+                  </span>
+                </div>
+                <div className="results-data__row">
+                  <span className="results-data__row-label">{t.results.worstCase}</span>
+                  <span className={`results-data__row-value ${results.monthlyCashFlow.pessimistic >= 0 ? 'results-data__row-value--pos' : 'results-data__row-value--neg'}`}>
+                    {results.monthlyCashFlow.pessimistic >= 0 ? '+' : ''}
+                    {formatMoney(results.monthlyCashFlow.pessimistic)}
+                  </span>
+                </div>
               </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </div>
 
-        {/* Actions */}
+        </div>
+
+        {/* ── Actions ── */}
         <div className="results-actions">
-          <button className="results-action-btn" onClick={() => navigate(`/compare/${scenarioId}`)}>
+          <button
+            className="results-btn results-btn--primary"
+            onClick={() => navigate(`/compare/${scenarioId}`)}
+          >
             {t.results.compareThis}
           </button>
-          <button className="results-action-btn results-action-btn--ghost" onClick={() => navigate('/scenarios')}>
+          <button
+            className="results-btn results-btn--ghost"
+            onClick={() => navigate('/scenarios')}
+          >
             {t.results.tryAnother}
           </button>
         </div>

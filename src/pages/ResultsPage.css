@@ -1,708 +1,710 @@
+/* =============================================================
+   ResultsPage — clean, calm, premium mobile finance
+   Strict type scale · one unified surface · no visual noise
+   ============================================================= */
+
+/* ─── Type scale reference ─────────────────────────────────────
+   Hero number      clamp(3rem, 12vw, 4.5rem)  900
+   Section title    1.0625rem                  700
+   Sub-header       0.9375rem                  600
+   Body             0.875rem                   400 / 500
+   Secondary body   0.8125rem                  400
+   Micro-caps       0.5625rem                  700  uppercase
+   ──────────────────────────────────────────────────────────── */
+
 .results-page {
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
+  background: var(--color-background);
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+
+.results-hero {
+  position: relative;
+  min-height: 46vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* padding-top reserves space for the absolute header — flex children
+     cannot cross into the padding zone, preventing overlap on short screens */
+  padding: 4.5rem 1.5rem 3.5rem;
+  overflow: hidden;
+
+  /* Dark vignette at top for icon readability + zone tint from top-left */
+  background:
+    linear-gradient(to bottom, rgba(15, 15, 20, 0.5) 0%, transparent 80px),
+    radial-gradient(ellipse 90% 80% at 15% 0%, var(--zone-bg), transparent 65%),
+    var(--color-background);
+}
+
+/* Primary orb — positioned behind where the number renders */
+.results-hero__glow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: var(--zone-bg);
+  filter: blur(80px);
+  top: 50%;
+  left: -40px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.7;
+}
+
+/* Secondary orb — wide, soft, atmospheric */
+.results-hero__glow--secondary {
+  display: block;
+  width: 480px;
+  height: 280px;
+  filter: blur(120px);
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0.22;
+}
+
+.results-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Scenario context micro-label */
+.results-hero__context {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.875rem;
+}
+
+/* Zone status pill */
+.results-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  background: var(--zone-bg);
+  border: 1px solid var(--zone-border);
+  border-radius: 100px;
+  padding: 0.3125rem 0.75rem 0.3125rem 0.5625rem;
+  margin-bottom: 1.5rem;
+}
+
+.results-hero__badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--zone-color);
+}
+
+.results-hero__badge-text {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--zone-color);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* "Your Runway" eyebrow */
+.results-hero__eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  letter-spacing: 0.03em;
+  margin: 0 0 0.25rem;
+}
+
+/* The number — dominant, sharp, the centrepiece */
+.results-hero__number {
+  font-size: clamp(3.5rem, 14vw, 5.5rem);
+  font-weight: 900;
+  color: var(--zone-color);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 1.25rem;
+  text-shadow:
+    0 0 30px color-mix(in srgb, var(--zone-color) 55%, transparent),
+    0 0 80px color-mix(in srgb, var(--zone-color) 22%, transparent);
+}
+
+/* "What This Means" micro-label */
+.results-hero__what-label {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.375rem;
+}
+
+/* Tagline — body scale, readable but not dominant */
+.results-hero__tagline {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  max-width: 30ch;
+  margin: 0;
+}
+
+/* Soft scene-fade at the bottom */
+.results-hero__fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 110px;
+  background: linear-gradient(to bottom, transparent, var(--color-background));
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Content stream ─────────────────────────────────────────── */
+
+.results-stream {
+  padding-top: 1.5rem;
   padding-bottom: 1rem;
 }
 
-/* ========== Header with Back Button ========== */
+/* ── Cash-flow notice ──────────────────────────────────────── */
 
-.results-page__header {
+.results-notice {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.results-page__header-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.results-page__header h1 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-text);
-  margin: 0 0 0.375rem 0;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.results-page__header p {
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* ========== Back Button ========== */
-
-.back-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 0.625rem 1rem;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.back-button:hover {
-  background: var(--color-surface-hover);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: var(--color-text);
-}
-
-.back-button:active {
-  transform: scale(0.98);
-}
-
-.back-button--icon {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-.results-page__header .back-button--icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.back-button--icon:hover {
-  box-shadow: 0 0 16px var(--color-primary-glow);
-}
-
-.results-page__empty {
-  text-align: center;
-  padding: 4rem 1.5rem;
-}
-
-.results-page__empty h2 {
-  font-size: 1.125rem;
-  margin: 0 0 0.5rem 0;
-}
-
-.results-page__empty p {
-  color: var(--color-text-secondary);
-  margin: 0 0 1.5rem 0;
-}
-
-/* ========== Zone Card (Main Result) - Softened ========== */
-
-.zone-card {
-  background: var(--zone-bg) !important;
-  border: 1px solid var(--zone-border) !important;
-  margin-bottom: 1rem;
-  overflow: hidden;
-}
-
-.zone-card::before {
-  display: none;
-}
-
-.zone-card__content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.25rem;
   gap: 0.75rem;
-  min-width: 0;
-}
-
-.zone-card__status {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-  min-width: 0;
-}
-
-.zone-card__label {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--zone-text);
-  opacity: 0.8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.zone-card__zone {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--zone-text);
-  letter-spacing: 0.02em;
-}
-
-.zone-card__runway {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-  min-width: 0;
-}
-
-.zone-card__runway-label {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--zone-text);
-  opacity: 0.8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.zone-card__runway-value {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--zone-text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ========== Cash Flow Note ========== */
-
-.cashflow-note {
-  background: var(--color-surface-elevated) !important;
-  border: 1px solid var(--color-border) !important;
-  margin-bottom: 1rem;
-}
-
-.cashflow-note::before {
-  display: none;
-}
-
-.cashflow-note__content {
-  display: flex;
-  gap: 0.875rem;
   align-items: flex-start;
-  min-width: 0;
+  background: rgba(252, 211, 77, 0.05);
+  border-left: 2px solid rgba(252, 211, 77, 0.35);
+  border-radius: 0 10px 10px 0;
+  padding: 0.875rem 1rem;
+  margin-bottom: 1.75rem;
 }
 
-.cashflow-note__icon {
+.results-notice__icon {
   flex-shrink: 0;
   color: var(--color-caution);
-  opacity: 0.9;
+  margin-top: 0.125rem;
 }
 
-.cashflow-note__text {
-  flex: 1;
-  min-width: 0;
-}
-
-.cashflow-note__title {
+.results-notice__title {
   font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text);
-  margin: 0 0 0.375rem 0;
-}
-
-.cashflow-note__desc {
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* ========== Runway Estimates ========== */
-
-.runway-estimates {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.runway-estimate {
-  text-align: center;
-  padding: 0.875rem 0.5rem;
-  border-radius: var(--radius-md);
-  min-width: 0;
-}
-
-.runway-estimate--highlight {
-  background: var(--color-surface-elevated);
-}
-
-.runway-estimate__label {
-  display: block;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  margin-bottom: 0.375rem;
-}
-
-.runway-estimate__value {
-  display: block;
-  font-size: 1rem;
   font-weight: 600;
   color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.runway-estimate__value--optimistic {
-  color: var(--color-safe);
-}
-
-.runway-estimate__value--pessimistic {
-  color: var(--color-stress);
-}
-
-.runway-estimate__desc {
-  display: block;
-  font-size: 0.6875rem;
-  color: var(--color-text-secondary);
-  margin-top: 0.375rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.runway-estimates__helper {
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  margin: 1rem 0 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border);
+  margin: 0 0 0.25rem;
   line-height: 1.4;
 }
 
-/* ========== Runway Unified (all scenarios equal) ========== */
-
-.card-header:has(+ .card-content > .runway-unified) {
-  margin-bottom: 0.375rem;
-}
-
-.runway-unified {
-  padding: 0 0 0.5rem;
-}
-
-.runway-unified__value {
-  display: block;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--color-safe);
-  margin-bottom: 0.625rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.runway-unified__desc {
-  font-size: 0.9375rem;
-  color: var(--color-text-secondary);
-  margin: 0 0 0.5rem 0;
-  line-height: 1.5;
-}
-
-.runway-unified__note {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* ========== Cash Flow Unified ========== */
-
-.card-header:has(+ .card-content > .cashflow-unified) {
-  margin-bottom: 0.375rem;
-}
-
-.cashflow-unified {
-  padding: 0 0 0.5rem;
-}
-
-.cashflow-unified__value {
-  display: block;
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin-bottom: 0.625rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.cashflow-unified__value.positive {
-  color: var(--color-safe);
-}
-
-.cashflow-unified__value.negative {
-  color: var(--color-stress);
-}
-
-.cashflow-unified__desc {
-  font-size: 0.9375rem;
-  color: var(--color-text-secondary);
-  margin: 0 0 0.5rem 0;
-  line-height: 1.5;
-}
-
-.cashflow-unified__note {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* ========== Cash Flow ========== */
-
-.cash-flow {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.cash-flow__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.results-notice__desc {
   font-size: 0.8125rem;
   color: var(--color-text-secondary);
-  gap: 0.625rem;
-  min-width: 0;
-}
-
-.cash-flow__row--main {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: var(--color-text);
-  padding: 0.5rem 0;
-}
-
-.cash-flow__row > span:last-child {
-  margin-left: auto;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.cash-flow__row .positive {
-  color: var(--color-safe);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.cash-flow__row .negative {
-  color: var(--color-stress);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ========== Zone Explanation ========== */
-
-.zone-explanation p {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
   margin: 0;
+  line-height: 1.55;
 }
 
-/* ========== Card Spacing ========== */
+/* ── ScenarioHealthCard — pure flowing content ─────────────── */
 
-.results-page .card {
+.results-page .scenario-health.card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.results-page .scenario-health.card::before { display: none !important; }
+
+.results-page .scenario-health .card-header {
+  padding: 0 0 0.625rem;
+  border-bottom: none;
+  margin-bottom: 0.25rem;
+}
+
+.results-page .scenario-health .card-content { padding: 0; }
+
+/* Section title — stronger anchor, not a generic card title */
+.results-page .scenario-health .card-header__title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+/* Subtitle — body scale, clearly below the title */
+.results-page .scenario-health .card-header__subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin-top: 0.3125rem;
+}
+
+/* ── Timeline ───────────────────────────────────────────────── */
+
+.results-page .scenario-health__timeline {
+  margin-bottom: 0;
+  margin-top: 1rem;
+}
+
+.results-page .scenario-health__milestone {
+  gap: 1rem;
+}
+
+.results-page .scenario-health__milestone-content {
+  padding-bottom: 1.625rem;
+}
+
+.results-page .scenario-health__milestone--last .scenario-health__milestone-content {
+  padding-bottom: 0.5rem;
+}
+
+/* Single-pixel connecting line */
+.results-page .scenario-health__milestone-marker::after {
+  width: 1px;
+  background: var(--color-border-subtle);
+}
+
+.results-page .scenario-health__milestone-marker {
+  width: 30px;
+}
+
+.results-page .scenario-health__milestone-icon {
+  width: 30px;
+  height: 30px;
+  border-color: var(--color-border-subtle);
+  background: var(--color-surface);
+}
+
+/* Milestone timestamp label — micro caps */
+.results-page .scenario-health__milestone-label {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Milestone body — body scale, not competing with section titles */
+.results-page .scenario-health__milestone-desc {
+  font-size: 0.875rem;
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+/* ── Improvement block ─────────────────────────────────────── */
+
+.results-page .scenario-health__whatifs {
+  margin: 1.75rem -1.25rem 0;
+  padding: 1.375rem 1.25rem 1.5rem;
+  background: rgba(139, 124, 247, 0.042);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* Section title — micro-caps, consistent with data section labels */
+.results-page .scenario-health__whatifs-title {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   margin-bottom: 1rem;
 }
 
-/* ========== Action Buttons ========== */
+/* Each item: clean row with bottom separator */
+.results-page .scenario-health__whatif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: none;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  margin: 0;
+}
+
+.results-page .scenario-health__whatif:first-child {
+  padding-top: 0;
+}
+
+.results-page .scenario-health__whatif:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Condition — secondary body scale */
+.results-page .scenario-health__whatif-condition {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* Result — the outcome, deliberately dominant within this section */
+.results-page .scenario-health__whatif-result {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.results-page .scenario-health__whatif-runway {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+/* Resilience checks (safe mode) */
+.results-page .scenario-health__whatifs .scenario-health__resilience-check {
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.results-page .scenario-health__whatifs .scenario-health__resilience-check:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.results-page .scenario-health__whatifs .scenario-health__resilience-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+}
+
+.results-page .scenario-health__whatifs .scenario-health__resilience-desc {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  padding-left: 1.5rem;
+}
+
+/* Comfort buffer note — clearly readable secondary detail */
+.results-page .scenario-health__buffer-note {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--color-border-subtle);
+  line-height: 1.4;
+}
+
+/* ── Secondary data — runway estimates + cash flow ─────────── */
+
+.results-data {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.results-data__section {
+  padding: 1.375rem 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.results-data__section:last-child {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* Micro-cap section label — consistent with whatifs-title */
+.results-data__label {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.25rem;
+}
+
+/* Explanatory line — secondary body, clearly below the label */
+.results-data__subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+/* Unified stat */
+.results-data__unified {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.results-data__big {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.results-data__big--safe     { color: var(--color-safe); }
+.results-data__big--caution  { color: var(--color-caution); }
+.results-data__big--stress   { color: var(--color-stress); }
+.results-data__big--critical { color: var(--color-critical); }
+.results-data__big--pos      { color: var(--color-safe); }
+.results-data__big--neg      { color: var(--color-stress); }
+
+.results-data__unified-note {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* Three-row display */
+.results-data__rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.results-data__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.results-data__row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.results-data__row--primary {
+  padding: 0.6875rem 0;
+}
+
+/* Secondary rows — body scale */
+.results-data__row-label {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.results-data__row-value {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+/* Primary row — sub-header scale, clearly dominant */
+.results-data__row--primary .results-data__row-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+}
+
+.results-data__row--primary .results-data__row-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+.results-data__row-value--opt  { color: var(--color-safe); }
+.results-data__row-value--pess { color: var(--color-stress); }
+.results-data__row-value--pos  { color: var(--color-safe); }
+.results-data__row-value--neg  { color: var(--color-stress); }
+
+/* ── Action buttons ─────────────────────────────────────────── */
 
 .results-actions {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  margin-top: 1.25rem;
+  gap: 0.75rem;
+  margin-top: 2rem;
 }
 
-.results-action-btn {
+.results-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 0.875rem 1.75rem;
+  min-height: 54px;
+  padding: 1rem 2rem;
   font-size: 0.9375rem;
-  font-weight: 500;
-  min-height: 48px;
-  border-radius: var(--radius-full);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  border-radius: 100px;
   border: none;
   cursor: pointer;
   transition:
-    background var(--transition-fast),
+    opacity var(--transition-fast),
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
 }
 
-.results-action-btn:not(.results-action-btn--ghost) {
-  background: var(--color-surface-elevated);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
+/* Primary: solid indigo, subtle glow */
+.results-btn--primary {
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 16px rgba(139, 124, 247, 0.28);
 }
 
-.results-action-btn:not(.results-action-btn--ghost):hover {
-  background: var(--color-surface-hover);
-  border-color: rgba(255, 255, 255, 0.1);
+.results-btn--primary:hover {
+  opacity: 0.9;
+  box-shadow: 0 4px 22px rgba(139, 124, 247, 0.38);
 }
 
-.results-action-btn--ghost {
+/* Ghost: subtle text, clear but de-emphasised */
+.results-btn--ghost {
   background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.results-btn--ghost:hover {
   color: var(--color-text-secondary);
 }
 
-.results-action-btn--ghost:hover {
-  color: var(--color-text);
-  background: var(--color-surface-hover);
-}
-
-.results-action-btn:active {
+.results-btn:active {
   transform: scale(0.98);
 }
 
-/* ========== Responsive ========== */
+/* ── Empty state ─────────────────────────────────────────────── */
+
+.results-empty {
+  text-align: center;
+  padding: 5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.results-empty h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.results-empty p {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 0.75rem;
+  line-height: 1.6;
+}
+
+.results-back-inline {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 100px;
+  padding: 0.625rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.results-back-inline:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* ── Responsive — small phones (≤ 400 px) ──────────────────── */
 
 @media (max-width: 400px) {
-  .results-page {
-    padding-bottom: 0.5rem;
+  .results-hero {
+    min-height: 50vh;
+    padding: 4.5rem 1.25rem 3rem;
   }
 
-  .results-page__header {
-    gap: 0.75rem;
+  .results-hero__glow {
+    width: 220px;
+    height: 220px;
+    filter: blur(70px);
+    opacity: 0.6;
+  }
+
+  .results-hero__glow--secondary {
+    width: 360px;
+    height: 220px;
+    filter: blur(100px);
+  }
+
+  .results-hero__number {
+    font-size: clamp(3rem, 12vw, 4.5rem);
     margin-bottom: 1rem;
   }
 
-  .results-page__header h1 {
-    font-size: 1.125rem;
-    margin-bottom: 0.125rem;
+  .results-hero__badge {
+    margin-bottom: 1.25rem;
   }
 
-  .results-page__header p {
-    font-size: 0.6875rem;
-  }
-
-  .back-button {
-    padding: 0rem 0.5rem;
-  }
-
-  .back-button--icon {
-    width: 40px;
-    height: 40px;
-  }
-
-  .results-page__header .back-button--icon svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .results-page .card {
-    margin-bottom: 0.75rem;
-  }
-
-  .zone-card {
-    margin-bottom: 0.75rem;
-  }
-
-  .zone-card__content {
-    padding: 1rem;
-    gap: 0.625rem;
-  }
-
-  .zone-card__label,
-  .zone-card__runway-label {
-    font-size: 0.625rem;
-  }
-
-  .zone-card__zone {
-    font-size: 1rem;
-  }
-
-  .zone-card__runway-value {
-    font-size: 1rem;
-  }
-
-  .cashflow-note {
-    margin-bottom: 0.75rem;
-  }
-
-  .cashflow-note__content {
-    gap: 0.625rem;
-  }
-
-  .cashflow-note__title {
+  .results-hero__tagline {
     font-size: 0.8125rem;
+    max-width: 28ch;
   }
 
-  .cashflow-note__desc {
-    font-size: 0.75rem;
+  .results-hero__fade {
+    height: 90px;
   }
 
-  .runway-estimates {
-    grid-template-columns: 1fr;
-    gap: 0.375rem;
+  .results-page .scenario-health__whatifs {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 
-  .runway-estimate {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    column-gap: 0.5rem;
-    row-gap: 0.125rem;
-    text-align: left;
-    padding: 0.625rem 0.75rem;
-  }
-
-  .runway-estimate__label {
-    margin-bottom: 0;
-    font-size: 0.625rem;
-  }
-
-  .runway-estimate__value {
-    justify-self: end;
-    text-align: right;
-    font-size: 0.9375rem;
-  }
-
-  .runway-estimate__desc {
-    grid-column: 1 / -1;
-    margin-top: 0.125rem;
-    font-size: 0.6875rem;
-    line-height: 1.35;
-  }
-
-  .runway-estimates__helper {
-    font-size: 0.6875rem;
-    margin-top: 0.75rem;
-    padding-top: 0.625rem;
-  }
-
-  .runway-unified {
-    padding: 0.75rem 0 0.25rem;
-  }
-
-  .runway-unified__value {
-    font-size: 1.5rem;
-  }
-
-  .runway-unified__desc {
+  .results-btn {
+    min-height: 50px;
     font-size: 0.875rem;
-  }
-
-  .runway-unified__note {
-    font-size: 0.6875rem;
-  }
-
-  .cashflow-unified__value {
-    font-size: 1.5rem;
-  }
-
-  .cashflow-unified__desc {
-    font-size: 0.875rem;
-  }
-
-  .cashflow-unified__note {
-    font-size: 0.6875rem;
-  }
-
-  .cash-flow {
-    gap: 0.625rem;
-  }
-
-  .cash-flow__row {
-    font-size: 0.75rem;
-  }
-
-  .cash-flow__row--main {
-    font-size: 0.875rem;
-    padding: 0.375rem 0;
-  }
-
-  .zone-explanation p {
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
-  .results-actions {
-    gap: 0.5rem;
-    margin-top: 1rem;
-  }
-
-  .results-action-btn {
-    padding: 0.625rem 1.25rem;
-    font-size: 0.875rem;
-    min-height: 42px;
+    padding: 0.875rem 1.75rem;
   }
 }
 
-@media (min-width: 480px) {
-  .results-page {
-    padding-bottom: 2rem;
+/* ── Responsive — desktop / large tablet (≥ 768 px) ────────── */
+
+@media (min-width: 768px) {
+  .results-hero {
+    min-height: 48vh;
+    padding: 5rem 2rem 4rem;
   }
 
-  .results-page__header {
-    margin-bottom: 1.5rem;
+  .results-hero__glow {
+    width: 360px;
+    height: 360px;
+    filter: blur(90px);
   }
 
-  .results-page__header h1 {
-    font-size: 1.375rem;
+  .results-hero__glow--secondary {
+    width: 580px;
+    height: 340px;
+    filter: blur(140px);
   }
 
-  .results-page__header p {
-    font-size: 0.8125rem;
-  }
-
-  .zone-card__content {
-    padding: 1.5rem;
-  }
-
-  .cashflow-note__title {
+  .results-hero__tagline {
     font-size: 0.9375rem;
+    max-width: 36ch;
   }
 
-  .cashflow-note__desc {
-    font-size: 0.8125rem;
+  .results-hero__fade {
+    height: 120px;
   }
 
-  .runway-estimates {
-    gap: 0.625rem;
-  }
-
-  .runway-estimate__label {
-    font-size: 0.75rem;
-  }
-
-  .runway-estimate__value {
-    font-size: 1.0625rem;
-  }
-
-  .runway-estimate__desc {
-    font-size: 0.75rem;
-  }
-
-  .runway-estimates__helper {
-    font-size: 0.8125rem;
-    margin-top: 1.125rem;
-    padding-top: 0.875rem;
-  }
-
-  .cash-flow__row {
-    font-size: 0.875rem;
-  }
-
-  .cash-flow__row--main {
-    font-size: 1.0625rem;
-  }
-
-  .zone-explanation p {
-    font-size: 0.9375rem;
-  }
-
-  .results-actions {
-    margin-top: 1.5rem;
-    gap: 0.75rem;
+  /* page-content is 2rem at 768px+; match the whatifs bleed */
+  .results-page .scenario-health__whatifs {
+    margin-left: -2rem;
+    margin-right: -2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
   }
 }

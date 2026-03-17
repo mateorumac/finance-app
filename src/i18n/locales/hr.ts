@@ -675,6 +675,8 @@ export const hr: Translations = {
     cashFlowUnifiedNote: 'Rasponi prihoda i troškova nisu primijenjeni.',
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',
+    viewDetails: 'Prikaži detalje',
+    hideDetails: 'Sakrij detalje',
   },
 
   // ─── Compare page ─────────────────────────────────────────────────────────────

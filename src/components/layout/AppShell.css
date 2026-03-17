@@ -32,11 +32,54 @@
   touch-action: pan-y;
 }
 
+/* Results page: hero must connect flush to the top — zero top padding */
+.app-shell__content:has(.results-page) {
+  padding-top: 0;
+}
+
+/*
+ * Results page: header floats ABOVE the hero as part of the same visual surface.
+ *
+ * The header is pulled out of flex flow (position: absolute) so the
+ * app-shell__content fills the full viewport height and the hero gradient
+ * extends all the way to the top edge — behind the transparent header.
+ * Since app-shell itself doesn't scroll, the absolute header stays fixed
+ * at the top while the inner results-page scroll container scrolls beneath it.
+ */
+.app-shell:has(.results-page) {
+  position: relative;
+}
+
+.app-shell:has(.results-page) .header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Header gains a filled surface once the user scrolls past the hero.
+   Higher specificity than the transparent rule above to win without !important. */
+.app-shell:has(.results-page) .header.header--scrolled {
+  background: rgba(15, 15, 20, 0.88);
+  border-bottom-color: var(--color-border-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
 /* Extra small devices - tighter padding */
 @media (max-width: 400px) {
   .app-shell__content {
     padding-top: 0.75rem;
     padding-bottom: calc(1rem + 72px);
+  }
+
+  .app-shell__content:has(.results-page) {
+    padding-top: 0;
   }
 }
 

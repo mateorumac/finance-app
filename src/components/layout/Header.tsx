@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../context/I18nContext';
 import { useNavigation } from '../../context/NavigationContext';
@@ -8,6 +9,16 @@ import { ExportModal, UpgradeModal } from '../ui';
 import { getCapabilities } from '../../utils/capabilities';
 import logo from '../../assets/logo-icon-text-transparent.png';
 import './Header.css';
+
+function BackArrowIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 12H5" />
+      <path d="M12 19l-7-7 7-7" />
+    </svg>
+  );
+}
 
 function ProfileIcon() {
   return (
@@ -49,7 +60,11 @@ function ExportIcon() {
 
 export function Header() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { navigateNonSwipe } = useNavigation();
+
+  // On detail pages (results, compare), show a back arrow instead of the logo.
+  const isResultsPage = location.pathname.startsWith('/results/');
   const { user, logout, profile } = useAuth();
   const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
@@ -57,6 +72,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Route-aware export context
@@ -100,6 +116,22 @@ export function Header() {
     return null;
   }, [location.pathname, activeSnapshotId, getScenario, getSnapshot, getScenariosForSnapshot]);
 
+  // On results pages, transition the header from transparent → filled once
+  // the user scrolls past the hero. The scroll container is .results-page.
+  useEffect(() => {
+    if (!isResultsPage) {
+      setHeaderScrolled(false);
+      return;
+    }
+
+    const container = document.querySelector('.results-page') as HTMLElement | null;
+    if (!container) return;
+
+    const onScroll = () => setHeaderScrolled(container.scrollTop > 80);
+    container.addEventListener('scroll', onScroll, { passive: true });
+    return () => container.removeEventListener('scroll', onScroll);
+  }, [isResultsPage]);
+
   // Close menu on click outside
   useEffect(() => {
     if (!menuOpen) return;
@@ -138,10 +170,36 @@ export function Header() {
 
   return (
     <>
-      <header className="header">
+      <header className={`header${headerScrolled ? ' header--scrolled' : ''}`}>
         <div className="header__content">
           <div className="header__brand">
-            <img src={logo} alt="Easeful" className="header__logo-image" />
+            <AnimatePresence mode="wait" initial={false}>
+              {isResultsPage ? (
+                <motion.button
+                  key="back"
+                  className="header__back-btn"
+                  onClick={() => navigate('/scenarios')}
+                  aria-label="Back to scenarios"
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -8 }}
+                  transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+                >
+                  <BackArrowIcon />
+                </motion.button>
+              ) : (
+                <motion.img
+                  key="logo"
+                  src={logo}
+                  alt="Easeful"
+                  className="header__logo-image"
+                  initial={{ opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 8 }}
+                  transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+                />
+              )}
+            </AnimatePresence>
           </div>
 
           {user && (

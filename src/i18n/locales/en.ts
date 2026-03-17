@@ -704,6 +704,10 @@ export const en = {
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',
     tryAnother: 'Try Another Scenario',
+
+    // ── Secondary data toggle ─────────────────────────────────────────────────
+    viewDetails: 'View details',
+    hideDetails: 'Hide details',
   },
 
   // ─── Compare page ─────────────────────────────────────────────────────────────
