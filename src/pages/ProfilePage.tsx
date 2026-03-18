@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
 import { useNavigation } from '../context/NavigationContext';
@@ -24,24 +23,6 @@ const LANGUAGE_OPTIONS: SelectOption[] = [
 
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
-
-function ArrowLeftIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M19 12H5" />
-      <path d="M12 19l-7-7 7-7" />
-    </svg>
-  );
-}
 
 function CloseIcon() {
   return (
@@ -81,7 +62,6 @@ function formatMemberSince(dateStr: string, lang: string): string {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function ProfilePage() {
-  const navigate = useNavigate();
   const { user, profile, logout, updateProfile } = useAuth();
   const { t, lang } = useTranslation();
   const { navigateWithSwipe } = useNavigation();
@@ -334,19 +314,9 @@ export function ProfilePage() {
     <div className="profile-page">
       <div className="page-content">
 
-        {/* ── Header ── */}
-        <div className="profile-page__header">
-          <button
-            className="back-button back-button--icon"
-            onClick={() => navigate(-1)}
-            aria-label={t.profile.goBack}
-          >
-            <ArrowLeftIcon />
-          </button>
-          <div className="profile-page__header-text">
-            <h1>{t.profile.title}</h1>
-            <p>{t.profile.description}</p>
-          </div>
+        {/* ── Toolbar ── */}
+        <div className="profile-page__toolbar">
+          <p className="profile-page__description">{t.profile.description}</p>
           <button
             className="profile-header-settings-btn"
             onClick={() => setShowSettings(true)}

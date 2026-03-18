@@ -5,7 +5,6 @@ import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { ScenarioHealthCard } from '../components/ui';
 import { calculateScenarioResults } from '../utils/calculations';
-import { resolveScenarioLabel } from '../utils/scenarios';
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
@@ -102,8 +101,6 @@ export function ResultsPage() {
         <div className="results-hero__glow results-hero__glow--secondary" aria-hidden="true" />
 
         <div className="results-hero__inner">
-          <p className="results-hero__context">{resolveScenarioLabel(scenario, t)}</p>
-
           <div className="results-hero__badge">
             <span className="results-hero__badge-dot" />
             <span className="results-hero__badge-text">{zoneLabel}</span>

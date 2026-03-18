@@ -418,21 +418,6 @@ export function ComparePage() {
   return (
     <div className="compare-page">
       <div className="page-content">
-        {/* Header */}
-        <div className="compare-page__header">
-          <button
-            className="back-button back-button--icon"
-            onClick={() => navigate(-1)}
-            aria-label={t.compare.backAriaLabel}
-          >
-            <ArrowLeftIcon />
-          </button>
-          <div className="compare-page__header-text">
-            <h1>{t.compare.pageTitle}</h1>
-            <p>{t.compare.pageSubtitle}</p>
-          </div>
-        </div>
-
         {/* Selectors */}
         <div className="compare-page__selectors">
           <ScenarioSelect

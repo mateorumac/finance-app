@@ -7,6 +7,7 @@ import { useNavigation } from '../../context/NavigationContext';
 import { useAppData } from '../../context/AppDataContext';
 import { ExportModal, UpgradeModal } from '../ui';
 import { getCapabilities } from '../../utils/capabilities';
+import { resolveScenarioLabel } from '../../utils/scenarios';
 import logo from '../../assets/logo-icon-text-transparent.png';
 import './Header.css';
 
@@ -61,13 +62,28 @@ function ExportIcon() {
 export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { navigateNonSwipe } = useNavigation();
+  const { navigateNonSwipe, navigateBack } = useNavigation();
 
-  // On detail pages (results, compare), show a back arrow instead of the logo.
+  // Detail pages: show back arrow + page title instead of logo.
   const isResultsPage = location.pathname.startsWith('/results/');
+  const isComparePage = location.pathname.startsWith('/compare');
+  const isProfilePage = location.pathname === '/profile';
+  const isSupportPage = location.pathname === '/support';
+  const isDetailPage = isResultsPage || isComparePage || isProfilePage || isSupportPage;
   const { user, logout, profile } = useAuth();
   const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
+  const resultsScenarioId = isResultsPage
+    ? location.pathname.match(/^\/results\/(.+)$/)?.[1]
+    : undefined;
+  const resultsScenario = resultsScenarioId ? getScenario(resultsScenarioId) : undefined;
+  const detailPageTitle = isResultsPage
+    ? (resultsScenario ? resolveScenarioLabel(resultsScenario, t) : undefined)
+    : isComparePage ? t.compare.pageTitle
+    : isProfilePage ? t.profile.title
+    : isSupportPage ? t.support.title
+    : undefined;
+  const handleBack = () => isResultsPage ? navigate('/scenarios') : navigateBack();
   const capabilities = getCapabilities(profile?.plan);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showExport, setShowExport] = useState(false);
@@ -119,7 +135,7 @@ export function Header() {
   // On results pages, transition the header from transparent → filled once
   // the user scrolls past the hero. The scroll container is .results-page.
   useEffect(() => {
-    if (!isResultsPage) {
+    if (!isDetailPage) {
       setHeaderScrolled(false);
       return;
     }
@@ -174,12 +190,12 @@ export function Header() {
         <div className="header__content">
           <div className="header__brand">
             <AnimatePresence mode="wait" initial={false}>
-              {isResultsPage ? (
+              {isDetailPage ? (
                 <motion.button
                   key="back"
                   className="header__back-btn"
-                  onClick={() => navigate('/scenarios')}
-                  aria-label="Back to scenarios"
+                  onClick={handleBack}
+                  aria-label="Go back"
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -8 }}
@@ -198,6 +214,19 @@ export function Header() {
                   exit={{ opacity: 0, x: 8 }}
                   transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
                 />
+              )}
+            </AnimatePresence>
+            <AnimatePresence>
+              {isDetailPage && detailPageTitle && (
+                <motion.span
+                  key="detail-title"
+                  className="header__scenario-name"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: { duration: 0.2, delay: 0.22, ease: [0.25, 0.1, 0.25, 1] } }}
+                  exit={{ opacity: 0, x: -8, transition: { duration: 0.22, ease: [0.25, 0.1, 0.25, 1] } }}
+                >
+                  {detailPageTitle}
+                </motion.span>
               )}
             </AnimatePresence>
           </div>

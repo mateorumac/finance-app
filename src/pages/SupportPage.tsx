@@ -2,22 +2,12 @@ import { useState, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button, Card, CardContent } from '../components/ui';
 import { useTranslation } from '../context/I18nContext';
-import { useNavigation } from '../context/NavigationContext';
 import { submitSupportRequest } from '../services/supportService';
 import './SupportPage.css';
 
 const MAX_ATTACHMENTS = 3;
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
-
-function ArrowLeftIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M19 12H5" />
-      <path d="M12 19l-7-7 7-7" />
-    </svg>
-  );
-}
 
 function CheckIcon() {
   return (
@@ -87,7 +77,6 @@ type ToastState = { kind: 'success' | 'error'; title: string; message: string } 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function SupportPage() {
-  const { navigateBack } = useNavigation();
   const { t } = useTranslation();
 
   const [reason, setReason] = useState('');
@@ -184,20 +173,8 @@ export function SupportPage() {
     <div className="support-page">
       <div className="page-content">
 
-        {/* ── Header ── */}
-        <div className="support-page__header">
-          <button
-            className="back-button back-button--icon"
-            onClick={() => navigateBack()}
-            aria-label={t.support.goBack}
-          >
-            <ArrowLeftIcon />
-          </button>
-          <div className="support-page__header-text">
-            <h1>{t.support.title}</h1>
-            <p>{t.support.subtitle}</p>
-          </div>
-        </div>
+        {/* ── Subtitle ── */}
+        <p className="support-page__subtitle">{t.support.subtitle}</p>
 
         {/* ── Reason list ── */}
         <Card className="support-card">
