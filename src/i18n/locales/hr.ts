@@ -788,7 +788,7 @@ export const hr: Translations = {
     in12Months: 'Za 12 mj.',
     comfortBuffer: 'Sigurnosna rezerva',
     savingsDepleted: 'Štednja iscrpljena',
-    todayDesc: '{zone}: {runway}',
+    todayDesc: '{runway}',
     indefiniteRunway: 'Neograničeno trajanje',
     monthsRunway: '{n} mj. trajanja',
     savingsIn12Months: '{delta}{amount} štednje (realno)',

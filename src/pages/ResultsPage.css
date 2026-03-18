@@ -224,7 +224,7 @@
 .results-page .scenario-health .card-header {
   padding: 0 0 0.625rem;
   border-bottom: none;
-  margin-bottom: 0.25rem;
+  margin-bottom: 1.75rem;
 }
 
 .results-page .scenario-health .card-content { padding: 0; }
@@ -243,58 +243,6 @@
   color: var(--color-text-secondary);
   line-height: 1.55;
   margin-top: 0.3125rem;
-}
-
-/* ── Timeline ───────────────────────────────────────────────── */
-
-.results-page .scenario-health__timeline {
-  margin-bottom: 0;
-  margin-top: 1rem;
-}
-
-.results-page .scenario-health__milestone {
-  gap: 1rem;
-}
-
-.results-page .scenario-health__milestone-content {
-  padding-bottom: 1.625rem;
-}
-
-.results-page .scenario-health__milestone--last .scenario-health__milestone-content {
-  padding-bottom: 0.5rem;
-}
-
-/* Single-pixel connecting line */
-.results-page .scenario-health__milestone-marker::after {
-  width: 1px;
-  background: var(--color-border-subtle);
-}
-
-.results-page .scenario-health__milestone-marker {
-  width: 30px;
-}
-
-.results-page .scenario-health__milestone-icon {
-  width: 30px;
-  height: 30px;
-  border-color: var(--color-border-subtle);
-  background: var(--color-surface);
-}
-
-/* Milestone timestamp label — micro caps */
-.results-page .scenario-health__milestone-label {
-  font-size: 0.5625rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* Milestone body — body scale, not competing with section titles */
-.results-page .scenario-health__milestone-desc {
-  font-size: 0.875rem;
-  color: var(--color-text);
-  line-height: 1.6;
 }
 
 /* ── Improvement block ─────────────────────────────────────── */

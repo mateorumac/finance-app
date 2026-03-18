@@ -7,31 +7,45 @@
   margin-bottom: 0.875rem;
 }
 
-/* ── Timeline ─────────────────────────────────────────────── */
+/* ── Timeline — horizontal ────────────────────────────────── */
 
 .scenario-health__timeline {
   display: flex;
-  flex-direction: column;
-  margin-bottom: 0.25rem;
-}
-
-.scenario-health__milestone {
-  display: flex;
-  gap: 0.875rem;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
   position: relative;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-/* ── Marker: icon circle + vertical connecting line ─────────── */
+/* Track from center of first node to center of last node.
+   With gap: 0.5rem between N milestones, each column =
+   (100% - (N-1)*0.5rem) / N. Node center = column/2 from each edge.
+   left = right = (100% - (N-1)*0.5rem) / (N*2) */
+.scenario-health__track {
+  position: absolute;
+  top: 13px;
+  left: calc((100% - (var(--n) - 1) * 0.5rem) / (var(--n) * 2));
+  right: calc((100% - (var(--n) - 1) * 0.5rem) / (var(--n) * 2));
+  height: 1.5px;
+  background: var(--color-primary);
+  z-index: 0;
+}
 
-.scenario-health__milestone-marker {
+/* Each milestone: takes equal share, node + text centered */
+.scenario-health__milestone {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 28px;
-  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
 }
 
-.scenario-health__milestone-icon {
+/* Icon circle — solid background covers the track */
+.scenario-health__node {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -41,54 +55,34 @@
   background: var(--color-surface-elevated);
   border: 1.5px solid var(--color-border);
   flex-shrink: 0;
+  margin-bottom: 0.5rem;
+  position: relative;
   z-index: 1;
 }
 
-/* Line connecting milestones */
-.scenario-health__milestone-marker::after {
-  content: '';
-  flex: 1;
-  width: 1.5px;
-  background: linear-gradient(
-    to bottom,
-    var(--color-border) 0%,
-    rgba(255, 255, 255, 0.03) 100%
-  );
-  margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
-}
-
-.scenario-health__milestone--last .scenario-health__milestone-marker::after {
-  display: none;
-}
-
-/* ── Content column ─────────────────────────────────────────── */
-
-.scenario-health__milestone-content {
+/* Text below node */
+.scenario-health__milestone-text {
   display: flex;
   flex-direction: column;
-  gap: 0.1875rem;
-  padding-bottom: 1.25rem;
-  padding-top: 0.3125rem;
-}
-
-.scenario-health__milestone--last .scenario-health__milestone-content {
-  padding-bottom: 0.25rem;
+  align-items: center;
+  text-align: center;
+  gap: 0.2rem;
 }
 
 .scenario-health__milestone-label {
   font-size: 0.625rem;
   font-weight: 700;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 
 .scenario-health__milestone-desc {
-  font-size: 0.875rem;
-  color: var(--color-text);
-  line-height: 1.5;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
 }
+
 
 /* ── Icon color tokens ───────────────────────────────────── */
 
@@ -202,29 +196,17 @@
 /* ── Responsive — small phones ───────────────────────────── */
 
 @media (max-width: 400px) {
-  .scenario-health__milestone {
-    gap: 0.75rem;
+  .scenario-health__node {
+    width: 24px;
+    height: 24px;
   }
 
-  .scenario-health__milestone-icon {
-    width: 26px;
-    height: 26px;
-  }
-
-  .scenario-health__milestone-marker {
-    width: 26px;
-  }
-
-  .scenario-health__milestone-content {
-    padding-bottom: 1rem;
-  }
-
-  .scenario-health__milestone-label {
-    font-size: 0.5625rem;
+  .scenario-health__track {
+    top: 11px; /* (24px / 2) - (1.5px / 2) ≈ 11px */
   }
 
   .scenario-health__milestone-desc {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
   }
 
   .scenario-health__whatif-condition,

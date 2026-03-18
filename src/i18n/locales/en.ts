@@ -869,7 +869,7 @@ export const en = {
 
     // ── Timeline milestone descriptions ───────────────────────────────────────
     // Use {zone} and {runway} as placeholders
-    todayDesc: '{zone} — {runway}',
+    todayDesc: '{runway}',
     indefiniteRunway: 'Indefinite runway',
     // Use {n} for month count
     monthsRunway: '{n} months runway',

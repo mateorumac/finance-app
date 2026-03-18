@@ -146,6 +146,7 @@ function ZoneIcon({ zone }: { zone: ZoneType }) {
   return <IconCircleFilled className={`scenario-health__icon scenario-health__icon--${zone}`} />;
 }
 
+
 export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardProps) {
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
@@ -227,29 +228,20 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
         subtitle={subtitle}
       />
       <CardContent>
-        {/* Timeline */}
-        <div className="scenario-health__timeline">
+        {/* Horizontal timeline */}
+        <div
+          className="scenario-health__timeline"
+          style={{ '--n': timeline.length } as React.CSSProperties}
+        >
+          <div className="scenario-health__track" aria-hidden="true" />
           {timeline.map((milestone, index) => (
-            <div
-              key={index}
-              className={`scenario-health__milestone ${
-                index === 0 ? 'scenario-health__milestone--first' : ''
-              } ${
-                index === timeline.length - 1 ? 'scenario-health__milestone--last' : ''
-              }`}
-            >
-              <div className="scenario-health__milestone-marker">
-                <div className="scenario-health__milestone-icon">
-                  <MilestoneIcon type={milestone.type} zone={milestone.zone} />
-                </div>
+            <div key={index} className="scenario-health__milestone">
+              <div className="scenario-health__node">
+                <MilestoneIcon type={milestone.type} zone={milestone.zone} />
               </div>
-              <div className="scenario-health__milestone-content">
-                <span className="scenario-health__milestone-label">
-                  {milestone.label}
-                </span>
-                <span className="scenario-health__milestone-desc">
-                  {milestone.description}
-                </span>
+              <div className="scenario-health__milestone-text">
+                <span className="scenario-health__milestone-label">{milestone.label}</span>
+                <span className="scenario-health__milestone-desc">{milestone.description}</span>
               </div>
             </div>
           ))}
