@@ -10,11 +10,11 @@ import './ResultsPage.css';
 
 function InfoIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4" />
-      <path d="M12 8h.01" />
+      <path d="M12 8v5" />
+      <path d="M12 16h.01" />
     </svg>
   );
 }
@@ -93,10 +93,10 @@ export function ResultsPage() {
   } as React.CSSProperties;
 
   return (
-    <div className="results-page">
+    <div className="results-page" style={heroStyle}>
 
       {/* ── Hero ── */}
-      <div className="results-hero" style={heroStyle}>
+      <div className="results-hero">
         <div className="results-hero__glow" aria-hidden="true" />
         <div className="results-hero__glow results-hero__glow--secondary" aria-hidden="true" />
 

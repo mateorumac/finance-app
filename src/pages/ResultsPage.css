@@ -31,7 +31,7 @@
   justify-content: flex-end;
   /* padding-top reserves space for the absolute header — flex children
      cannot cross into the padding zone, preventing overlap on short screens */
-  padding: 4.5rem 1.5rem 3.5rem;
+  padding: 4.5rem 1.5rem 1.25rem;
   overflow: hidden;
 
   /* Dark vignette at top for icon readability + zone tint from top-left */
@@ -151,7 +151,7 @@
   font-size: 0.875rem;
   color: var(--color-text-secondary);
   line-height: 1.65;
-  max-width: 30ch;
+  max-width: 38ch;
   margin: 0;
 }
 
@@ -161,7 +161,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 110px;
+  height: 60px;
   background: linear-gradient(to bottom, transparent, var(--color-background));
   pointer-events: none;
   z-index: 2;
@@ -180,16 +180,16 @@
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
-  background: rgba(252, 211, 77, 0.05);
-  border-left: 2px solid rgba(252, 211, 77, 0.35);
-  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--zone-bg) 60%, transparent);
+  border-radius: 10px;
   padding: 0.875rem 1rem;
   margin-bottom: 1.75rem;
 }
 
 .results-notice__icon {
   flex-shrink: 0;
-  color: var(--color-caution);
+  color: var(--zone-color);
+  align-self: flex-start;
   margin-top: 0.125rem;
 }
 
@@ -623,7 +623,7 @@
 @media (max-width: 400px) {
   .results-hero {
     min-height: 50vh;
-    padding: 4.5rem 1.25rem 3rem;
+    padding: 4.5rem 1.25rem 1.25rem;
   }
 
   .results-hero__glow {
@@ -650,11 +650,11 @@
 
   .results-hero__tagline {
     font-size: 0.8125rem;
-    max-width: 28ch;
+    max-width: 34ch;
   }
 
   .results-hero__fade {
-    height: 90px;
+    height: 50px;
   }
 
   .results-page .scenario-health__whatifs {
@@ -676,7 +676,7 @@
 @media (min-width: 768px) {
   .results-hero {
     min-height: 48vh;
-    padding: 5rem 2rem 4rem;
+    padding: 5rem 2rem 1.25rem;
   }
 
   .results-hero__glow {
@@ -693,11 +693,11 @@
 
   .results-hero__tagline {
     font-size: 0.9375rem;
-    max-width: 36ch;
+    max-width: 44ch;
   }
 
   .results-hero__fade {
-    height: 120px;
+    height: 70px;
   }
 
   /* page-content is 2rem at 768px+; match the whatifs bleed */

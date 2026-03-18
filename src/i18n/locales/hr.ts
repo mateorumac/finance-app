@@ -649,7 +649,7 @@ export const hr: Translations = {
     financialZone: 'Financijska zona',
     yourRunway: 'Tvoje trajanje',
     indefinite: 'Neograničeno',
-    cashFlowNegTitle: 'Negativan novčani tok u realnom slučaju',
+    cashFlowNegTitle: 'Negativan novčani tok',
     cashFlowNegDesc: 'Tvoji troškovi premašuju prihode. Trajanje se računa koliko dugo štednja može pokriti mjesečni deficit.',
     whatThisMeans: 'Što to znači',
     zoneSafeBase: 'Imaš solidnu financijsku rezervu.',
@@ -774,8 +774,8 @@ export const hr: Translations = {
   // ─── Scenario Health card ─────────────────────────────────────────────────────
   health: {
     title: 'Zdravlje scenarija',
-    subtitleSafe: 'Stabilnost i otpornost s vremenom (na temelju realnog slučaja)',
-    subtitleRisk: 'Kako se ovaj scenarij razvija s vremenom (na temelju realnog slučaja)',
+    subtitleSafe: 'Stabilnost i otpornost s vremenom',
+    subtitleRisk: 'Kako se ovaj scenarij razvija s vremenom',
     resilienceChecks: 'Provjere otpornosti',
     whatCouldImprove: 'Što bi moglo poboljšati ovo',
     comfortBufferNote: 'Sigurnosna rezerva: {amount} ({months} mj. troškova)',

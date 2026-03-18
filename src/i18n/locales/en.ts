@@ -669,7 +669,7 @@ export const en = {
     indefinite: 'Indefinite',
 
     // ── Cash flow warning ─────────────────────────────────────────────────────
-    cashFlowNegTitle: "You're cash-flow negative in the realistic case",
+    cashFlowNegTitle: "You're cash-flow negative",
     cashFlowNegDesc: 'This means your expenses exceed your income. Your runway is calculated by how long your savings can cover the monthly gap.',
 
     // ── Zone explanation ──────────────────────────────────────────────────────
@@ -842,8 +842,8 @@ export const en = {
   health: {
     // ── Card title / subtitles ────────────────────────────────────────────────
     title: 'Scenario Health',
-    subtitleSafe: 'Stability and resilience over time (based on your realistic case)',
-    subtitleRisk: 'How this scenario evolves over time (based on your realistic case)',
+    subtitleSafe: 'Stability and resilience over time',
+    subtitleRisk: 'How this scenario evolves over time',
 
     // ── Section titles ────────────────────────────────────────────────────────
     resilienceChecks: 'Resilience checks',
