@@ -263,11 +263,20 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.75rem 0;
+  padding: 0.75rem 0.625rem;
+  border-radius: 4px;
 }
 
 .scenario-health__resilience-check:last-child {
-  padding-bottom: 0;
+  padding-bottom: 0.75rem;
+}
+
+.scenario-health__resilience-check--margin .scenario-health__resilience-icon-wrap {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-safe) 45%, transparent));
+}
+
+.scenario-health__resilience-check--stress .scenario-health__resilience-icon-wrap {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-caution) 45%, transparent));
 }
 
 /* Icon wrapper — no background, just alignment */
