@@ -96,8 +96,11 @@ export function ScenariosPage() {
   const activeSnapshot = snapshots.find(s => s.id === activeSnapshotId);
   const existingScenarios = activeSnapshotId ? getScenariosForSnapshot(activeSnapshotId) : [];
 
-  // Find the previous snapshot for the check-in banner (newest first, so index 1 is previous)
-  const previousSnapshot = snapshots.length > 1 ? snapshots[1] : null;
+  // Find the snapshot immediately before the active one (snapshots are newest-first)
+  const activeIndex = snapshots.findIndex(s => s.id === activeSnapshotId);
+  const previousSnapshot = activeIndex !== -1 && activeIndex + 1 < snapshots.length
+    ? snapshots[activeIndex + 1]
+    : null;
 
   // Show only 2 most recent scenarios (Supabase returns newest-first)
   const recentScenarios = existingScenarios.slice(0, 2);
@@ -697,8 +700,8 @@ export function ScenariosPage() {
         </section>
       )}
 
-        {/* Start here — recommended shortcuts */}
-        <section className="scenarios-section scenarios-section--start-here">
+        {/* Start here — shown only when no scenarios exist yet */}
+        {existingScenarios.length === 0 && <section className="scenarios-section scenarios-section--start-here">
           <h2 className="scenarios-section__title">{t.scenarios.startHereTitle}</h2>
           <div className="scenario-types">
             <Card
@@ -706,8 +709,10 @@ export function ScenariosPage() {
               className="scenario-type-card scenario-type-card--featured"
               onClick={() => handleScenarioSelect('quit')}
             >
-              <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
-              <h3>{t.scenarios.startHereQuit}</h3>
+              <div className="scenario-type-card__header-row">
+                <h3>{t.scenarios.startHereQuit}</h3>
+                <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
+              </div>
               <p>{t.scenarios.quitDesc}</p>
             </Card>
             <Card
@@ -715,8 +720,10 @@ export function ScenariosPage() {
               className="scenario-type-card scenario-type-card--featured"
               onClick={() => handleScenarioSelect('quit-side')}
             >
-              <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
-              <h3>{t.scenarios.startHereSideIncome}</h3>
+              <div className="scenario-type-card__header-row">
+                <h3>{t.scenarios.startHereSideIncome}</h3>
+                <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
+              </div>
               <p>{t.scenarios.quitSideDesc}</p>
             </Card>
             <Card
@@ -724,12 +731,14 @@ export function ScenariosPage() {
               className="scenario-type-card scenario-type-card--featured"
               onClick={() => handleScenarioSelect('reduce')}
             >
-              <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
-              <h3>{t.scenarios.startHereReduce}</h3>
+              <div className="scenario-type-card__header-row">
+                <h3>{t.scenarios.startHereReduce}</h3>
+                <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
+              </div>
               <p>{t.scenarios.reduceDesc}</p>
             </Card>
           </div>
-        </section>
+        </section>}
 
       <section className="scenarios-section">
         <h2 className="scenarios-section__title">{t.scenarios.createNew}</h2>

@@ -465,9 +465,14 @@ export const hr: Translations = {
 
     // ── Monthly check-in comparison banner ────────────────────────────────────
     comparedToLast: 'U usporedbi s prethodnim stanjem',
+    checkInPositive: 'U boljoj si financijskoj poziciji',
+    checkInNeutral: 'Bez promjene',
+    checkInNegative: 'Tvoja financijska situacija se pogoršala',
     cashFlow: 'Novčani tok',
-    runwayPrefix: 'Trajanje:',
-    zonePrefix: 'Zona:',
+    runwayLabel: 'Trajanje',
+    zoneLabel: 'Zona',
+    checkInPerMonth: '/ mjesec',
+    checkInMonths: 'mj.',
     rwStable: 'Stabilno',
     rwLonger: 'Duže',
     rwShorter: 'Kraće',
@@ -498,7 +503,7 @@ export const hr: Translations = {
     noSnapshotDesc: 'Najprije kreiraj financijsko stanje kako bi mogao uspoređivati scenarije.',
     noSnapshotBtn: 'Kreiraj stanje',
     pageTitle: 'Istraži scenarije',
-    snapshotPill: 'Stanje: {name}',
+    snapshotPill: '{name}',
     pageSubtitle: 'Modeliraj različite odluke i vidi kako utječu na tvoje trajanje.',
 
     // ── Start here section ─────────────────────────────────────────────────────

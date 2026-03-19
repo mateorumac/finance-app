@@ -422,10 +422,15 @@ export const en = {
     runwayMonths: '{n} months',
 
     // ── Monthly check-in comparison banner ────────────────────────────────────
-    comparedToLast: 'Compared to last snapshot',
+    comparedToLast: 'Compared to your last snapshot',
+    checkInPositive: "You're in a stronger financial position",
+    checkInNeutral: 'No significant changes',
+    checkInNegative: 'Your financial situation has worsened',
     cashFlow: 'Cash flow',
-    runwayPrefix: 'Runway:',
-    zonePrefix: 'Zone:',
+    runwayLabel: 'Runway',
+    zoneLabel: 'Zone',
+    checkInPerMonth: '/ month',
+    checkInMonths: 'months',
     rwStable: 'Stable',
     rwLonger: 'Longer',
     rwShorter: 'Shorter',
@@ -463,7 +468,7 @@ export const en = {
     // ── Page header ────────────────────────────────────────────────────────────
     pageTitle: 'Explore Scenarios',
     // Use {name} as placeholder
-    snapshotPill: 'Snapshot: {name}',
+    snapshotPill: '{name}',
     pageSubtitle: 'Model different choices and see how they change your runway.',
 
     // ── Start here section ─────────────────────────────────────────────────────
