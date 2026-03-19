@@ -469,7 +469,7 @@ export const hr: Translations = {
     checkInNeutral: 'Bez promjene',
     checkInNegative: 'Tvoja financijska situacija se pogoršala',
     cashFlow: 'Novčani tok',
-    runwayLabel: 'Trajanje',
+    checkInRunwayLabel: 'Trajanje',
     zoneLabel: 'Zona',
     checkInPerMonth: '/ mjesec',
     checkInMonths: 'mj.',

@@ -85,7 +85,7 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
         <span className="snapshot-banner__sep" aria-hidden="true">·</span>
 
         <span className="snapshot-banner__metric">
-          <span className="snapshot-banner__metric-name">{t.snapshot.runwayLabel}</span>
+          <span className="snapshot-banner__metric-name">{t.snapshot.checkInRunwayLabel}</span>
           <span className={`snapshot-banner__arrow snapshot-banner__arrow--${rwDir}`}>{dirArrow(rwDir)}</span>
           {rwDeltaText && <strong className={`snapshot-banner__delta snapshot-banner__delta--${rwDir}`}>{rwDeltaText}</strong>}
         </span>

@@ -427,7 +427,7 @@ export const en = {
     checkInNeutral: 'No significant changes',
     checkInNegative: 'Your financial situation has worsened',
     cashFlow: 'Cash flow',
-    runwayLabel: 'Runway',
+    checkInRunwayLabel: 'Runway',
     zoneLabel: 'Zone',
     checkInPerMonth: '/ month',
     checkInMonths: 'months',

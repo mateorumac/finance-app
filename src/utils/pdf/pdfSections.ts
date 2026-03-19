@@ -544,6 +544,8 @@ export function computeScenarioHealthFast(
     const { sideIncome: si, expenseReduction: er } = exportModel.whatIfs;
     if (si) {
       whatIfs.push({
+        type: 'side-income',
+        amount: si.amount,
         condition: s.sideIncomeCondition.replace('{amount}', fmt(si.amount)),
         zone: si.zone,
         label: getZoneLabel(si.zone, s),
@@ -552,6 +554,8 @@ export function computeScenarioHealthFast(
     }
     if (er) {
       whatIfs.push({
+        type: 'expense-cut',
+        amount: er.amount,
         condition: s.expenseDropCondition.replace('{amount}', fmt(er.amount)),
         zone: er.zone,
         label: getZoneLabel(er.zone, s),

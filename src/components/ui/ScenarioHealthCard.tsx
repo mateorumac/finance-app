@@ -149,11 +149,6 @@ function MilestoneIcon({ type, zone }: { type: MilestoneType; zone?: ZoneType })
   return <IconCircleFilled className="scenario-health__icon" />;
 }
 
-// Render zone icon for what-if results
-function ZoneIcon({ zone }: { zone: ZoneType }) {
-  return <IconCircleFilled className={`scenario-health__icon scenario-health__icon--${zone}`} />;
-}
-
 function IconLightbulbRays() {
   return (
     <svg
@@ -189,26 +184,6 @@ function IconLightbulbRays() {
   );
 }
 
-function IconLightbulb() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M15 14c.2-1 .7-1.7 1.5-2.5C17.4 10.6 18 9.3 18 8A6 6 0 0 0 6 8c0 1.3.6 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5" />
-      <line x1="9" y1="18" x2="15" y2="18" />
-      <line x1="10" y1="21" x2="14" y2="21" />
-    </svg>
-  );
-}
-
-function IconScissors() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="6" cy="6" r="3" />
-      <circle cx="6" cy="18" r="3" />
-      <path d="M8.1 8.1L21 21" />
-      <path d="M21 3L8.1 15.9" />
-    </svg>
-  );
-}
 
 function IconTrendDown({ className }: { className?: string }) {
   return (
