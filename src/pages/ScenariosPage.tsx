@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
@@ -28,6 +28,7 @@ const customStepVariants = {
 
 export function ScenariosPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { snapshots, activeSnapshotId, createScenario, getScenariosForSnapshot } = useAppData();
   const { profile } = useAuth();
   const capabilities = getCapabilities(profile?.plan);
@@ -107,6 +108,19 @@ export function ScenariosPage() {
     !scenariosWithInput.includes(selectedType) &&
     selectedType !== 'custom' &&
     configModalType === null;
+
+  // Auto-open scenario from ?start= param (e.g. from Snapshot homepage quick actions)
+  const didAutoStart = useRef(false);
+  useEffect(() => {
+    if (didAutoStart.current || !activeSnapshot) return;
+    const startType = searchParams.get('start') as ScenarioType | null;
+    const validTypes: ScenarioType[] = ['quit', 'stay', 'quit-side', 'reduce', 'raise', 'move', 'buy', 'custom', 'reduce-hours', 'freelance', 'roommate', 'invest', 'pay-debt', 'inflation', 'emergency'];
+    if (startType && validTypes.includes(startType)) {
+      didAutoStart.current = true;
+      handleScenarioSelect(startType);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSnapshot]);
 
   // Initialize income-based modal defaults when snapshot changes
   useEffect(() => {

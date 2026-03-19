@@ -7,9 +7,10 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
-import { Button, Card, UpgradeModal } from '../components/ui';
+import { Button, UpgradeModal } from '../components/ui';
 import { getCapabilities, normalizePlan } from '../utils/capabilities';
 import { trackEvent } from '../utils/analytics';
+import { calculateMonthlyCashFlow, calculateRunway, determineZone } from '../utils/calculations';
 import './SnapshotPage.css';
 
 const pageContainer = {
@@ -24,7 +25,7 @@ const pageItem = {
 
 const cardContainer = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.28 } },
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.18 } },
 };
 
 const cardItem = {
@@ -32,8 +33,24 @@ const cardItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0, 0.35, 1] as [number, number, number, number] } },
 };
 
-function formatDate(dateString: string, lang: string): string {
-  return new Date(dateString).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+function ChevronRight() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 3l5 5-5 5" />
+    </svg>
+  );
+}
+
+function getLastUpdated(
+  snapshot: Snapshot,
+  t: { lastUpdated: string; lastUpdatedToday: string; lastUpdatedYesterday: string; lastUpdatedDaysAgo: string }
+): string {
+  const date = new Date(snapshot.createdAt);
+  const diffDays = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
+  if (diffDays === 0) return t.lastUpdated.replace('{when}', t.lastUpdatedToday);
+  if (diffDays === 1) return t.lastUpdated.replace('{when}', t.lastUpdatedYesterday);
+  return t.lastUpdated.replace('{when}', t.lastUpdatedDaysAgo.replace('{n}', String(diffDays)));
 }
 
 interface SnapshotViewProps {
@@ -45,72 +62,138 @@ interface SnapshotViewProps {
 function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
   const navigate = useNavigate();
   const { formatMoney } = useSettings();
-  const { t, lang } = useTranslation();
-  const formatRange = (min: number, max: number) =>
-    min === max ? formatMoney(min) : `${formatMoney(min)} – ${formatMoney(max)}`;
+  const { t } = useTranslation();
+
+  const realisticCashFlow = calculateMonthlyCashFlow(snapshot, 'realistic');
+  const zone = determineZone(calculateRunway(snapshot, 'realistic'));
 
   const totalIncome = {
     min: snapshot.primaryIncome.min + snapshot.sideIncome.min,
     max: snapshot.primaryIncome.max + snapshot.sideIncome.max,
   };
-
   const totalExpenses = {
     min: snapshot.fixedCosts.min + snapshot.variableCosts.min + snapshot.monthlyDebtPayment.min,
     max: snapshot.fixedCosts.max + snapshot.variableCosts.max + snapshot.monthlyDebtPayment.max,
   };
-
   const totalSavings = snapshot.liquidSavings + snapshot.investments;
 
-  return (
-    <Card className="snapshot-view" padding="none">
-      <motion.div variants={cardContainer} initial={fromAuth ? "hidden" : false} animate="visible">
-        {/* Meta header */}
-        <motion.div className="snapshot-view__meta" variants={cardItem}>
-          <span className="snapshot-view__name">{snapshot.name}</span>
-          <span className="snapshot-view__date">{t.snapshot.createdOn} {formatDate(snapshot.createdAt, lang)}</span>
-        </motion.div>
+  const formatRange = (min: number, max: number) =>
+    min === max ? formatMoney(min) : `${formatMoney(min)} – ${formatMoney(max)}`;
 
-        {/* Summary rows */}
-        <motion.div className="snapshot-view__summary" variants={cardItem}>
-          <div className="snapshot-view__row">
-            <span className="snapshot-view__label">{t.snapshot.labelIncome}</span>
-            <span className="snapshot-view__value snapshot-view__value--positive">
+  const zoneLabel = {
+    safe: t.health.zoneSafe,
+    caution: t.health.zoneCaution,
+    stress: t.health.zoneStress,
+    critical: t.health.zoneCritical,
+  }[zone];
+
+  const lastUpdatedStr = getLastUpdated(snapshot, t.snapshot);
+
+  const insight =
+    zone === 'safe' && realisticCashFlow >= 0
+      ? t.snapshot.insightStable
+      : zone === 'safe' || zone === 'caution'
+        ? t.snapshot.insightCaution
+        : realisticCashFlow < 0
+          ? t.snapshot.insightNegative
+          : t.snapshot.insightStress;
+
+  const exploreActions: { label: string; start: string }[] = [
+    { label: t.snapshot.exploreQuitJob, start: 'quit' },
+    { label: t.snapshot.exploreSideIncome, start: 'quit-side' },
+    { label: t.snapshot.exploreReduceExpenses, start: 'reduce' },
+  ];
+
+  return (
+    <motion.div
+      className="snapshot-home"
+      variants={cardContainer}
+      initial={fromAuth ? 'hidden' : false}
+      animate="visible"
+    >
+      {/* Hero */}
+      <motion.div className="snapshot-home__hero" variants={cardItem}>
+        <div className={`snapshot-home__zone-badge snapshot-home__zone-badge--${zone}`}>
+          <span className="snapshot-home__zone-dot" />
+          {zoneLabel}
+        </div>
+        <h1 className="snapshot-home__title">{t.snapshot.pageTitleView}</h1>
+        <p className="snapshot-home__subtitle">{t.snapshot.pageSubtitleView}</p>
+        <span className="snapshot-home__last-updated">{lastUpdatedStr}</span>
+      </motion.div>
+
+      {/* Recap */}
+      <motion.div className="snapshot-home__recap" variants={cardItem}>
+        <div className="snapshot-home__pair">
+          <div className="snapshot-home__pair-row">
+            <span className="snapshot-home__pair-label">{t.snapshot.labelIncome}</span>
+            <span className="snapshot-home__pair-value snapshot-home__pair-value--income">
               {formatRange(totalIncome.min, totalIncome.max)}
             </span>
           </div>
-          <div className="snapshot-view__row">
-            <span className="snapshot-view__label">{t.snapshot.labelExpenses}</span>
-            <span className="snapshot-view__value snapshot-view__value--negative">
+          <div className="snapshot-home__pair-row">
+            <span className="snapshot-home__pair-label">{t.snapshot.labelExpenses}</span>
+            <span className="snapshot-home__pair-value">
               {formatRange(totalExpenses.min, totalExpenses.max)}
             </span>
           </div>
-          <div className="snapshot-view__row">
-            <span className="snapshot-view__label">{t.snapshot.labelSavings}</span>
-            <span className="snapshot-view__value">{formatMoney(totalSavings)}</span>
-          </div>
-          <div className="snapshot-view__row">
-            <span className="snapshot-view__label">{t.snapshot.labelDebt}</span>
-            <span className="snapshot-view__value">
-              {snapshot.totalDebt > 0 ? formatMoney(snapshot.totalDebt) : t.snapshot.noDebt}
-            </span>
-          </div>
-        </motion.div>
+        </div>
 
-        {/* Actions */}
-        <motion.div className="snapshot-view__actions" variants={cardItem}>
-          <Button onClick={onCreateNew}>{t.snapshot.createNew}</Button>
-          <Button variant="secondary" onClick={() => navigate('/scenarios')}>
-            {t.snapshot.viewScenarios}
-          </Button>
-        </motion.div>
+        <div className="snapshot-home__net">
+          <span className="snapshot-home__net-label">{t.snapshot.netMonthly}</span>
+          <span className={`snapshot-home__net-value snapshot-home__net-value--${realisticCashFlow >= 0 ? 'pos' : 'neg'}`}>
+            {realisticCashFlow >= 0 ? '+' : ''}{formatMoney(realisticCashFlow)}
+          </span>
+        </div>
 
-        <motion.div className="snapshot-view__footer" variants={cardItem}>
-          <Link to="/history" className="snapshot-view__link">
-            {t.snapshot.manageSnapshots}
-          </Link>
-        </motion.div>
+        <div className="snapshot-home__divider" />
+
+        <div className="snapshot-home__savings-row">
+          <span className="snapshot-home__savings-label">{t.snapshot.labelSavings}</span>
+          <span className="snapshot-home__savings-value">{formatMoney(totalSavings)}</span>
+        </div>
+
+        <div className="snapshot-home__debt-row">
+          <span className="snapshot-home__debt-label">{t.snapshot.labelDebt}</span>
+          <span className="snapshot-home__debt-value">
+            {snapshot.totalDebt > 0 ? formatMoney(snapshot.totalDebt) : t.snapshot.noDebt}
+          </span>
+        </div>
       </motion.div>
-    </Card>
+
+      {/* Insight */}
+      <motion.p className="snapshot-home__insight" variants={cardItem}>
+        {insight}
+      </motion.p>
+
+      {/* Explore */}
+      <motion.div className="snapshot-home__explore" variants={cardItem}>
+        <p className="snapshot-home__explore-title">{t.snapshot.exploreTitle}</p>
+        <div className="snapshot-home__explore-list">
+          {exploreActions.map(({ label, start }) => (
+            <button
+              key={start}
+              className="snapshot-home__explore-row"
+              onClick={() => navigate(`/scenarios?start=${start}`)}
+            >
+              <span className="snapshot-home__explore-label">{label}</span>
+              <ChevronRight />
+            </button>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* CTAs */}
+      <motion.div className="snapshot-home__cta" variants={cardItem}>
+        <Button onClick={() => navigate('/scenarios')}>{t.snapshot.exploreScenarios}</Button>
+        <Button variant="secondary" onClick={onCreateNew}>{t.snapshot.updateSnapshot}</Button>
+        <div className="snapshot-home__footer">
+          <Link to="/history" className="snapshot-home__footer-link">
+            {t.snapshot.seeHistory}
+          </Link>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -126,9 +209,6 @@ export function SnapshotPage() {
 
   const activeSnapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : null;
 
-  // Derive mode from data rather than storing it — this way the page
-  // automatically shows 'view' once Supabase resolves with an existing snapshot,
-  // and users can explicitly request 'create' with a local flag.
   const [forceCreate, setForceCreate] = useState(false);
   const showCreate = forceCreate || !activeSnapshot;
 
@@ -136,8 +216,6 @@ export function SnapshotPage() {
   const [showUpgrade, setShowUpgrade] = useState(false);
 
   const handleCreateNew = () => {
-    // Free users: count only unlocked snapshots against the limit.
-    // Locked snapshots are inaccessible on Free but should not consume the slot.
     const plan = normalizePlan(profile?.plan);
     const countAgainstLimit =
       plan === 'free'
@@ -151,8 +229,6 @@ export function SnapshotPage() {
     setForceCreate(true);
   };
 
-  // While the initial load is in flight (no cache, first boot) show nothing —
-  // avoids the wizard flashing before the existing snapshot arrives.
   if (isLoading && snapshots.length === 0) {
     return (
       <div className="snapshot-page">
@@ -186,25 +262,22 @@ export function SnapshotPage() {
     }
   };
 
-  // VIEW mode
+  // VIEW mode — homepage experience
   if (!showCreate && activeSnapshot) {
     return (
       <>
         <div className="snapshot-page">
           <motion.div
-            className="page-content"
+            className="snapshot-page__content page-content"
             variants={pageContainer}
-            initial={fromAuth ? "hidden" : false}
+            initial={fromAuth ? 'hidden' : false}
             animate="visible"
           >
-            <motion.div className="snapshot-page__header" variants={pageItem}>
-              <h1>{t.snapshot.pageTitle}</h1>
-              <p>{t.snapshot.pageSubtitleView}</p>
-            </motion.div>
-
-            <motion.div className="snapshot-page__content" variants={pageItem}>
-              <SnapshotView snapshot={activeSnapshot} onCreateNew={handleCreateNew} fromAuth={fromAuth} />
-            </motion.div>
+            <SnapshotView
+              snapshot={activeSnapshot}
+              onCreateNew={handleCreateNew}
+              fromAuth={fromAuth}
+            />
           </motion.div>
         </div>
 
@@ -217,13 +290,13 @@ export function SnapshotPage() {
     );
   }
 
-  // CREATE mode
+  // CREATE mode — wizard unchanged
   return (
     <div className="snapshot-page">
       <motion.div
         className="page-content"
         variants={pageContainer}
-        initial={fromAuth ? "hidden" : false}
+        initial={fromAuth ? 'hidden' : false}
         animate="visible"
       >
         <motion.div className="snapshot-page__header" variants={pageItem}>

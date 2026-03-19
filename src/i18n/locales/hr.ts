@@ -359,8 +359,26 @@ export const hr: Translations = {
   snapshot: {
     // ── Page headers ──────────────────────────────────────────────────────────
     pageTitle: 'Tvoje financijsko stanje',
-    pageSubtitleView: 'Ovo je tvoja trenutna financijska slika.',
     pageSubtitleCreate: 'Napravi pregled svog trenutnog financijskog stanja.',
+
+    // ── Home view (existing snapshot) ─────────────────────────────────────────
+    pageTitleView: 'Tvoje trenutno stanje',
+    pageSubtitleView: 'Tvoja financijska osnova prije bilo kakve odluke',
+    lastUpdated: 'Ažurirano {when}',
+    lastUpdatedToday: 'danas',
+    lastUpdatedYesterday: 'jučer',
+    lastUpdatedDaysAgo: 'prije {n} dana',
+    netMonthly: 'Neto mjesečno',
+    insightStable: 'Tvoji prihodi pokrivaju troškove bez problema',
+    insightCaution: 'Troškovi su blizu tvojih prihoda',
+    insightStress: 'Troškovi su pritisak na tvoje financijsko trajanje',
+    insightNegative: 'Tvoji troškovi trenutno premašuju prihode',
+    exploreTitle: 'Što želiš istražiti?',
+    exploreQuitJob: 'Otkazati posao',
+    exploreSideIncome: 'Dodati dodatne prihode',
+    exploreReduceExpenses: 'Smanjiti troškove',
+    exploreScenarios: 'Istraži scenarije',
+    updateSnapshot: 'Ažuriraj stanje',
 
     // ── Snapshot view card ────────────────────────────────────────────────────
     createdOn: 'Kreirano',
@@ -371,7 +389,7 @@ export const hr: Translations = {
     noDebt: 'Nema',
     createNew: 'Novo stanje',
     viewScenarios: 'Pregledaj scenarije',
-    manageSnapshots: 'Upravljaj stanjima',
+    seeHistory: 'Pogledaj prošle scenarije',
 
     // ── Locked snapshot state ──────────────────────────────────────────────────
     lockedBadge: 'Zaključana snimka',

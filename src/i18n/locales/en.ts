@@ -315,8 +315,26 @@ export const en = {
   snapshot: {
     // ── Page headers ──────────────────────────────────────────────────────────
     pageTitle: 'Your Financial Snapshot',
-    pageSubtitleView: 'This is your current financial state.',
     pageSubtitleCreate: 'Build a picture of your current financial situation.',
+
+    // ── Home view (existing snapshot) ─────────────────────────────────────────
+    pageTitleView: 'Where you stand today',
+    pageSubtitleView: 'Your financial baseline before any decisions',
+    lastUpdated: 'Last updated {when}',
+    lastUpdatedToday: 'today',
+    lastUpdatedYesterday: 'yesterday',
+    lastUpdatedDaysAgo: '{n} days ago',
+    netMonthly: 'Net monthly',
+    insightStable: 'Your income covers expenses without pressure',
+    insightCaution: 'Your expenses are close to your income',
+    insightStress: 'Your expenses are putting pressure on your runway',
+    insightNegative: 'Your expenses currently exceed your income',
+    exploreTitle: 'What do you want to explore?',
+    exploreQuitJob: 'Quit your job',
+    exploreSideIncome: 'Add side income',
+    exploreReduceExpenses: 'Reduce expenses',
+    exploreScenarios: 'Explore Scenarios',
+    updateSnapshot: 'Update snapshot',
 
     // ── Snapshot view card ────────────────────────────────────────────────────
     createdOn: 'Created',
@@ -327,7 +345,7 @@ export const en = {
     noDebt: 'None',
     createNew: 'Create New Snapshot',
     viewScenarios: 'View Scenarios',
-    manageSnapshots: 'Manage snapshots',
+    seeHistory: 'See past scenarios',
 
     // ── Locked snapshot state ──────────────────────────────────────────────────
     lockedBadge: 'Locked snapshot',
