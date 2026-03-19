@@ -285,20 +285,20 @@ export function HistoryPage() {
                     </button>
                     {menuOpenId === snapshot.id && (
                       <div className="history-card__menu">
-                        {!isLocked && (
-                          <button
-                            className="history-card__menu-item"
-                            onClick={() => handleRenameClick(snapshot.id, snapshot.name)}
-                          >
-                            {t.history.menuRename}
-                          </button>
-                        )}
                         {!isActive && !isLocked && (
                           <button
                             className="history-card__menu-item"
                             onClick={() => handleSetActive(snapshot.id)}
                           >
                             {t.history.menuSetActive}
+                          </button>
+                        )}
+                        {!isLocked && (
+                          <button
+                            className="history-card__menu-item"
+                            onClick={() => handleRenameClick(snapshot.id, snapshot.name)}
+                          >
+                            {t.history.menuRename}
                           </button>
                         )}
                         <button
@@ -326,9 +326,11 @@ export function HistoryPage() {
                     <p className="history-card__delta-hint">{deltaHint}</p>
                   )}
 
-                  {snapshotScenarios.length > 0 && (
-                    <div className="history-card__scenarios">
-                      <span className="history-card__scenarios-label">{t.history.scenariosLabel}:</span>
+                  <div className="history-card__scenarios">
+                    <span className="history-card__scenarios-label">{t.history.scenariosLabel}:</span>
+                    {snapshotScenarios.length === 0 ? (
+                      <p className="history-card__no-scenarios">{t.history.noScenarios}</p>
+                    ) : (
                       <div className="history-card__scenario-list">
                         {snapshotScenarios.map(scenario => {
                           const scenarioLabel = resolveScenarioLabel(scenario, t);
@@ -381,8 +383,8 @@ export function HistoryPage() {
                           );
                         })}
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </>
               )}
             </Card>

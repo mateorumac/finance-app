@@ -165,6 +165,7 @@ export const hr: Translations = {
     avgIncome: 'Prosj. mjesečni prihodi',
     savings: 'Štednja',
     scenariosLabel: 'Scenariji',
+    noScenarios: 'Još nema scenarija',
 
     // ── Aria labels ───────────────────────────────────────────────────────────
     compareAriaLabel: 'Usporedi scenarij',
@@ -188,12 +189,12 @@ export const hr: Translations = {
     zoneCritical: 'Kritično',
 
     // ── Delta hints (comparing consecutive snapshots) ─────────────────────────
-    deltaZoneImproved: 'Financijska zona poboljšana od zadnjeg stanja',
-    deltaZoneDeclined: 'Financijska zona pogoršana od zadnjeg stanja',
-    deltaDebtIncreased: 'Dug se povećao od zadnjeg stanja',
-    deltaDebtDecreased: 'Dug se smanjio od zadnjeg stanja',
-    deltaSavingsIncreased: 'Štednja se povećala od zadnjeg stanja',
-    deltaSavingsDecreased: 'Štednja se smanjila od zadnjeg stanja',
+    deltaZoneImproved: 'Tvoja financijska zona poboljšala se od zadnjeg stanja',
+    deltaZoneDeclined: 'Tvoja financijska zona pogoršala se od zadnjeg stanja',
+    deltaDebtIncreased: 'Dug ti se povećao od zadnjeg stanja',
+    deltaDebtDecreased: 'Dug ti se smanjio od zadnjeg stanja',
+    deltaSavingsIncreased: 'Štednja ti se povećala od zadnjeg stanja',
+    deltaSavingsDecreased: 'Štednja ti se smanjila od zadnjeg stanja',
 
     // ── Delete confirmation modal ──────────────────────────────────────────────
     deleteSnapshotTitle: 'Obrisati stanje?',

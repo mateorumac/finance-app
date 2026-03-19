@@ -333,10 +333,17 @@
   margin-bottom: 0.75rem;
 }
 
+.history-card__no-scenarios {
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+  margin: 0;
+  font-style: italic;
+}
+
 .history-card__scenario-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.625rem;
   min-width: 0;
 }
 
@@ -611,7 +618,7 @@
   }
 
   .history-card__scenario-list {
-    gap: 0.4375rem;
+    gap: 0.5rem;
   }
 
   .history-scenario {

@@ -121,6 +121,7 @@ export const en = {
     avgIncome: 'Avg Monthly Income',
     savings: 'Savings',
     scenariosLabel: 'Scenarios',
+    noScenarios: 'No scenarios yet',
 
     // ── Aria labels ───────────────────────────────────────────────────────────
     compareAriaLabel: 'Compare scenario',
@@ -144,12 +145,12 @@ export const en = {
     zoneCritical: 'Critical',
 
     // ── Delta hints (comparing consecutive snapshots) ─────────────────────────
-    deltaZoneImproved: 'Financial zone improved since last snapshot',
-    deltaZoneDeclined: 'Financial zone declined since last snapshot',
-    deltaDebtIncreased: 'Debt increased since last snapshot',
-    deltaDebtDecreased: 'Debt decreased since last snapshot',
-    deltaSavingsIncreased: 'Savings increased since last snapshot',
-    deltaSavingsDecreased: 'Savings decreased since last snapshot',
+    deltaZoneImproved: 'Your financial zone improved since your last snapshot',
+    deltaZoneDeclined: 'Your financial zone declined since your last snapshot',
+    deltaDebtIncreased: 'Your debt has increased since your last snapshot',
+    deltaDebtDecreased: 'Your debt has decreased since your last snapshot',
+    deltaSavingsIncreased: 'Your savings have increased since your last snapshot',
+    deltaSavingsDecreased: 'Your savings have decreased since your last snapshot',
 
     // ── Delete confirmation modal ──────────────────────────────────────────────
     deleteSnapshotTitle: 'Delete snapshot?',
