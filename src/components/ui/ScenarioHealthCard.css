@@ -288,8 +288,8 @@
 }
 
 .scenario-health__resilience-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: var(--color-text);
   line-height: 1.3;
 }
