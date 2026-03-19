@@ -260,96 +260,16 @@
   margin-top: 0.3125rem;
 }
 
-/* ── Improvement block ─────────────────────────────────────── */
+/* ── Resilience checks (safe mode) — inline, no bleed ─────── */
 
 .results-page .scenario-health__whatifs {
-  margin: 1.75rem -1.25rem 0;
-  padding: 1.375rem 1.25rem 1.5rem;
-  background: rgba(139, 124, 247, 0.042);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-/* Section title — micro-caps, consistent with data section labels */
-.results-page .scenario-health__whatifs-title {
-  font-size: 0.5625rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 1rem;
-}
-
-/* Each item: clean row with bottom separator */
-.results-page .scenario-health__whatif {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3125rem;
-  padding: 0.875rem 0;
-  border-bottom: 1px solid var(--color-border-subtle);
-  background: none;
-  border-radius: 0;
-  border-left: none;
-  border-right: none;
-  border-top: none;
-  margin: 0;
-}
-
-.results-page .scenario-health__whatif:first-child {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
   padding-top: 0;
-}
-
-.results-page .scenario-health__whatif:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-/* Condition — secondary body scale */
-.results-page .scenario-health__whatif-condition {
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: var(--color-text-secondary);
-  line-height: 1.4;
-}
-
-/* Result — the outcome, deliberately dominant within this section */
-.results-page .scenario-health__whatif-result {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.results-page .scenario-health__whatif-runway {
-  font-size: 0.8125rem;
-  font-weight: 400;
-  opacity: 0.55;
-}
-
-/* Resilience checks (safe mode) */
-.results-page .scenario-health__whatifs .scenario-health__resilience-check {
-  padding: 0.875rem 0;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.results-page .scenario-health__whatifs .scenario-health__resilience-check:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.results-page .scenario-health__whatifs .scenario-health__resilience-label {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-text);
-  letter-spacing: -0.01em;
-}
-
-.results-page .scenario-health__whatifs .scenario-health__resilience-desc {
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-  padding-left: 1.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  background: none;
+  border-top: none;
 }
 
 /* ── Secondary data — cash flow card + runway chips ─────────── */
@@ -725,13 +645,6 @@
     height: 50px;
   }
 
-  .results-page .scenario-health__whatifs {
-    margin-left: -1rem;
-    margin-right: -1rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
   .results-stream {
     padding-bottom: 0.5rem;
   }
@@ -780,11 +693,4 @@
     height: 70px;
   }
 
-  /* page-content is 2rem at 768px+; match the whatifs bleed */
-  .results-page .scenario-health__whatifs {
-    margin-left: -2rem;
-    margin-right: -2rem;
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
 }

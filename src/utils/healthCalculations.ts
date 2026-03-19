@@ -11,7 +11,7 @@ import { formatCurrency, formatMonths, DEFAULT_THRESHOLDS } from '../constants';
 // Types
 // ============================================
 
-export type MilestoneType = 'today' | 'warning' | 'critical' | 'success' | 'info';
+export type MilestoneType = 'today' | 'warning' | 'critical' | 'success' | 'info' | 'growth';
 
 /**
  * Translated string templates for health timeline / what-if / resilience builders.
@@ -455,7 +455,7 @@ export function buildSafeTimeline(
     description: strings.savingsIn12Months
       .replace('{delta}', deltaSign)
       .replace('{amount}', fmt(Math.abs(savingsDelta))),
-    type: 'info',
+    type: savingsDelta >= 0 ? 'growth' : 'info',
   });
 
   if (simulation.monthBelowBuffer !== null) {

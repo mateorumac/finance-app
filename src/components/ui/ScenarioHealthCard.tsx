@@ -137,6 +137,9 @@ function MilestoneIcon({ type, zone }: { type: MilestoneType; zone?: ZoneType })
   if (type === 'success') {
     return <IconCheck className="scenario-health__icon scenario-health__icon--success" />;
   }
+  if (type === 'growth') {
+    return <IconTrendUp className="scenario-health__icon scenario-health__icon--growth" />;
+  }
   if (type === 'info') {
     return <IconCircleFilled className="scenario-health__icon scenario-health__icon--info" />;
   }
@@ -200,6 +203,25 @@ function IconScissors() {
       <circle cx="6" cy="18" r="3" />
       <path d="M8.1 8.1L21 21" />
       <path d="M21 3L8.1 15.9" />
+    </svg>
+  );
+}
+
+function IconTrendUp({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+      <polyline points="16 7 22 7 22 13" />
     </svg>
   );
 }
@@ -364,16 +386,18 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
           <div className="scenario-health__whatifs">
             <div className="scenario-health__whatifs-title">{t.health.resilienceChecks}</div>
             {resilienceChecks.map((check, index) => (
-              <div key={index} className="scenario-health__resilience-check">
-                <div className="scenario-health__resilience-header">
+              <div key={index} className={`scenario-health__resilience-check scenario-health__resilience-check--${check.type}`}>
+                <div className="scenario-health__resilience-icon-wrap">
                   {check.type === 'margin' ? (
                     <IconShield className="scenario-health__icon scenario-health__icon--safe" />
                   ) : (
                     <IconWarning className="scenario-health__icon scenario-health__icon--caution" />
                   )}
-                  <span className="scenario-health__resilience-label">{check.label}</span>
                 </div>
-                <p className="scenario-health__resilience-desc">{check.description}</p>
+                <div className="scenario-health__resilience-body">
+                  <span className="scenario-health__resilience-label">{check.label}</span>
+                  <p className="scenario-health__resilience-desc">{check.description}</p>
+                </div>
               </div>
             ))}
           </div>

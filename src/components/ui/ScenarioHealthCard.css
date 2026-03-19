@@ -104,6 +104,7 @@
 /* ── Icon color tokens ───────────────────────────────────── */
 
 .scenario-health__icon          { width: 14px; height: 14px; }
+.scenario-health__resilience-icon-wrap .scenario-health__icon { width: 20px; height: 20px; }
 .scenario-health__icon--safe    { color: var(--color-safe); }
 .scenario-health__icon--caution { color: var(--color-caution); }
 .scenario-health__icon--stress  { color: var(--color-stress); }
@@ -111,6 +112,10 @@
 .scenario-health__icon--warning { color: var(--color-caution); }
 .scenario-health__icon--success { color: var(--color-safe); }
 .scenario-health__icon--info    { color: var(--color-text-subtle); }
+.scenario-health__icon--growth  {
+  color: var(--color-safe);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-safe) 60%, transparent));
+}
 
 /* ── Resilience checks wrapper (safe mode) ───────────────── */
 
@@ -120,12 +125,12 @@
 }
 
 .scenario-health__whatifs-title {
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.875rem;
 }
 
 /* ── What-if action card (standalone) ────────────────────── */
@@ -255,34 +260,45 @@
 /* ── Resilience checks (safe mode) ─────────────────────── */
 
 .scenario-health__resilience-check {
-  padding: 0.625rem 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
 }
 
 .scenario-health__resilience-check:last-child {
-  border-bottom: none;
   padding-bottom: 0;
 }
 
-.scenario-health__resilience-header {
+/* Icon wrapper — no background, just alignment */
+.scenario-health__resilience-icon-wrap {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  justify-content: center;
+  margin-top: 0.125rem;
+}
+
+/* Text block */
+.scenario-health__resilience-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
 .scenario-health__resilience-label {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-text);
+  line-height: 1.3;
 }
 
 .scenario-health__resilience-desc {
   font-size: 0.8125rem;
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 0;
-  padding-left: 1.5rem;
 }
 
 /* ── Comfort buffer — inline status section (no card) ────── */
