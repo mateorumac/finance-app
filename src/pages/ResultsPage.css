@@ -337,32 +337,109 @@
   padding-left: 1.5rem;
 }
 
-/* Comfort buffer note — clearly readable secondary detail */
+/* Comfort buffer note — subtle outlined row */
 .results-page .scenario-health__buffer-note {
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
-  margin-top: 1rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
   line-height: 1.4;
 }
 
-/* ── Secondary data — runway estimates + cash flow ─────────── */
+/* ── Secondary data — cash flow card + runway chips ─────────── */
 
 .results-data {
-  margin-top: 0;
+  margin-top: 1.25rem;
   display: flex;
   flex-direction: column;
+  gap: 1.25rem;
 }
 
-.results-data__section {
-  padding: 1.375rem 0;
-  border-top: 1px solid var(--color-border-subtle);
+/* ── Monthly Cash Flow — elevated card ───────────────────────── */
+
+.results-cashflow-card {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.125rem 1.125rem;
+  position: relative;
 }
 
-.results-data__section:last-child {
-  border-bottom: 1px solid var(--color-border-subtle);
+.results-cashflow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gradient-card);
+  pointer-events: none;
 }
+
+.results-cashflow-card .results-data__rows {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Runway Estimates — zone-accent section + chips ──────────── */
+
+.results-runway-section {
+  padding-top: 1.125rem;
+  border-top: 2px solid var(--zone-color, var(--color-border));
+}
+
+.results-runway-chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.results-runway-chip {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.625rem 0.375rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.results-runway-chip--primary {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.results-runway-chip--primary .results-runway-chip__value {
+  color: var(--color-text);
+}
+
+.results-runway-chip__case {
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.results-runway-chip__value {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.results-runway-chip__value--safe     { color: var(--color-safe); }
+.results-runway-chip__value--caution  { color: var(--color-caution); }
+.results-runway-chip__value--stress   { color: var(--color-stress); }
+.results-runway-chip__value--critical { color: var(--color-critical); }
+.results-runway-chip__value--opt      { color: var(--color-safe); }
+.results-runway-chip__value--pess     { color: var(--color-stress); }
 
 /* Micro-cap section label — consistent with whatifs-title */
 .results-data__label {
@@ -472,7 +549,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 
 .results-btn {
@@ -612,10 +689,22 @@
     padding-right: 1rem;
   }
 
+  .results-stream {
+    padding-bottom: 0.5rem;
+  }
+
   .results-btn {
     min-height: 50px;
     font-size: 0.875rem;
     padding: 0.875rem 1.75rem;
+  }
+}
+
+/* ── Responsive — larger phones (≥ 480 px) ─────────────────── */
+
+@media (min-width: 480px) {
+  .results-stream {
+    padding-bottom: 2rem;
   }
 }
 

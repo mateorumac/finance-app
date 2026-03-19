@@ -134,44 +134,8 @@ export function ResultsPage() {
         {/* ── Secondary data — always visible ── */}
         <div className="results-data">
 
-          {/* Runway estimates */}
-          <div className="results-data__section">
-            <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
-            <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
-
-            {isUnifiedRunway ? (
-              <div className="results-data__unified">
-                <span className={`results-data__big results-data__big--${results.zone}`}>
-                  {fmtMonths(results.runway.realistic)}
-                </span>
-                <span className="results-data__unified-note">{t.results.runwayUnifiedDesc}</span>
-              </div>
-            ) : (
-              <div className="results-data__rows">
-                <div className="results-data__row">
-                  <span className="results-data__row-label">{t.results.bestCase}</span>
-                  <span className="results-data__row-value results-data__row-value--opt">
-                    {fmtMonths(results.runway.optimistic)}
-                  </span>
-                </div>
-                <div className="results-data__row results-data__row--primary">
-                  <span className="results-data__row-label">{t.results.realistic}</span>
-                  <span className="results-data__row-value">
-                    {fmtMonths(results.runway.realistic)}
-                  </span>
-                </div>
-                <div className="results-data__row">
-                  <span className="results-data__row-label">{t.results.worstCase}</span>
-                  <span className="results-data__row-value results-data__row-value--pess">
-                    {fmtMonths(results.runway.pessimistic)}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Monthly cash flow */}
-          <div className="results-data__section">
+          {/* Monthly cash flow — elevated card, shown first */}
+          <div className="results-cashflow-card">
             <p className="results-data__label">{t.results.cashFlowTitle}</p>
             <p className="results-data__subtitle">{t.results.cashFlowSubtitle}</p>
 
@@ -204,6 +168,42 @@ export function ResultsPage() {
                   <span className={`results-data__row-value ${results.monthlyCashFlow.pessimistic >= 0 ? 'results-data__row-value--pos' : 'results-data__row-value--neg'}`}>
                     {results.monthlyCashFlow.pessimistic >= 0 ? '+' : ''}
                     {formatMoney(results.monthlyCashFlow.pessimistic)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Runway estimates — zone-accented chips, shown last */}
+          <div className="results-runway-section">
+            <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
+            <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
+
+            {isUnifiedRunway ? (
+              <div className="results-data__unified">
+                <span className={`results-data__big results-data__big--${results.zone}`}>
+                  {fmtMonths(results.runway.realistic)}
+                </span>
+                <span className="results-data__unified-note">{t.results.runwayUnifiedDesc}</span>
+              </div>
+            ) : (
+              <div className="results-runway-chips">
+                <div className="results-runway-chip">
+                  <span className="results-runway-chip__case">{t.results.bestCase}</span>
+                  <span className="results-runway-chip__value results-runway-chip__value--opt">
+                    {fmtMonths(results.runway.optimistic)}
+                  </span>
+                </div>
+                <div className="results-runway-chip results-runway-chip--primary">
+                  <span className="results-runway-chip__case">{t.results.realistic}</span>
+                  <span className={`results-runway-chip__value results-runway-chip__value--${results.zone}`}>
+                    {fmtMonths(results.runway.realistic)}
+                  </span>
+                </div>
+                <div className="results-runway-chip">
+                  <span className="results-runway-chip__case">{t.results.worstCase}</span>
+                  <span className="results-runway-chip__value results-runway-chip__value--pess">
+                    {fmtMonths(results.runway.pessimistic)}
                   </span>
                 </div>
               </div>
