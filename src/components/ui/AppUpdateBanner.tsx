@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from '../../context/I18nContext';
 import './AppUpdateBanner.css';
 
 const POLL_INTERVAL = 60_000;
@@ -106,6 +107,7 @@ function useAppUpdate() {
 
 export function AppUpdateBanner() {
   const { updateAvailable, dismiss, reload } = useAppUpdate();
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
   const bannerRef = useRef<HTMLDivElement>(null);
@@ -138,13 +140,13 @@ export function AppUpdateBanner() {
       ref={bannerRef}
       className={`update-banner${exiting ? ' update-banner--exit' : ''}`}
     >
-      <span className="update-banner__text">A new version is available.</span>
+      <span className="update-banner__text">{t.updateBanner.text}</span>
       <div className="update-banner__actions">
         <button className="update-banner__btn update-banner__btn--primary" onClick={reload}>
-          Refresh
+          {t.updateBanner.refresh}
         </button>
         <button className="update-banner__btn update-banner__btn--secondary" onClick={handleDismiss}>
-          Later
+          {t.updateBanner.later}
         </button>
       </div>
     </div>

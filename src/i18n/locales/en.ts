@@ -1059,6 +1059,13 @@ export const en = {
     later: 'Not now',
   },
 
+  // ─── PWA update banner ────────────────────────────────────────────────────────
+  updateBanner: {
+    text: 'A new version is available',
+    refresh: 'Refresh',
+    later: 'Later',
+  },
+
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
     // ── Page header ──────────────────────────────────────────────────────────

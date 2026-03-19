@@ -1004,4 +1004,11 @@ export const hr: Translations = {
     install: 'Instaliraj',
     later: 'Ne sada',
   },
+
+  // ─── PWA update banner ────────────────────────────────────────────────────────
+  updateBanner: {
+    text: 'Dostupna je nova verzija',
+    refresh: 'Osvježi',
+    later: 'Kasnije',
+  },
 };
