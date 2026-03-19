@@ -885,6 +885,11 @@ export const en = {
     // Use {amount} as placeholder
     sideIncomeCondition: 'If side income reaches {amount}/month',
     expenseDropCondition: 'If expenses drop {amount}/month',
+    whatIfSideIncomeTitle: 'Add Side Income',
+    whatIfExpenseCutTitle: 'Cut Expenses',
+    compareScenario: 'Compare Scenario',
+    syntheticSideIncomeName: 'With +{amount}/month income',
+    syntheticExpenseCutName: 'With −{amount}/month expenses',
 
     // ── Resilience check labels & descriptions ────────────────────────────────
     breakEvenMarginLabel: 'Break-even margin',

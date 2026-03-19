@@ -146,10 +146,12 @@ export function simulateTimeline(
 }
 
 export interface WhatIfResult {
+  type: 'side-income' | 'expense-cut';
   condition: string;
   zone: ZoneType;
   label: string;
   runway?: number;
+  amount: number;
 }
 
 export interface ResilienceCheck {
@@ -308,10 +310,12 @@ export function calculateSideIncomeWhatIf(
   if (newZone === currentZone) return null;
 
   return {
+    type: 'side-income',
     condition: strings.sideIncomeCondition.replace('{amount}', fmt(additionalIncome)),
     zone: newZone,
     label: getZoneLabel(newZone, strings),
     runway: newRunway === Infinity ? undefined : Math.round(newRunway),
+    amount: additionalIncome,
   };
 }
 
@@ -342,10 +346,12 @@ export function calculateExpenseReductionWhatIf(
   const newZone = determineZone(newRunway);
 
   return {
+    type: 'expense-cut',
     condition: strings.expenseDropCondition.replace('{amount}', fmt(roundedReduction)),
     zone: newZone,
     label: getZoneLabel(newZone, strings),
     runway: newRunway === Infinity ? undefined : Math.round(newRunway),
+    amount: roundedReduction,
   };
 }
 

@@ -161,6 +161,14 @@
   box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
+.compare-select__trigger--readonly {
+  cursor: default;
+  opacity: 0.85;
+}
+.compare-select__trigger--readonly:hover {
+  background: var(--color-surface-elevated);
+}
+
 .compare-select__trigger svg {
   flex: 0 0 auto;
   flex-shrink: 0;

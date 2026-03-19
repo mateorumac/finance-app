@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import type { Snapshot, Scenario, ZoneType } from '../../types';
 import {
   applyAdjustments,
@@ -12,6 +13,7 @@ import { useTranslation } from '../../context/I18nContext';
 import {
   type MilestoneType,
   type HealthStrings,
+  type WhatIfResult,
   COMFORT_BUFFER_MONTHS,
   buildRiskTimeline,
   buildSafeTimeline,
@@ -146,10 +148,75 @@ function ZoneIcon({ zone }: { zone: ZoneType }) {
   return <IconCircleFilled className={`scenario-health__icon scenario-health__icon--${zone}`} />;
 }
 
+function IconLightbulbRays() {
+  return (
+    <svg
+      className="scenario-health__whatif-bulb-icon"
+      width="30"
+      height="30"
+      viewBox="0 0 1707 1707"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {/* Bulb body */}
+      <path
+        d="m675 1424c-12 0-22-10-23-22-20-229-94-336-159-432-53-76-98-143-98-251 0-253 206-458 458-458 253 0 459 205 459 458 0 108-46 174-98 250-66 94-140 202-160 433-1 13-12 23-25 22-13-2-22-13-21-25h-310c1 12-8 23-21 25-1 0-1 0-2 0z"
+        fill="#ffd15c"
+      />
+      {/* Base bars — 2 only, amber tinted */}
+      <path
+        d="m1075 1413h-443c-13 0-24-10-24-23s11-24 24-24h443c13 0 23 11 23 24s-10 23-23 23z"
+        fill="#8a9baa"
+      />
+      <path
+        d="m1075 1499h-443c-13 0-24-11-24-24 0-12 11-23 24-23h443c13 0 23 11 23 23 0 13-10 24-23 24z"
+        fill="#8a9baa"
+      />
+      {/* Rays */}
+      <path d="m853 200c-13 0-23-10-23-23v-153c0-13 10-23 23-23s24 10 24 23v153c0 13-11 23-24 23z" fill="#ffd15c" />
+      <path d="m1186 290c-4 0-8-1-12-4-11-6-15-20-8-31l76-133c7-11 21-15 32-9 11 7 15 21 9 32l-77 133c-4 7-12 12-20 12z" fill="#ffd15c" />
+      <path d="m1429 533c-8 0-16-4-20-12-6-11-3-25 9-32l132-76c11-7 25-3 32 8 6 12 3 26-9 32l-132 77c-4 2-8 3-12 3z" fill="#ffd15c" />
+      <path d="m1671 865h-153c-13 0-23-10-23-23s10-23 23-23h153c13 0 24 10 24 23s-11 23-24 23z" fill="#ffd15c" />
+      <path d="m521 290c-8 0-16-5-20-12l-77-133c-6-11-2-25 9-32 11-6 25-2 32 9l76 133c7 11 3 25-8 31-4 3-8 4-12 4z" fill="#ffd15c" />
+      <path d="m277 533c-3 0-7-1-11-3l-133-77c-11-6-15-20-8-32 6-11 20-15 32-8l132 76c11 7 15 21 9 32-5 8-12 12-21 12z" fill="#ffd15c" />
+      <path d="m188 865h-153c-13 0-23-10-23-23s10-23 23-23h153c13 0 24 10 24 23s-11 23-24 23z" fill="#ffd15c" />
+    </svg>
+  );
+}
+
+function IconLightbulb() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M15 14c.2-1 .7-1.7 1.5-2.5C17.4 10.6 18 9.3 18 8A6 6 0 0 0 6 8c0 1.3.6 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5" />
+      <line x1="9" y1="18" x2="15" y2="18" />
+      <line x1="10" y1="21" x2="14" y2="21" />
+    </svg>
+  );
+}
+
+function IconScissors() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="6" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M8.1 8.1L21 21" />
+      <path d="M21 3L8.1 15.9" />
+    </svg>
+  );
+}
+
+function IconChevronRight() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 3l5 5-5 5" />
+    </svg>
+  );
+}
+
 
 export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardProps) {
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const healthStrings: HealthStrings = {
     zoneSafe: t.health.zoneSafe,
@@ -221,6 +288,41 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
     ? t.health.subtitleSafe
     : t.health.subtitleRisk;
 
+  const handleCompareClick = (whatIf: WhatIfResult) => {
+    const syntheticAdjustments = {
+      ...scenario.adjustments,
+      ...(whatIf.type === 'side-income'
+        ? {
+            sideIncome: {
+              min: adjusted.sideIncome.min + whatIf.amount,
+              max: adjusted.sideIncome.max + whatIf.amount,
+            },
+          }
+        : {
+            variableCosts: {
+              min: Math.max(0, adjusted.variableCosts.min - whatIf.amount),
+              max: Math.max(0, adjusted.variableCosts.max - whatIf.amount),
+            },
+          }),
+    };
+
+    const now = new Date().toISOString();
+    const syntheticRight = {
+      ...scenario,
+      id: crypto.randomUUID(),
+      name_override:
+        whatIf.type === 'side-income'
+          ? t.health.syntheticSideIncomeName.replace('{amount}', formatMoney(whatIf.amount))
+          : t.health.syntheticExpenseCutName.replace('{amount}', formatMoney(whatIf.amount)),
+      results: undefined,
+      createdAt: now,
+      updatedAt: now,
+      adjustments: syntheticAdjustments,
+    };
+
+    navigate('/compare', { state: { syntheticRight, preferredLeftId: scenario.id } });
+  };
+
   return (
     <Card className="scenario-health">
       <CardHeader
@@ -268,27 +370,35 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
         )}
 
         {/* RISK mode: What-ifs */}
-        {!isSafeMode && whatIfs.length > 0 && (
-          <div className="scenario-health__whatifs">
-            <div className="scenario-health__whatifs-title">{t.health.whatCouldImprove}</div>
-            {whatIfs.map((whatIf, index) => (
-              <div key={index} className="scenario-health__whatif">
-                <span className="scenario-health__whatif-condition">
-                  {whatIf.condition}:
-                </span>
-                <span className={`scenario-health__whatif-result scenario-health__whatif-result--${whatIf.zone}`}>
-                  <ZoneIcon zone={whatIf.zone} />
-                  {whatIf.label}
-                  {whatIf.runway !== undefined && (
-                    <span className="scenario-health__whatif-runway">
-                      ({whatIf.runway}mo)
-                    </span>
-                  )}
+        {!isSafeMode && whatIfs.map((whatIf, index) => (
+          <div key={index} className="scenario-health__whatif-card">
+            <div className="scenario-health__whatif-card-header">
+              <IconLightbulbRays />
+              <span className="scenario-health__whatif-card-heading">{t.health.whatCouldImprove}</span>
+            </div>
+            <div className="scenario-health__whatif-card-body">
+              <div className="scenario-health__whatif-card-top">
+                <span className="scenario-health__whatif-card-title">
+                  {whatIf.type === 'side-income' ? t.health.whatIfSideIncomeTitle : t.health.whatIfExpenseCutTitle}
                 </span>
               </div>
-            ))}
+              <div className="scenario-health__whatif-card-amount">
+                <span className="scenario-health__whatif-card-delta">+{formatMoney(whatIf.amount)}/month</span>
+                <span className="scenario-health__whatif-card-arrow"> → </span>
+                <span className={`scenario-health__whatif-card-zone scenario-health__whatif-card-zone--${whatIf.zone}`}>
+                  {whatIf.label}
+                </span>
+              </div>
+            </div>
+            <button
+              className="scenario-health__whatif-compare-btn"
+              onClick={() => handleCompareClick(whatIf)}
+            >
+              {t.health.compareScenario}
+              <IconChevronRight />
+            </button>
           </div>
-        )}
+        ))}
 
         {/* Comfort buffer reference (subtle) */}
         <div className="scenario-health__buffer-note">

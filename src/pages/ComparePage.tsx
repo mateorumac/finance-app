@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useAppData } from "../context/AppDataContext";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
@@ -260,6 +260,9 @@ function buildSummary(
 export function ComparePage() {
   const { scenarioId } = useParams<{ scenarioId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const syntheticRight = location.state?.syntheticRight as Scenario | undefined;
+  const preferredLeftId = location.state?.preferredLeftId as string | undefined;
   const { scenarios, activeSnapshotId, getSnapshot } = useAppData();
   const { profile } = useAuth();
   const capabilities = getCapabilities(profile?.plan);
@@ -276,9 +279,12 @@ export function ComparePage() {
   );
 
   const defaultLeftId = useMemo(() => {
+    if (preferredLeftId && availableScenarios.some((s) => s.id === preferredLeftId)) {
+      return preferredLeftId;
+    }
     const stay = availableScenarios.find((s) => s.type === "stay");
     return stay?.id ?? availableScenarios[0]?.id ?? "";
-  }, [availableScenarios]);
+  }, [availableScenarios, preferredLeftId]);
 
   const defaultRightId = scenarioId ?? "";
 
@@ -288,7 +294,7 @@ export function ComparePage() {
   );
 
   const leftScenario = availableScenarios.find((s) => s.id === leftId);
-  const rightScenario = availableScenarios.find((s) => s.id === rightId);
+  const rightScenario = syntheticRight ?? availableScenarios.find((s) => s.id === rightId);
   const snapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : undefined;
 
   const leftResults = useMemo(() => {
@@ -395,7 +401,7 @@ export function ComparePage() {
     );
   }
 
-  if (!snapshot || availableScenarios.length < 2) {
+  if (!snapshot || (availableScenarios.length < (syntheticRight ? 1 : 2))) {
     return (
       <div className="compare-page">
         <div className="page-content">
@@ -427,13 +433,22 @@ export function ComparePage() {
             options={leftOptions}
             onChange={setLeftId}
           />
-          <ScenarioSelect
-            label={t.compare.scenarioB}
-            placeholder={t.compare.choosePlaceholder}
-            value={rightId}
-            options={rightOptions}
-            onChange={setRightId}
-          />
+          {syntheticRight ? (
+            <div className="compare-select">
+              <span className="compare-select__label">{t.compare.scenarioB}</span>
+              <div className="compare-select__trigger compare-select__trigger--readonly">
+                <span className="compare-select__text">{syntheticRight.name_override ?? syntheticRight.name}</span>
+              </div>
+            </div>
+          ) : (
+            <ScenarioSelect
+              label={t.compare.scenarioB}
+              placeholder={t.compare.choosePlaceholder}
+              value={rightId}
+              options={rightOptions}
+              onChange={setRightId}
+            />
+          )}
         </div>
 
         {bothReady ? (
@@ -462,7 +477,7 @@ export function ComparePage() {
             {/* Analysis sections — animate together when either scenario changes */}
             <AnimatePresence mode="wait">
               <motion.div
-                key={`${leftId}-${rightId}`}
+                key={`${leftId}-${syntheticRight?.id ?? rightId}`}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
