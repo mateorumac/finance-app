@@ -694,6 +694,11 @@ export const en = {
     worstCase: 'Worst Case',
     worstCaseDesc: 'Lowest income, highest expenses',
     runwayHelper: 'Best = your max income + min expenses. Worst = your min income + max expenses.',
+    // Outcome spectrum insight — use {n} for month count
+    runwaySpectrumInsightGainOne: 'Best case gives you 1 extra month of runway',
+    runwaySpectrumInsightGain: 'Best case gives you +{n} extra months of runway',
+    runwaySpectrumInsightSame: 'Your runway is consistent across all scenarios',
+    runwaySpectrumInsightInfinite: 'Best case leads to indefinite runway',
 
     // ── Monthly cash flow ─────────────────────────────────────────────────────
     cashFlowTitle: 'Monthly Cash Flow',

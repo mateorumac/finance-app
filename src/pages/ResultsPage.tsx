@@ -82,6 +82,23 @@ export function ResultsPage() {
     results.runway.optimistic === results.runway.realistic &&
     results.runway.realistic === results.runway.pessimistic;
 
+  // Outcome insight
+  const gainMonths = !isUnifiedRunway
+    ? (results.runway.optimistic === Infinity && results.runway.realistic !== Infinity
+        ? Infinity
+        : Math.floor(results.runway.optimistic - results.runway.realistic))
+    : 0;
+
+  const spectrumInsight = isUnifiedRunway
+    ? t.results.runwaySpectrumInsightSame
+    : gainMonths === Infinity
+      ? t.results.runwaySpectrumInsightInfinite
+      : gainMonths === 1
+        ? t.results.runwaySpectrumInsightGainOne
+        : gainMonths > 0
+          ? t.results.runwaySpectrumInsightGain.replace('{n}', String(gainMonths))
+          : t.results.runwaySpectrumInsightSame;
+
   const isUnifiedCashFlow =
     results.monthlyCashFlow.optimistic === results.monthlyCashFlow.realistic &&
     results.monthlyCashFlow.realistic === results.monthlyCashFlow.pessimistic;
@@ -174,7 +191,7 @@ export function ResultsPage() {
             )}
           </div>
 
-          {/* Runway estimates — zone-accented chips, shown last */}
+          {/* Runway estimates — Outcome Spectrum */}
           <div className="results-runway-section">
             <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
             <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
@@ -187,26 +204,23 @@ export function ResultsPage() {
                 <span className="results-data__unified-note">{t.results.runwayUnifiedDesc}</span>
               </div>
             ) : (
-              <div className="results-runway-chips">
-                <div className="results-runway-chip">
-                  <span className="results-runway-chip__case">{t.results.bestCase}</span>
-                  <span className="results-runway-chip__value results-runway-chip__value--opt">
-                    {fmtMonths(results.runway.optimistic)}
-                  </span>
+              <>
+                <div className="results-segments">
+                  <div className="results-segment results-segment--best">
+                    <span className="results-segment__case">{t.results.bestCase}</span>
+                    <span className="results-segment__value">{fmtMonths(results.runway.optimistic)}</span>
+                  </div>
+                  <div className="results-segment results-segment--realistic">
+                    <span className="results-segment__case">{t.results.realistic}</span>
+                    <span className="results-segment__value">{fmtMonths(results.runway.realistic)}</span>
+                  </div>
+                  <div className="results-segment results-segment--worst">
+                    <span className="results-segment__case">{t.results.worstCase}</span>
+                    <span className="results-segment__value">{fmtMonths(results.runway.pessimistic)}</span>
+                  </div>
                 </div>
-                <div className="results-runway-chip results-runway-chip--primary">
-                  <span className="results-runway-chip__case">{t.results.realistic}</span>
-                  <span className={`results-runway-chip__value results-runway-chip__value--${results.zone}`}>
-                    {fmtMonths(results.runway.realistic)}
-                  </span>
-                </div>
-                <div className="results-runway-chip">
-                  <span className="results-runway-chip__case">{t.results.worstCase}</span>
-                  <span className="results-runway-chip__value results-runway-chip__value--pess">
-                    {fmtMonths(results.runway.pessimistic)}
-                  </span>
-                </div>
-              </div>
+                <p className="results-segments__insight">{spectrumInsight}</p>
+              </>
             )}
           </div>
 
