@@ -464,7 +464,7 @@ export const hr: Translations = {
     runwayMonths: '{n} mj.',
 
     // ── Monthly check-in comparison banner ────────────────────────────────────
-    comparedToLast: 'U usporedbi s prethodnim stanjem',
+    comparedToLast: 'U odnosu na prethodno stanje',
     checkInPositive: 'U boljoj si financijskoj poziciji',
     checkInNeutral: 'Bez promjene',
     checkInNegative: 'Tvoja financijska situacija se pogoršala',

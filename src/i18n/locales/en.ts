@@ -422,7 +422,7 @@ export const en = {
     runwayMonths: '{n} months',
 
     // ── Monthly check-in comparison banner ────────────────────────────────────
-    comparedToLast: 'Compared to your last snapshot',
+    comparedToLast: 'vs. previous snapshot',
     checkInPositive: "You're in a stronger financial position",
     checkInNeutral: 'No significant changes',
     checkInNegative: 'Your financial situation has worsened',
