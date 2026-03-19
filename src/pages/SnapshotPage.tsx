@@ -106,18 +106,20 @@ function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
 
   return (
     <motion.div
-      className="snapshot-home"
+      className={`snapshot-home snapshot-home--${zone}`}
       variants={cardContainer}
       initial={fromAuth ? 'hidden' : false}
       animate="visible"
     >
       {/* Hero */}
       <motion.div className="snapshot-home__hero" variants={cardItem}>
-        <div className={`snapshot-home__zone-badge snapshot-home__zone-badge--${zone}`}>
-          <span className="snapshot-home__zone-dot" />
-          {zoneLabel}
+        <div className="snapshot-home__title-row">
+          <h1 className="snapshot-home__title">{t.snapshot.pageTitleView}</h1>
+          <div className={`snapshot-home__zone-badge snapshot-home__zone-badge--${zone}`}>
+            <span className="snapshot-home__zone-dot" />
+            {zoneLabel}
+          </div>
         </div>
-        <h1 className="snapshot-home__title">{t.snapshot.pageTitleView}</h1>
         <p className="snapshot-home__subtitle">{t.snapshot.pageSubtitleView}</p>
         <span className="snapshot-home__last-updated">{lastUpdatedStr}</span>
       </motion.div>
@@ -208,6 +210,7 @@ export function SnapshotPage() {
   const existingNames = snapshots.map(s => s.name);
 
   const activeSnapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : null;
+  const zone = activeSnapshot ? determineZone(calculateRunway(activeSnapshot, 'realistic')) : null;
 
   const [forceCreate, setForceCreate] = useState(false);
   const showCreate = forceCreate || !activeSnapshot;
@@ -266,7 +269,7 @@ export function SnapshotPage() {
   if (!showCreate && activeSnapshot) {
     return (
       <>
-        <div className="snapshot-page">
+        <div className={`snapshot-page snapshot-page--view${zone ? ` snapshot-page--${zone}` : ''}`}>
           <motion.div
             className="snapshot-page__content page-content"
             variants={pageContainer}

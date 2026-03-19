@@ -65,6 +65,7 @@ export function Header() {
   const { navigateNonSwipe, navigateBack } = useNavigation();
 
   // Detail pages: show back arrow + page title instead of logo.
+  const isSnapshotPage = location.pathname === '/snapshot';
   const isResultsPage = location.pathname.startsWith('/results/');
   const isComparePage = location.pathname.startsWith('/compare');
   const isProfilePage = location.pathname === '/profile';
@@ -132,21 +133,26 @@ export function Header() {
     return null;
   }, [location.pathname, activeSnapshotId, getScenario, getSnapshot, getScenariosForSnapshot]);
 
-  // On results pages, transition the header from transparent → filled once
-  // the user scrolls past the hero. The scroll container is .results-page.
+  // Transparent → filled header on pages with hero backgrounds.
+  // Results page: scroll container is .results-page.
+  // Snapshot view page: scroll container is .snapshot-page__content.
   useEffect(() => {
-    if (!isDetailPage) {
+    const needsScrollHeader = isDetailPage || isSnapshotPage;
+    if (!needsScrollHeader) {
       setHeaderScrolled(false);
       return;
     }
 
-    const container = document.querySelector('.results-page') as HTMLElement | null;
+    const selector = isResultsPage ? '.results-page' : '.snapshot-page__content';
+    const container = document.querySelector(selector) as HTMLElement | null;
     if (!container) return;
 
+    // Seed initial state in case the page is already scrolled on mount.
+    setHeaderScrolled(container.scrollTop > 80);
     const onScroll = () => setHeaderScrolled(container.scrollTop > 80);
     container.addEventListener('scroll', onScroll, { passive: true });
     return () => container.removeEventListener('scroll', onScroll);
-  }, [isResultsPage]);
+  }, [location.pathname]);
 
   // Close menu on click outside
   useEffect(() => {
