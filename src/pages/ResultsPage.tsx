@@ -201,7 +201,13 @@ export function ResultsPage() {
                 <span className={`results-data__big results-data__big--${results.zone}`}>
                   {fmtMonths(results.runway.realistic)}
                 </span>
-                <span className="results-data__unified-note">{t.results.runwayUnifiedDesc}</span>
+                <span className="results-data__unified-note">
+                  {results.zone === 'safe'
+                    ? t.results.runwayUnifiedDescSafe
+                    : results.zone === 'caution'
+                      ? t.results.runwayUnifiedDescCaution
+                      : t.results.runwayUnifiedDescStress}
+                </span>
               </div>
             ) : (
               <>

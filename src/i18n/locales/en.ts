@@ -657,14 +657,6 @@ export const en = {
     notFoundTitle: 'Scenario Not Found',
     notFoundDesc: "The scenario you're looking for doesn't exist.",
     backToScenarios: 'Back to Scenarios',
-    backAriaLabel: 'Back to scenarios',
-
-    // ── Header ────────────────────────────────────────────────────────────────
-    // Use {name} as placeholder
-    basedOn: 'Based on: {name}',
-
-    // ── Zone card ─────────────────────────────────────────────────────────────
-    financialZone: 'Financial Zone',
     yourRunway: 'Your Runway',
     indefinite: 'Indefinite',
 
@@ -685,15 +677,12 @@ export const en = {
     // ── Runway estimates ──────────────────────────────────────────────────────
     runwayEstimatesTitle: 'Runway Estimates',
     runwayEstimatesSubtitle: 'How long your savings will last in each scenario',
-    runwayUnifiedDesc: 'Your savings are sustainable across all scenarios.',
-    runwayUnifiedNote: 'This result is consistent in best, realistic and worst case projections.',
+    runwayUnifiedDescSafe: 'Your savings are sustainable across all scenarios.',
+    runwayUnifiedDescCaution: 'All scenarios lead to the same outcome.',
+    runwayUnifiedDescStress: 'All scenarios result in the same limited runway.',
     bestCase: 'Best Case',
-    bestCaseDesc: 'Highest income, lowest expenses',
     realistic: 'Realistic',
-    realisticDesc: 'Median of your ranges',
     worstCase: 'Worst Case',
-    worstCaseDesc: 'Lowest income, highest expenses',
-    runwayHelper: 'Best = your max income + min expenses. Worst = your min income + max expenses.',
     // Outcome spectrum insight — use {n} for month count
     runwaySpectrumInsightGainOne: 'Best case gives you 1 extra month of runway',
     runwaySpectrumInsightGain: 'Best case gives you +{n} extra months of runway',
@@ -704,15 +693,10 @@ export const en = {
     cashFlowTitle: 'Monthly Cash Flow',
     cashFlowSubtitle: 'Income minus expenses each month',
     cashFlowUnifiedDesc: 'Monthly result based on your exact inputs.',
-    cashFlowUnifiedNote: 'No income or expense range applied.',
 
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',
     tryAnother: 'Try Another Scenario',
-
-    // ── Secondary data toggle ─────────────────────────────────────────────────
-    viewDetails: 'View details',
-    hideDetails: 'Hide details',
   },
 
   // ─── Compare page ─────────────────────────────────────────────────────────────
@@ -913,7 +897,7 @@ export const en = {
     stressTestLabel: 'Stress test',
     // Use {amount} and {month} as placeholders
     stressBreaks: 'If cash flow becomes −{amount}/month, comfort buffer breaks in Month {month}.',
-    stressNotBreached: 'If cash flow becomes −{amount}/month, comfort buffer not breached in 5 years.',
+    stressNotBreached: "If cash flow becomes −{amount}/month, the comfort buffer won't be breached in 5 years.",
   },
 
   // ─── Bottom navigation ───────────────────────────────────────────────────────

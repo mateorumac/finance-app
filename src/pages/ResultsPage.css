@@ -422,7 +422,7 @@
   line-height: 1.5;
 }
 
-/* Unified stat */
+/* Unified stat — shared base */
 .results-data__unified {
   display: flex;
   align-items: baseline;
@@ -448,6 +448,40 @@
   font-size: 0.8125rem;
   color: var(--color-text-secondary);
   line-height: 1.4;
+}
+
+/* Runway unified — hero treatment */
+.results-runway-section .results-data__unified {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem;
+}
+
+.results-runway-section .results-data__big {
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.results-runway-section .results-data__big--safe {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--color-safe) 35%, transparent);
+}
+.results-runway-section .results-data__big--caution {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--color-caution) 30%, transparent);
+}
+.results-runway-section .results-data__big--stress {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--color-stress) 30%, transparent);
+}
+.results-runway-section .results-data__big--critical {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--color-critical) 30%, transparent);
+}
+
+.results-runway-section .results-data__unified-note {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  max-width: 30ch;
 }
 
 /* Three-row display */

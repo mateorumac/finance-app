@@ -116,6 +116,10 @@
   color: var(--color-safe);
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-safe) 60%, transparent));
 }
+.scenario-health__icon--decline {
+  color: var(--color-caution);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-caution) 60%, transparent));
+}
 
 /* ── Resilience checks wrapper (safe mode) ───────────────── */
 
@@ -321,22 +325,6 @@
   border-radius: var(--radius-md);
 }
 
-/* Barely-visible status tint — no border, no box */
-.scenario-health__buffer-indicator--low {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-stress) 7%, transparent) 0%,
-    transparent 75%
-  );
-}
-.scenario-health__buffer-indicator--mid { background: transparent; }
-.scenario-health__buffer-indicator--safe {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-safe) 6%, transparent) 0%,
-    transparent 75%
-  );
-}
 
 /* Header row: title + status badge */
 .scenario-health__buffer-header {

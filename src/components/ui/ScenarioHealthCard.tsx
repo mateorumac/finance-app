@@ -140,6 +140,9 @@ function MilestoneIcon({ type, zone }: { type: MilestoneType; zone?: ZoneType })
   if (type === 'growth') {
     return <IconTrendUp className="scenario-health__icon scenario-health__icon--growth" />;
   }
+  if (type === 'decline') {
+    return <IconTrendDown className="scenario-health__icon scenario-health__icon--decline" />;
+  }
   if (type === 'info') {
     return <IconCircleFilled className="scenario-health__icon scenario-health__icon--info" />;
   }
@@ -203,6 +206,25 @@ function IconScissors() {
       <circle cx="6" cy="18" r="3" />
       <path d="M8.1 8.1L21 21" />
       <path d="M21 3L8.1 15.9" />
+    </svg>
+  );
+}
+
+function IconTrendDown({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
+      <polyline points="16 17 22 17 22 11" />
     </svg>
   );
 }

@@ -11,7 +11,7 @@ import { formatCurrency, formatMonths, DEFAULT_THRESHOLDS } from '../constants';
 // Types
 // ============================================
 
-export type MilestoneType = 'today' | 'warning' | 'critical' | 'success' | 'info' | 'growth';
+export type MilestoneType = 'today' | 'warning' | 'critical' | 'success' | 'info' | 'growth' | 'decline';
 
 /**
  * Translated string templates for health timeline / what-if / resilience builders.
@@ -367,19 +367,9 @@ export function buildRiskTimeline(
   comfortBufferAmount: number,
   strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): TimelineMilestone[] {
-  const timeline: TimelineMilestone[] = [];
-
   const runwayText = realisticRunway === Infinity
     ? strings.indefiniteRunway
     : strings.monthsRunway.replace('{n}', String(Math.round(realisticRunway)));
-  timeline.push({
-    label: strings.today,
-    description: strings.todayDesc
-      .replace('{zone}', getZoneLabel(currentZone, strings))
-      .replace('{runway}', runwayText),
-    type: 'today',
-    zone: currentZone,
-  });
 
   const monthBelowBuffer = calculateMonthBelowBuffer(
     availableFunds,
@@ -388,35 +378,62 @@ export function buildRiskTimeline(
   );
   const monthDepleted = calculateMonthDepleted(availableFunds, realisticCashFlow);
 
+  const timed: Array<{ t: number; milestone: TimelineMilestone }> = [];
+
+  timed.push({
+    t: 0,
+    milestone: {
+      label: strings.today,
+      description: strings.todayDesc
+        .replace('{zone}', getZoneLabel(currentZone, strings))
+        .replace('{runway}', runwayText),
+      type: 'today',
+      zone: currentZone,
+    },
+  });
+
   if (monthBelowBuffer !== null && monthBelowBuffer > 0) {
-    timeline.push({
-      label: strings.monthN.replace('{n}', String(monthBelowBuffer)),
-      description: strings.belowComfortBuffer,
-      type: 'warning',
+    timed.push({
+      t: monthBelowBuffer,
+      milestone: {
+        label: strings.monthN.replace('{n}', String(monthBelowBuffer)),
+        description: strings.belowComfortBuffer,
+        type: 'warning',
+      },
     });
   } else if (realisticCashFlow < 0 && monthBelowBuffer === null) {
-    timeline.push({
-      label: strings.comfortBuffer,
-      description: strings.notReachedIn5Years,
-      type: 'success',
+    timed.push({
+      t: Infinity,
+      milestone: {
+        label: strings.comfortBuffer,
+        description: strings.notReachedIn5Years,
+        type: 'success',
+      },
     });
   }
 
   if (monthDepleted !== null && monthDepleted > 0) {
-    timeline.push({
-      label: strings.monthN.replace('{n}', String(monthDepleted)),
-      description: strings.savingsDepleted,
-      type: 'critical',
+    timed.push({
+      t: monthDepleted,
+      milestone: {
+        label: strings.monthN.replace('{n}', String(monthDepleted)),
+        description: strings.savingsDepleted,
+        type: 'critical',
+      },
     });
   } else if (realisticCashFlow < 0 && monthDepleted === null) {
-    timeline.push({
-      label: strings.savingsDepleted,
-      description: strings.notReachedIn5Years,
-      type: 'success',
+    timed.push({
+      t: Infinity,
+      milestone: {
+        label: strings.savingsDepleted,
+        description: strings.notReachedIn5Years,
+        type: 'success',
+      },
     });
   }
 
-  return timeline;
+  timed.sort((a, b) => a.t - b.t);
+  return timed.map(({ milestone }) => milestone);
 }
 
 export function buildSafeTimeline(
@@ -427,20 +444,9 @@ export function buildSafeTimeline(
   fmt: (v: number) => string = formatCurrency,
   strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): TimelineMilestone[] {
-  const timeline: TimelineMilestone[] = [];
-
   const runwayText = realisticRunway === Infinity
     ? strings.indefiniteRunway
     : strings.safeRunwayText.replace('{runway}', formatMonths(realisticRunway));
-
-  timeline.push({
-    label: strings.today,
-    description: strings.todayDesc
-      .replace('{zone}', strings.zoneSafe)
-      .replace('{runway}', runwayText),
-    type: 'today',
-    zone: 'safe',
-  });
 
   const simulation = simulateSavingsOverTime(
     availableFunds,
@@ -450,29 +456,54 @@ export function buildSafeTimeline(
 
   const savingsDelta = simulation.savingsAt12Months - availableFunds;
   const deltaSign = savingsDelta >= 0 ? '+' : '';
-  timeline.push({
-    label: strings.in12Months,
-    description: strings.savingsIn12Months
-      .replace('{delta}', deltaSign)
-      .replace('{amount}', fmt(Math.abs(savingsDelta))),
-    type: savingsDelta >= 0 ? 'growth' : 'info',
+
+  const timed: Array<{ t: number; milestone: TimelineMilestone }> = [];
+
+  timed.push({
+    t: 0,
+    milestone: {
+      label: strings.today,
+      description: strings.todayDesc
+        .replace('{zone}', strings.zoneSafe)
+        .replace('{runway}', runwayText),
+      type: 'today',
+      zone: 'safe',
+    },
+  });
+
+  timed.push({
+    t: 12,
+    milestone: {
+      label: strings.in12Months,
+      description: strings.savingsIn12Months
+        .replace('{delta}', deltaSign)
+        .replace('{amount}', fmt(Math.abs(savingsDelta))),
+      type: savingsDelta > 0 ? 'growth' : savingsDelta < 0 ? 'decline' : 'info',
+    },
   });
 
   if (simulation.monthBelowBuffer !== null) {
-    timeline.push({
-      label: strings.monthN.replace('{n}', String(simulation.monthBelowBuffer)),
-      description: strings.belowComfortBuffer,
-      type: 'warning',
+    timed.push({
+      t: simulation.monthBelowBuffer,
+      milestone: {
+        label: strings.monthN.replace('{n}', String(simulation.monthBelowBuffer)),
+        description: strings.belowComfortBuffer,
+        type: 'warning',
+      },
     });
   } else {
-    timeline.push({
-      label: strings.comfortBuffer,
-      description: strings.neverBreachedIn5Years,
-      type: 'success',
+    timed.push({
+      t: Infinity,
+      milestone: {
+        label: strings.comfortBuffer,
+        description: strings.neverBreachedIn5Years,
+        type: 'success',
+      },
     });
   }
 
-  return timeline;
+  timed.sort((a, b) => a.t - b.t);
+  return timed.map(({ milestone }) => milestone);
 }
 
 // ============================================
