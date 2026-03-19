@@ -849,9 +849,18 @@ export const en = {
     resilienceChecks: 'Resilience checks',
     whatCouldImprove: 'What could improve this',
 
-    // ── Comfort buffer note ───────────────────────────────────────────────────
-    // Use {amount} and {months} as placeholders
-    comfortBufferNote: 'Comfort buffer: {amount} ({months} months of expenses)',
+    // ── Comfort buffer progress indicator ────────────────────────────────────
+    // Use {n} for months count
+    comfortBufferMonthsOf: '{n} months of expenses',
+    comfortBufferStatusLow: 'Below safe level',
+    comfortBufferStatusMid: 'Moderate',
+    comfortBufferStatusSafe: 'Safe',
+    // Use {current} and {target} as placeholders
+    comfortBufferProgress: '{current} / {target} months',
+    // Use {n} for months away
+    comfortBufferInsightLow: "You're {n} months away from a safe buffer",
+    // Use {months} for current months
+    comfortBufferInsightSafe: 'Your buffer covers {months} months of expenses',
 
     // ── Zone labels (used in timeline descriptions) ───────────────────────────
     zoneSafe: 'SAFE',

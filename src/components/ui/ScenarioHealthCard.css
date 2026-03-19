@@ -285,16 +285,151 @@
   padding-left: 1.5rem;
 }
 
-/* ── Comfort buffer note ─────────────────────────────────── */
+/* ── Comfort buffer — inline status section (no card) ────── */
 
-.scenario-health__buffer-note {
-  margin-top: 0.875rem;
-  padding-top: 0.625rem;
-  border-top: 1px solid var(--color-border-subtle);
-  font-size: 0.6875rem;
-  color: var(--color-text-subtle);
-  line-height: 1.4;
+.scenario-health__buffer-indicator {
+  margin-top: 1rem;
+  padding: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-radius: var(--radius-md);
 }
+
+/* Barely-visible status tint — no border, no box */
+.scenario-health__buffer-indicator--low {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-stress) 7%, transparent) 0%,
+    transparent 75%
+  );
+}
+.scenario-health__buffer-indicator--mid { background: transparent; }
+.scenario-health__buffer-indicator--safe {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-safe) 6%, transparent) 0%,
+    transparent 75%
+  );
+}
+
+/* Header row: title + status badge */
+.scenario-health__buffer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scenario-health__buffer-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* Status badge — tinted pill */
+.scenario-health__buffer-status-badge {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 100px;
+}
+
+.scenario-health__buffer-status-badge--low {
+  color: var(--color-stress);
+  background: color-mix(in srgb, var(--color-stress) 14%, transparent);
+}
+.scenario-health__buffer-status-badge--mid {
+  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+}
+.scenario-health__buffer-status-badge--safe {
+  color: var(--color-safe);
+  background: color-mix(in srgb, var(--color-safe) 14%, transparent);
+}
+
+/* Value row: main amount + months subtext */
+.scenario-health__buffer-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.scenario-health__buffer-amount {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.scenario-health__buffer-months-sub {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+/* Progress bar — the visual centrepiece, slightly thicker */
+.scenario-health__buffer-bar-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-stress),
+    var(--color-text-muted) 50%,
+    var(--color-safe)
+  );
+  position: relative;
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+
+/* Subtle glow beneath the bar based on status */
+.scenario-health__buffer-indicator--low .scenario-health__buffer-bar-track {
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--color-stress) 35%, transparent);
+}
+.scenario-health__buffer-indicator--safe .scenario-health__buffer-bar-track {
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--color-safe) 30%, transparent);
+}
+
+/* Dark overlay from the fill position to the right */
+.scenario-health__buffer-bar-unfill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.68);
+}
+
+/* Bar footer: "X / 6 months" */
+.scenario-health__buffer-bar-footer {
+  display: flex;
+  align-items: center;
+  margin-top: 0.125rem;
+}
+
+.scenario-health__buffer-bar-current {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-health__buffer-bar-current--low  { color: var(--color-stress); }
+.scenario-health__buffer-bar-current--mid  { color: var(--color-text-muted); }
+.scenario-health__buffer-bar-current--safe { color: var(--color-safe); }
+
+/* Insight line */
+.scenario-health__buffer-insight {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.scenario-health__buffer-insight--low  { color: color-mix(in srgb, var(--color-stress) 70%, var(--color-text-secondary)); }
+.scenario-health__buffer-insight--mid  { color: var(--color-text-secondary); }
+.scenario-health__buffer-insight--safe { color: color-mix(in srgb, var(--color-safe) 70%, var(--color-text-secondary)); }
 
 /* ── Responsive — small phones ───────────────────────────── */
 

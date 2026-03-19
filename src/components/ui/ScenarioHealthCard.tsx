@@ -288,6 +288,16 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
     ? t.health.subtitleSafe
     : t.health.subtitleRisk;
 
+  // Comfort buffer progress indicator
+  // Floor (pessimistic): 4.9 months → shows "4 months", not 5
+  const SAFE_BUFFER_MONTHS = 6;
+  const rawBufferMonths = realisticExpenses > 0 ? availableFunds / realisticExpenses : SAFE_BUFFER_MONTHS;
+  const currentBufferMonths = Math.max(0, Math.min(rawBufferMonths, 99));
+  const bufferPct = Math.min(currentBufferMonths / SAFE_BUFFER_MONTHS, 1);
+  const bufferMonthsDisplay = Math.floor(currentBufferMonths);
+  const bufferStatus = bufferMonthsDisplay >= SAFE_BUFFER_MONTHS ? 'safe' : bufferMonthsDisplay >= 3 ? 'mid' : 'low';
+  const monthsToSafe = Math.max(0, SAFE_BUFFER_MONTHS - bufferMonthsDisplay);
+
   const handleCompareClick = (whatIf: WhatIfResult) => {
     const syntheticAdjustments = {
       ...scenario.adjustments,
@@ -400,11 +410,52 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
           </div>
         ))}
 
-        {/* Comfort buffer reference (subtle) */}
-        <div className="scenario-health__buffer-note">
-          {t.health.comfortBufferNote
-            .replace('{amount}', formatMoney(comfortBufferAmount))
-            .replace('{months}', String(COMFORT_BUFFER_MONTHS))}
+        {/* Comfort buffer progress indicator */}
+        <div className={`scenario-health__buffer-indicator scenario-health__buffer-indicator--${bufferStatus}`}>
+          <div className="scenario-health__buffer-header">
+            <span className="scenario-health__buffer-title">{t.health.comfortBuffer}</span>
+            <span className={`scenario-health__buffer-status-badge scenario-health__buffer-status-badge--${bufferStatus}`}>
+              {bufferStatus === 'safe'
+                ? t.health.comfortBufferStatusSafe
+                : bufferStatus === 'mid'
+                  ? t.health.comfortBufferStatusMid
+                  : t.health.comfortBufferStatusLow}
+            </span>
+          </div>
+
+          <div className="scenario-health__buffer-value-row">
+            <span className="scenario-health__buffer-amount">{formatMoney(availableFunds)}</span>
+            <span className="scenario-health__buffer-months-sub">
+              {t.health.comfortBufferMonthsOf.replace('{n}', String(bufferMonthsDisplay))}
+            </span>
+          </div>
+
+          <div
+            className="scenario-health__buffer-bar-track"
+            role="progressbar"
+            aria-valuenow={bufferMonthsDisplay}
+            aria-valuemin={0}
+            aria-valuemax={SAFE_BUFFER_MONTHS}
+          >
+            <div
+              className="scenario-health__buffer-bar-unfill"
+              style={{ left: `${Math.round(bufferPct * 100)}%` }}
+            />
+          </div>
+
+          <div className="scenario-health__buffer-bar-footer">
+            <span className={`scenario-health__buffer-bar-current scenario-health__buffer-bar-current--${bufferStatus}`}>
+              {t.health.comfortBufferProgress
+                .replace('{current}', String(bufferMonthsDisplay))
+                .replace('{target}', String(SAFE_BUFFER_MONTHS))}
+            </span>
+          </div>
+
+          <p className={`scenario-health__buffer-insight scenario-health__buffer-insight--${bufferStatus}`}>
+            {bufferStatus === 'safe'
+              ? t.health.comfortBufferInsightSafe.replace('{months}', String(bufferMonthsDisplay))
+              : t.health.comfortBufferInsightLow.replace('{n}', String(monthsToSafe))}
+          </p>
         </div>
       </CardContent>
     </Card>
