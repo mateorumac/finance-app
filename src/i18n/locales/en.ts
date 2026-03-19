@@ -461,10 +461,17 @@ export const en = {
     noSnapshotBtn: 'Create Snapshot',
 
     // ── Page header ────────────────────────────────────────────────────────────
-    pageTitle: 'Decision Lab',
+    pageTitle: 'Explore Scenarios',
     // Use {name} as placeholder
     snapshotPill: 'Snapshot: {name}',
     pageSubtitle: 'Model different choices and see how they change your runway.',
+
+    // ── Start here section ─────────────────────────────────────────────────────
+    startHereTitle: 'Start here',
+    startHereQuit: 'Quit your job',
+    startHereSideIncome: 'Add side income',
+    startHereReduce: 'Reduce expenses',
+    recommended: 'Recommended',
 
     // ── Existing scenarios section ─────────────────────────────────────────────
     yourScenarios: 'Your Scenarios',

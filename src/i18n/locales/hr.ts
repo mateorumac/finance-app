@@ -497,9 +497,17 @@ export const hr: Translations = {
     noSnapshotTitle: 'Stanje nije pronađeno',
     noSnapshotDesc: 'Najprije kreiraj financijsko stanje kako bi mogao uspoređivati scenarije.',
     noSnapshotBtn: 'Kreiraj stanje',
-    pageTitle: 'Simulacija odluke',
+    pageTitle: 'Istraži scenarije',
     snapshotPill: 'Stanje: {name}',
     pageSubtitle: 'Modeliraj različite odluke i vidi kako utječu na tvoje trajanje.',
+
+    // ── Start here section ─────────────────────────────────────────────────────
+    startHereTitle: 'Kreni ovdje',
+    startHereQuit: 'Daj otkaz',
+    startHereSideIncome: 'Dodaj dodatni prihod',
+    startHereReduce: 'Smanji troškove',
+    recommended: 'Preporučeno',
+
     yourScenarios: 'Tvoji scenariji',
     viewResults: 'Pregledaj rezultate',
     viewAll: 'Prikaži sve scenarije',

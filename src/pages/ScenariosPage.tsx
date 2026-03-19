@@ -697,6 +697,40 @@ export function ScenariosPage() {
         </section>
       )}
 
+        {/* Start here — recommended shortcuts */}
+        <section className="scenarios-section scenarios-section--start-here">
+          <h2 className="scenarios-section__title">{t.scenarios.startHereTitle}</h2>
+          <div className="scenario-types">
+            <Card
+              padding="md"
+              className="scenario-type-card scenario-type-card--featured"
+              onClick={() => handleScenarioSelect('quit')}
+            >
+              <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
+              <h3>{t.scenarios.startHereQuit}</h3>
+              <p>{t.scenarios.quitDesc}</p>
+            </Card>
+            <Card
+              padding="md"
+              className="scenario-type-card scenario-type-card--featured"
+              onClick={() => handleScenarioSelect('quit-side')}
+            >
+              <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
+              <h3>{t.scenarios.startHereSideIncome}</h3>
+              <p>{t.scenarios.quitSideDesc}</p>
+            </Card>
+            <Card
+              padding="md"
+              className="scenario-type-card scenario-type-card--featured"
+              onClick={() => handleScenarioSelect('reduce')}
+            >
+              <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
+              <h3>{t.scenarios.startHereReduce}</h3>
+              <p>{t.scenarios.reduceDesc}</p>
+            </Card>
+          </div>
+        </section>
+
       <section className="scenarios-section">
         <h2 className="scenarios-section__title">{t.scenarios.createNew}</h2>
 
