@@ -479,6 +479,12 @@ export const hr: Translations = {
     zoneSafe: 'Sigurna',
     zoneStretch: 'Napeta',
     zoneStress: 'Stresna',
+    checkInCfUp: 'štediš više nego prije',
+    checkInCfDown: 'trošiš više nego prije',
+    checkInRwUp: 'duže trajanje štednje',
+    checkInRwDown: 'kraće trajanje štednje',
+    checkInRwInfinite: 'potpuno pokriveno',
+    checkInRwLost: 'štednja sada ograničena',
   },
 
   // ─── Shared UI component strings ──────────────────────────────────────────────

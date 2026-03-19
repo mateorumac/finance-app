@@ -437,6 +437,12 @@ export const en = {
     zoneSafe: 'Safe',
     zoneStretch: 'Stretch',
     zoneStress: 'Stress',
+    checkInCfUp: 'saving more than before',
+    checkInCfDown: 'spending more than before',
+    checkInRwUp: 'longer savings runway',
+    checkInRwDown: 'shorter savings runway',
+    checkInRwInfinite: 'fully covered',
+    checkInRwLost: 'savings now limited',
   },
 
   // ─── Shared UI component strings ──────────────────────────────────────────────

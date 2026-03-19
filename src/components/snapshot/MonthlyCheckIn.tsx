@@ -20,26 +20,25 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
 
-  const currentRunway  = calculateRunway(currentSnapshot,  'realistic');
+  const currentRunway    = calculateRunway(currentSnapshot,  'realistic');
   const currentCashFlow  = calculateMonthlyCashFlow(currentSnapshot,  'realistic');
-  const previousRunway = calculateRunway(previousSnapshot, 'realistic');
+  const previousRunway   = calculateRunway(previousSnapshot, 'realistic');
   const previousCashFlow = calculateMonthlyCashFlow(previousSnapshot, 'realistic');
 
   // ── Cash flow ──────────────────────────────────────────────────────────────
-  // Show the delta only when it changed by at least €1
   const cfDelta   = currentCashFlow - previousCashFlow;
   const cfChanged = Math.abs(cfDelta) >= 1;
   const cfDir: Dir = cfDelta >= 0 ? 'up' : 'down';
 
   // ── Runway ─────────────────────────────────────────────────────────────────
-  const bothFinite          = currentRunway !== Infinity && previousRunway !== Infinity;
-  const becameInfinite      = previousRunway !== Infinity && currentRunway === Infinity;
-  const lostInfinite        = previousRunway === Infinity && currentRunway !== Infinity;
-  const rwDelta             = bothFinite ? currentRunway - previousRunway : 0;
-  const rwChanged           = becameInfinite || lostInfinite || (bothFinite && Math.abs(rwDelta) >= 0.5);
-  const rwDir: Dir          = becameInfinite || rwDelta >= 0 ? 'up' : 'down';
+  const bothFinite     = currentRunway !== Infinity && previousRunway !== Infinity;
+  const becameInfinite = previousRunway !== Infinity && currentRunway === Infinity;
+  const lostInfinite   = previousRunway === Infinity && currentRunway !== Infinity;
+  const rwDelta        = bothFinite ? currentRunway - previousRunway : 0;
+  const rwChanged      = becameInfinite || lostInfinite || (bothFinite && Math.abs(rwDelta) >= 0.5);
+  const rwDir: Dir     = becameInfinite || rwDelta >= 0 ? 'up' : 'down';
 
-  // ── Build metric nodes (only what changed) ─────────────────────────────────
+  // ── Metric nodes ───────────────────────────────────────────────────────────
   const metrics: ReactNode[] = [];
 
   if (cfChanged) {
@@ -58,9 +57,7 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
 
   if (rwChanged) {
     let rwNode: ReactNode;
-
     if (bothFinite) {
-      // e.g. "Runway  8 → 11 months"
       rwNode = (
         <span key="rw" className="snapshot-banner__metric">
           <span className="snapshot-banner__metric-name">{t.snapshot.checkInRunwayLabel}</span>
@@ -71,7 +68,6 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
         </span>
       );
     } else if (becameInfinite) {
-      // Income now covers all expenses — no runway limit
       rwNode = (
         <span key="rw" className="snapshot-banner__metric">
           <span className="snapshot-banner__metric-name">{t.snapshot.checkInRunwayLabel}</span>
@@ -80,7 +76,6 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
         </span>
       );
     } else {
-      // Was infinite (income ≥ expenses), now has a finite runway
       rwNode = (
         <span key="rw" className="snapshot-banner__metric">
           <span className="snapshot-banner__metric-name">{t.snapshot.checkInRunwayLabel}</span>
@@ -92,15 +87,27 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
         </span>
       );
     }
-
     metrics.push(rwNode);
   }
+
+  // ── Interpretation: runway takes priority over cash flow ───────────────────
+  let interpretation: string | null = null;
+  if (rwChanged) {
+    if (becameInfinite)    interpretation = t.snapshot.checkInRwInfinite;
+    else if (lostInfinite) interpretation = t.snapshot.checkInRwLost;
+    else                   interpretation = rwDir === 'up' ? t.snapshot.checkInRwUp : t.snapshot.checkInRwDown;
+  } else if (cfChanged) {
+    interpretation = cfDir === 'up' ? t.snapshot.checkInCfUp : t.snapshot.checkInCfDown;
+  }
+
+  const hasMetrics = metrics.length > 0;
 
   return (
     <div className="snapshot-banner">
       <span className="snapshot-banner__label">{t.snapshot.comparedToLast}</span>
-      <span className="snapshot-banner__summary">
-        {metrics.length === 0 ? (
+
+      <div className="snapshot-banner__summary">
+        {!hasMetrics ? (
           <span className="snapshot-banner__neutral">{t.snapshot.checkInNeutral}</span>
         ) : (
           metrics.map((m, i) => (
@@ -110,7 +117,11 @@ export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyChe
             </span>
           ))
         )}
-      </span>
+      </div>
+
+      {interpretation && hasMetrics && (
+        <span className="snapshot-banner__interpretation">{interpretation}</span>
+      )}
     </div>
   );
 }
