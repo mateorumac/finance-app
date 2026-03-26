@@ -375,7 +375,7 @@ export const hr: Translations = {
     insightStress: 'Troškovi su pritisak na tvoje financijsko trajanje',
     insightNegative: 'Tvoji troškovi trenutno premašuju prihode',
     exploreTitle: 'Što želiš istražiti?',
-    exploreQuitJob: 'Otkazati posao',
+    exploreQuitJob: 'Dati otkaz',
     exploreSideIncome: 'Dodati dodatne prihode',
     exploreReduceExpenses: 'Smanjiti troškove',
     exploreScenarios: 'Istraži scenarije',
