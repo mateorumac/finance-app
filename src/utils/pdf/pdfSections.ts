@@ -578,7 +578,10 @@ export function computeScenarioHealthFast(
     resilienceChecks.push({
       label: s.stressTestLabel,
       description: stressMonthBelowBuffer !== null
-        ? s.stressBreaks.replace('{amount}', fmt(stressAmount)).replace('{month}', String(stressMonthBelowBuffer))
+        ? s.stressBreaks
+            .replace('{amount}', fmt(stressAmount))
+            .replace('{month}', String(stressMonthBelowBuffer))
+            .replace('{months}', stressMonthBelowBuffer === 1 ? 'month' : 'months')
         : s.stressNotBreached.replace('{amount}', fmt(stressAmount)),
       type: 'stress',
     });

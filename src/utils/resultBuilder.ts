@@ -10,7 +10,6 @@ import {
   simulateStressScenario,
   WHATIF_ROUNDING,
   WHATIF_ROUNDING_SIDE_INCOME,
-  roundToNearest,
   calculateSideIncomeWhatIf,
   calculateExpenseReductionWhatIf,
 } from './healthCalculations';
@@ -21,23 +20,23 @@ export const CALC_VERSION = 1;
 
 function buildResilienceModel(
   realisticCashFlow: number,
-  realisticExpenses: number,
   availableFunds: number,
   comfortBuffer: number,
 ): NonNullable<ExportModel['resilience']> {
   const breakEvenMargin = Math.floor(Math.max(0, realisticCashFlow));
-  const stressAmount = Math.max(
-    roundToNearest(realisticExpenses * 0.25, WHATIF_ROUNDING),
-    200,
+  // Stress amount always exceeds the break-even margin so the simulation shows a real consequence
+  const rawStress = Math.max(300, breakEvenMargin + 50);
+  const stressAmount = Math.ceil(rawStress / 50) * 50;
+  const { monthBelowBuffer } = simulateStressScenario(
+    availableFunds,
+    realisticCashFlow - stressAmount,
+    comfortBuffer,
   );
-  const stressCashFlow = realisticCashFlow - stressAmount;
-  const { monthBelowBuffer } = simulateStressScenario(availableFunds, stressCashFlow, comfortBuffer);
   return { breakEvenMargin, stressAmount, stressMonthBelowBuffer: monthBelowBuffer };
 }
 
 function buildWhatIfsModel(
   adjusted: Snapshot,
-  scenarioType: string,
   realisticCashFlow: number,
 ): NonNullable<ExportModel['whatIfs']> {
   type WhatIfEntry = { amount: number; zone: ZoneType; runway: number | null } | null;
@@ -87,9 +86,9 @@ export function buildFullResults(snapshot: Snapshot, scenario: Scenario): Calcul
   const compareTimeline = simulateTimeline(availableFunds, cashFlow);
 
   // 4. What-ifs (risk zone only) / resilience (safe zone only)
-  const whatIfs = isSafeMode ? null : buildWhatIfsModel(adjusted, scenario.type, cashFlow);
+  const whatIfs = isSafeMode ? null : buildWhatIfsModel(adjusted, cashFlow);
   const resilience = isSafeMode
-    ? buildResilienceModel(cashFlow, realisticExpenses, availableFunds, comfortBuffer)
+    ? buildResilienceModel(cashFlow, availableFunds, comfortBuffer)
     : null;
 
   const exportModel: ExportModel = {

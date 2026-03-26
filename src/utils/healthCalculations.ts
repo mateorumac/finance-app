@@ -77,8 +77,8 @@ export const DEFAULT_HEALTH_STRINGS: HealthStrings = {
   breakEvenCanLose: 'You can lose up to {amount}/month before you leave SAFE.',
   breakEvenAtBreakEven: 'You are at break-even. Any income loss will reduce your zone.',
   stressTestLabel: 'Stress test',
-  stressBreaks: 'If expenses rose by {amount}/month, buffer would break at Month {month}.',
-  stressNotBreached: 'If expenses rose by {amount}/month, buffer stays safe for 5+ years.',
+  stressBreaks: 'If costs rise by {amount}/month, your comfort buffer would run out within ~{month} {months}.',
+  stressNotBreached: 'If costs rise by {amount}/month, your comfort buffer stays intact for 5+ years.',
   bufferHoldsIn5Years: 'Buffer stays above target for 5+ years',
   solventIn5Years: 'Funds last beyond 5 years',
   alreadyBelowBuffer: 'Already below safety buffer',
@@ -592,34 +592,26 @@ export function buildSafeResilienceChecks(
     type: 'margin',
   });
 
-  // Stress test: expense shock — what if monthly costs rose by 25%?
-  // This is additive on current CF, making it a distinct dimension from income-loss (break-even).
-  // A healthy CF can absorb a moderate shock; this shows exactly how much buffer you have.
-  const expenseShock = Math.max(
-    roundToNearest(realisticExpenses * 0.25, WHATIF_ROUNDING),
-    200
-  );
-
-  const stressCashFlow = realisticCashFlow - expenseShock;
-  const stressSimulation = simulateStressScenario(
+  // Stress test: a cost increase that exceeds the break-even margin, showing the consequence.
+  // Amount is always > breakEvenMargin so the simulation always demonstrates a real impact.
+  const rawStress = Math.max(300, breakEvenMargin + 50);
+  const stressAmount = Math.ceil(rawStress / 50) * 50;
+  const { monthBelowBuffer } = simulateStressScenario(
     availableFunds,
-    stressCashFlow,
-    comfortBufferAmount
+    realisticCashFlow - stressAmount,
+    comfortBufferAmount,
   );
 
-  let stressDescription: string;
-  if (stressSimulation.monthBelowBuffer !== null) {
-    stressDescription = strings.stressBreaks
-      .replace('{amount}', fmt(expenseShock))
-      .replace('{month}', String(stressSimulation.monthBelowBuffer));
-  } else {
-    stressDescription = strings.stressNotBreached
-      .replace('{amount}', fmt(expenseShock));
-  }
+  const stressDesc = monthBelowBuffer !== null
+    ? strings.stressBreaks
+        .replace('{amount}', fmt(stressAmount))
+        .replace('{month}', String(monthBelowBuffer))
+        .replace('{months}', monthBelowBuffer === 1 ? 'month' : 'months')
+    : strings.stressNotBreached.replace('{amount}', fmt(stressAmount));
 
   checks.push({
     label: strings.stressTestLabel,
-    description: stressDescription,
+    description: stressDesc,
     type: 'stress',
   });
 

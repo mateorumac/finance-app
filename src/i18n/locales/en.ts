@@ -969,8 +969,8 @@ export const en = {
     breakEvenAtBreakEven: 'You are at break-even. Any income loss will reduce your zone.',
     stressTestLabel: 'Stress test',
     // Use {amount} and {month} as placeholders
-    stressBreaks: 'If expenses rose by {amount}/month, buffer would break at Month {month}.',
-    stressNotBreached: 'If expenses rose by {amount}/month, buffer stays safe for 5+ years.',
+    stressBreaks: 'If costs rise by {amount}/month, your comfort buffer would run out within ~{month} {months}.',
+    stressNotBreached: 'If costs rise by {amount}/month, your comfort buffer stays intact for 5+ years.',
     // Slow-burn informational milestones (risk zone but very long horizon)
     bufferHoldsIn5Years: 'Buffer stays above target for 5+ years',
     solventIn5Years: 'Funds last beyond 5 years',
