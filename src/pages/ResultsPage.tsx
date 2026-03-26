@@ -4,7 +4,7 @@ import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { ScenarioHealthCard } from '../components/ui';
-import { calculateScenarioResults } from '../utils/calculations';
+import { calculateScenarioResults, calculateMonthlyExpenses } from '../utils/calculations';
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
@@ -39,6 +39,20 @@ export function ResultsPage() {
     if (!snapshot || !scenario) return null;
     return scenario.results ?? calculateScenarioResults(snapshot, scenario);
   }, [snapshot, scenario]);
+
+  // Invest scenario: liquidity impact metrics
+  // Must be declared before the early return to satisfy Rules of Hooks
+  const isInvestScenario = scenario?.type === 'invest';
+  const investMetrics = useMemo(() => {
+    if (!isInvestScenario || !scenario || !snapshot) return null;
+    const amount = (scenario.adjustments.investments ?? 0) - (snapshot.investments ?? 0);
+    const liquidAfter = scenario.adjustments.liquidSavings ?? 0;
+    const monthlyExpenses = calculateMonthlyExpenses(snapshot, 'realistic');
+    const bufferMonths = monthlyExpenses > 0 ? liquidAfter / monthlyExpenses : Infinity;
+    const assessment: 'safe' | 'borderline' | 'risky' =
+      bufferMonths >= 6 ? 'safe' : bufferMonths >= 3 ? 'borderline' : 'risky';
+    return { amount, liquidAfter, bufferMonths, assessment };
+  }, [isInvestScenario, scenario, snapshot]);
 
   if (!scenario || !snapshot || !results) {
     return (
@@ -154,7 +168,41 @@ export function ResultsPage() {
         {/* ── Secondary data — always visible ── */}
         <div className="results-data">
 
-          {/* Monthly cash flow — elevated card, shown first */}
+          {/* Invest scenario: liquidity impact card */}
+          {/* Invest scenario: liquidity impact section */}
+          {isInvestScenario && investMetrics && (
+            <div className="results-invest-section">
+              <p className="results-data__label">{t.results.investCardTitle}</p>
+              <p className="results-data__subtitle">{t.results.investCardSubtitle}</p>
+              <div className="results-data__rows">
+                <div className="results-data__row">
+                  <span className="results-data__row-label">{t.results.investedAmount}</span>
+                  <span className="results-data__row-value">
+                    {formatMoney(investMetrics.amount)}
+                  </span>
+                </div>
+                <div className="results-data__row results-data__row--primary">
+                  <span className="results-data__row-label">{t.results.investLiquidAfter}</span>
+                  <span className="results-data__row-value">
+                    {formatMoney(investMetrics.liquidAfter)}
+                  </span>
+                </div>
+                <div className="results-data__row">
+                  <span className="results-data__row-label">{t.results.investBufferLabel}</span>
+                  <span className="results-data__row-value">
+                    {investMetrics.bufferMonths === Infinity
+                      ? t.results.indefinite
+                      : `${Math.round(investMetrics.bufferMonths)} ${t.results.investBufferUnit}`}
+                  </span>
+                </div>
+              </div>
+              <div className={`results-invest-assessment results-invest-assessment--${investMetrics.assessment}`}>
+                {t.results[`investAssessment${investMetrics.assessment.charAt(0).toUpperCase() + investMetrics.assessment.slice(1)}` as keyof typeof t.results]}
+              </div>
+            </div>
+          )}
+
+          {/* Monthly cash flow — elevated card */}
           <div className="results-cashflow-card">
             <p className="results-data__label">{t.results.cashFlowTitle}</p>
             <p className="results-data__subtitle">{t.results.cashFlowSubtitle}</p>

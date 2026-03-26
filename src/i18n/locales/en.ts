@@ -731,6 +731,17 @@ export const en = {
     cashFlowSubtitle: 'Income minus expenses each month',
     cashFlowUnifiedDesc: 'Monthly result based on your exact inputs.',
 
+    // ── Invest scenario: liquidity impact card ────────────────────────────────
+    investCardTitle: 'Liquidity Impact',
+    investCardSubtitle: 'What changes when you move money into investments',
+    investedAmount: 'Amount invested',
+    investLiquidAfter: 'Liquid savings remaining',
+    investBufferLabel: 'Emergency buffer',
+    investBufferUnit: 'months',
+    investAssessmentSafe: 'Safe to invest. Your emergency fund stays healthy.',
+    investAssessmentBorderline: 'Borderline. Consider investing a slightly smaller amount.',
+    investAssessmentRisky: 'Risky. Emergency reserve falls below safe levels.',
+
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',
     tryAnother: 'Try Another Scenario',

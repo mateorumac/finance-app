@@ -708,6 +708,17 @@ export const hr: Translations = {
     cashFlowTitle: 'Mjesečni novčani tok',
     cashFlowSubtitle: 'Prihodi minus troškovi svaki mjesec',
     cashFlowUnifiedDesc: 'Mjesečni rezultat temeljen na tvojim točnim unosima.',
+    // ── Invest scenario: liquidity impact card ────────────────────────────────
+    investCardTitle: 'Utjecaj na likvidnost',
+    investCardSubtitle: 'Što se mijenja kad preseliš novac u investicije',
+    investedAmount: 'Investirani iznos',
+    investLiquidAfter: 'Preostala gotovina',
+    investBufferLabel: 'Sigurnosna rezerva',
+    investBufferUnit: 'mj.',
+    investAssessmentSafe: 'Sigurno. Zadržavaš zdravu rezervu gotovine.',
+    investAssessmentBorderline: 'Granično. Razmisli o nešto manjem iznosu.',
+    investAssessmentRisky: 'Rizično. Gotovinska rezerva pada ispod sigurne razine.',
+
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',
   },
