@@ -184,7 +184,7 @@ export function ResultsPage() {
         {!isInvestScenario && <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />}
 
         {/* ── Secondary data ── */}
-        <div className="results-data">
+        <div className={`results-data${isInvestScenario && !isNegativeCashFlow ? ' results-data--no-alert' : ''}`}>
 
           {/* ── INVEST ORDER: returns → liquidity → monthly → cash flow → runway ── */}
 

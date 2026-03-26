@@ -7,6 +7,10 @@
   margin-bottom: 0.875rem;
 }
 
+.scenario-health .card-header {
+  margin-bottom: 0.5rem;
+}
+
 /* ── Timeline — horizontal ────────────────────────────────── */
 
 .scenario-health__timeline {
@@ -503,6 +507,10 @@
 /* ── Responsive — small phones ───────────────────────────── */
 
 @media (max-width: 400px) {
+  .scenario-health .card-header {
+    margin-bottom: 0.5rem;
+  }
+
   .scenario-health__node {
     width: 24px;
     height: 24px;
