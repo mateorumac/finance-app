@@ -72,6 +72,8 @@ export interface Scenario {
     investments?: number | null;
     totalDebt?: number | null;
     monthlyDebtPayment?: Range | null;
+    // Invest scenario: recurring monthly contribution (reduces cash flow each month)
+    monthlyInvestment?: number | null;
   };
 }
 

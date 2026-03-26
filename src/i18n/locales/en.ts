@@ -594,9 +594,11 @@ export const en = {
 
     // ── Modal: invest ─────────────────────────────────────────────────────────
     investModalTitle: 'Start Investing',
-    investModalDesc: 'Move part of your liquid savings into investments.',
-    investAmountLabel: 'Amount to invest',
-    investAmountHelp: 'This amount moves from liquid savings to investments',
+    investModalDesc: 'Move part of your liquid savings into investments, and optionally set a monthly contribution.',
+    investAmountLabel: 'One-time amount to invest',
+    investAmountHelp: 'This amount moves from liquid savings into investments',
+    investMonthlyLabel: 'Monthly contribution',
+    investMonthlyHelp: 'Optional: how much you plan to invest each month going forward',
     investNote: 'Investments carry a 30% early withdrawal discount in runway calculations.',
 
     // ── Modal: pay-debt ───────────────────────────────────────────────────────
@@ -731,16 +733,25 @@ export const en = {
     cashFlowSubtitle: 'Income minus expenses each month',
     cashFlowUnifiedDesc: 'Monthly result based on your exact inputs.',
 
-    // ── Invest scenario: liquidity impact card ────────────────────────────────
+    // ── Invest scenario: liquidity impact ────────────────────────────────────
     investCardTitle: 'Liquidity Impact',
     investCardSubtitle: 'What changes when you move money into investments',
-    investedAmount: 'Amount invested',
+    investedAmount: 'One-time amount invested',
     investLiquidAfter: 'Liquid savings remaining',
     investBufferLabel: 'Emergency buffer',
     investBufferUnit: 'months',
     investAssessmentSafe: 'Safe to invest. Your emergency fund stays healthy.',
     investAssessmentBorderline: 'Borderline. Consider investing a slightly smaller amount.',
     investAssessmentRisky: 'Risky. Emergency reserve falls below safe levels.',
+
+    // ── Invest scenario: monthly impact ──────────────────────────────────────
+    investMonthlyTitle: 'Monthly Investing',
+    investMonthlySubtitle: 'How your regular contribution affects cash flow and runway',
+    investMonthlyAmount: 'Monthly contribution',
+    investMonthlyCashFlow: 'Net cash flow',
+    investSustainableSafe: 'Sustainable. Monthly investing fits within your income without touching savings.',
+    investSustainableTight: 'Manageable, but watch your buffer. At this rate your runway is {runway}.',
+    investSustainableRisky: 'Too aggressive. Consider a smaller monthly amount to protect your reserves.',
 
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',

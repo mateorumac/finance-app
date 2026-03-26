@@ -67,6 +67,7 @@ export function ScenariosPage() {
 
   // ── Invest inputs ─────────────────────────────────────────────────────────
   const [investAmount, setInvestAmount] = useState(0);
+  const [investMonthly, setInvestMonthly] = useState(0);
 
   // ── Pay-debt inputs ───────────────────────────────────────────────────────
   const [debtPayoffAmount, setDebtPayoffAmount] = useState(0);
@@ -376,6 +377,7 @@ export function ScenariosPage() {
             variableCosts: null,
             liquidSavings: Math.max(0, activeSnapshot.liquidSavings - amount),
             investments: activeSnapshot.investments + amount,
+            monthlyInvestment: investMonthly > 0 ? investMonthly : null,
           },
         };
       } else if (selectedType === 'pay-debt') {
@@ -1175,6 +1177,19 @@ export function ScenariosPage() {
                       onFocus={e => e.target.select()}
                       min={0}
                       max={activeSnapshot.liquidSavings}
+                      step={SLIDER_CONFIGS.savings.step}
+                    />
+                  </div>
+                  <div className="scenario-input-group">
+                    <label className="scenario-input-group__label">{t.scenarios.investMonthlyLabel}</label>
+                    <p className="scenario-input-group__help">{t.scenarios.investMonthlyHelp}</p>
+                    <input
+                      type="number"
+                      className="scenario-input-group__input"
+                      value={investMonthly}
+                      onChange={(e) => setInvestMonthly(Math.max(0, Number(e.target.value)))}
+                      onFocus={e => e.target.select()}
+                      min={0}
                       step={SLIDER_CONFIGS.savings.step}
                     />
                   </div>

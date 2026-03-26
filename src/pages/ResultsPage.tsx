@@ -40,18 +40,24 @@ export function ResultsPage() {
     return scenario.results ?? calculateScenarioResults(snapshot, scenario);
   }, [snapshot, scenario]);
 
-  // Invest scenario: liquidity impact metrics
+  // Invest scenario: liquidity impact + monthly investing metrics
   // Must be declared before the early return to satisfy Rules of Hooks
   const isInvestScenario = scenario?.type === 'invest';
   const investMetrics = useMemo(() => {
     if (!isInvestScenario || !scenario || !snapshot) return null;
+
+    // Liquidity impact (one-time)
     const amount = (scenario.adjustments.investments ?? 0) - (snapshot.investments ?? 0);
     const liquidAfter = scenario.adjustments.liquidSavings ?? 0;
     const monthlyExpenses = calculateMonthlyExpenses(snapshot, 'realistic');
     const bufferMonths = monthlyExpenses > 0 ? liquidAfter / monthlyExpenses : Infinity;
     const assessment: 'safe' | 'borderline' | 'risky' =
       bufferMonths >= 6 ? 'safe' : bufferMonths >= 3 ? 'borderline' : 'risky';
-    return { amount, liquidAfter, bufferMonths, assessment };
+
+    // Monthly investing impact
+    const monthlyInvestment = scenario.adjustments.monthlyInvestment ?? 0;
+
+    return { amount, liquidAfter, bufferMonths, assessment, monthlyInvestment };
   }, [isInvestScenario, scenario, snapshot]);
 
   if (!scenario || !snapshot || !results) {
@@ -201,6 +207,43 @@ export function ResultsPage() {
               </div>
             </div>
           )}
+
+          {/* Monthly investing section — only shown when user set a monthly contribution */}
+          {isInvestScenario && investMetrics && investMetrics.monthlyInvestment > 0 && (() => {
+            const netCashFlow = results.monthlyCashFlow.realistic;
+            const sustainability: 'safe' | 'tight' | 'risky' =
+              netCashFlow >= 0 ? 'safe'
+              : results.runway.realistic > 12 ? 'tight'
+              : 'risky';
+            const sustainabilityText = sustainability === 'safe'
+              ? t.results.investSustainableSafe
+              : sustainability === 'tight'
+                ? t.results.investSustainableTight.replace('{runway}', fmtMonths(results.runway.realistic))
+                : t.results.investSustainableRisky;
+            return (
+              <div className="results-invest-section results-invest-monthly-section">
+                <p className="results-data__label">{t.results.investMonthlyTitle}</p>
+                <p className="results-data__subtitle">{t.results.investMonthlySubtitle}</p>
+                <div className="results-data__rows">
+                  <div className="results-data__row">
+                    <span className="results-data__row-label">{t.results.investMonthlyAmount}</span>
+                    <span className="results-data__row-value">
+                      {formatMoney(investMetrics.monthlyInvestment)}
+                    </span>
+                  </div>
+                  <div className="results-data__row results-data__row--primary">
+                    <span className="results-data__row-label">{t.results.investMonthlyCashFlow}</span>
+                    <span className={`results-data__row-value ${netCashFlow >= 0 ? 'results-data__row-value--pos' : 'results-data__row-value--neg'}`}>
+                      {netCashFlow >= 0 ? '+' : ''}{formatMoney(netCashFlow)}
+                    </span>
+                  </div>
+                </div>
+                <div className={`results-invest-assessment results-invest-assessment--${sustainability}`}>
+                  {sustainabilityText}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Monthly cash flow — elevated card */}
           <div className="results-cashflow-card">

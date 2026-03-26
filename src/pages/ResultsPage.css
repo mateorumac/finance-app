@@ -388,7 +388,7 @@
 }
 
 .results-segment--realistic .results-segment__case {
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 /* Worst — orange */
@@ -557,6 +557,11 @@
   margin-bottom: 0.75rem;
 }
 
+/* Monthly investing section — same layout as liquidity section */
+.results-invest-monthly-section {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
 /* Assessment bar — full-width, flush to screen content edges
    Negative margin must cancel both page-content padding (1.25rem) + section padding (1rem) */
 .results-invest-assessment {
@@ -570,18 +575,15 @@
 }
 
 .results-invest-assessment--safe {
-  background: color-mix(in srgb, var(--color-safe) 10%, transparent);
-  color: color-mix(in srgb, var(--color-safe) 85%, var(--color-text));
+  background: var(--color-safe-bg);
+  color: var(--color-safe);
 }
 
-.results-invest-assessment--borderline {
-  background: color-mix(in srgb, var(--color-caution) 10%, transparent);
-  color: color-mix(in srgb, var(--color-caution) 85%, var(--color-text));
-}
-
+.results-invest-assessment--borderline,
+.results-invest-assessment--tight,
 .results-invest-assessment--risky {
-  background: color-mix(in srgb, var(--color-critical) 10%, transparent);
-  color: color-mix(in srgb, var(--color-critical) 85%, var(--color-text));
+  background: var(--color-stress-bg);
+  color: var(--color-stress);
 }
 
 /* ── Action buttons ─────────────────────────────────────────── */

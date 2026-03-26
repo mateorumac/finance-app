@@ -32,6 +32,16 @@ export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapsh
     };
   }
 
+  // Apply monthly investment contribution (invest scenario)
+  // Treated as a recurring fixed outflow — reduces cash flow and shortens runway
+  if (scenario.adjustments.monthlyInvestment) {
+    const mi = scenario.adjustments.monthlyInvestment;
+    fixedCosts = {
+      min: fixedCosts.min + mi,
+      max: fixedCosts.max + mi,
+    };
+  }
+
   // Apply one-time savings adjustment (move/buy scenarios)
   let liquidSavings = snapshot.liquidSavings;
   if (scenario.adjustments.savingsAdjustment) {
