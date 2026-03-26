@@ -545,7 +545,7 @@ export function buildSafeTimeline(
 
 export function buildRiskWhatIfs(
   adjusted: Snapshot,
-  scenarioType: string,
+  _scenarioType: string,
   fmt: (v: number) => string = formatCurrency,
   strings: HealthStrings = DEFAULT_HEALTH_STRINGS
 ): WhatIfResult[] {
@@ -573,7 +573,7 @@ export function buildRiskWhatIfs(
 
 export function buildSafeResilienceChecks(
   realisticCashFlow: number,
-  realisticExpenses: number,
+  _realisticExpenses: number,
   availableFunds: number,
   comfortBufferAmount: number,
   fmt: (v: number) => string = formatCurrency,
