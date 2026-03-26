@@ -5,8 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { openCheckout } from '../utils/billing';
-import { normalizePlan } from '../utils/capabilities';
-import { Button, Card, ConfirmModal, Input, LockedSnapshotModal } from '../components/ui';
+import { normalizePlan, getCapabilities } from '../utils/capabilities';
+import { Button, Card, ConfirmModal, Input, LockedSnapshotModal, UpgradeModal } from '../components/ui';
 import { calculateRunway, determineZone } from '../utils/calculations';
 import { resolveScenarioLabel } from '../utils/scenarios';
 import { trackEvent } from '../utils/analytics';
@@ -97,6 +97,9 @@ export function HistoryPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [lockedModalSnapshot, setLockedModalSnapshot] = useState<Snapshot | null>(null);
+  const [showDeleteScenarioUpgrade, setShowDeleteScenarioUpgrade] = useState(false);
+
+  const capabilities = getCapabilities(profile?.plan);
   const { formatMoney } = useSettings();
   const { t, lang } = useTranslation();
 
@@ -123,6 +126,10 @@ export function HistoryPage() {
 
   const handleDeleteScenarioClick = (id: string, name: string, scenarioType: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!capabilities.canDeleteScenarios) {
+      setShowDeleteScenarioUpgrade(true);
+      return;
+    }
     setDeleteTarget({ type: 'scenario', id, name, scenarioType });
   };
 
@@ -476,6 +483,13 @@ export function HistoryPage() {
           </div>
         </div>
       )}
+
+      {/* Scenario delete upgrade gate */}
+      <UpgradeModal
+        isOpen={showDeleteScenarioUpgrade}
+        reason="delete-scenario"
+        onClose={() => setShowDeleteScenarioUpgrade(false)}
+      />
 
       {/* Locked Snapshot Modal */}
       <LockedSnapshotModal

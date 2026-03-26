@@ -12,6 +12,8 @@ export interface Capabilities {
   canExportPDF: boolean;
   canCompareScenarios: boolean;
   canAccessHistory: boolean;
+  /** Whether the user can delete scenarios from the history screen. */
+  canDeleteScenarios: boolean;
 }
 
 const FREE: Capabilities = {
@@ -20,6 +22,7 @@ const FREE: Capabilities = {
   canExportPDF: false,
   canCompareScenarios: false,
   canAccessHistory: true,
+  canDeleteScenarios: false,
 };
 
 const PRO: Capabilities = {
@@ -28,6 +31,7 @@ const PRO: Capabilities = {
   canExportPDF: true,
   canCompareScenarios: true,
   canAccessHistory: true,
+  canDeleteScenarios: true,
 };
 
 /**

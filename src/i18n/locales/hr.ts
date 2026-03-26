@@ -942,6 +942,7 @@ export const hr: Translations = {
     reasonScenarioLimit: 'Dostigao si limit scenarija na Besplatnom planu.',
     reasonPDF: 'Izvezi odluku kao PDF, dostupno na Pro planu.',
     reasonCompare: 'Usporedi scenarije jedan uz drugog, dostupno na Pro planu.',
+    reasonDeleteScenario: 'Brisanje scenarija dostupno je na Pro planu. Nadogradi kako bi slobodno upravljao svojim scenarijima.',
     compareLocked: 'Usporedba scenarija',
     compareLockedDesc: 'Usporedi scenarije jedan uz drugog i razumij strukturnu razliku između puteva.',
     compareLearnMore: 'Nadogradi na Pro',

@@ -1078,6 +1078,7 @@ export const en = {
     reasonScenarioLimit: "You've reached the scenario limit on the Free plan.",
     reasonPDF: 'Export your decision summary as a PDF, available on Pro.',
     reasonCompare: 'Compare scenarios side by side, available on Pro.',
+    reasonDeleteScenario: 'Deleting scenarios is available on Pro. Upgrade to manage your scenarios freely.',
     // Compare page inline locked state
     compareLocked: 'Scenario Comparison',
     compareLockedDesc: 'Compare scenarios side by side and understand the structural difference between paths.',

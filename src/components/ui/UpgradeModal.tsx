@@ -6,7 +6,7 @@ import { openCheckout } from '../../utils/billing';
 import { trackEvent } from '../../utils/analytics';
 import './UpgradeModal.css';
 
-export type UpgradeReason = 'snapshot-limit' | 'scenario-limit' | 'pdf' | 'compare';
+export type UpgradeReason = 'snapshot-limit' | 'scenario-limit' | 'pdf' | 'compare' | 'delete-scenario';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -82,10 +82,11 @@ export function UpgradeModal({ isOpen, reason, onClose }: UpgradeModalProps) {
   }, [isOpen, handleClose, reason]);
 
   const reasonText: Record<UpgradeReason, string> = {
-    'snapshot-limit': t.upgrade.reasonSnapshotLimit,
-    'scenario-limit': t.upgrade.reasonScenarioLimit,
-    'pdf':            t.upgrade.reasonPDF,
-    'compare':        t.upgrade.reasonCompare,
+    'snapshot-limit':   t.upgrade.reasonSnapshotLimit,
+    'scenario-limit':   t.upgrade.reasonScenarioLimit,
+    'pdf':              t.upgrade.reasonPDF,
+    'compare':          t.upgrade.reasonCompare,
+    'delete-scenario':  t.upgrade.reasonDeleteScenario,
   };
 
   return createPortal(
