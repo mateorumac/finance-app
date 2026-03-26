@@ -45,6 +45,12 @@ export interface HealthStrings {
   stressTestLabel: string;
   stressBreaks: string;
   stressNotBreached: string;
+  // Slow-burn risk milestones (informational, not success)
+  bufferHoldsIn5Years: string;
+  solventIn5Years: string;
+  // Already-below-threshold milestones
+  alreadyBelowBuffer: string;
+  alreadyDepleted: string;
 }
 
 export const DEFAULT_HEALTH_STRINGS: HealthStrings = {
@@ -71,8 +77,12 @@ export const DEFAULT_HEALTH_STRINGS: HealthStrings = {
   breakEvenCanLose: 'You can lose up to {amount}/month before you leave SAFE.',
   breakEvenAtBreakEven: 'You are at break-even. Any income loss will reduce your zone.',
   stressTestLabel: 'Stress test',
-  stressBreaks: 'If cash flow becomes −{amount}/month, comfort buffer breaks in Month {month}.',
-  stressNotBreached: 'If cash flow becomes −{amount}/month, comfort buffer not breached in 5 years.',
+  stressBreaks: 'If expenses rose by {amount}/month, buffer would break at Month {month}.',
+  stressNotBreached: 'If expenses rose by {amount}/month, buffer stays safe for 5+ years.',
+  bufferHoldsIn5Years: 'Buffer stays above target for 5+ years',
+  solventIn5Years: 'Funds last beyond 5 years',
+  alreadyBelowBuffer: 'Already below safety buffer',
+  alreadyDepleted: 'Funds already depleted',
 };
 
 export interface TimelineMilestone {
@@ -184,8 +194,7 @@ export const TIMELINE_HORIZON_MONTHS = 60;
 export const PROJECTION_MONTHS = 12;
 export const COMFORT_BUFFER_MONTHS = DEFAULT_THRESHOLDS.stress;
 export const WHATIF_ROUNDING = 50;
-export const MIN_STRESS_TEST_AMOUNT = 300;
-export const STRESS_TEST_EXPENSE_MULTIPLIER = 0.25;
+export const WHATIF_ROUNDING_SIDE_INCOME = 25;
 
 export function roundToNearest(value: number, step: number): number {
   return Math.round(value / step) * step;
@@ -268,7 +277,7 @@ export function calculateMonthBelowBuffer(
   const monthsUntilBuffer = (availableFunds - comfortBufferAmount) / monthlyBurn;
 
   if (monthsUntilBuffer > TIMELINE_HORIZON_MONTHS) return null;
-  return Math.floor(monthsUntilBuffer);
+  return Math.round(monthsUntilBuffer);
 }
 
 export function calculateMonthDepleted(
@@ -282,7 +291,7 @@ export function calculateMonthDepleted(
   const monthsUntilDepleted = availableFunds / monthlyBurn;
 
   if (monthsUntilDepleted > TIMELINE_HORIZON_MONTHS) return null;
-  return Math.floor(monthsUntilDepleted);
+  return Math.round(monthsUntilDepleted);
 }
 
 // ============================================
@@ -392,7 +401,18 @@ export function buildRiskTimeline(
     },
   });
 
-  if (monthBelowBuffer !== null && monthBelowBuffer > 0) {
+  if (monthBelowBuffer === 0) {
+    // Already below the buffer threshold today
+    timed.push({
+      t: 0.5,
+      milestone: {
+        label: strings.comfortBuffer,
+        description: strings.alreadyBelowBuffer,
+        type: 'warning',
+      },
+    });
+  } else if (monthBelowBuffer !== null) {
+    // Will breach buffer at month N
     timed.push({
       t: monthBelowBuffer,
       milestone: {
@@ -401,18 +421,30 @@ export function buildRiskTimeline(
         type: 'warning',
       },
     });
-  } else if (realisticCashFlow < 0 && monthBelowBuffer === null) {
+  } else if (realisticCashFlow < 0) {
+    // Slow burn — buffer never breached in 5 years (informational, not a success)
     timed.push({
       t: Infinity,
       milestone: {
         label: strings.comfortBuffer,
-        description: strings.notReachedIn5Years,
-        type: 'success',
+        description: strings.bufferHoldsIn5Years,
+        type: 'info',
       },
     });
   }
 
-  if (monthDepleted !== null && monthDepleted > 0) {
+  if (monthDepleted === 0) {
+    // Funds already exhausted today (debt > savings)
+    timed.push({
+      t: 1,
+      milestone: {
+        label: strings.savingsDepleted,
+        description: strings.alreadyDepleted,
+        type: 'critical',
+      },
+    });
+  } else if (monthDepleted !== null) {
+    // Funds deplete at month N
     timed.push({
       t: monthDepleted,
       milestone: {
@@ -421,13 +453,14 @@ export function buildRiskTimeline(
         type: 'critical',
       },
     });
-  } else if (realisticCashFlow < 0 && monthDepleted === null) {
+  } else if (realisticCashFlow < 0) {
+    // Slow burn — funds last beyond 5 years (informational, not a success)
     timed.push({
       t: Infinity,
       milestone: {
         label: strings.savingsDepleted,
-        description: strings.notReachedIn5Years,
-        type: 'success',
+        description: strings.solventIn5Years,
+        type: 'info',
       },
     });
   }
@@ -519,14 +552,11 @@ export function buildRiskWhatIfs(
   const whatIfs: WhatIfResult[] = [];
   const realisticCashFlow = calculateMonthlyCashFlow(adjusted, 'realistic');
 
-  const sideIncomeRelevantTypes = ['quit', 'quit-side', 'reduce', 'custom'];
-  if (sideIncomeRelevantTypes.includes(scenarioType)) {
-    const breakEvenGap = Math.abs(Math.min(0, realisticCashFlow));
-    const sideIncomeAmount = Math.max(
-      MIN_STRESS_TEST_AMOUNT,
-      roundToNearest(breakEvenGap, WHATIF_ROUNDING)
-    );
-
+  // Show side-income what-if for all scenario types when cash flow is negative
+  const breakEvenGap = Math.abs(Math.min(0, realisticCashFlow));
+  if (breakEvenGap > 0) {
+    // Round up to nearest €25 so the suggested amount always covers the gap with better precision
+    const sideIncomeAmount = Math.ceil(breakEvenGap / WHATIF_ROUNDING_SIDE_INCOME) * WHATIF_ROUNDING_SIDE_INCOME;
     const sideIncomeWhatIf = calculateSideIncomeWhatIf(adjusted, sideIncomeAmount, fmt, strings);
     if (sideIncomeWhatIf) {
       whatIfs.push(sideIncomeWhatIf);
@@ -551,7 +581,8 @@ export function buildSafeResilienceChecks(
 ): ResilienceCheck[] {
   const checks: ResilienceCheck[] = [];
 
-  const breakEvenMargin = roundToNearest(Math.max(0, realisticCashFlow), WHATIF_ROUNDING);
+  // Use floor so "you can lose up to X" is never an overstatement
+  const breakEvenMargin = Math.floor(Math.max(0, realisticCashFlow));
 
   checks.push({
     label: strings.breakEvenMarginLabel,
@@ -561,14 +592,15 @@ export function buildSafeResilienceChecks(
     type: 'margin',
   });
 
-  const stressAmount = roundToNearest(
-    realisticExpenses * STRESS_TEST_EXPENSE_MULTIPLIER,
-    WHATIF_ROUNDING
+  // Stress test: expense shock — what if monthly costs rose by 25%?
+  // This is additive on current CF, making it a distinct dimension from income-loss (break-even).
+  // A healthy CF can absorb a moderate shock; this shows exactly how much buffer you have.
+  const expenseShock = Math.max(
+    roundToNearest(realisticExpenses * 0.25, WHATIF_ROUNDING),
+    200
   );
 
-  const effectiveStress = Math.max(stressAmount, 100);
-
-  const stressCashFlow = -effectiveStress;
+  const stressCashFlow = realisticCashFlow - expenseShock;
   const stressSimulation = simulateStressScenario(
     availableFunds,
     stressCashFlow,
@@ -578,11 +610,11 @@ export function buildSafeResilienceChecks(
   let stressDescription: string;
   if (stressSimulation.monthBelowBuffer !== null) {
     stressDescription = strings.stressBreaks
-      .replace('{amount}', fmt(effectiveStress))
+      .replace('{amount}', fmt(expenseShock))
       .replace('{month}', String(stressSimulation.monthBelowBuffer));
   } else {
     stressDescription = strings.stressNotBreached
-      .replace('{amount}', fmt(effectiveStress));
+      .replace('{amount}', fmt(expenseShock));
   }
 
   checks.push({

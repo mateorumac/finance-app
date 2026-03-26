@@ -881,8 +881,12 @@ export const hr: Translations = {
     breakEvenCanLose: 'Možeš izgubiti do {amount}/mj. i ostati u SIGURNOJ zoni.',
     breakEvenAtBreakEven: 'Trenutno si na točki pokrića. Svaki gubitak prihoda smanjuje zonu.',
     stressTestLabel: 'Stres-test',
-    stressBreaks: 'Ako novčani tok postane −{amount}/mj., sigurnosna rezerva puca u Mj. {month}.',
-    stressNotBreached: 'Ako novčani tok postane −{amount}/mj., sigurnosna rezerva neće biti probijena u 5 godina.',
+    stressBreaks: 'Ako troškovi porastu za {amount}/mj., sigurnosna rezerva puca u Mj. {month}.',
+    stressNotBreached: 'Ako troškovi porastu za {amount}/mj., sigurnosna rezerva ostaje sigurna 5+ godina.',
+    bufferHoldsIn5Years: 'Rezerva ostaje iznad cilja dulje od 5 godina',
+    solventIn5Years: 'Sredstva traju dulje od 5 godina',
+    alreadyBelowBuffer: 'Već ispod sigurnosne rezerve',
+    alreadyDepleted: 'Sredstva su već iscrpljena',
   },
 
   // ─── Bottom navigation ───────────────────────────────────────────────────────

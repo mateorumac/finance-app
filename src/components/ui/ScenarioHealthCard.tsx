@@ -14,7 +14,6 @@ import {
   type MilestoneType,
   type HealthStrings,
   type WhatIfResult,
-  COMFORT_BUFFER_MONTHS,
   buildRiskTimeline,
   buildSafeTimeline,
   buildRiskWhatIfs,
@@ -263,6 +262,10 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
     stressTestLabel: t.health.stressTestLabel,
     stressBreaks: t.health.stressBreaks,
     stressNotBreached: t.health.stressNotBreached,
+    bufferHoldsIn5Years: t.health.bufferHoldsIn5Years,
+    solventIn5Years: t.health.solventIn5Years,
+    alreadyBelowBuffer: t.health.alreadyBelowBuffer,
+    alreadyDepleted: t.health.alreadyDepleted,
   };
 
   // Apply scenario adjustments
@@ -275,8 +278,10 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
   const realisticRunway = calculateRunway(adjusted, 'realistic');
   const currentZone = determineZone(realisticRunway);
 
-  // Comfort buffer in currency (3 months of expenses)
-  const comfortBufferAmount = realisticExpenses * COMFORT_BUFFER_MONTHS;
+  const SAFE_BUFFER_MONTHS = 6;
+
+  // Comfort buffer in currency: use the same 6-month target as the progress bar
+  const comfortBufferAmount = realisticExpenses * SAFE_BUFFER_MONTHS;
 
   // Determine mode: safe vs risk
   const isSafeMode = currentZone === 'safe';
@@ -309,7 +314,6 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
 
   // Comfort buffer progress indicator
   // Floor (pessimistic): 4.9 months → shows "4 months", not 5
-  const SAFE_BUFFER_MONTHS = 6;
   const rawBufferMonths = realisticExpenses > 0 ? availableFunds / realisticExpenses : SAFE_BUFFER_MONTHS;
   const currentBufferMonths = Math.max(0, Math.min(rawBufferMonths, 99));
   const bufferPct = Math.min(currentBufferMonths / SAFE_BUFFER_MONTHS, 1);

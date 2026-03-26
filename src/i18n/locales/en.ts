@@ -969,8 +969,14 @@ export const en = {
     breakEvenAtBreakEven: 'You are at break-even. Any income loss will reduce your zone.',
     stressTestLabel: 'Stress test',
     // Use {amount} and {month} as placeholders
-    stressBreaks: 'If cash flow becomes −{amount}/month, comfort buffer breaks in Month {month}.',
-    stressNotBreached: "If cash flow becomes −{amount}/month, the comfort buffer won't be breached in 5 years.",
+    stressBreaks: 'If expenses rose by {amount}/month, buffer would break at Month {month}.',
+    stressNotBreached: 'If expenses rose by {amount}/month, buffer stays safe for 5+ years.',
+    // Slow-burn informational milestones (risk zone but very long horizon)
+    bufferHoldsIn5Years: 'Buffer stays above target for 5+ years',
+    solventIn5Years: 'Funds last beyond 5 years',
+    // Already-below-threshold milestones
+    alreadyBelowBuffer: 'Already below safety buffer',
+    alreadyDepleted: 'Funds already depleted',
   },
 
   // ─── Bottom navigation ───────────────────────────────────────────────────────

@@ -8,10 +8,8 @@ import {
 import {
   simulateTimeline,
   simulateStressScenario,
-  COMFORT_BUFFER_MONTHS,
   WHATIF_ROUNDING,
-  MIN_STRESS_TEST_AMOUNT,
-  STRESS_TEST_EXPENSE_MULTIPLIER,
+  WHATIF_ROUNDING_SIDE_INCOME,
   roundToNearest,
   calculateSideIncomeWhatIf,
   calculateExpenseReductionWhatIf,
@@ -27,12 +25,13 @@ function buildResilienceModel(
   availableFunds: number,
   comfortBuffer: number,
 ): NonNullable<ExportModel['resilience']> {
-  const breakEvenMargin = roundToNearest(Math.max(0, realisticCashFlow), WHATIF_ROUNDING);
+  const breakEvenMargin = Math.floor(Math.max(0, realisticCashFlow));
   const stressAmount = Math.max(
-    roundToNearest(realisticExpenses * STRESS_TEST_EXPENSE_MULTIPLIER, WHATIF_ROUNDING),
-    100,
+    roundToNearest(realisticExpenses * 0.25, WHATIF_ROUNDING),
+    200,
   );
-  const { monthBelowBuffer } = simulateStressScenario(availableFunds, -stressAmount, comfortBuffer);
+  const stressCashFlow = realisticCashFlow - stressAmount;
+  const { monthBelowBuffer } = simulateStressScenario(availableFunds, stressCashFlow, comfortBuffer);
   return { breakEvenMargin, stressAmount, stressMonthBelowBuffer: monthBelowBuffer };
 }
 
@@ -45,10 +44,9 @@ function buildWhatIfsModel(
   let sideIncome: WhatIfEntry = null;
   let expenseReduction: WhatIfEntry = null;
 
-  const sideIncomeRelevantTypes = ['quit', 'quit-side', 'reduce', 'custom'];
-  if (sideIncomeRelevantTypes.includes(scenarioType)) {
-    const breakEvenGap = Math.abs(Math.min(0, realisticCashFlow));
-    const amount = Math.max(MIN_STRESS_TEST_AMOUNT, roundToNearest(breakEvenGap, WHATIF_ROUNDING));
+  const breakEvenGap = Math.abs(Math.min(0, realisticCashFlow));
+  if (breakEvenGap > 0) {
+    const amount = Math.ceil(breakEvenGap / WHATIF_ROUNDING_SIDE_INCOME) * WHATIF_ROUNDING_SIDE_INCOME;
     const result = calculateSideIncomeWhatIf(adjusted, amount);
     if (result) {
       sideIncome = { amount, zone: result.zone, runway: result.runway ?? null };
@@ -80,7 +78,8 @@ export function buildFullResults(snapshot: Snapshot, scenario: Scenario): Calcul
   const adjusted = applyAdjustments(snapshot, scenario);
   const availableFunds = calculateAvailableFunds(adjusted);
   const realisticExpenses = calculateMonthlyExpenses(adjusted, 'realistic');
-  const comfortBuffer = realisticExpenses * COMFORT_BUFFER_MONTHS;
+  const SAFE_BUFFER_MONTHS = 6;
+  const comfortBuffer = realisticExpenses * SAFE_BUFFER_MONTHS;
   const cashFlow = base.monthlyCashFlow.realistic;
   const isSafeMode = base.zone === 'safe';
 
