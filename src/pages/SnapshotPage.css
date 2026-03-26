@@ -334,6 +334,7 @@
   color: var(--color-text);
   transition: color var(--transition-fast), opacity var(--transition-fast);
   -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
 }
 
 .snapshot-home__explore-row:last-child {

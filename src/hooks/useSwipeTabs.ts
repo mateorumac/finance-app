@@ -9,13 +9,13 @@ const SWIPE_CONFIG = {
   maxDuration: 500,           // Maximum swipe duration (ms)
 } as const;
 
-// Only block swipe on actual interactive form elements
-// Swipe works over all other content (text, cards, divs, etc.)
+// Only block swipe on form fields and explicitly opted-out elements.
+// Buttons are intentionally excluded — the 70px horizontal threshold already
+// prevents accidental swipes from registering as taps.
 const INTERACTIVE_SELECTORS = [
   'input',
   'textarea',
   'select',
-  'button',
   '[data-no-tab-swipe="true"]',
 ];
 
