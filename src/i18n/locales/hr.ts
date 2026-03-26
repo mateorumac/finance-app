@@ -730,6 +730,18 @@ export const hr: Translations = {
     investSustainableTight: 'Izvedivo, ali prati rezervu. Pri ovom tempu trajanje ti je {runway}.',
     investSustainableRisky: 'Previše agresivno. Razmisli o manjem mjesečnom iznosu kako bi zaštitio rezerve.',
 
+    // ── Invest scenario: potential returns ───────────────────────────────────
+    investReturnsTitle: 'Potencijalni prinosi',
+    investReturnsSubtitle: 'Jednostavna projekcija za 5 godina pri različitim stopama rasta',
+    investReturnsTotalLabel: 'Ukupno investirano kroz 5 godina',
+    investReturnsGoodLabel: 'Dobro',
+    investReturnsAvgLabel: 'Prosječno',
+    investReturnsPoorLabel: 'Slabo',
+    investReturnsGoodRate: 'oko 7% godišnje',
+    investReturnsAvgRate: 'oko 3.5% godišnje',
+    investReturnsPoorRate: 'oko -1% godišnje',
+    investReturnsNote: 'Samo ilustrativne projekcije. Stvarni prinosi variraju i nisu zajamčeni.',
+
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',
   },

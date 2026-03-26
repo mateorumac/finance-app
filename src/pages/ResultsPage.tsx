@@ -8,6 +8,17 @@ import { calculateScenarioResults, calculateMonthlyExpenses } from '../utils/cal
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
+/** Compound growth projection: lump sum + optional monthly contributions */
+function projectValue(principal: number, monthly: number, annualRate: number, years: number): number {
+  const n = years * 12;
+  const r = annualRate / 12;
+  const fvLump = principal * Math.pow(1 + annualRate, years);
+  const fvMonthly = monthly > 0
+    ? (Math.abs(r) < 0.0001 ? monthly * n : monthly * ((Math.pow(1 + r, n) - 1) / r))
+    : 0;
+  return fvLump + fvMonthly;
+}
+
 function InfoIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
@@ -158,6 +169,7 @@ export function ResultsPage() {
       {/* ── Content ── */}
       <div className="results-stream page-content">
 
+        {/* Negative cash flow warning — always directly below hero */}
         {isNegativeCashFlow && (
           <div className="results-notice">
             <span className="results-notice__icon"><InfoIcon /></span>
@@ -168,14 +180,54 @@ export function ResultsPage() {
           </div>
         )}
 
-        {/* Timeline + improvements */}
-        <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />
+        {/* ScenarioHealthCard — before data for standard scenarios, after for invest */}
+        {!isInvestScenario && <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />}
 
-        {/* ── Secondary data — always visible ── */}
+        {/* ── Secondary data ── */}
         <div className="results-data">
 
-          {/* Invest scenario: liquidity impact card */}
-          {/* Invest scenario: liquidity impact section */}
+          {/* ── INVEST ORDER: returns → liquidity → monthly → cash flow → runway ── */}
+
+          {/* 1. Potential returns — the hook: show upside first */}
+          {isInvestScenario && investMetrics && (investMetrics.amount > 0 || investMetrics.monthlyInvestment > 0) && (() => {
+            const YEARS = 5;
+            const { amount, monthlyInvestment } = investMetrics;
+            const totalInvested = amount + monthlyInvestment * 12 * YEARS;
+            const outcomes = [
+              { key: 'good', rate: 0.07,  label: t.results.investReturnsGoodLabel, rateLabel: t.results.investReturnsGoodRate },
+              { key: 'avg',  rate: 0.035, label: t.results.investReturnsAvgLabel,  rateLabel: t.results.investReturnsAvgRate  },
+              { key: 'poor', rate: -0.01, label: t.results.investReturnsPoorLabel, rateLabel: t.results.investReturnsPoorRate },
+            ] as const;
+            return (
+              <div className="results-invest-returns">
+                <p className="results-data__label">{t.results.investReturnsTitle}</p>
+                <p className="results-data__subtitle">{t.results.investReturnsSubtitle}</p>
+                <div className="results-invest-returns__total">
+                  <span className="results-data__row-label">{t.results.investReturnsTotalLabel}</span>
+                  <span className="results-data__row-value">{formatMoney(Math.round(totalInvested))}</span>
+                </div>
+                <div className="results-invest-returns__grid">
+                  {outcomes.map(({ key, rate, label, rateLabel }) => {
+                    const value = projectValue(amount, monthlyInvestment, rate, YEARS);
+                    const delta = value - totalInvested;
+                    return (
+                      <div key={key} className={`results-invest-returns__outcome results-invest-returns__outcome--${key}`}>
+                        <span className="results-invest-returns__outcome-label">{label}</span>
+                        <span className="results-invest-returns__outcome-value">{formatMoney(Math.round(value))}</span>
+                        <span className="results-invest-returns__outcome-rate">{rateLabel}</span>
+                        <span className="results-invest-returns__outcome-delta">
+                          {delta >= 0 ? '+' : ''}{formatMoney(Math.round(delta))}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="results-invest-returns__note">{t.results.investReturnsNote}</p>
+              </div>
+            );
+          })()}
+
+          {/* 2. Liquidity impact — what the user gives up */}
           {isInvestScenario && investMetrics && (
             <div className="results-invest-section">
               <p className="results-data__label">{t.results.investCardTitle}</p>
@@ -208,7 +260,7 @@ export function ResultsPage() {
             </div>
           )}
 
-          {/* Monthly investing section — only shown when user set a monthly contribution */}
+          {/* 3. Monthly investing — ongoing contribution and its effect */}
           {isInvestScenario && investMetrics && investMetrics.monthlyInvestment > 0 && (() => {
             const netCashFlow = results.monthlyCashFlow.realistic;
             const sustainability: 'safe' | 'tight' | 'risky' =
@@ -245,7 +297,45 @@ export function ResultsPage() {
             );
           })()}
 
-          {/* Monthly cash flow — elevated card */}
+          {/* Runway estimates — non-invest only: stays inside results-data (original position) */}
+          {!isInvestScenario && !allRunwayInfinite && <div className="results-runway-section">
+            <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
+            <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
+            {isUnifiedRunway ? (
+              <div className="results-data__unified">
+                <span className={`results-data__big results-data__big--${results.zone}`}>
+                  {fmtMonths(results.runway.realistic)}
+                </span>
+                <span className="results-data__unified-note">
+                  {results.zone === 'safe'
+                    ? t.results.runwayUnifiedDescSafe
+                    : results.zone === 'caution'
+                      ? t.results.runwayUnifiedDescCaution
+                      : t.results.runwayUnifiedDescStress}
+                </span>
+              </div>
+            ) : (
+              <>
+                <div className="results-segments">
+                  <div className="results-segment results-segment--best">
+                    <span className="results-segment__case">{t.results.bestCase}</span>
+                    <span className="results-segment__value">{fmtMonths(results.runway.optimistic)}</span>
+                  </div>
+                  <div className="results-segment results-segment--realistic">
+                    <span className="results-segment__case">{t.results.realistic}</span>
+                    <span className="results-segment__value">{fmtMonths(results.runway.realistic)}</span>
+                  </div>
+                  <div className="results-segment results-segment--worst">
+                    <span className="results-segment__case">{t.results.worstCase}</span>
+                    <span className="results-segment__value">{fmtMonths(results.runway.pessimistic)}</span>
+                  </div>
+                </div>
+                <p className="results-segments__insight">{spectrumInsight}</p>
+              </>
+            )}
+          </div>}
+
+          {/* 4. Monthly cash flow */}
           <div className="results-cashflow-card">
             <p className="results-data__label">{t.results.cashFlowTitle}</p>
             <p className="results-data__subtitle">{t.results.cashFlowSubtitle}</p>
@@ -285,46 +375,53 @@ export function ResultsPage() {
             )}
           </div>
 
-          {/* Runway estimates — Outcome Spectrum (hidden when all scenarios are unlimited) */}
-          {!allRunwayInfinite && <div className="results-runway-section">
-            <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
-            <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
-
-            {isUnifiedRunway ? (
-              <div className="results-data__unified">
-                <span className={`results-data__big results-data__big--${results.zone}`}>
-                  {fmtMonths(results.runway.realistic)}
-                </span>
-                <span className="results-data__unified-note">
-                  {results.zone === 'safe'
-                    ? t.results.runwayUnifiedDescSafe
-                    : results.zone === 'caution'
-                      ? t.results.runwayUnifiedDescCaution
-                      : t.results.runwayUnifiedDescStress}
-                </span>
-              </div>
-            ) : (
-              <>
-                <div className="results-segments">
-                  <div className="results-segment results-segment--best">
-                    <span className="results-segment__case">{t.results.bestCase}</span>
-                    <span className="results-segment__value">{fmtMonths(results.runway.optimistic)}</span>
-                  </div>
-                  <div className="results-segment results-segment--realistic">
-                    <span className="results-segment__case">{t.results.realistic}</span>
-                    <span className="results-segment__value">{fmtMonths(results.runway.realistic)}</span>
-                  </div>
-                  <div className="results-segment results-segment--worst">
-                    <span className="results-segment__case">{t.results.worstCase}</span>
-                    <span className="results-segment__value">{fmtMonths(results.runway.pessimistic)}</span>
-                  </div>
-                </div>
-                <p className="results-segments__insight">{spectrumInsight}</p>
-              </>
-            )}
-          </div>}
-
         </div>
+
+        {/* ScenarioHealthCard — after data sections for invest scenario */}
+        {isInvestScenario && (
+          <div className="results-invest-health-gap">
+            <ScenarioHealthCard snapshot={snapshot} scenario={scenario} />
+          </div>
+        )}
+
+        {/* Runway estimates — invest only: placed last before CTA, after ScenarioHealthCard */}
+        {isInvestScenario && !allRunwayInfinite && <div className="results-runway-section">
+          <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
+          <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
+
+          {isUnifiedRunway ? (
+            <div className="results-data__unified">
+              <span className={`results-data__big results-data__big--${results.zone}`}>
+                {fmtMonths(results.runway.realistic)}
+              </span>
+              <span className="results-data__unified-note">
+                {results.zone === 'safe'
+                  ? t.results.runwayUnifiedDescSafe
+                  : results.zone === 'caution'
+                    ? t.results.runwayUnifiedDescCaution
+                    : t.results.runwayUnifiedDescStress}
+              </span>
+            </div>
+          ) : (
+            <>
+              <div className="results-segments">
+                <div className="results-segment results-segment--best">
+                  <span className="results-segment__case">{t.results.bestCase}</span>
+                  <span className="results-segment__value">{fmtMonths(results.runway.optimistic)}</span>
+                </div>
+                <div className="results-segment results-segment--realistic">
+                  <span className="results-segment__case">{t.results.realistic}</span>
+                  <span className="results-segment__value">{fmtMonths(results.runway.realistic)}</span>
+                </div>
+                <div className="results-segment results-segment--worst">
+                  <span className="results-segment__case">{t.results.worstCase}</span>
+                  <span className="results-segment__value">{fmtMonths(results.runway.pessimistic)}</span>
+                </div>
+              </div>
+              <p className="results-segments__insight">{spectrumInsight}</p>
+            </>
+          )}
+        </div>}
 
         {/* ── Actions ── */}
         <div className="results-actions">

@@ -753,6 +753,18 @@ export const en = {
     investSustainableTight: 'Manageable, but watch your buffer. At this rate your runway is {runway}.',
     investSustainableRisky: 'Too aggressive. Consider a smaller monthly amount to protect your reserves.',
 
+    // ── Invest scenario: potential returns ───────────────────────────────────
+    investReturnsTitle: 'Potential Returns',
+    investReturnsSubtitle: 'A simple 5-year projection at different growth rates',
+    investReturnsTotalLabel: 'Total invested over 5 years',
+    investReturnsGoodLabel: 'Good',
+    investReturnsAvgLabel: 'Average',
+    investReturnsPoorLabel: 'Poor',
+    investReturnsGoodRate: 'approx. 7% per year',
+    investReturnsAvgRate: 'approx. 3.5% per year',
+    investReturnsPoorRate: 'approx. -1% per year',
+    investReturnsNote: 'These are illustrative projections only. Real returns vary and are not guaranteed.',
+
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',
     tryAnother: 'Try Another Scenario',
