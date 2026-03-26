@@ -18,14 +18,14 @@ const item = {
 
 export function WelcomePage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, profile } = useAuth();
   const { t } = useTranslation();
 
   const handleGetStarted = () => {
     if (isAuthenticated) {
-      navigate("/snapshot");
+      navigate(profile?.onboarding_done ? '/snapshot' : '/onboarding');
     } else {
-      navigate("/auth");
+      navigate('/auth');
     }
   };
 
