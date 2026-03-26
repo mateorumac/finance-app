@@ -416,11 +416,56 @@
   background: rgba(0, 0, 0, 0.68);
 }
 
-/* Bar footer: "X / 6 months" */
-.scenario-health__buffer-bar-footer {
+/* Projection bar: secondary bar showing the path to full buffer */
+.scenario-health__buffer-bar-projection-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-stress),
+    var(--color-text-muted) 50%,
+    var(--color-safe)
+  );
+  position: relative;
+  overflow: hidden;
+  opacity: 0.38;
+}
+
+/* Masks the already-filled (current state) portion of the projection bar */
+.scenario-health__buffer-bar-projection-mask {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--color-surface-elevated);
+}
+
+/* Dashed overlay on the projection portion to signal "future / not yet" */
+.scenario-health__buffer-bar-projection-dash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 5px,
+    rgba(0, 0, 0, 0.68) 5px,
+    rgba(0, 0, 0, 0.68) 9px
+  );
+}
+
+/* Current state text group: "X / Y months" + insight line */
+.scenario-health__buffer-current-group {
+  margin-top: 0.375rem;
   display: flex;
-  align-items: center;
-  margin-top: 0.125rem;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* Extra bottom spacing when projection bar follows */
+.scenario-health__buffer-current-group--with-projection {
+  margin-bottom: 0.75rem;
 }
 
 .scenario-health__buffer-bar-current {
@@ -443,6 +488,17 @@
 .scenario-health__buffer-insight--low  { color: color-mix(in srgb, var(--color-stress) 70%, var(--color-text-secondary)); }
 .scenario-health__buffer-insight--mid  { color: var(--color-text-secondary); }
 .scenario-health__buffer-insight--safe { color: color-mix(in srgb, var(--color-safe) 70%, var(--color-text-secondary)); }
+
+/* Projection text below the ghost bar */
+.scenario-health__buffer-projection {
+  font-size: 0.75rem;
+  margin: 0.375rem 0 0;
+  line-height: 1.45;
+}
+
+.scenario-health__buffer-projection--low  { color: color-mix(in srgb, var(--color-stress) 70%, var(--color-text-secondary)); }
+.scenario-health__buffer-projection--mid  { color: var(--color-text-secondary); }
+.scenario-health__buffer-projection--safe { color: color-mix(in srgb, var(--color-safe) 70%, var(--color-text-secondary)); }
 
 /* ── Responsive — small phones ───────────────────────────── */
 

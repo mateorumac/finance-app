@@ -317,6 +317,12 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
   const bufferStatus = bufferMonthsDisplay >= SAFE_BUFFER_MONTHS ? 'safe' : bufferMonthsDisplay >= 3 ? 'mid' : 'low';
   const monthsToSafe = Math.max(0, SAFE_BUFFER_MONTHS - bufferMonthsDisplay);
 
+  // Ghost projection: show forward path when cash flow is positive and buffer not yet full
+  const showGhost = realisticCashFlow > 0 && bufferStatus !== 'safe';
+  const monthsToFullBuffer = showGhost
+    ? Math.ceil(Math.max(0, realisticExpenses * SAFE_BUFFER_MONTHS - availableFunds) / realisticCashFlow)
+    : 0;
+
   const handleCompareClick = (whatIf: WhatIfResult) => {
     const syntheticAdjustments = {
       ...scenario.adjustments,
@@ -451,6 +457,7 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
             </span>
           </div>
 
+          {/* Current state: solid bar */}
           <div
             className="scenario-health__buffer-bar-track"
             role="progressbar"
@@ -464,19 +471,41 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
             />
           </div>
 
-          <div className="scenario-health__buffer-bar-footer">
+          {/* Current state text group */}
+          <div className={`scenario-health__buffer-current-group${showGhost ? ' scenario-health__buffer-current-group--with-projection' : ''}`}>
             <span className={`scenario-health__buffer-bar-current scenario-health__buffer-bar-current--${bufferStatus}`}>
               {t.health.comfortBufferProgress
                 .replace('{current}', String(bufferMonthsDisplay))
                 .replace('{target}', String(SAFE_BUFFER_MONTHS))}
             </span>
+            <p className={`scenario-health__buffer-insight scenario-health__buffer-insight--${bufferStatus}`}>
+              {bufferStatus === 'safe'
+                ? t.health.comfortBufferInsightSafe.replace('{months}', String(bufferMonthsDisplay))
+                : t.health.comfortBufferInsightLow.replace('{n}', String(monthsToSafe))}
+            </p>
           </div>
 
-          <p className={`scenario-health__buffer-insight scenario-health__buffer-insight--${bufferStatus}`}>
-            {bufferStatus === 'safe'
-              ? t.health.comfortBufferInsightSafe.replace('{months}', String(bufferMonthsDisplay))
-              : t.health.comfortBufferInsightLow.replace('{n}', String(monthsToSafe))}
-          </p>
+          {/* Projection: dashed bar + text */}
+          {showGhost && (
+            <>
+              <div className="scenario-health__buffer-bar-projection-track">
+                <div
+                  className="scenario-health__buffer-bar-projection-mask"
+                  style={{ width: `${Math.round(bufferPct * 100)}%` }}
+                />
+                <div
+                  className="scenario-health__buffer-bar-projection-dash"
+                  style={{ left: `${Math.round(bufferPct * 100)}%` }}
+                />
+              </div>
+
+              {monthsToFullBuffer > 0 && (
+                <p className={`scenario-health__buffer-projection scenario-health__buffer-projection--${bufferStatus}`}>
+                  {t.health.comfortBufferProjection.replace('{n}', String(monthsToFullBuffer))}
+                </p>
+              )}
+            </>
+          )}
         </div>
       </CardContent>
     </Card>

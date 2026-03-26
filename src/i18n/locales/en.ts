@@ -921,6 +921,8 @@ export const en = {
     comfortBufferInsightLow: "You're {n} months away from a safe buffer",
     // Use {months} for current months
     comfortBufferInsightSafe: 'Your buffer covers {months} months of expenses',
+    // Use {n} for months to reach full buffer (shown when cash flow positive and buffer not full)
+    comfortBufferProjection: 'At this rate, you will reach a safe buffer in {n} months.',
 
     // ── Zone labels (used in timeline descriptions) ───────────────────────────
     zoneSafe: 'SAFE',

@@ -852,6 +852,7 @@ export const hr: Translations = {
     comfortBufferProgress: '{current} / {target} mj.',
     comfortBufferInsightLow: 'Nedostaje ti {n} mj. do sigurne rezerve',
     comfortBufferInsightSafe: 'Rezerva pokriva {months} mj. troškova',
+    comfortBufferProjection: 'Ovim tempom dosegnut ćeš sigurnosnu rezervu za {n} mj.',
     zoneSafe: 'SIGURNO',
     zoneCaution: 'OPREZ',
     zoneStress: 'STRES',
