@@ -82,6 +82,9 @@ export function ResultsPage() {
     results.runway.optimistic === results.runway.realistic &&
     results.runway.realistic === results.runway.pessimistic;
 
+  // All three scenarios are unlimited — section adds no information
+  const allRunwayInfinite = isUnifiedRunway && results.runway.realistic === Infinity;
+
   // Outcome insight
   const gainMonths = !isUnifiedRunway
     ? (results.runway.optimistic === Infinity && results.runway.realistic !== Infinity
@@ -191,8 +194,8 @@ export function ResultsPage() {
             )}
           </div>
 
-          {/* Runway estimates — Outcome Spectrum */}
-          <div className="results-runway-section">
+          {/* Runway estimates — Outcome Spectrum (hidden when all scenarios are unlimited) */}
+          {!allRunwayInfinite && <div className="results-runway-section">
             <p className="results-data__label">{t.results.runwayEstimatesTitle}</p>
             <p className="results-data__subtitle">{t.results.runwayEstimatesSubtitle}</p>
 
@@ -228,7 +231,7 @@ export function ResultsPage() {
                 <p className="results-segments__insight">{spectrumInsight}</p>
               </>
             )}
-          </div>
+          </div>}
 
         </div>
 
