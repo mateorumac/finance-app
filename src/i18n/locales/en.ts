@@ -33,6 +33,8 @@ export const en = {
     passwordLabel: 'Password',
     passwordEnter: 'Enter password',
     passwordCreate: 'Create a password',
+    passwordHint: 'Use at least 6 characters, including 1 uppercase letter and 1 number.',
+    passwordError: 'Password must be at least 6 characters, include 1 uppercase letter and 1 number.',
 
     // ── Submit buttons ───────────────────────────────────────────────────────
     submitLogin: 'Sign in',

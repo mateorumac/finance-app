@@ -74,11 +74,24 @@ export function AuthPage() {
     }
   }, [isAuthenticated, isLoading, profile, navigate]);
 
+  // ── Password validation (signup only) ────────────────────────────────────
+
+  const isPasswordValid = mode !== 'signup' || (
+    password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password)
+  );
+  const showPasswordError = mode === 'signup' && password.length > 0 && !isPasswordValid;
+
   // ── Email + password ──────────────────────────────────────────────────────
 
   const handleEmailPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (mode === 'signup' && !isPasswordValid) {
+      setError(t.auth.passwordError);
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -273,10 +286,19 @@ export function AuthPage() {
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               />
 
+              {mode === 'signup' && password.length > 0 && (
+                showPasswordError
+                  ? <p className="auth__password-error">{t.auth.passwordError}</p>
+                  : <p className="auth__password-hint auth__password-hint--valid">{t.auth.passwordHint}</p>
+              )}
+              {mode === 'signup' && password.length === 0 && (
+                <p className="auth__password-hint">{t.auth.passwordHint}</p>
+              )}
+
               {error && <p className="auth__error">{error}</p>}
 
               <div className="auth__form-actions">
-                <Button type="submit" fullWidth disabled={isSubmitting}>
+                <Button type="submit" fullWidth disabled={isSubmitting || !isPasswordValid}>
                   {isSubmitting
                     ? t.auth.submitting
                     : mode === 'login'

@@ -152,6 +152,23 @@
   cursor: not-allowed;
 }
 
+.auth__password-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+  margin: 0.25rem 0 0;
+  transition: color 200ms ease;
+}
+
+.auth__password-hint--valid {
+  color: var(--color-safe);
+}
+
+.auth__password-error {
+  font-size: 0.75rem;
+  color: var(--color-critical);
+  margin: 0.25rem 0 0;
+}
+
 .auth__error {
   font-size: 0.8125rem;
   color: var(--color-critical);
