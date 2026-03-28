@@ -113,7 +113,10 @@ export function AuthPage() {
         // If confirmation disabled, session fires → context → useEffect navigates
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+      const raw = err instanceof Error ? err.message : '';
+      const msg = /invalid login credentials/i.test(raw)
+        ? t.auth.invalidCredentials
+        : raw || 'Something went wrong. Please try again.';
       setError(msg);
     } finally {
       setIsSubmitting(false);

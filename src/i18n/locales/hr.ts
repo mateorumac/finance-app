@@ -36,6 +36,7 @@ export const hr: Translations = {
     passwordCreate: 'Odaberi lozinku',
     passwordHint: 'Koristi najmanje 6 znakova, uključujući 1 veliko slovo i 1 broj.',
     passwordError: 'Lozinka mora imati najmanje 6 znakova, jedno veliko slovo i jedan broj.',
+    invalidCredentials: 'Pogrešan email ili lozinka. Pokušaj ponovo.',
 
     // ── Submit buttons ───────────────────────────────────────────────────────
     submitLogin: 'Prijavi se',

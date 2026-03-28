@@ -246,7 +246,9 @@ export function ProfilePage() {
       keysToRemove.forEach((k) => localStorage.removeItem(k));
 
       console.log('[DeleteAccount] Done — signing out and redirecting.');
-      await supabase.auth.signOut();
+      // Auth user is already deleted — signOut will 403 because the JWT is
+      // invalidated. Fire-and-forget; the redirect clears the session client-side.
+      supabase.auth.signOut().catch(() => {});
       window.location.href = '/';
     } catch (err) {
       console.error('[DeleteAccount] Error:', err);
