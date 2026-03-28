@@ -107,6 +107,16 @@ export function ScenariosPage() {
   const recentScenarios = existingScenarios.slice(0, 2);
   const hasMoreScenarios = existingScenarios.length > 2;
 
+  // Recommended scenarios — hide each card once that template has been created,
+  // hide the whole section once all 3 are done or user has 3+ total scenarios.
+  const doneTemplates = new Set(existingScenarios.map(s => s.template_key));
+  const recommendedCards = [
+    { type: 'quit'     as const, templateKey: 'quit_job',             title: t.scenarios.startHereQuit,        desc: t.scenarios.quitDesc },
+    { type: 'quit-side'as const, templateKey: 'quit_job_side_income', title: t.scenarios.startHereSideIncome,  desc: t.scenarios.quitSideDesc },
+    { type: 'reduce'   as const, templateKey: 'cut_expenses',         title: t.scenarios.startHereReduce,      desc: t.scenarios.reduceDesc },
+  ].filter(c => !doneTemplates.has(c.templateKey));
+  const showStartHere = recommendedCards.length > 0 && existingScenarios.length < 3;
+
   // Floating CTA should show for simple scenarios (stay/quit) when no modal is open
   const showFloatingCTA = selectedType !== null &&
     !scenariosWithInput.includes(selectedType) &&
@@ -702,45 +712,28 @@ export function ScenariosPage() {
         </section>
       )}
 
-        {/* Start here — shown only when no scenarios exist yet */}
-        {existingScenarios.length === 0 && <section className="scenarios-section scenarios-section--start-here">
-          <h2 className="scenarios-section__title">{t.scenarios.startHereTitle}</h2>
-          <div className="scenario-types">
-            <Card
-              padding="md"
-              className="scenario-type-card scenario-type-card--featured"
-              onClick={() => handleScenarioSelect('quit')}
-            >
-              <div className="scenario-type-card__header-row">
-                <h3>{t.scenarios.startHereQuit}</h3>
-                <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
-              </div>
-              <p>{t.scenarios.quitDesc}</p>
-            </Card>
-            <Card
-              padding="md"
-              className="scenario-type-card scenario-type-card--featured"
-              onClick={() => handleScenarioSelect('quit-side')}
-            >
-              <div className="scenario-type-card__header-row">
-                <h3>{t.scenarios.startHereSideIncome}</h3>
-                <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
-              </div>
-              <p>{t.scenarios.quitSideDesc}</p>
-            </Card>
-            <Card
-              padding="md"
-              className="scenario-type-card scenario-type-card--featured"
-              onClick={() => handleScenarioSelect('reduce')}
-            >
-              <div className="scenario-type-card__header-row">
-                <h3>{t.scenarios.startHereReduce}</h3>
-                <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
-              </div>
-              <p>{t.scenarios.reduceDesc}</p>
-            </Card>
-          </div>
-        </section>}
+        {/* Start here — shown until all 3 recommended scenarios are done or user has 3+ total */}
+        {showStartHere && (
+          <section className="scenarios-section scenarios-section--start-here">
+            <h2 className="scenarios-section__title">{t.scenarios.startHereTitle}</h2>
+            <div className="scenario-types">
+              {recommendedCards.map(card => (
+                <Card
+                  key={card.templateKey}
+                  padding="md"
+                  className="scenario-type-card scenario-type-card--featured"
+                  onClick={() => handleScenarioSelect(card.type)}
+                >
+                  <div className="scenario-type-card__header-row">
+                    <h3>{card.title}</h3>
+                    <span className="scenario-type-card__badge">{t.scenarios.recommended}</span>
+                  </div>
+                  <p>{card.desc}</p>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
 
       <section className="scenarios-section">
         <h2 className="scenarios-section__title">{t.scenarios.createNew}</h2>

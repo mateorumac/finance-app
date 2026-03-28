@@ -7,10 +7,12 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
-import { Button, UpgradeModal } from '../components/ui';
+import { Button, UpgradeModal, SnapshotDeltaCard } from '../components/ui';
 import { getCapabilities, normalizePlan } from '../utils/capabilities';
 import { trackEvent } from '../utils/analytics';
 import { calculateMonthlyCashFlow, calculateRunway, determineZone } from '../utils/calculations';
+import { calculateSnapshotDelta } from '../utils/snapshotDelta';
+import type { SnapshotDelta } from '../utils/snapshotDelta';
 import './SnapshotPage.css';
 
 const pageContainer = {
@@ -59,10 +61,17 @@ interface SnapshotViewProps {
   fromAuth: boolean;
 }
 
+const NUDGE_THRESHOLD_DAYS = 14;
+
 function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
   const navigate = useNavigate();
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
+
+  const daysSince = Math.floor(
+    (Date.now() - new Date(snapshot.createdAt).getTime()) / (1000 * 60 * 60 * 24)
+  );
+  const showNudge = daysSince >= NUDGE_THRESHOLD_DAYS;
 
   const realisticCashFlow = calculateMonthlyCashFlow(snapshot, 'realistic');
   const zone = determineZone(calculateRunway(snapshot, 'realistic'));
@@ -185,10 +194,27 @@ function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
         </div>
       </motion.div>
 
+      {/* Check-in nudge */}
+      {showNudge && (
+        <motion.div className="snapshot-home__nudge" variants={cardItem}>
+          <div>
+            <p className="snapshot-home__nudge-title">{t.snapshot.nudgeTitle}</p>
+            <p className="snapshot-home__nudge-body">
+              {t.snapshot.nudgeBody.replace('{n}', String(daysSince))}
+            </p>
+          </div>
+          <Button fullWidth onClick={onCreateNew}>
+            {t.snapshot.nudgeCta}
+          </Button>
+        </motion.div>
+      )}
+
       {/* CTAs */}
       <motion.div className="snapshot-home__cta" variants={cardItem}>
         <Button onClick={() => navigate('/scenarios')}>{t.snapshot.exploreScenarios}</Button>
-        <Button variant="secondary" onClick={onCreateNew}>{t.snapshot.updateSnapshot}</Button>
+        {!showNudge && (
+          <Button variant="secondary" onClick={onCreateNew}>{t.snapshot.updateSnapshot}</Button>
+        )}
         <div className="snapshot-home__footer">
           <Link to="/history" className="snapshot-home__footer-link">
             {t.snapshot.seeHistory}
@@ -212,9 +238,9 @@ export function SnapshotPage() {
   const activeSnapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : null;
   const zone = activeSnapshot ? determineZone(calculateRunway(activeSnapshot, 'realistic')) : null;
 
-  const [forceCreate, setForceCreate] = useState(false);
-  const showCreate = forceCreate || !activeSnapshot;
-
+  type PageMode = 'view' | 'create' | 'delta';
+  const [pageMode, setPageMode] = useState<PageMode>(!activeSnapshot ? 'create' : 'view');
+  const [deltaContext, setDeltaContext] = useState<SnapshotDelta | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
 
@@ -229,7 +255,7 @@ export function SnapshotPage() {
       setShowUpgrade(true);
       return;
     }
-    setForceCreate(true);
+    setPageMode('create');
   };
 
   if (isLoading && snapshots.length === 0) {
@@ -248,7 +274,8 @@ export function SnapshotPage() {
     setIsSaving(true);
     try {
       const isFirst = snapshots.length === 0;
-      await createSnapshot(data);
+      const prevSnapshot = activeSnapshot;
+      const newSnapshot = await createSnapshot(data);
       trackEvent('snapshot_created');
       if (isFirst && profile?.id) {
         const key = `easeful_first_snapshot_${profile.id}`;
@@ -257,7 +284,18 @@ export function SnapshotPage() {
           trackEvent('first_snapshot_created');
         }
       }
-      navigate('/scenarios');
+      if (prevSnapshot) {
+        // Show delta screen. Replace location state so Header re-runs its
+        // scroll-listener effect and attaches to .delta-page instead of
+        // .snapshot-page__content (same path, mode change only).
+        navigate('/snapshot', { replace: true, state: { deltaMode: true } });
+        const delta = calculateSnapshotDelta(prevSnapshot, newSnapshot);
+        setDeltaContext(delta);
+        setPageMode('delta');
+      } else {
+        // First snapshot ever — go straight to scenarios
+        navigate('/scenarios');
+      }
     } catch (error) {
       console.error('Failed to save snapshot:', error);
     } finally {
@@ -265,8 +303,24 @@ export function SnapshotPage() {
     }
   };
 
+  // DELTA mode — show comparison after creating a new snapshot
+  if (pageMode === 'delta' && deltaContext) {
+    return (
+      <div className="snapshot-page snapshot-page--delta">
+        <SnapshotDeltaCard
+          delta={deltaContext}
+          onClose={() => {
+            navigate('/snapshot', { replace: true, state: {} });
+            setPageMode('view');
+          }}
+          onScenarios={() => navigate('/scenarios')}
+        />
+      </div>
+    );
+  }
+
   // VIEW mode — homepage experience
-  if (!showCreate && activeSnapshot) {
+  if (pageMode === 'view' && activeSnapshot) {
     return (
       <>
         <div className={`snapshot-page snapshot-page--view${zone ? ` snapshot-page--${zone}` : ''}`}>
@@ -293,7 +347,19 @@ export function SnapshotPage() {
     );
   }
 
-  // CREATE mode — wizard unchanged
+  // Build initialData from active snapshot for pre-fill
+  const wizardInitialData = activeSnapshot ? {
+    primaryIncome: activeSnapshot.primaryIncome,
+    sideIncome: activeSnapshot.sideIncome,
+    fixedCosts: activeSnapshot.fixedCosts,
+    variableCosts: activeSnapshot.variableCosts,
+    liquidSavings: activeSnapshot.liquidSavings,
+    investments: activeSnapshot.investments,
+    totalDebt: activeSnapshot.totalDebt,
+    monthlyDebtPayment: activeSnapshot.monthlyDebtPayment,
+  } : undefined;
+
+  // CREATE mode — wizard with optional pre-fill
   return (
     <div className="snapshot-page">
       <motion.div
@@ -308,7 +374,13 @@ export function SnapshotPage() {
         </motion.div>
 
         <motion.div className="snapshot-page__wizard" variants={pageItem}>
-          <SnapshotWizard onSave={handleSave} isSaving={isSaving} existingNames={existingNames} />
+          <SnapshotWizard
+            onSave={handleSave}
+            isSaving={isSaving}
+            existingNames={existingNames}
+            initialData={wizardInitialData}
+            isUpdate={!!activeSnapshot}
+          />
         </motion.div>
       </motion.div>
     </div>

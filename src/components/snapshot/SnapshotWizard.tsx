@@ -41,11 +41,19 @@ interface SnapshotWizardProps {
   onSave: (data: CreateSnapshotDTO) => Promise<void>;
   isSaving?: boolean;
   existingNames?: string[];
+  /** Pre-fill form values from a previous snapshot (name is never pre-filled) */
+  initialData?: Partial<Omit<SnapshotFormData, 'name'>>;
+  /** When true, shows a subtle banner indicating values are pre-filled */
+  isUpdate?: boolean;
 }
 
-export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }: SnapshotWizardProps) {
+export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], initialData, isUpdate = false }: SnapshotWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<SnapshotFormData>(initialFormData);
+  const [formData, setFormData] = useState<SnapshotFormData>({
+    ...initialFormData,
+    ...initialData,
+    name: '',  // name is always blank — user picks a new name
+  });
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const { t, lang } = useTranslation();
@@ -199,6 +207,11 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [] }:
 
   return (
     <div className="snapshot-wizard">
+      {isUpdate && (
+        <p className="snapshot-wizard__prefill-banner">
+          {t.snapshot.prefillBanner}
+        </p>
+      )}
       <Card className="snapshot-wizard__card" padding="none">
         {/* Header */}
         <div className="snapshot-wizard__header">

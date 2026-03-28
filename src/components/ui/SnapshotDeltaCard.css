@@ -1,0 +1,370 @@
+/* ============================================
+   SnapshotDeltaCard — full-page delta view
+   Mirrors ResultsPage hero + AppShell patterns
+   ============================================ */
+
+/* ── Tone CSS vars ──────────────────────────────────────────────────────── */
+
+.delta-page--improved {
+  --delta-color: var(--color-safe);
+  --delta-glow:  rgba(110, 231, 183, 0.22);
+  --delta-glow2: rgba(110, 231, 183, 0.08);
+}
+.delta-page--stable {
+  --delta-color: var(--color-accent);
+  --delta-glow:  rgba(167, 139, 250, 0.22);
+  --delta-glow2: rgba(167, 139, 250, 0.08);
+}
+.delta-page--weakened {
+  --delta-color: var(--color-stress);
+  --delta-glow:  rgba(253, 186, 116, 0.22);
+  --delta-glow2: rgba(253, 186, 116, 0.08);
+}
+
+/* ── Scroll container (mirrors .results-page) ───────────────────────────── */
+
+.delta-page {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  background: var(--color-background);
+}
+
+/* ── Hero — flush to top, header floats above as absolute ───────────────── */
+
+.delta-hero {
+  position: relative;
+  padding: 5.25rem 1.5rem 2.5rem;
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, rgba(15, 15, 20, 0.45) 0%, transparent 80px),
+    radial-gradient(ellipse 100% 90% at 10% 0%, var(--delta-glow), transparent 65%),
+    var(--color-background);
+}
+
+.delta-hero__glow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: var(--delta-glow);
+  filter: blur(90px);
+  top: 40%;
+  left: -60px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.75;
+}
+.delta-hero__glow--secondary {
+  width: 500px;
+  height: 280px;
+  background: var(--delta-glow2);
+  filter: blur(130px);
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 1;
+}
+
+/* Dissolve hero gradient into page background — no hard cut */
+.delta-hero__fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: linear-gradient(to bottom, transparent, var(--color-background));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.delta-hero__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Time pill — mirrors results-hero__badge sizing */
+.delta-hero__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.75rem 0.3125rem 0.5625rem;
+  background: color-mix(in srgb, var(--delta-color) 12%, var(--color-surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--delta-color) 25%, transparent);
+  border-radius: 100px;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--delta-color);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.delta-hero__time-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Headline — same weight/scale as results-hero__number */
+.delta-hero__headline {
+  font-size: clamp(2.25rem, 9vw, 3.25rem);
+  font-weight: 900;
+  color: var(--delta-color);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin: 0 0 0.5rem;
+  text-shadow:
+    0 0 30px color-mix(in srgb, var(--delta-color) 48%, transparent),
+    0 0 75px color-mix(in srgb, var(--delta-color) 18%, transparent);
+}
+
+/* Movement signal — subtle positive nudge for stable tone */
+.delta-hero__movement {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-safe);
+  letter-spacing: 0.02em;
+  margin: 0 0 0.375rem;
+}
+
+/* Time context — "Since your last snapshot X weeks ago" */
+.delta-hero__context {
+  font-size: 0.8125rem;
+  color: var(--color-text-subtle);
+  margin: 0 0 0.875rem;
+}
+
+/* Subtitle — mirrors results-hero__tagline */
+.delta-hero__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  max-width: 36ch;
+  margin: 0;
+}
+
+/* ── Content stream ──────────────────────────────────────────────────────── */
+
+.delta-content {
+  padding: 0 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* ── Stats — floating grid, no enclosing card ───────────────────────────── */
+
+.delta-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.delta-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  padding: 0 0.5rem;
+  position: relative;
+}
+
+.delta-stat + .delta-stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  bottom: 0.1rem;
+  width: 1px;
+  background: var(--color-border);
+}
+
+.delta-stat__label {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-text-subtle);
+}
+
+.delta-stat__value {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.1;
+}
+
+.delta-stat__change {
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.delta-stat__change--pos     { color: var(--color-safe); }
+.delta-stat__change--neg     { color: var(--color-stress); }
+.delta-stat__change--neutral { color: var(--color-text-muted); }
+
+/* Zone badge — mirrors results-hero__badge */
+.delta-zone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 100px;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.delta-zone-badge--safe     { background: var(--color-safe-bg);     color: var(--color-safe); }
+.delta-zone-badge--caution  { background: var(--color-caution-bg);  color: var(--color-caution); }
+.delta-zone-badge--stress   { background: var(--color-stress-bg);   color: var(--color-stress); }
+.delta-zone-badge--critical { background: var(--color-critical-bg); color: var(--color-critical); }
+.delta-zone-badge__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── Section label — mirrors results section caps ───────────────────────── */
+
+.delta-section__title {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-text-subtle);
+  margin: 0 0 0.75rem;
+}
+
+/* ── Drivers — open rows, no card box ───────────────────────────────────── */
+
+.delta-drivers {
+  display: flex;
+  flex-direction: column;
+}
+
+.delta-driver-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.delta-driver {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.6875rem 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.delta-driver:last-child { border-bottom: none; }
+
+.delta-driver__bar {
+  width: 3px;
+  height: 1rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.delta-driver--pos .delta-driver__bar { background: var(--color-safe); }
+.delta-driver--neg .delta-driver__bar { background: var(--color-stress); }
+
+.delta-driver__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+/* ── What this means — text only, left accent ───────────────────────────── */
+
+.delta-meaning {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.delta-meaning__body {
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--delta-color);
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ── CTAs ────────────────────────────────────────────────────────────────── */
+
+.delta-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding-top: 1.25rem;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ≤ 900px (tablet / large phone landscape) ───────────────────────────── */
+
+@media (max-width: 900px) {
+  .delta-hero {
+    padding: 5rem 1.5rem 2.25rem;
+  }
+  .delta-hero__headline {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+}
+
+/* ── ≤ 600px (most phones) ──────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .delta-hero {
+    padding-top: 5rem;
+    padding-bottom: 2rem;
+  }
+  .delta-content {
+    gap: 1.5rem;
+    padding-bottom: 1.25rem;
+  }
+}
+
+/* ── ≤ 400px (small phones) ─────────────────────────────────────────────── */
+
+@media (max-width: 400px) {
+  .delta-hero {
+    padding: 4.5rem 1.25rem 1.75rem;
+  }
+  .delta-hero__glow {
+    width: 220px;
+    height: 220px;
+    filter: blur(70px);
+    opacity: 0.6;
+  }
+  .delta-hero__glow--secondary {
+    width: 360px;
+    height: 220px;
+    filter: blur(100px);
+  }
+  .delta-hero__fade {
+    height: 50px;
+  }
+  .delta-hero__headline {
+    font-size: clamp(1.875rem, 9vw, 2.5rem);
+    margin-bottom: 0.5rem;
+  }
+  .delta-hero__subtitle {
+    font-size: 0.8125rem;
+  }
+  .delta-content {
+    padding: 0 1.25rem 1rem;
+    gap: 1.375rem;
+  }
+  .delta-stat__value {
+    font-size: 0.9375rem;
+  }
+  .delta-driver__label {
+    font-size: 0.8125rem;
+  }
+}

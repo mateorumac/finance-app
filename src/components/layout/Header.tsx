@@ -134,8 +134,9 @@ export function Header() {
   }, [location.pathname, activeSnapshotId, getScenario, getSnapshot, getScenariosForSnapshot]);
 
   // Transparent → filled header on pages with hero backgrounds.
-  // Results page: scroll container is .results-page.
-  // Snapshot view page: scroll container is .snapshot-page__content.
+  // Results page:       scroll container is .results-page
+  // Delta screen:       scroll container is .delta-page (same /snapshot route)
+  // Snapshot view page: scroll container is .snapshot-page__content
   useEffect(() => {
     const needsScrollHeader = isDetailPage || isSnapshotPage;
     if (!needsScrollHeader) {
@@ -143,16 +144,21 @@ export function Header() {
       return;
     }
 
-    const selector = isResultsPage ? '.results-page' : '.snapshot-page__content';
+    // Try each candidate in priority order; .delta-page appears when the
+    // snapshot delta screen is active (same /snapshot path, different state).
+    const selector = isResultsPage
+      ? '.results-page'
+      : '.delta-page, .snapshot-page__content';
     const container = document.querySelector(selector) as HTMLElement | null;
     if (!container) return;
 
-    // Seed initial state in case the page is already scrolled on mount.
     setHeaderScrolled(container.scrollTop > 80);
     const onScroll = () => setHeaderScrolled(container.scrollTop > 80);
     container.addEventListener('scroll', onScroll, { passive: true });
     return () => container.removeEventListener('scroll', onScroll);
-  }, [location.pathname]);
+  // location.state lets the effect re-run when SnapshotPage switches to delta
+  // mode without a path change (see SnapshotPage handleSave).
+  }, [location.pathname, location.state]);
 
   // Close menu on click outside
   useEffect(() => {
