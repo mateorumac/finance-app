@@ -941,6 +941,10 @@
     filter: blur(140px);
   }
 
+  .results-hero__number {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+  }
+
   .results-hero__tagline {
     font-size: 0.9375rem;
     max-width: 44ch;
