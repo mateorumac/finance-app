@@ -2,17 +2,43 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useAuth } from './AuthContext';
 import { getTranslations, type Translations, type SupportedLocale } from '../i18n';
 
-// ─── localStorage key ─────────────────────────────────────────────────────────
+// ─── Storage / cookie helpers ─────────────────────────────────────────────────
 
 const STORAGE_KEY = 'easeful_lang';
+const SUPPORTED_LOCALES: SupportedLocale[] = ['en', 'hr'];
+
+/**
+ * Read the `lang` cookie set by the marketing site (tryeaseful.com).
+ * The cookie is scoped to `.tryeaseful.com` so it's readable on app.tryeaseful.com.
+ * Returns null if the cookie is absent or contains an unsupported locale (e.g. 'de').
+ */
+function readCookieLang(): SupportedLocale | null {
+  try {
+    const match = document.cookie
+      .split(';')
+      .map((c) => c.trim())
+      .find((c) => c.startsWith('lang='));
+    if (!match) return null;
+    const value = match.slice('lang='.length).trim();
+    return SUPPORTED_LOCALES.includes(value as SupportedLocale)
+      ? (value as SupportedLocale)
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 function readStoredLang(): SupportedLocale {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return (stored as SupportedLocale | null) ?? 'en';
+    if (stored && SUPPORTED_LOCALES.includes(stored as SupportedLocale)) {
+      return stored as SupportedLocale;
+    }
+    // No explicit app preference — fall back to the marketing-site cookie
+    return readCookieLang() ?? 'en';
   } catch {
     // localStorage unavailable (private browsing quota, sandboxed iframe, etc.)
-    return 'en';
+    return readCookieLang() ?? 'en';
   }
 }
 
