@@ -77,25 +77,25 @@ export function calculateSnapshotDelta(prev: Snapshot, curr: Snapshot): Snapshot
 
   const rawDrivers: DeltaDriver[] = [
     {
-      key: 'income',
+      key: 'income' as const,
       change: Math.abs(incomeChange),
       direction: incomeChange >= 0 ? 'up' : 'down',
       isPositive: incomeChange > 0,
     },
     {
-      key: 'expenses',
+      key: 'expenses' as const,
       change: Math.abs(expensesChange),
       direction: expensesChange >= 0 ? 'up' : 'down',
       isPositive: expensesChange < 0,  // lower expenses = good
     },
     {
-      key: 'savings',
+      key: 'savings' as const,
       change: Math.abs(savingsChange),
       direction: savingsChange >= 0 ? 'up' : 'down',
       isPositive: savingsChange > 0,
     },
     {
-      key: 'debt',
+      key: 'debt' as const,
       change: Math.abs(debtChange),
       direction: debtChange >= 0 ? 'down' : 'up',  // debtChange > 0 = debt went down
       isPositive: debtChange > 0,
