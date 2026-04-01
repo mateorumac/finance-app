@@ -810,6 +810,15 @@
   flex-shrink: 0;
 }
 
+.dr-cmp-buffer__arrow {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #374151;
+  flex-shrink: 0;
+}
+
 /* Structural Consequence — centered editorial closing statement */
 .dr-cmp-statement {
   display: flex;
@@ -1796,226 +1805,275 @@
    Invest page
    ───────────────────────────────────────────────────────────────────────────── */
 
-.dr-invest-heading-row {
+/* ── Invest slide — card-based redesign ──────────────────────────────────── */
+
+/* Full-height flex wrapper */
+.dr-invest-page {
   display: flex;
-  align-items: baseline;
-  gap: 16px;
+  flex-direction: column;
+  height: 100%;
 }
 
-.dr-invest-scenario-name {
-  font-size: 13px;
-  font-weight: 400;
-  color: #8882a0;
-  letter-spacing: 0.01em;
+.dr-invest-page .dr-scenarios-subtitle {
+  margin-bottom: 0;
 }
 
-/* 3-column equal-width layout */
-.dr-invest-layout {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  margin-top: 14px;
-  flex: 1;
-}
-
-.dr-invest-col {
+/* Vertically centers the 2-row card content */
+.dr-invest-body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  min-width: 0;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
 }
 
-.dr-invest-col-sep {
-  width: 1px;
-  background: #2a2a3a;
-  margin: 0 24px;
-  flex-shrink: 0;
+/* Row 1: two side-by-side cards */
+.dr-invest-top-row {
+  display: flex;
+  gap: 16px;
 }
 
-.dr-invest-col__title {
+/* Card base — matches dr-cmp-card language */
+.dr-invest-card {
+  flex: 1;
+  background: #1c1c28;
+  border: 1px solid #2a2a3a;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dr-invest-card__title {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #8b7cf7;
-  margin-bottom: 3px;
 }
 
-.dr-invest-col__subtitle {
-  font-size: 10.5px;
-  color: #5a566e;
-  margin-bottom: 12px;
-  line-height: 1.4;
+.dr-invest-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-/* Total invested row */
-.dr-invest-total-row {
+/* Key-value row */
+.dr-invest-kv {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 7px 10px;
-  background: rgba(139, 124, 247, 0.08);
-  border: 1px solid rgba(139, 124, 247, 0.18);
-  border-radius: 6px;
-  margin-bottom: 10px;
-}
-
-.dr-invest-row-label {
-  font-size: 10.5px;
-  color: #8882a0;
-}
-
-.dr-invest-row-value {
-  font-size: 12px;
-  font-weight: 700;
-  color: #e8e6f2;
-}
-
-/* Projection cards — 3 stacked */
-.dr-invest-projections {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.dr-invest-proj-card {
-  display: flex;
-  align-items: stretch;
-  background: #1c1c28;
-  border: 1px solid #2a2a3a;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.dr-invest-proj-card__bar {
-  width: 3px;
-  flex-shrink: 0;
-}
-
-.dr-invest-proj-card__body {
-  display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  width: 100%;
-}
-
-.dr-invest-proj-card__label {
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.dr-invest-proj-card__value {
-  font-size: 12px;
-  font-weight: 700;
-  color: #e8e6f2;
-}
-
-.dr-invest-proj-card__rate {
-  font-size: 9.5px;
-  color: #5a566e;
-}
-
-.dr-invest-proj-card__delta {
-  font-size: 10.5px;
-  font-weight: 600;
-}
-
-.dr-invest-note {
-  font-size: 9.5px;
-  color: #5a566e;
-  line-height: 1.45;
-  margin: 0;
-  margin-top: auto;
-}
-
-/* Data rows (liquidity + monthly cols) */
-.dr-invest-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 12px;
-}
-
-.dr-invest-data-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 10px;
   border-radius: 5px;
 }
 
-.dr-invest-data-row--primary {
+.dr-invest-kv--hi {
   background: rgba(139, 124, 247, 0.07);
   border: 1px solid rgba(139, 124, 247, 0.15);
 }
 
-/* Assessment pill */
-.dr-invest-assessment {
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 7px 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  line-height: 1.45;
-  margin-bottom: 14px;
+.dr-invest-kv__label {
+  font-size: 13px;
+  color: #b5b2c7;
 }
 
-/* Zone + runway summary in liquidity col */
-.dr-invest-zone-row {
+.dr-invest-kv__value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #e8e6f2;
+}
+
+/* Small eyebrow label above pills and zone strip */
+.dr-invest-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #8882a0;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+/* Assessment pill — tinted badge with dot, no left-border */
+.dr-invest-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 8px;
+  line-height: 1.3;
+}
+
+.dr-invest-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Zone + runway strip at card bottom */
+.dr-invest-zone-strip {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 10px;
-  background: #1c1c28;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid #2a2a3a;
   border-radius: 6px;
   margin-top: auto;
 }
 
-.dr-invest-runway-str {
+.dr-invest-zone-runway {
   font-size: 12px;
   font-weight: 700;
 }
 
-/* No-monthly-contribution placeholder */
-.dr-invest-no-monthly {
-  font-size: 11px;
-  color: #5a566e;
-  line-height: 1.6;
-  padding: 12px;
-  background: #1c1c28;
-  border: 1px solid #2a2a3a;
+/* One-time-only placeholder */
+.dr-invest-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 8px;
   border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid #2a2a3a;
 }
 
-.dr-invest-no-monthly p {
+.dr-invest-empty__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8882a0;
   margin: 0;
 }
 
-/* ── Light theme overrides ── */
-.dr-theme-light .dr-invest-scenario-name { color: #706d8a; }
-.dr-theme-light .dr-invest-col-sep { background: #e0dff0; }
-.dr-theme-light .dr-invest-col__title { color: #6d56f0; }
-.dr-theme-light .dr-invest-col__subtitle { color: #9290a8; }
-.dr-theme-light .dr-invest-total-row {
-  background: rgba(109, 86, 240, 0.06);
-  border-color: rgba(109, 86, 240, 0.18);
+.dr-invest-empty__desc {
+  font-size: 11px;
+  color: #8882a0;
+  margin: 0;
+  line-height: 1.5;
 }
-.dr-theme-light .dr-invest-row-label { color: #706d8a; }
-.dr-theme-light .dr-invest-row-value { color: #16142b; }
-.dr-theme-light .dr-invest-proj-card { background: #f5f4ff; border-color: #e0dff0; }
-.dr-theme-light .dr-invest-proj-card__value { color: #16142b; }
-.dr-theme-light .dr-invest-proj-card__rate { color: #9290a8; }
-.dr-theme-light .dr-invest-note { color: #9290a8; }
-.dr-theme-light .dr-invest-data-row--primary {
+
+/* Row 2: full-width 5-year projection card */
+.dr-invest-proj-section {
+  background: #1c1c28;
+  border: 1px solid #2a2a3a;
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+
+.dr-invest-proj-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.dr-invest-proj-section__title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8b7cf7;
+}
+
+.dr-invest-proj-section__total {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-invest-proj-section__total-label {
+  font-size: 13px;
+  color: #b5b2c7;
+}
+
+.dr-invest-proj-section__total-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e8e6f2;
+}
+
+/* 3-column projection metrics — mirrors dr-cmp-metrics */
+.dr-invest-proj-section__cols {
+  display: flex;
+  align-items: center;
+}
+
+.dr-invest-proj-section__sep {
+  width: 1px;
+  height: 60px;
+  background: #2a2a3a;
+  margin: 0 20px;
+  flex-shrink: 0;
+}
+
+.dr-invest-proj-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.dr-invest-proj-col__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dr-invest-proj-col__value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #e8e6f2;
+  line-height: 1.1;
+}
+
+.dr-invest-proj-col__rate {
+  font-size: 12px;
+  color: #b5b2c7;
+  letter-spacing: 0.02em;
+}
+
+.dr-invest-proj-col__delta {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dr-invest-proj-section__note {
+  font-size: 11px;
+  color: #8882a0;
+  margin: 10px 0 0;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ── Light theme overrides ── */
+.dr-theme-light .dr-invest-card { background: #f5f4ff; border-color: #e0dff0; }
+.dr-theme-light .dr-invest-card__title { color: #6d56f0; }
+.dr-theme-light .dr-invest-section-label { color: #706d8a; }
+.dr-theme-light .dr-invest-kv__label { color: #5c5880; }
+.dr-theme-light .dr-invest-kv__value { color: #16142b; }
+.dr-theme-light .dr-invest-kv--hi {
   background: rgba(109, 86, 240, 0.06);
   border-color: rgba(109, 86, 240, 0.15);
 }
-.dr-theme-light .dr-invest-assessment { background: rgba(0, 0, 0, 0.03); }
-.dr-theme-light .dr-invest-zone-row { background: #f5f4ff; border-color: #e0dff0; }
-.dr-theme-light .dr-invest-no-monthly { background: #f5f4ff; border-color: #e0dff0; color: #9290a8; }
+.dr-theme-light .dr-invest-zone-strip { background: rgba(109, 86, 240, 0.03); border-color: #e0dff0; }
+.dr-theme-light .dr-invest-empty { background: rgba(0, 0, 0, 0.02); border-color: #e0dff0; }
+.dr-theme-light .dr-invest-empty__title { color: #9290a8; }
+.dr-theme-light .dr-invest-empty__desc { color: #9290a8; }
+.dr-theme-light .dr-invest-proj-section { background: #f5f4ff; border-color: #e0dff0; }
+.dr-theme-light .dr-invest-proj-section__title { color: #6d56f0; }
+.dr-theme-light .dr-invest-proj-section__total-label { color: #5c5880; }
+.dr-theme-light .dr-invest-proj-section__total-value { color: #16142b; }
+.dr-theme-light .dr-invest-proj-section__sep { background: #e0dff0; }
+.dr-theme-light .dr-invest-proj-col__value { color: #16142b; }
+.dr-theme-light .dr-invest-proj-col__rate { color: #5c5880; }
+.dr-theme-light .dr-invest-proj-section__note { color: #9290a8; }
 

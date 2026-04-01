@@ -80,10 +80,13 @@ export interface PdfStrings {
   investedAmount: string; investLiquidAfter: string;
   investBufferLabel: string; investBufferUnit: string;
   investAssessmentSafe: string; investAssessmentBorderline: string; investAssessmentRisky: string;
+  investAssessmentLabel: string;
   investMonthlyTitle: string; investMonthlySubtitle: string;
   investMonthlyAmount: string; investMonthlyCashFlow: string;
   investSustainableSafe: string; investSustainableTight: string; investSustainableRisky: string;
+  investSustainabilityLabel: string;
   investNoMonthlyTitle: string; investNoMonthlyDesc: string;
+  investZoneLabel: string;
 }
 
 export const DEFAULT_PDF_STRINGS: PdfStrings = {
@@ -205,18 +208,21 @@ export const DEFAULT_PDF_STRINGS: PdfStrings = {
   investLiquidAfter: 'Liquid savings remaining',
   investBufferLabel: 'Emergency buffer',
   investBufferUnit: 'months',
-  investAssessmentSafe: 'Safe to invest — emergency fund stays healthy.',
-  investAssessmentBorderline: 'Borderline — consider investing a slightly smaller amount.',
-  investAssessmentRisky: 'Risky — emergency reserve falls below safe levels.',
+  investAssessmentSafe: 'Safe to invest. Your emergency fund stays healthy.',
+  investAssessmentBorderline: 'Borderline. Consider investing a slightly smaller amount.',
+  investAssessmentRisky: 'Risky. Emergency reserve falls below safe levels.',
+  investAssessmentLabel: 'Assessment',
   investMonthlyTitle: 'Monthly Contribution',
   investMonthlySubtitle: 'How your regular investment affects cash flow and runway.',
   investMonthlyAmount: 'Monthly contribution',
   investMonthlyCashFlow: 'Net cash flow',
-  investSustainableSafe: 'Sustainable — fits within income without touching savings.',
+  investSustainableSafe: 'Sustainable. Fits within income without touching savings.',
   investSustainableTight: 'Manageable, but watch your buffer. Runway: {runway}.',
-  investSustainableRisky: 'Too aggressive — consider a smaller monthly amount.',
+  investSustainableRisky: 'Too aggressive. Consider a smaller monthly amount.',
+  investSustainabilityLabel: 'Monthly sustainability',
   investNoMonthlyTitle: 'One-time investment only',
   investNoMonthlyDesc: 'No monthly contribution was set for this scenario.',
+  investZoneLabel: 'Scenario zone',
 };
 
 const PdfStringsContext = createContext<PdfStrings>(DEFAULT_PDF_STRINGS);
@@ -287,6 +293,9 @@ interface ThemeTokens {
   whatIfConditionText: string;
   /** "From" value color in the comparison buffer band */
   bufferFromColor: string;
+  /** Status colors for invest assessment/sustainability pills */
+  assessmentColors: { safe: string; borderline: string; risky: string };
+  isLight: boolean;
 }
 
 const DARK_TOKENS: ThemeTokens = {
@@ -298,6 +307,8 @@ const DARK_TOKENS: ThemeTokens = {
   resilienceAccents: ["#6ee7b7", "#8b7cf7"],
   whatIfConditionText: "#c0bed2",
   bufferFromColor: "#c0bed2",
+  assessmentColors: { safe: "#6ee7b7", borderline: "#fcd34d", risky: "#fca5a5" },
+  isLight: false,
 };
 
 const LIGHT_TOKENS: ThemeTokens = {
@@ -309,6 +320,8 @@ const LIGHT_TOKENS: ThemeTokens = {
   resilienceAccents: ["#059669", "#6d56f0"],
   whatIfConditionText: "#374151",
   bufferFromColor: "#374151",
+  assessmentColors: { safe: "#059669", borderline: "#b45309", risky: "#b91c1c" },
+  isLight: true,
 };
 
 const ThemeContext = createContext<ThemeTokens>(DARK_TOKENS);
@@ -915,7 +928,7 @@ function ComparisonPage({
   totalPages,
 }: ComparisonPageProps) {
   const tokens = useTheme();
-  const { zoneColor, brand, cfPositive, cfNegative, bufferFromColor } = tokens;
+  const { zoneColor, brand, cfPositive, cfNegative, bufferFromColor, isLight } = tokens;
   const fmt = useFmt();
   const s = usePdfStrings();
   const resolveName = useScenarioName();
@@ -1103,23 +1116,28 @@ function ComparisonPage({
       <div className="dr-cmp-buffer">
         <div className="dr-cmp-buffer__col">
           <div className="dr-cmp-buffer__label">{s.bufferStrength}</div>
-          <div className="dr-cmp-buffer__comparison">
-            <span className="dr-cmp-buffer__value" style={{ color: bufferFromColor }}>
-              {bufRunwayA}
-            </span>
-            <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />
-            <span
-              className="dr-cmp-buffer__value"
-              style={{
-                color:
-                  runwayB === Infinity || runwayB >= runwayA
-                    ? zoneColor.safe
-                    : zoneColor.stress,
-              }}
-            >
-              {bufRunwayB}
-            </span>
-          </div>
+          {bufRunwayA === bufRunwayB ? (
+            <div className="dr-cmp-buffer__comparison">
+              <span className="dr-cmp-buffer__value" style={{ color: zoneColor.safe }}>
+                {bufRunwayA}
+              </span>
+            </div>
+          ) : (
+            <div className="dr-cmp-buffer__comparison">
+              <span className="dr-cmp-buffer__value" style={{ color: bufferFromColor }}>
+                {bufRunwayA}
+              </span>
+              {isLight
+                ? <div className="dr-cmp-buffer__arrow" aria-hidden="true" />
+                : <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />}
+              <span
+                className="dr-cmp-buffer__value"
+                style={{ color: runwayB === Infinity || runwayB >= runwayA ? zoneColor.safe : zoneColor.stress }}
+              >
+                {bufRunwayB}
+              </span>
+            </div>
+          )}
         </div>
         <div className="dr-cmp-buffer__col-sep" />
         <div className="dr-cmp-buffer__col">
@@ -1128,7 +1146,9 @@ function ComparisonPage({
             <span className="dr-cmp-buffer__value" style={{ color: cfAColor }}>
               {bufCfA}
             </span>
-            <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />
+            {isLight
+  ? <div className="dr-cmp-buffer__arrow" aria-hidden="true" />
+  : <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />}
             <span className="dr-cmp-buffer__value" style={{ color: cfBColor }}>
               {bufCfB}
             </span>
@@ -1137,21 +1157,25 @@ function ComparisonPage({
         <div className="dr-cmp-buffer__col-sep" />
         <div className="dr-cmp-buffer__col">
           <div className="dr-cmp-buffer__label">{recoveryColLabel}</div>
-          <div className="dr-cmp-buffer__comparison">
-            <span
-              className="dr-cmp-buffer__value"
-              style={{ color: recoveryAColor }}
-            >
-              {recoveryAVal}
-            </span>
-            <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />
-            <span
-              className="dr-cmp-buffer__value"
-              style={{ color: recoveryBColor }}
-            >
-              {recoveryBVal}
-            </span>
-          </div>
+          {recoveryAVal === recoveryBVal ? (
+            <div className="dr-cmp-buffer__comparison">
+              <span className="dr-cmp-buffer__value" style={{ color: recoveryAColor }}>
+                {recoveryAVal}
+              </span>
+            </div>
+          ) : (
+            <div className="dr-cmp-buffer__comparison">
+              <span className="dr-cmp-buffer__value" style={{ color: recoveryAColor }}>
+                {recoveryAVal}
+              </span>
+              {isLight
+                ? <div className="dr-cmp-buffer__arrow" aria-hidden="true" />
+                : <img src={rArrowSrc} alt="" aria-hidden="true" className="dr-cmp-buffer__arrow-img" />}
+              <span className="dr-cmp-buffer__value" style={{ color: recoveryBColor }}>
+                {recoveryBVal}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1908,13 +1932,12 @@ function InvestPage({
   const s = usePdfStrings();
   const fmt = useFmt();
   const fmtMo = useFmtMonths();
-  const resolveName = useScenarioName();
-  const { zoneColor, brand, cfPositive, cfNegative } = useTheme();
+  const { zoneColor, brand, cfPositive, cfNegative, assessmentColors } = useTheme();
 
-  const assessmentColor = metrics.assessment === 'safe' ? '#6ee7b7'
-    : metrics.assessment === 'borderline' ? '#fcd34d' : '#fca5a5';
-  const sustainabilityColor = metrics.sustainability === 'safe' ? '#6ee7b7'
-    : metrics.sustainability === 'tight' ? '#fcd34d' : '#fca5a5';
+  const assessmentColor = assessmentColors[metrics.assessment];
+  const sustainabilityColor = metrics.sustainability === 'safe' ? assessmentColors.safe
+    : metrics.sustainability === 'tight' ? assessmentColors.borderline
+    : assessmentColors.risky;
   const cfColor = metrics.netCashFlow >= 0 ? cfPositive : cfNegative;
   const cfSign = metrics.netCashFlow >= 0 ? '+' : '−';
 
@@ -1929,139 +1952,130 @@ function InvestPage({
       snapshotName={snapshotName}
       logoTextBase64={logoTextBase64}
     >
-      {/* Page heading */}
-      <div className="dr-section-heading">
-        <div className="dr-section-heading__bar" style={{ height: '22px' }} />
-        <div className="dr-invest-heading-row">
+      <div className="dr-invest-page">
+        {/* Page heading */}
+        <div className="dr-section-heading">
+          <div className="dr-section-heading__bar" style={{ height: '22px' }} />
           <span className="dr-section-heading__text" style={{ fontSize: '26px' }}>
             {s.investPageTitle}
           </span>
-          <span className="dr-invest-scenario-name">{resolveName(item.scenario.name)}</span>
         </div>
-      </div>
-      <p className="dr-scenarios-subtitle">{s.investPageSubtitle}</p>
+        <p className="dr-scenarios-subtitle">{s.investPageSubtitle}</p>
 
-      {/* 3-column layout */}
-      <div className="dr-invest-layout">
+        {/* Main content — vertically centered */}
+        <div className="dr-invest-body">
 
-        {/* ── Col 1: 5-Year Projection ─────────────────────────────────────── */}
-        <div className="dr-invest-col">
-          <div className="dr-invest-col__title">{s.invest5yrTitle}</div>
-          <div className="dr-invest-col__subtitle">{s.invest5yrSubtitle}</div>
+          {/* ── Row 1: Liquidity card + Monthly card ─── */}
+          <div className="dr-invest-top-row">
 
-          <div className="dr-invest-total-row">
-            <span className="dr-invest-row-label">{s.investTotalLabel}</span>
-            <span className="dr-invest-row-value">{fmt(Math.round(metrics.totalInvested))}</span>
-          </div>
-
-          <div className="dr-invest-projections">
-            {metrics.projections.map(({ label, rate, value, delta }, i) => (
-              <div key={i} className="dr-invest-proj-card">
-                <div className="dr-invest-proj-card__bar" style={{ background: PROJ_COLORS[i] }} />
-                <div className="dr-invest-proj-card__body">
-                  <div className="dr-invest-proj-card__label" style={{ color: PROJ_COLORS[i] }}>
-                    {label}
-                  </div>
-                  <div className="dr-invest-proj-card__value">{fmt(Math.round(value))}</div>
-                  <div className="dr-invest-proj-card__rate">{rate}</div>
-                  <div
-                    className="dr-invest-proj-card__delta"
-                    style={{ color: delta >= 0 ? '#6ee7b7' : '#fca5a5' }}
-                  >
-                    {delta >= 0 ? '+' : ''}{fmt(Math.round(delta))}
-                  </div>
+            {/* Card: Liquidity Impact */}
+            <div className="dr-invest-card">
+              <div className="dr-invest-card__title">{s.investLiquidityTitle}</div>
+              <div className="dr-invest-card__rows">
+                <div className="dr-invest-kv">
+                  <span className="dr-invest-kv__label">{s.investedAmount}</span>
+                  <span className="dr-invest-kv__value">{fmt(Math.round(metrics.amount))}</span>
                 </div>
-              </div>
-            ))}
-          </div>
-
-          <p className="dr-invest-note">{s.investReturnsNote}</p>
-        </div>
-
-        <div className="dr-invest-col-sep" />
-
-        {/* ── Col 2: Liquidity Impact ───────────────────────────────────────── */}
-        <div className="dr-invest-col">
-          <div className="dr-invest-col__title">{s.investLiquidityTitle}</div>
-          <div className="dr-invest-col__subtitle">{s.investLiquiditySubtitle}</div>
-
-          <div className="dr-invest-rows">
-            <div className="dr-invest-data-row">
-              <span className="dr-invest-row-label">{s.investedAmount}</span>
-              <span className="dr-invest-row-value">{fmt(Math.round(metrics.amount))}</span>
-            </div>
-            <div className="dr-invest-data-row dr-invest-data-row--primary">
-              <span className="dr-invest-row-label">{s.investLiquidAfter}</span>
-              <span className="dr-invest-row-value">{fmt(Math.round(metrics.liquidAfter))}</span>
-            </div>
-            <div className="dr-invest-data-row">
-              <span className="dr-invest-row-label">{s.investBufferLabel}</span>
-              <span className="dr-invest-row-value">
-                {metrics.bufferMonths === Infinity
-                  ? s.indefinite
-                  : `${Math.round(metrics.bufferMonths)} ${s.investBufferUnit}`}
-              </span>
-            </div>
-          </div>
-
-          <div
-            className="dr-invest-assessment"
-            style={{ borderLeft: `3px solid ${assessmentColor}`, color: assessmentColor }}
-          >
-            {metrics.assessment === 'safe' ? s.investAssessmentSafe
-              : metrics.assessment === 'borderline' ? s.investAssessmentBorderline
-              : s.investAssessmentRisky}
-          </div>
-
-          {/* Zone + runway summary for this scenario */}
-          <div className="dr-invest-zone-row">
-            <ZoneBadge zone={item.results.zone} />
-            <span className="dr-invest-runway-str" style={{ color: zoneColor[item.results.zone] }}>
-              {item.results.runway.realistic === Infinity
-                ? s.indefinite
-                : fmtMo(Math.round(item.results.runway.realistic))}{' '}
-              {s.runwaySuffix}
-            </span>
-          </div>
-        </div>
-
-        <div className="dr-invest-col-sep" />
-
-        {/* ── Col 3: Monthly Contribution ───────────────────────────────────── */}
-        <div className="dr-invest-col">
-          <div className="dr-invest-col__title">{s.investMonthlyTitle}</div>
-          <div className="dr-invest-col__subtitle">{s.investMonthlySubtitle}</div>
-
-          {metrics.monthlyInvestment > 0 ? (
-            <>
-              <div className="dr-invest-rows">
-                <div className="dr-invest-data-row">
-                  <span className="dr-invest-row-label">{s.investMonthlyAmount}</span>
-                  <span className="dr-invest-row-value">{fmt(Math.round(metrics.monthlyInvestment))}</span>
+                <div className="dr-invest-kv dr-invest-kv--hi">
+                  <span className="dr-invest-kv__label">{s.investLiquidAfter}</span>
+                  <span className="dr-invest-kv__value">{fmt(Math.round(metrics.liquidAfter))}</span>
                 </div>
-                <div className="dr-invest-data-row dr-invest-data-row--primary">
-                  <span className="dr-invest-row-label">{s.investMonthlyCashFlow}</span>
-                  <span className="dr-invest-row-value" style={{ color: cfColor }}>
-                    {cfSign} {fmt(Math.abs(Math.round(metrics.netCashFlow)))}
+                <div className="dr-invest-kv">
+                  <span className="dr-invest-kv__label">{s.investBufferLabel}</span>
+                  <span className="dr-invest-kv__value">
+                    {metrics.bufferMonths === Infinity
+                      ? s.indefinite
+                      : `${Math.round(metrics.bufferMonths)} ${s.investBufferUnit}`}
                   </span>
                 </div>
               </div>
-
+              <div className="dr-invest-section-label">{s.investAssessmentLabel}</div>
               <div
-                className="dr-invest-assessment"
-                style={{ borderLeft: `3px solid ${sustainabilityColor}`, color: sustainabilityColor }}
+                className="dr-invest-pill"
+                style={{ background: `${assessmentColor}1a`, border: `1px solid ${assessmentColor}33`, color: assessmentColor }}
               >
-                {metrics.sustainabilityText}
+                <div className="dr-invest-pill__dot" style={{ background: assessmentColor }} />
+                {metrics.assessment === 'safe' ? s.investAssessmentSafe
+                  : metrics.assessment === 'borderline' ? s.investAssessmentBorderline
+                  : s.investAssessmentRisky}
               </div>
-            </>
-          ) : (
-            <div className="dr-invest-no-monthly">
-              <p className="dr-invest-no-monthly__title">{s.investNoMonthlyTitle}</p>
-              <p className="dr-invest-no-monthly__desc">{s.investNoMonthlyDesc}</p>
+              <div className="dr-invest-section-label">{s.investZoneLabel}</div>
+              <div className="dr-invest-zone-strip">
+                <ZoneBadge zone={item.results.zone} />
+                <span className="dr-invest-zone-runway" style={{ color: zoneColor[item.results.zone] }}>
+                  {item.results.runway.realistic === Infinity
+                    ? s.indefinite
+                    : `${fmtMo(Math.round(item.results.runway.realistic))} ${s.runwaySuffix}`}
+                </span>
+              </div>
             </div>
-          )}
-        </div>
 
+            {/* Card: Monthly Contribution */}
+            <div className="dr-invest-card">
+              <div className="dr-invest-card__title">{s.investMonthlyTitle}</div>
+              {metrics.monthlyInvestment > 0 ? (
+                <>
+                  <div className="dr-invest-card__rows">
+                    <div className="dr-invest-kv">
+                      <span className="dr-invest-kv__label">{s.investMonthlyAmount}</span>
+                      <span className="dr-invest-kv__value">{fmt(Math.round(metrics.monthlyInvestment))}</span>
+                    </div>
+                    <div className="dr-invest-kv dr-invest-kv--hi">
+                      <span className="dr-invest-kv__label">{s.investMonthlyCashFlow}</span>
+                      <span className="dr-invest-kv__value" style={{ color: cfColor }}>
+                        {cfSign} {fmt(Math.abs(Math.round(metrics.netCashFlow)))}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="dr-invest-section-label">{s.investSustainabilityLabel}</div>
+                  <div
+                    className="dr-invest-pill"
+                    style={{ background: `${sustainabilityColor}1a`, border: `1px solid ${sustainabilityColor}33`, color: sustainabilityColor }}
+                  >
+                    <div className="dr-invest-pill__dot" style={{ background: sustainabilityColor }} />
+                    {metrics.sustainabilityText}
+                  </div>
+                </>
+              ) : (
+                <div className="dr-invest-empty">
+                  <p className="dr-invest-empty__title">{s.investNoMonthlyTitle}</p>
+                  <p className="dr-invest-empty__desc">{s.investNoMonthlyDesc}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ── Row 2: 5-Year Projection card ─────────── */}
+          <div className="dr-invest-proj-section">
+            <div className="dr-invest-proj-section__head">
+              <div className="dr-invest-proj-section__title">{s.invest5yrTitle}</div>
+              <div className="dr-invest-proj-section__total">
+                <span className="dr-invest-proj-section__total-label">{s.investTotalLabel}</span>
+                <span className="dr-invest-proj-section__total-value">{fmt(Math.round(metrics.totalInvested))}</span>
+              </div>
+            </div>
+            <div className="dr-invest-proj-section__cols">
+              {metrics.projections.map(({ label, rate, value, delta }, i) => (
+                <>
+                  {i > 0 && <div key={`sep-${i}`} className="dr-invest-proj-section__sep" />}
+                  <div key={i} className="dr-invest-proj-col">
+                    <div className="dr-invest-proj-col__label" style={{ color: PROJ_COLORS[i] }}>{label}</div>
+                    <div className="dr-invest-proj-col__value">{fmt(Math.round(value))}</div>
+                    <div className="dr-invest-proj-col__rate">{rate}</div>
+                    <div
+                      className="dr-invest-proj-col__delta"
+                      style={{ color: delta >= 0 ? '#6ee7b7' : '#fca5a5' }}
+                    >
+                      {delta >= 0 ? `+ ${fmt(Math.round(delta))}` : `− ${fmt(Math.abs(Math.round(delta)))}`}
+                    </div>
+                  </div>
+                </>
+              ))}
+            </div>
+            <p className="dr-invest-proj-section__note">{s.investReturnsNote}</p>
+          </div>
+
+        </div>
       </div>
     </PageShell>
   );
