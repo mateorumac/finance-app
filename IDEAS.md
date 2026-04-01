@@ -5,7 +5,118 @@ Ordered by retention impact.
 
 ---
 
-## 1. Spending Tab (Pro feature) ⭐⭐⭐⭐
+## 1. "Should I Spend This?" — Purchase Decision Tool ⭐⭐⭐⭐⭐
+
+**Daily-by-design. Free for all users.** The trigger isn't the app — it's real life. Every time a user thinks "can I afford this?", the app is the natural place to go. Unlike every other retention feature, this one requires no habit formation and no discipline. The external trigger (a potential purchase) creates the usage moment.
+
+Free tier rationale: this feature drives retention and daily opens for all users, making Pro feel more valuable by association. There's nothing here worth locking — it uses existing snapshot data and produces no exportable artifact. Gating it would kill the habit loop.
+
+### What it is
+
+A one-shot decision tool: user enters an amount (+ optional label), app immediately shows the cost in time rather than money — runway loss in days, recovery cost in days of income, and a safety signal. Three outputs, nothing more.
+
+**Core framing:** "If I spend this, what does it actually cost me?" — not in euros, but in time, safety, and options.
+
+### UX flow
+
+**1. Entry point — SnapshotPage card**
+
+A quiet persistent card near the bottom of the SnapshotPage view:
+
+> *"Thinking about a purchase?"*
+> *See what it actually costs you.*  [Check it →]
+
+Not a floating button — too aggressive. The snapshot page is where the user already has their financial picture in mind, so the contextual placement is natural.
+
+**2. Input — dedicated screen**
+
+Amount field focused immediately on open. Nothing else required.
+
+- Amount (€)
+- Label (optional) — "What is it?" — for the user's mental framing only, not stored or used in logic
+
+No categories, no dates, no extra fields.
+
+**3. Result — dedicated full page**
+
+Its own route (`/purchase-check` or similar), styled like the ResultsPage hero: large atmospheric elements, zone-derived color palette, big readable numbers. The content is sparse by design — lean into whitespace and large type rather than filling the screen. Same zone color logic as ResultsPage (safe = green/teal, caution = amber, stress/critical = red/rose).
+
+Layout:
+
+```
+─────────────────────────────────────
+  [Zone color atmospheric glow]
+
+  "New headphones · €120"           ← label + amount, muted
+
+  –18 days of runway                ← HERO, large type, zone color
+
+  ─────────────────────────────────
+  Recovery     ~6 days of income
+  Safety       Still safe  ✅
+  ─────────────────────────────────
+
+  "If you skip this, you gain
+   ~18 extra days of freedom."      ← bonus reframe, muted italic
+
+  [Check another amount]  [Done]
+─────────────────────────────────────
+```
+
+The hero number ("–18 days") is the visual anchor — large, colored by zone impact, impossible to miss. The two supporting stats below are smaller but clearly readable. The "skip this" reframe sits below them as a quiet but psychologically strong secondary message.
+
+### Output logic (3 things, in order of importance)
+
+**1. Runway impact (hero)**
+> "–18 days of runway"
+
+Expressed in days, not months. Days feel real. Months feel abstract.
+
+**2. Recovery cost**
+> "~6 days of income to recover this"
+
+"How much of your life does this cost" — stronger than showing euros.
+
+**3. Safety signal**
+> ✅ Still safe — or — ⚠️ Approaching risk — or — ❌ Drops below your safety buffer
+
+Derived from whether the post-purchase runway crosses zone thresholds.
+
+**Bonus framing**
+> "If you skip this, you gain ~18 extra days of freedom."
+
+Reframes the choice as gain rather than loss. Shown below the primary stats — visible but not competing.
+
+### Calculation (uses existing data, zero new complexity)
+
+```
+new_savings     = current_savings - expense
+new_runway      = new_savings / monthly_burn
+runway_loss     = current_runway - new_runway
+days_lost       = runway_loss × 30
+recovery_days   = expense / daily_burn
+safety_signal   = compare new_runway to zone thresholds
+```
+
+Everything already exists in the app. No new data model, no new backend work.
+
+### What NOT to build in v1
+
+Save/history, categories, recurring tracking, "add to scenario" bridge, pattern analysis. This is a single-use decision tool. Its power is its simplicity — the moment a second list or saved state appears, it becomes something else.
+
+### Fit assessment
+
+✅ Free for all users — maximises retention impact
+✅ Uses existing snapshot data — no new backend needed
+✅ Result page styled like ResultsPage — leverages existing visual language
+✅ "Time not money" output is perfectly on-brand
+✅ Decision tool, not tracking — no philosophical conflict with Easeful's identity
+✅ Fastest substantial feature to build on this list
+⚠️ No compounding value — each use is independent, no data lock-in over time
+
+---
+
+## 2. Spending Tab (Pro feature) ⭐⭐⭐⭐
 
 **The daily retention feature.** The only idea on this list that creates a daily habit loop by design rather than by nudge. Deliberately expands scope beyond Easeful's "not a budgeting app" philosophy — accepted as a trade-off because no other feature solves daily retention as directly.
 
@@ -118,7 +229,7 @@ Empty state copy must not imply streaks or obligation: *"Add expenses when you r
 
 ---
 
-## 2. Runway Clock (signature visual feature) ⭐⭐⭐⭐⭐
+## 3. Runway Clock (signature visual feature) ⭐⭐⭐⭐⭐
 
 Converts the runway number into felt time by showing *when* zone transitions will happen, not just how many months remain. Instead of "18 months," the user sees "Safe until October 2026 — Caution begins May 2027." This reframes financial runway as a personal timeline rather than an abstract number, which is the emotional core of the product.
 
@@ -128,7 +239,7 @@ This is a candidate for the visual identity of the app — the element that appe
 
 ---
 
-## 3. Financial Stress Test (Pro feature) ⭐⭐⭐⭐⭐
+## 4. Financial Stress Test (Pro feature) ⭐⭐⭐⭐⭐
 
 Runs a battery of automated shock simulations against the user's current snapshot — income drop 20%, income drop 40%, emergency €5k, emergency €10k, 3-month unemployment, 6-month unemployment, rent increase 25%. Produces a single **Financial Resilience Score** (0–100) and identifies the "most dangerous shock" — the specific scenario that causes the steepest runway collapse.
 
@@ -138,7 +249,7 @@ UX must be fast: run → brief animation → score → one key insight. No long 
 
 ---
 
-## 4. Decision Clarity Score (per-scenario) ⭐⭐⭐⭐
+## 5. Decision Clarity Score (per-scenario) ⭐⭐⭐⭐
 
 Adds a single synthesized signal to each scenario result — e.g., "Clarity: 64%" — that quantifies confidence in the decision without giving advice. Calculated from runway length, buffer size, cash flow volatility (the spread between optimistic and pessimistic inputs), and debt ratio. The wider the uncertainty range in the user's inputs, the lower the clarity score.
 
@@ -146,7 +257,7 @@ The score doesn't say "do it" or "don't" — it says "here is how clear the pict
 
 ---
 
-## 5. Memory Mode — Emotional Journal ⭐⭐⭐⭐
+## 6. Memory Mode — Emotional Journal ⭐⭐⭐⭐
 
 A one-tap emotional check-in embedded at the end of the snapshot wizard (not a separate screen). User selects how they feel about their finances today: calm / unsure / stressed. This is stored alongside the financial snapshot.
 
@@ -158,7 +269,7 @@ On the delta screen after a snapshot update, briefly surface the emotional conte
 
 ---
 
-## 6. Annual Year in Review ⭐⭐⭐⭐
+## 7. Annual Year in Review ⭐⭐⭐⭐
 
 Every January, automatically surface a personal summary: how runway changed month by month, which zones the user passed through, which scenarios they explored, how their emotional state trended (if Memory Mode exists). A visual, personal artifact — their financial year told as a story.
 
@@ -166,7 +277,7 @@ Nobody else does this for financial wellness. The longer a user has been in the 
 
 ---
 
-## 7. "What Would It Take?" — Reverse Calculator ⭐⭐⭐⭐
+## 8. "What Would It Take?" — Reverse Calculator ⭐⭐⭐⭐
 
 Instead of "if I quit, what happens?" — flip the question. User sets a target ("I want 12 months runway") and the app calculates the minimum change required: how much income needs to increase, how much expenses need to drop, or how much savings needs to grow. Each lever shown independently.
 
@@ -174,7 +285,7 @@ Directly answers the question users are actually trying to answer: "what do I ne
 
 ---
 
-## 8. Runway Target — "My Number" ⭐⭐⭐⭐
+## 9. Runway Target — "My Number" ⭐⭐⭐⭐
 
 User sets a personal runway goal: "I want 12 months of safety by September." The snapshot page shows a simple progress indicator — current vs. target, and whether they're on track. Every snapshot update moves the needle.
 
@@ -182,7 +293,7 @@ Transforms the app from a calculator into a tracker with a destination. Users wi
 
 ---
 
-## 9. Life Pivot Simulator (scenario enhancement) ⭐⭐⭐
+## 10. Life Pivot Simulator (scenario enhancement) ⭐⭐⭐
 
 A framing layer on top of existing scenarios that reframes "what if I change my finances" as "what if I change my life." Templates cover: switch to freelancing, move to a cheaper city, take a sabbatical, go part-time, return to education.
 
@@ -196,7 +307,7 @@ These answer "can I survive the transition?" not just "what happens after." Impl
 
 ---
 
-## 10. Spending Decisions (reflective tool) ⭐⭐⭐
+## 11. Spending Decisions (reflective tool) ⭐⭐⭐
 
 A reflective tool for evaluating large structural expenses — not transaction tracking, not daily budgeting. Users add up to 5 major expenses (rent, car lease, gym membership, etc.) with name, amount, and type (recurring / one-time). The app calculates runway impact per year and over a 10-year horizon.
 
@@ -208,7 +319,7 @@ Strict constraints: no categories, no receipts, no dates, no subscription tracki
 
 ---
 
-## 11. Forward Projection — "If Nothing Changes" ⭐⭐⭐
+## 12. Forward Projection — "If Nothing Changes" ⭐⭐⭐
 
 Based on the current snapshot's burn rate, passively show where the user is headed. "At your current rate, you'll enter Caution in approximately 4 months." Shown on the snapshot page as a quiet secondary line — not alarming, just informative.
 
@@ -216,7 +327,7 @@ Creates soft urgency without aggression. Users who see their projected zone shif
 
 ---
 
-## 12. Read-Only Scenario Share Link ⭐⭐⭐
+## 13. Read-Only Scenario Share Link ⭐⭐⭐
 
 User generates a shareable link for any scenario result — a read-only view of "quit job: 14 months runway, Caution zone, Clarity 64%." Recipient sees the result without needing an account.
 
@@ -224,7 +335,7 @@ Dual purpose: retention (shareable scenarios feel more significant, users revisi
 
 ---
 
-## 13. "Breathing Room" — Second Key Metric ⭐⭐⭐
+## 14. "Breathing Room" — Second Key Metric ⭐⭐⭐
 
 Beyond runway months, surface how much discretionary buffer the user has per month: income minus all fixed and recurring costs. Show it as a simple number alongside runway. "You have €380/month of breathing room."
 
@@ -232,7 +343,7 @@ Answers a different but equally important question — not "how long can I last"
 
 ---
 
-## 14. Partner / Couple Mode ⭐⭐⭐
+## 15. Partner / Couple Mode ⭐⭐⭐
 
 Two users link accounts and combine or compare their financial data — either as a full merge (combined income/expenses/runway) or side-by-side view. One person's "quit job" scenario now shows household impact, not just individual.
 
@@ -240,7 +351,7 @@ Strongest acquisition feature on the list — one user actively invites another,
 
 ---
 
-## 15. Life Timeline (v2 concept) ⭐⭐
+## 16. Life Timeline (v2 concept) ⭐⭐
 
 A horizontal timeline where users plot major life events over the coming years — buy property, have a child, start a business, move city — each with simple financial parameters (cost, income change, transition period). Easeful simulates how runway evolves through each event sequentially, showing where pressure accumulates and where the situation stabilizes.
 
