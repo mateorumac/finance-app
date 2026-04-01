@@ -69,6 +69,21 @@ export interface PdfStrings {
   riskOverviewSectionName: string;
   // Zone Summary
   zoneSummarySectionName: string; zoneSummaryTitle: string;
+  // Invest page
+  investSectionName: string; investPageTitle: string; investPageSubtitle: string;
+  invest5yrTitle: string; invest5yrSubtitle: string;
+  investTotalLabel: string;
+  investGoodLabel: string; investAvgLabel: string; investPoorLabel: string;
+  investGoodRate: string; investAvgRate: string; investPoorRate: string;
+  investReturnsNote: string;
+  investLiquidityTitle: string; investLiquiditySubtitle: string;
+  investedAmount: string; investLiquidAfter: string;
+  investBufferLabel: string; investBufferUnit: string;
+  investAssessmentSafe: string; investAssessmentBorderline: string; investAssessmentRisky: string;
+  investMonthlyTitle: string; investMonthlySubtitle: string;
+  investMonthlyAmount: string; investMonthlyCashFlow: string;
+  investSustainableSafe: string; investSustainableTight: string; investSustainableRisky: string;
+  investNoMonthlyTitle: string; investNoMonthlyDesc: string;
 }
 
 export const DEFAULT_PDF_STRINGS: PdfStrings = {
@@ -175,6 +190,33 @@ export const DEFAULT_PDF_STRINGS: PdfStrings = {
   riskOverviewSectionName: 'Risk Overview',
   zoneSummarySectionName: 'Zone Summary',
   zoneSummaryTitle: 'Zone Summary',
+  investSectionName: 'Investment Analysis',
+  investPageTitle: 'Investment Analysis',
+  investPageSubtitle: 'A breakdown of the financial impact of this investing scenario.',
+  invest5yrTitle: '5-Year Projection',
+  invest5yrSubtitle: 'Illustrative growth at different return rates. Not a guarantee.',
+  investTotalLabel: 'Total invested over 5 years',
+  investGoodLabel: 'Good', investAvgLabel: 'Average', investPoorLabel: 'Poor',
+  investGoodRate: '~7% / year', investAvgRate: '~3.5% / year', investPoorRate: '~−1% / year',
+  investReturnsNote: 'These are illustrative projections only. Real returns vary and are not guaranteed.',
+  investLiquidityTitle: 'Liquidity Impact',
+  investLiquiditySubtitle: 'What changes immediately when you move money into investments.',
+  investedAmount: 'Amount invested',
+  investLiquidAfter: 'Liquid savings remaining',
+  investBufferLabel: 'Emergency buffer',
+  investBufferUnit: 'months',
+  investAssessmentSafe: 'Safe to invest — emergency fund stays healthy.',
+  investAssessmentBorderline: 'Borderline — consider investing a slightly smaller amount.',
+  investAssessmentRisky: 'Risky — emergency reserve falls below safe levels.',
+  investMonthlyTitle: 'Monthly Contribution',
+  investMonthlySubtitle: 'How your regular investment affects cash flow and runway.',
+  investMonthlyAmount: 'Monthly contribution',
+  investMonthlyCashFlow: 'Net cash flow',
+  investSustainableSafe: 'Sustainable — fits within income without touching savings.',
+  investSustainableTight: 'Manageable, but watch your buffer. Runway: {runway}.',
+  investSustainableRisky: 'Too aggressive — consider a smaller monthly amount.',
+  investNoMonthlyTitle: 'One-time investment only',
+  investNoMonthlyDesc: 'No monthly contribution was set for this scenario.',
 };
 
 const PdfStringsContext = createContext<PdfStrings>(DEFAULT_PDF_STRINGS);
@@ -747,17 +789,23 @@ const PREDEFINED_SUBJECTS: Record<string, string> = {
   "Stay at Job": "Staying at your current job",
   "Quit Job": "Quitting your job",
   "Quit Job + Side Income": "Quitting your job while keeping side income",
-  "New Job / Raise": "Moving to a higher income or raise",
+  "New Job / Raise": "Moving to a higher income",
   "Move to a new place": "Moving to a new place",
   "Buy something big": "Making a large purchase",
-  "Reduce Hours (50%)": "Reducing your work hours",
+  "Freelance / Self-Employed": "Switching to freelance work",
+  "Start Investing": "Starting to invest",
+  "Pay Off Part of Debt": "Paying off debt",
+  "Emergency Expense": "Facing an emergency expense",
 };
 
 // Returns a natural subject phrase for predefined names; quoted for custom names.
-// "Cut expenses (X%)" names are matched by pattern since X is dynamic.
+// Percentage-based names are matched by pattern since the value is dynamic.
 function scenarioSubject(name: string): string {
   if (PREDEFINED_SUBJECTS[name]) return PREDEFINED_SUBJECTS[name];
-  if (/^Cut expenses \(\d+%\)$/.test(name)) return "Reducing your monthly expenses";
+  if (/^Cut expenses \(\d+%\)$/.test(name))    return "Reducing your monthly expenses";
+  if (/^Reduced Hours \(−\d+%\)$/.test(name))  return "Reducing your work hours";
+  if (/^Share Housing \(−\d+%\)$/.test(name))  return "Sharing your housing costs";
+  if (/^Inflation \(\+\d+%\)$/.test(name))     return "Factoring in inflation";
   return `"${name}"`;
 }
 
@@ -1437,7 +1485,7 @@ function InsightsMiddleSection({
           >
             {wi.label}
             {' · '}
-            {wi.runway !== undefined ? `${wi.runway}mo` : s.outcomeIndefinite}
+            {wi.runway !== undefined ? `${wi.runway} ${s.monthUnit}` : s.outcomeIndefinite}
           </div>
         </div>
       ))}
@@ -1557,7 +1605,7 @@ function WhatIfsList({
           <div className="dr-whatif-item__right">
             <ZoneBadge zone={wi.zone} />
             <span className="dr-whatif-item__runway">
-              {wi.runway !== undefined ? `${wi.runway}mo` : s.outcomeIndefinite}
+              {wi.runway !== undefined ? `${wi.runway} ${s.monthUnit}` : s.outcomeIndefinite}
             </span>
           </div>
         </div>
@@ -1825,6 +1873,200 @@ function ZoneSummaryPage({
   );
 }
 
+// ─── Invest scenario page ─────────────────────────────────────────────────────
+
+interface InvestPageProps {
+  item: ScenarioWithResults;
+  metrics: {
+    amount: number;
+    liquidAfter: number;
+    bufferMonths: number;
+    assessment: 'safe' | 'borderline' | 'risky';
+    monthlyInvestment: number;
+    totalInvested: number;
+    projections: Array<{ label: string; rate: string; value: number; delta: number }>;
+    netCashFlow: number;
+    sustainability: 'safe' | 'tight' | 'risky';
+    sustainabilityText: string;
+  };
+  bgVariant: BgVariant;
+  logoTextBase64: string;
+  snapshotName: string;
+  pageNum: number;
+  totalPages: number;
+}
+
+function InvestPage({
+  item,
+  metrics,
+  bgVariant,
+  logoTextBase64,
+  snapshotName,
+  pageNum,
+  totalPages,
+}: InvestPageProps) {
+  const s = usePdfStrings();
+  const fmt = useFmt();
+  const fmtMo = useFmtMonths();
+  const resolveName = useScenarioName();
+  const { zoneColor, brand, cfPositive, cfNegative } = useTheme();
+
+  const assessmentColor = metrics.assessment === 'safe' ? '#6ee7b7'
+    : metrics.assessment === 'borderline' ? '#fcd34d' : '#fca5a5';
+  const sustainabilityColor = metrics.sustainability === 'safe' ? '#6ee7b7'
+    : metrics.sustainability === 'tight' ? '#fcd34d' : '#fca5a5';
+  const cfColor = metrics.netCashFlow >= 0 ? cfPositive : cfNegative;
+  const cfSign = metrics.netCashFlow >= 0 ? '+' : '−';
+
+  const PROJ_COLORS = ['#6ee7b7', brand, '#fca5a5'] as const;
+
+  return (
+    <PageShell
+      bgVariant={bgVariant}
+      sectionName={s.investSectionName}
+      pageNum={pageNum}
+      totalPages={totalPages}
+      snapshotName={snapshotName}
+      logoTextBase64={logoTextBase64}
+    >
+      {/* Page heading */}
+      <div className="dr-section-heading">
+        <div className="dr-section-heading__bar" style={{ height: '22px' }} />
+        <div className="dr-invest-heading-row">
+          <span className="dr-section-heading__text" style={{ fontSize: '26px' }}>
+            {s.investPageTitle}
+          </span>
+          <span className="dr-invest-scenario-name">{resolveName(item.scenario.name)}</span>
+        </div>
+      </div>
+      <p className="dr-scenarios-subtitle">{s.investPageSubtitle}</p>
+
+      {/* 3-column layout */}
+      <div className="dr-invest-layout">
+
+        {/* ── Col 1: 5-Year Projection ─────────────────────────────────────── */}
+        <div className="dr-invest-col">
+          <div className="dr-invest-col__title">{s.invest5yrTitle}</div>
+          <div className="dr-invest-col__subtitle">{s.invest5yrSubtitle}</div>
+
+          <div className="dr-invest-total-row">
+            <span className="dr-invest-row-label">{s.investTotalLabel}</span>
+            <span className="dr-invest-row-value">{fmt(Math.round(metrics.totalInvested))}</span>
+          </div>
+
+          <div className="dr-invest-projections">
+            {metrics.projections.map(({ label, rate, value, delta }, i) => (
+              <div key={i} className="dr-invest-proj-card">
+                <div className="dr-invest-proj-card__bar" style={{ background: PROJ_COLORS[i] }} />
+                <div className="dr-invest-proj-card__body">
+                  <div className="dr-invest-proj-card__label" style={{ color: PROJ_COLORS[i] }}>
+                    {label}
+                  </div>
+                  <div className="dr-invest-proj-card__value">{fmt(Math.round(value))}</div>
+                  <div className="dr-invest-proj-card__rate">{rate}</div>
+                  <div
+                    className="dr-invest-proj-card__delta"
+                    style={{ color: delta >= 0 ? '#6ee7b7' : '#fca5a5' }}
+                  >
+                    {delta >= 0 ? '+' : ''}{fmt(Math.round(delta))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="dr-invest-note">{s.investReturnsNote}</p>
+        </div>
+
+        <div className="dr-invest-col-sep" />
+
+        {/* ── Col 2: Liquidity Impact ───────────────────────────────────────── */}
+        <div className="dr-invest-col">
+          <div className="dr-invest-col__title">{s.investLiquidityTitle}</div>
+          <div className="dr-invest-col__subtitle">{s.investLiquiditySubtitle}</div>
+
+          <div className="dr-invest-rows">
+            <div className="dr-invest-data-row">
+              <span className="dr-invest-row-label">{s.investedAmount}</span>
+              <span className="dr-invest-row-value">{fmt(Math.round(metrics.amount))}</span>
+            </div>
+            <div className="dr-invest-data-row dr-invest-data-row--primary">
+              <span className="dr-invest-row-label">{s.investLiquidAfter}</span>
+              <span className="dr-invest-row-value">{fmt(Math.round(metrics.liquidAfter))}</span>
+            </div>
+            <div className="dr-invest-data-row">
+              <span className="dr-invest-row-label">{s.investBufferLabel}</span>
+              <span className="dr-invest-row-value">
+                {metrics.bufferMonths === Infinity
+                  ? s.indefinite
+                  : `${Math.round(metrics.bufferMonths)} ${s.investBufferUnit}`}
+              </span>
+            </div>
+          </div>
+
+          <div
+            className="dr-invest-assessment"
+            style={{ borderLeft: `3px solid ${assessmentColor}`, color: assessmentColor }}
+          >
+            {metrics.assessment === 'safe' ? s.investAssessmentSafe
+              : metrics.assessment === 'borderline' ? s.investAssessmentBorderline
+              : s.investAssessmentRisky}
+          </div>
+
+          {/* Zone + runway summary for this scenario */}
+          <div className="dr-invest-zone-row">
+            <ZoneBadge zone={item.results.zone} />
+            <span className="dr-invest-runway-str" style={{ color: zoneColor[item.results.zone] }}>
+              {item.results.runway.realistic === Infinity
+                ? s.indefinite
+                : fmtMo(Math.round(item.results.runway.realistic))}{' '}
+              {s.runwaySuffix}
+            </span>
+          </div>
+        </div>
+
+        <div className="dr-invest-col-sep" />
+
+        {/* ── Col 3: Monthly Contribution ───────────────────────────────────── */}
+        <div className="dr-invest-col">
+          <div className="dr-invest-col__title">{s.investMonthlyTitle}</div>
+          <div className="dr-invest-col__subtitle">{s.investMonthlySubtitle}</div>
+
+          {metrics.monthlyInvestment > 0 ? (
+            <>
+              <div className="dr-invest-rows">
+                <div className="dr-invest-data-row">
+                  <span className="dr-invest-row-label">{s.investMonthlyAmount}</span>
+                  <span className="dr-invest-row-value">{fmt(Math.round(metrics.monthlyInvestment))}</span>
+                </div>
+                <div className="dr-invest-data-row dr-invest-data-row--primary">
+                  <span className="dr-invest-row-label">{s.investMonthlyCashFlow}</span>
+                  <span className="dr-invest-row-value" style={{ color: cfColor }}>
+                    {cfSign} {fmt(Math.abs(Math.round(metrics.netCashFlow)))}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className="dr-invest-assessment"
+                style={{ borderLeft: `3px solid ${sustainabilityColor}`, color: sustainabilityColor }}
+              >
+                {metrics.sustainabilityText}
+              </div>
+            </>
+          ) : (
+            <div className="dr-invest-no-monthly">
+              <p className="dr-invest-no-monthly__title">{s.investNoMonthlyTitle}</p>
+              <p className="dr-invest-no-monthly__desc">{s.investNoMonthlyDesc}</p>
+            </div>
+          )}
+        </div>
+
+      </div>
+    </PageShell>
+  );
+}
+
 // ─── Page spec union type ─────────────────────────────────────────────────────
 
 export type PageSpec =
@@ -1868,7 +2110,24 @@ export type PageSpec =
       zone: ZoneType;
       runway: number;
     }
-  | { type: "zone"; zone: ZoneType; runway: number };
+  | { type: "zone"; zone: ZoneType; runway: number }
+  | {
+      type: "invest";
+      item: ScenarioWithResults;
+      /** Pre-computed invest metrics passed from buildPageList */
+      metrics: {
+        amount: number;
+        liquidAfter: number;
+        bufferMonths: number;
+        assessment: 'safe' | 'borderline' | 'risky';
+        monthlyInvestment: number;
+        totalInvested: number;
+        projections: Array<{ label: string; rate: string; value: number; delta: number }>;
+        netCashFlow: number;
+        sustainability: 'safe' | 'tight' | 'risky';
+        sustainabilityText: string;
+      };
+    };
 
 // ─── DarkReport (root component) ─────────────────────────────────────────────
 
@@ -1991,6 +2250,10 @@ function PageRenderer({
     case "zone":
       return (
         <ZoneSummaryPage {...common} zone={spec.zone} runway={spec.runway} />
+      );
+    case "invest":
+      return (
+        <InvestPage {...common} item={spec.item} metrics={spec.metrics} />
       );
     default:
       return null;

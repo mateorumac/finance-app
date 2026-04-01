@@ -6,7 +6,7 @@ import { DarkReport, type DarkReportProps, type PageSpec, type ScenarioWithResul
 import type { PDFExportOptions } from '../pdfGenerator';
 import { getTranslations, type SupportedLocale } from '../../../i18n';
 import { loadLogoAsBase64, loadLogoTextAsBase64, loadLogoTextDarkAsBase64, formatPDFDate } from '../pdfHelpers';
-import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, determineZone } from '../../calculations';
+import { calculateScenarioResults, calculateRunway, calculateMonthlyCashFlow, calculateMonthlyExpenses, determineZone } from '../../calculations';
 import { computeScenarioHealth, computeScenarioHealthFast } from '../pdfSections';
 import type { HealthStrings } from '../../healthCalculations';
 import { formatCurrency } from '../../../constants';
@@ -21,6 +21,17 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
 
 function midVal(r: { min: number; max: number }): number {
   return (r.min + r.max) / 2;
+}
+
+/** Compound growth: lump sum + optional monthly contributions (mirrors ResultsPage logic) */
+function projectValue(principal: number, monthly: number, annualRate: number, years: number): number {
+  const n = years * 12;
+  const r = annualRate / 12;
+  const fvLump = principal * Math.pow(1 + annualRate, years);
+  const fvMonthly = monthly > 0
+    ? (Math.abs(r) < 0.0001 ? monthly * n : monthly * ((Math.pow(1 + r, n) - 1) / r))
+    : 0;
+  return fvLump + fvMonthly;
 }
 
 // ─── Page list builder ────────────────────────────────────────────────────────
@@ -96,6 +107,45 @@ function buildPageList(options: PDFExportOptions, strings: typeof DEFAULT_PDF_ST
         includeWorst: selections.includeWorstCase,
         pageLabel,
       });
+    });
+  }
+
+  // ── Invest scenario detail pages ────────────────────────────────────────
+  const INVEST_YEARS = 5;
+  for (const swr of scenarioResults) {
+    if (swr.scenario.type !== 'invest') continue;
+    const adj = swr.scenario.adjustments as {
+      investments?: number; liquidSavings?: number; monthlyInvestment?: number;
+    };
+    const amount = (adj.investments ?? 0) - (snapshot.investments ?? 0);
+    const liquidAfter = adj.liquidSavings ?? 0;
+    const monthlyExpenses = calculateMonthlyExpenses(snapshot, 'realistic');
+    const bufferMonths = monthlyExpenses > 0 ? liquidAfter / monthlyExpenses : Infinity;
+    const assessment: 'safe' | 'borderline' | 'risky' =
+      bufferMonths >= 6 ? 'safe' : bufferMonths >= 3 ? 'borderline' : 'risky';
+    const monthlyInvestment = adj.monthlyInvestment ?? 0;
+    const totalInvested = amount + monthlyInvestment * 12 * INVEST_YEARS;
+    const projections = [
+      { label: strings.investGoodLabel, rate: strings.investGoodRate, rate_n: 0.07 },
+      { label: strings.investAvgLabel,  rate: strings.investAvgRate,  rate_n: 0.035 },
+      { label: strings.investPoorLabel, rate: strings.investPoorRate, rate_n: -0.01 },
+    ].map(({ label, rate, rate_n }) => {
+      const value = projectValue(amount, monthlyInvestment, rate_n, INVEST_YEARS);
+      return { label, rate, value, delta: value - totalInvested };
+    });
+    const netCashFlow = swr.results.monthlyCashFlow.realistic;
+    const sustainability: 'safe' | 'tight' | 'risky' =
+      netCashFlow >= 0 ? 'safe' : swr.results.runway.realistic > 12 ? 'tight' : 'risky';
+    const sustainabilityText = sustainability === 'safe'
+      ? strings.investSustainableSafe
+      : sustainability === 'tight'
+        ? strings.investSustainableTight.replace('{runway}', `${Math.round(swr.results.runway.realistic)} ${strings.monthUnit}`)
+        : strings.investSustainableRisky;
+    pages.push({
+      type: 'invest',
+      item: swr,
+      metrics: { amount, liquidAfter, bufferMonths, assessment, monthlyInvestment,
+        totalInvested, projections, netCashFlow, sustainability, sustainabilityText },
     });
   }
 
@@ -250,6 +300,8 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
         return (name: string) => {
           if (nameMap[name]) return nameMap[name];
           // Percentage-based names: match and substitute {pct}
+          const cutMatch = /^Cut expenses \((\d+)%\)$/.exec(name);
+          if (cutMatch) return tr.nameCutExpenses.replace('{pct}', cutMatch[1]);
           const reduceMatch = /^Reduced Hours \(−(\d+)%\)$/.exec(name);
           if (reduceMatch) return tr.nameReduceHours.replace('{pct}', reduceMatch[1]);
           const roommateMatch = /^Share Housing \(−(\d+)%\)$/.exec(name);
