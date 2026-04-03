@@ -7,17 +7,12 @@ import type { Translations } from './en';
 
 export const hr: Translations = {
   welcome: {
-    subtitle: 'Financijska jasnoća za velike životne odluke',
-    jobTitle: 'Mogu li si priuštiti dati otkaz?',
-    jobDesc: 'Saznajte točno koliko se dugo možete financijski održati',
-    citiesTitle: 'Što ako se preselim u drugi grad?',
-    citiesDesc: 'Usporedite scenarije i razumijte pravi utjecaj',
-    businessTitle: 'Trebam li pokrenuti dodatni posao?',
-    businessDesc: 'Modelirajte različite izvore prihoda i vidite sigurnosnu marginu',
-    valueProp1: 'Bez povezivanja s bankom. Bez složenih proračuna.',
-    valueProp2: 'Samo iskreni brojevi koji vam pomažu donijeti odluku.',
+    headlineTop: 'Jasnoća za vaše',
+    headlineMid: 'najveće',
+    headlineBottom: 'odluke.',
+    subtitle: 'Modelirajte svoju financijsku budućnost s povjerenjem.',
     cta: 'Započni',
-    privacy: 'Osmišljeno da vam pomogne razmišljati jasno.',
+    privacy: 'Jasno i jednostavno',
   },
 
   auth: {
