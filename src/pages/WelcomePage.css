@@ -57,7 +57,7 @@
     No bottom padding — tagline manages its own bottom spacing
     with matching 3.75rem padding-bottom, creating top/bottom symmetry.
   */
-  padding: 3.75rem 0.75rem 0;
+  padding: 3.75rem 1rem 0;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -164,7 +164,7 @@
   color: #9e9ab8;
   margin: 0;
   line-height: 1.55;
-  max-width: 280px;
+  max-width: 300px;
 }
 
 /* ── CTA — bottom of main ──────────────────── */
@@ -272,7 +272,7 @@
 
 @media (max-width: 400px) {
   .welcome__content.page-content {
-    padding: 3rem 0.625rem 0;
+    padding: 3rem 1rem 0;
   }
 
   .welcome__brand-icon {
