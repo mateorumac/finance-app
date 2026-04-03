@@ -57,7 +57,7 @@
     No bottom padding — tagline manages its own bottom spacing
     with matching 3.75rem padding-bottom, creating top/bottom symmetry.
   */
-  padding: 3.75rem 1.25rem 0;
+  padding: 3.75rem 0.75rem 0;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -83,15 +83,8 @@
   font-size: 1.875rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  background: linear-gradient(
-    135deg,
-    var(--color-text) 0%,
-    var(--color-primary) 50%,
-    var(--color-accent) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  /* Off-white — premium, not stark */
+  color: rgba(255, 255, 255, 0.88);
 }
 
 /* ── Main column ───────────────────────────── */
@@ -124,7 +117,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.125rem;
+  gap: 1.625rem;
+  /*
+    padding-top shifts the center point down by half its value (~15px).
+    CTA is a sibling outside this block — unaffected.
+  */
+  padding-top: 1.875rem;
 }
 
 .welcome__headline {
@@ -139,27 +137,31 @@
   width: 100%;
 }
 
-/* Grey metallic lines */
+/* Outer lines — clean white */
 .welcome__headline-muted {
-  background: linear-gradient(
-    180deg,
-    #b0acca 0%,
-    #7e7a98 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* White emphasis line */
-.welcome__headline-white {
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
 }
 
+/* Middle word — brand gradient + soft glow, sole visual highlight */
+.welcome__headline-white {
+  background: linear-gradient(
+    135deg,
+    var(--color-text) 0%,
+    var(--color-primary) 50%,
+    var(--color-accent) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  /* text-shadow doesn't apply to gradient text — use filter instead */
+  filter: drop-shadow(0 0 12px rgba(139, 124, 247, 0.35));
+}
+
 .welcome__subtitle {
   font-size: 1rem;
-  color: var(--color-text-muted);
+  /* Slightly above text-muted for cleaner readability, still clearly secondary */
+  color: #9e9ab8;
   margin: 0;
   line-height: 1.55;
   max-width: 280px;
@@ -270,7 +272,7 @@
 
 @media (max-width: 400px) {
   .welcome__content.page-content {
-    padding: 3rem 1rem 0;
+    padding: 3rem 0.625rem 0;
   }
 
   .welcome__brand-icon {
