@@ -247,8 +247,8 @@ export function Header() {
             <div className="header__actions">
               <button
                 className="header__export-btn"
-                onClick={() => capabilities.canExportPDF ? setShowExport(true) : setShowUpgrade(true)}
-                disabled={!exportContext && capabilities.canExportPDF}
+                onClick={() => setShowExport(true)}
+                disabled={!exportContext}
                 aria-label={t.header.exportSummary}
               >
                 <ExportIcon />
@@ -293,6 +293,7 @@ export function Header() {
           snapshot={exportContext.snapshot}
           scenarios={exportContext.scenarios}
           onClose={() => setShowExport(false)}
+          onUpgrade={!capabilities.canExportPDF ? () => { setShowExport(false); setShowUpgrade(true); } : undefined}
         />
       )}
 

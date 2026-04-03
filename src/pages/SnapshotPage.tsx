@@ -35,6 +35,31 @@ const cardItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0, 0.35, 1] as [number, number, number, number] } },
 };
 
+// Premium app-open entrance — only plays when skipping the welcome screen
+const appOpenEase = [0.16, 1, 0.3, 1] as [number, number, number, number];
+
+const appOpenPageContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.4, ease: appOpenEase },
+  },
+};
+
+const appOpenCardContainer = {
+  hidden: {},
+  // delayChildren gives the page fade (0.4s) time to mostly complete before cards slide in
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.25 } },
+};
+
+const appOpenCardItem = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1, y: 0,
+    transition: { duration: 0.55, ease: appOpenEase },
+  },
+};
+
 function ChevronRight() {
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
@@ -58,12 +83,12 @@ function getLastUpdated(
 interface SnapshotViewProps {
   snapshot: Snapshot;
   onCreateNew: () => void;
-  fromAuth: boolean;
+  fromAppOpen: boolean;
 }
 
 const NUDGE_THRESHOLD_DAYS = 14;
 
-function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
+function SnapshotView({ snapshot, onCreateNew, fromAppOpen }: SnapshotViewProps) {
   const navigate = useNavigate();
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
@@ -113,15 +138,17 @@ function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
     { label: t.snapshot.exploreReduceExpenses, start: 'reduce' },
   ];
 
+  const itemV = fromAppOpen ? appOpenCardItem : cardItem;
+
   return (
     <motion.div
       className={`snapshot-home snapshot-home--${zone}`}
-      variants={cardContainer}
-      initial={fromAuth ? 'hidden' : false}
+      variants={fromAppOpen ? appOpenCardContainer : cardContainer}
+      initial={fromAppOpen ? 'hidden' : false}
       animate="visible"
     >
       {/* Hero */}
-      <motion.div className="snapshot-home__hero" variants={cardItem}>
+      <motion.div className="snapshot-home__hero" variants={itemV}>
         <div className="snapshot-home__title-row">
           <h1 className="snapshot-home__title">{t.snapshot.pageTitleView}</h1>
           <div className={`snapshot-home__zone-badge snapshot-home__zone-badge--${zone}`}>
@@ -134,7 +161,7 @@ function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
       </motion.div>
 
       {/* Recap */}
-      <motion.div className="snapshot-home__recap" variants={cardItem}>
+      <motion.div className="snapshot-home__recap" variants={itemV}>
         <div className="snapshot-home__pair">
           <div className="snapshot-home__pair-row">
             <span className="snapshot-home__pair-label">{t.snapshot.labelIncome}</span>
@@ -173,12 +200,12 @@ function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
       </motion.div>
 
       {/* Insight */}
-      <motion.p className="snapshot-home__insight" variants={cardItem}>
+      <motion.p className="snapshot-home__insight" variants={itemV}>
         {insight}
       </motion.p>
 
       {/* Explore */}
-      <motion.div className="snapshot-home__explore" variants={cardItem}>
+      <motion.div className="snapshot-home__explore" variants={itemV}>
         <p className="snapshot-home__explore-title">{t.snapshot.exploreTitle}</p>
         <div className="snapshot-home__explore-list">
           {exploreActions.map(({ label, start }) => (
@@ -196,21 +223,21 @@ function SnapshotView({ snapshot, onCreateNew, fromAuth }: SnapshotViewProps) {
 
       {/* Check-in nudge */}
       {showNudge && (
-        <motion.div className="snapshot-home__nudge" variants={cardItem}>
+        <motion.div className="snapshot-home__nudge" variants={itemV}>
           <div>
             <p className="snapshot-home__nudge-title">{t.snapshot.nudgeTitle}</p>
             <p className="snapshot-home__nudge-body">
               {t.snapshot.nudgeBody.replace('{n}', String(daysSince))}
             </p>
           </div>
-          <Button fullWidth onClick={onCreateNew}>
+          <Button variant="secondary" fullWidth onClick={onCreateNew}>
             {t.snapshot.nudgeCta}
           </Button>
         </motion.div>
       )}
 
       {/* CTAs */}
-      <motion.div className="snapshot-home__cta" variants={cardItem}>
+      <motion.div className="snapshot-home__cta" variants={itemV}>
         <Button onClick={() => navigate('/scenarios')}>{t.snapshot.exploreScenarios}</Button>
         {!showNudge && (
           <Button variant="secondary" onClick={onCreateNew}>{t.snapshot.updateSnapshot}</Button>
@@ -231,7 +258,7 @@ export function SnapshotPage() {
   const capabilities = getCapabilities(profile?.plan);
   const navigate = useNavigate();
   const location = useLocation();
-  const fromAuth = location.state?.fromAuth === true;
+  const fromAppOpen = location.state?.fromAppOpen === true;
   const { t } = useTranslation();
   const existingNames = snapshots.map(s => s.name);
 
@@ -326,14 +353,14 @@ export function SnapshotPage() {
         <div className={`snapshot-page snapshot-page--view${zone ? ` snapshot-page--${zone}` : ''}`}>
           <motion.div
             className="snapshot-page__content page-content"
-            variants={pageContainer}
-            initial={fromAuth ? 'hidden' : false}
+            variants={fromAppOpen ? appOpenPageContainer : pageContainer}
+            initial={fromAppOpen ? 'hidden' : false}
             animate="visible"
           >
             <SnapshotView
               snapshot={activeSnapshot}
               onCreateNew={handleCreateNew}
-              fromAuth={fromAuth}
+              fromAppOpen={fromAppOpen}
             />
           </motion.div>
         </div>
@@ -365,7 +392,7 @@ export function SnapshotPage() {
       <motion.div
         className="page-content"
         variants={pageContainer}
-        initial={fromAuth ? 'hidden' : false}
+        initial={false}
         animate="visible"
       >
         <motion.div className="snapshot-page__header" variants={pageItem}>

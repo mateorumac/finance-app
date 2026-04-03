@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
+import { useAppData } from "../context/AppDataContext";
 import { useTranslation } from "../context/I18nContext";
 import { Button } from "../components/ui";
 import "./WelcomePage.css";
@@ -18,8 +20,20 @@ const item = {
 
 export function WelcomePage() {
   const navigate = useNavigate();
-  const { isAuthenticated, profile } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, profile } = useAuth();
+  const { isLoading: dataLoading } = useAppData();
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (!authLoading && !dataLoading && isAuthenticated) {
+      navigate(
+        profile?.onboarding_done ? '/snapshot' : '/onboarding',
+        { replace: true, state: { fromAppOpen: true } }
+      );
+    }
+  }, [authLoading, dataLoading, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (authLoading || (isAuthenticated && dataLoading)) return null;
 
   const handleGetStarted = () => {
     if (isAuthenticated) {

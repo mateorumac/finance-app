@@ -14,6 +14,7 @@ interface ExportModalProps {
   snapshot: Snapshot;
   scenarios: Scenario[];
   onClose: () => void;
+  onUpgrade?: () => void;
 }
 
 interface CheckboxItemProps {
@@ -83,6 +84,7 @@ export function ExportModal({
   snapshot,
   scenarios,
   onClose,
+  onUpgrade,
 }: ExportModalProps) {
   const { currency } = useSettings();
   const { t, lang } = useTranslation();
@@ -178,6 +180,10 @@ export function ExportModal({
     selZone;
 
   const handleExport = async () => {
+    if (onUpgrade) {
+      onUpgrade();
+      return;
+    }
     setIsGenerating(true);
     try {
       const selections: ExportSelections = {
