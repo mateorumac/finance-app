@@ -272,21 +272,12 @@ export function SnapshotPage() {
   const zone = activeSnapshot ? determineZone(calculateRunway(activeSnapshot, 'realistic')) : null;
 
   type PageMode = 'view' | 'create' | 'delta';
-  // While data is still loading, activeSnapshot is null even for returning users.
-  // Default to 'view' so the loading guard can fire; correct to 'create' once
-  // loading settles with no snapshot (genuine new user).
   const [pageMode, setPageMode] = useState<PageMode>(
     !isLoading && !activeSnapshot ? 'create' : 'view'
   );
   const [deltaContext, setDeltaContext] = useState<SnapshotDelta | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
-
-  useEffect(() => {
-    if (!isLoading && snapshots.length === 0) {
-      setPageMode(prev => prev === 'view' ? 'create' : prev);
-    }
-  }, [isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleCreateNew = () => {
     const plan = normalizePlan(profile?.plan);
@@ -302,17 +293,10 @@ export function SnapshotPage() {
     setPageMode('create');
   };
 
-  if (isLoading && snapshots.length === 0) {
-    return (
-      <div className="snapshot-page">
-        <div className="page-content">
-          <div className="snapshot-page__header">
-            <h1>{t.snapshot.pageTitle}</h1>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Show nothing until data is fully ready. Covers:
+  // - still fetching (isLoading)
+  // - snapshots arrived but activeSnapshotId not yet dispatched (transient race)
+  if (isLoading || (snapshots.length > 0 && !activeSnapshot)) return null;
 
   const handleSave = async (data: CreateSnapshotDTO) => {
     setIsSaving(true);
@@ -362,11 +346,6 @@ export function SnapshotPage() {
       </div>
     );
   }
-
-  // Transient state: mode is 'view' but snapshot not yet resolved (race between
-  // SET_SNAPSHOTS and SET_ACTIVE_SNAPSHOT dispatches). Render nothing so the
-  // wizard never flashes before the home screen appears.
-  if (pageMode === 'view' && !activeSnapshot) return null;
 
   // VIEW mode — homepage experience
   if (pageMode === 'view' && activeSnapshot) {
