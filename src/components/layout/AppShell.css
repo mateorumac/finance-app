@@ -38,6 +38,23 @@
   padding-top: 0;
 }
 
+/* Compare page: closing hero glow extends to the bottom nav edge */
+.app-shell__content:has(.compare-page) {
+  padding-bottom: 80px;
+}
+
+@media (max-width: 400px) {
+  .app-shell__content:has(.compare-page) {
+    padding-bottom: 72px;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-shell__content:has(.compare-page) {
+    padding-bottom: 80px;
+  }
+}
+
 /*
  * Results page: header floats ABOVE the hero as part of the same visual surface.
  *

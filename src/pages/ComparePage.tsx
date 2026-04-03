@@ -521,13 +521,11 @@ export function ComparePage() {
                   </CardContent>
                 </Card>
 
-                {/* Insight card: impact + summary */}
+                {/* Closing hero: structural difference — no card, flows with the page */}
                 {impactLevel && (
-                  <Card className="compare-insight" padding="md">
+                  <div className={`compare-insight compare-insight--${impactLevel}`}>
                     <div className="compare-insight__top">
-                      <span
-                        className={`compare-impact__badge compare-impact__badge--${impactLevel}`}
-                      >
+                      <span className={`compare-insight__label compare-insight__label--${impactLevel}`}>
                         {getImpactLabel(impactLevel, tC)}
                       </span>
                     </div>
@@ -556,7 +554,7 @@ export function ComparePage() {
                         <p className="compare-insight__summary">{summary}</p>
                       </>
                     )}
-                  </Card>
+                  </div>
                 )}
               </motion.div>
             </AnimatePresence>
@@ -690,7 +688,16 @@ function CompareColumn({
   };
 
   return (
-    <div className="compare-col">
+    <div
+      className="compare-col"
+      style={
+        {
+          "--zone-bg": zoneColors.bg,
+          "--zone-text": zoneColors.text,
+          "--zone-border": zoneColors.border,
+        } as React.CSSProperties
+      }
+    >
       <AnimatePresence mode="wait">
         <motion.div
           key={scenario.id}
