@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import type { CreateSnapshotDTO, Snapshot } from '../types';
@@ -35,21 +35,17 @@ const cardItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0, 0.35, 1] as [number, number, number, number] } },
 };
 
-// Premium app-open entrance — only plays when skipping the welcome screen
+// Premium app-open entrance — only plays when skipping the welcome screen.
+// Uses imperative animate-state flip (hidden→visible via useEffect) to bypass
+// AnimatePresence initial={false} which would otherwise suppress all initial animations.
 const appOpenEase = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
-const appOpenPageContainer = {
+const appOpenCardContainer = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.4, ease: appOpenEase },
+    transition: { duration: 0.35, ease: appOpenEase, staggerChildren: 0.08, delayChildren: 0.15 },
   },
-};
-
-const appOpenCardContainer = {
-  hidden: {},
-  // delayChildren gives the page fade (0.4s) time to mostly complete before cards slide in
-  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.25 } },
 };
 
 const appOpenCardItem = {
@@ -92,6 +88,17 @@ function SnapshotView({ snapshot, onCreateNew, fromAppOpen }: SnapshotViewProps)
   const navigate = useNavigate();
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
+
+  // Imperative animate flip: start at 'hidden', advance to 'visible' after one paint.
+  // This bypasses AnimatePresence initial={false} which suppresses declarative initial= animations.
+  const [cardAnimate, setCardAnimate] = useState<'hidden' | 'visible'>(
+    fromAppOpen ? 'hidden' : 'visible'
+  );
+  useEffect(() => {
+    if (!fromAppOpen) return;
+    const raf = requestAnimationFrame(() => setCardAnimate('visible'));
+    return () => cancelAnimationFrame(raf);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const daysSince = Math.floor(
     (Date.now() - new Date(snapshot.createdAt).getTime()) / (1000 * 60 * 60 * 24)
@@ -144,8 +151,7 @@ function SnapshotView({ snapshot, onCreateNew, fromAppOpen }: SnapshotViewProps)
     <motion.div
       className={`snapshot-home snapshot-home--${zone}`}
       variants={fromAppOpen ? appOpenCardContainer : cardContainer}
-      initial={fromAppOpen ? 'hidden' : false}
-      animate="visible"
+      animate={cardAnimate}
     >
       {/* Hero */}
       <motion.div className="snapshot-home__hero" variants={itemV}>
@@ -266,10 +272,21 @@ export function SnapshotPage() {
   const zone = activeSnapshot ? determineZone(calculateRunway(activeSnapshot, 'realistic')) : null;
 
   type PageMode = 'view' | 'create' | 'delta';
-  const [pageMode, setPageMode] = useState<PageMode>(!activeSnapshot ? 'create' : 'view');
+  // While data is still loading, activeSnapshot is null even for returning users.
+  // Default to 'view' so the loading guard can fire; correct to 'create' once
+  // loading settles with no snapshot (genuine new user).
+  const [pageMode, setPageMode] = useState<PageMode>(
+    !isLoading && !activeSnapshot ? 'create' : 'view'
+  );
   const [deltaContext, setDeltaContext] = useState<SnapshotDelta | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && snapshots.length === 0) {
+      setPageMode(prev => prev === 'view' ? 'create' : prev);
+    }
+  }, [isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleCreateNew = () => {
     const plan = normalizePlan(profile?.plan);
@@ -346,6 +363,11 @@ export function SnapshotPage() {
     );
   }
 
+  // Transient state: mode is 'view' but snapshot not yet resolved (race between
+  // SET_SNAPSHOTS and SET_ACTIVE_SNAPSHOT dispatches). Render nothing so the
+  // wizard never flashes before the home screen appears.
+  if (pageMode === 'view' && !activeSnapshot) return null;
+
   // VIEW mode — homepage experience
   if (pageMode === 'view' && activeSnapshot) {
     return (
@@ -353,8 +375,8 @@ export function SnapshotPage() {
         <div className={`snapshot-page snapshot-page--view${zone ? ` snapshot-page--${zone}` : ''}`}>
           <motion.div
             className="snapshot-page__content page-content"
-            variants={fromAppOpen ? appOpenPageContainer : pageContainer}
-            initial={fromAppOpen ? 'hidden' : false}
+            variants={pageContainer}
+            initial={false}
             animate="visible"
           >
             <SnapshotView
