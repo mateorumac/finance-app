@@ -1050,6 +1050,7 @@ export const en = {
     whatIfSideIncomeTitle: 'Add Side Income',
     whatIfExpenseCutTitle: 'Cut Expenses',
     compareScenario: 'Compare Scenario',
+    perMonth: '/month',
     syntheticSideIncomeName: 'With +{amount}/month income',
     syntheticExpenseCutName: 'With −{amount}/month expenses',
 

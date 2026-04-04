@@ -966,6 +966,7 @@ export const hr: Translations = {
     whatIfSideIncomeTitle: 'Dodaj prihod',
     whatIfExpenseCutTitle: 'Smanji troškove',
     compareScenario: 'Usporedi scenarij',
+    perMonth: '/mj.',
     syntheticSideIncomeName: 'S +{amount}/mj. prihoda',
     syntheticExpenseCutName: 'S −{amount}/mj. manje troškova',
     breakEvenMarginLabel: 'Margina pokrića',

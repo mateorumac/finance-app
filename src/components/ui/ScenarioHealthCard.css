@@ -216,17 +216,21 @@
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--color-text);
+  line-height: 1;
 }
 
 .scenario-health__whatif-card-arrow {
-  color: var(--color-text-subtle);
-  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .scenario-health__whatif-card-zone {
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.03em;
+  line-height: 1;
 }
 
 .scenario-health__whatif-card-zone--safe     { color: var(--color-safe); }
@@ -242,27 +246,36 @@
   gap: 0.5rem;
   width: 100%;
   padding: 0.5rem 1rem;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-muted) 100%);
-  border: none;
+  background: linear-gradient(150deg, #a99df5 0%, #c2b6ff 55%, #b0a2ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-full);
-  color: #fff;
+  color: #1e1250;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 12px rgba(139, 124, 247, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  transition: box-shadow var(--transition-fast), opacity var(--transition-fast);
+  box-shadow:
+    0 4px 14px rgba(8, 9, 20, 0.28),
+    0 0 16px rgba(139, 124, 247, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(80, 60, 160, 0.16);
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
   position: relative;
   z-index: 1;
 }
 
 .scenario-health__whatif-compare-btn:hover,
 .scenario-health__whatif-compare-btn:focus-visible {
-  box-shadow: 0 4px 20px rgba(139, 124, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 6px 20px rgba(8, 9, 20, 0.32),
+    0 0 22px rgba(139, 124, 247, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(80, 60, 160, 0.16);
+  transform: translateY(-1px);
   outline: none;
 }
 
 .scenario-health__whatif-compare-btn:active {
-  opacity: 0.9;
+  transform: translateY(0) scale(0.98);
 }
 
 /* ── Resilience checks (safe mode) ─────────────────────── */

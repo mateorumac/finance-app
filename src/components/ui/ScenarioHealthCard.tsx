@@ -424,7 +424,7 @@ export function ScenarioHealthCard({ snapshot, scenario }: ScenarioHealthCardPro
                 </span>
               </div>
               <div className="scenario-health__whatif-card-amount">
-                <span className="scenario-health__whatif-card-delta">+{formatMoney(whatIf.amount)}/month</span>
+                <span className="scenario-health__whatif-card-delta">+{formatMoney(whatIf.amount)}{t.health.perMonth}</span>
                 <span className="scenario-health__whatif-card-arrow"> → </span>
                 <span className={`scenario-health__whatif-card-zone scenario-health__whatif-card-zone--${whatIf.zone}`}>
                   {whatIf.label}
