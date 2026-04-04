@@ -901,6 +901,7 @@ export const en = {
     // ── Buy big: financed purchase note ───────────────────────────────────────
     buyFinancedNote: 'If this is financed, actual debt exposure is higher than this model reflects.',
     reduceHoursCostNote: 'Fewer working days also reduces commuting, food, and other work-related costs.',
+    freelanceCostNote: 'Includes ~10% increase in variable costs for tools, software, and admin.',
 
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',

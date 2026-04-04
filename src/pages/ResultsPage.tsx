@@ -146,6 +146,7 @@ export function ResultsPage() {
   }, [isCutScenario, snapshot, scenario, results]);
 
   const isReduceHoursScenario = scenario?.type === 'reduce-hours';
+  const isFreelanceScenario = scenario?.type === 'freelance';
 
   const isBuyScenario = scenario?.type === 'buy';
   const buyShowFinancedNote = isBuyScenario && (scenario?.adjustments.monthlyExpenseChange ?? 0) > 0;
@@ -693,6 +694,11 @@ export function ResultsPage() {
         {/* reduce_hours: work-related cost reduction note */}
         {isReduceHoursScenario && (
           <p className="results-financed-note">{t.results.reduceHoursCostNote}</p>
+        )}
+
+        {/* freelance: hidden cost assumption note */}
+        {isFreelanceScenario && (
+          <p className="results-financed-note">{t.results.freelanceCostNote}</p>
         )}
 
         {/* buy_big: financed purchase note */}

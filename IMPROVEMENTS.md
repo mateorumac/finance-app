@@ -107,11 +107,6 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 - **Fix**: Auto-show sensitivity in results only — no new input: "A 1-month gap would reduce savings by ~€X."
 - **Change type**: Results note only.
 
-### `freelance` — Go Freelance
-- **Gap**: 10% variable cost increase is hardcoded and invisible.
-- **Fix**: Surface assumption in results: "Includes ~10% overhead for freelance costs (tools, software, admin)." No new input.
-- **Change type**: Copy/results only.
-
 ### `roommate` — Get a Roommate
 - **Status**: Already strong. Presets well-calibrated, variable cost reduction realistic.
 - **Do not change.**
@@ -140,7 +135,7 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 
 ## Cross-Scenario Patterns
 
-1. **Hidden assumptions** — `reduce_hours`, `freelance` have hardcoded logic users never see. Erodes trust.
+1. **Hidden assumptions** — `reduce_hours` has hardcoded logic users never see. Erodes trust.
 2. **No transition timing** — Everything applies instantly. Sensitivity notes in results (no new inputs) cover the most important cases.
 3. **Recovery/rebuild never shown** — After large purchases, no scenario shows when funds recover.
 4. **Income not adjusted in risk scenarios** — `inflation` now handles this via auto dual-track. No input needed.
@@ -162,9 +157,8 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 |---|---|---|---|
 | 1 | `inflation` | Logic: auto dual-track + preset labels | Risk assessment, not just impact |
 | 2 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
-| 3 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
-| 4 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
-| 5 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
+| 3 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
+| 4 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
 
 ---
 
@@ -173,5 +167,5 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 1. **Interpretation layer** — Apply structured format to `inflation`, `start_investing`. Results-only change across 2 remaining scenarios.
 2. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
 3. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
-4. **`freelance` hidden assumption** — Surface the 10% overhead. Transparency without new input.
-5. **`new_job_raise` gap note** — "A 1-month gap would reduce savings by ~€X." Realism without new input.
+4. **`new_job_raise` gap note** — "A 1-month gap would reduce savings by ~€X." Realism without new input.
+5. **`custom` auto-name + step 3 summary** — Makes History/Compare more useful.

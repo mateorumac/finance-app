@@ -877,6 +877,7 @@ export const hr: Translations = {
 
     buyFinancedNote: 'Ako je kupovina na kredit, stvarni dug je viši nego što ovaj izračun pokazuje.',
     reduceHoursCostNote: 'Manje radnih dana znači i manje troškova prijevoza, hrane i sličnih svakodnevnih izdataka.',
+    freelanceCostNote: 'Uključuje ~10% više varijabilnih troškova za alate, softver i administraciju.',
 
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',
