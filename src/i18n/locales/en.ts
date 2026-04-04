@@ -707,6 +707,9 @@ export const en = {
     inflationModalDesc: 'Simulate a rise in living costs. Both fixed and variable expenses increase.',
     inflationBy: 'Increase expenses by',
     inflationNote: 'Variable costs increase at the full rate. Fixed costs increase at 60% of that rate.',
+    inflationLabel5: 'moderate',
+    inflationLabel10: 'high',
+    inflationLabel15: 'severe',
 
     // ── Modal: emergency ──────────────────────────────────────────────────────
     emergencyModalTitle: 'Emergency Expense',
@@ -902,6 +905,28 @@ export const en = {
     buyFinancedNote: 'If this is financed, actual debt exposure is higher than this model reflects.',
     reduceHoursCostNote: 'Fewer working days also reduces commuting, food, and other work-related costs.',
     freelanceCostNote: 'Includes ~10% increase in variable costs for tools, software, and admin.',
+    raiseGapNote: 'A 1-month gap between jobs would reduce savings by ~{amount}.',
+
+    // ── Inflation: interpretation block ───────────────────────────────────────
+    inflationVerdict: 'Rising costs reduce your runway',
+    inflationSavingsLabel: 'Savings',
+    inflationSavingsUnchanged: 'unchanged',
+    inflationRunwayNoGrowthLabel: 'Runway (no wage growth)',
+    inflationRunwayWithGrowthLabel: 'Runway (~3% wage growth)',
+    inflationCostImpactLabel: 'Cost impact',
+    inflationCostImpactValue: '~{amount} extra/month',
+    inflationFrame: 'Fixed costs (rent, loans) are partially insulated — variable spending takes the full hit.',
+
+    // ── Start investing: interpretation block ─────────────────────────────────
+    investVerdictSafe: 'Savings reduce, but your runway stays safe',
+    investVerdictCaution: 'Investing shortens your runway',
+    investSavingsLabel: 'Savings',
+    investRunwayLabel: 'Runway',
+    investCrossoverLabel: 'At 7% annual growth',
+    investCrossoverValue: 'covers your expenses in ~{n} years',
+    investCrossoverNone: 'portfolio too small to estimate',
+    investFrameSafe: 'Runway stays in the Safe zone.',
+    investFrameCaution: 'Runway drops to the Caution zone — savings are the trade-off.',
 
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',

@@ -4,7 +4,7 @@ import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { ScenarioHealthCard, Button } from '../components/ui';
-import { calculateScenarioResults, calculateMonthlyExpenses, calculateRunway, determineZone } from '../utils/calculations';
+import { calculateScenarioResults, calculateMonthlyExpenses, calculateMonthlyIncome, calculateAvailableFunds, calculateRunway, determineZone } from '../utils/calculations';
 import type { ZoneType } from '../types';
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
@@ -79,6 +79,25 @@ export function ResultsPage() {
     return { amount, liquidAfter, bufferMonths, assessment, monthlyInvestment };
   }, [isInvestScenario, scenario, snapshot]);
 
+  const investInterpretation = useMemo(() => {
+    if (!isInvestScenario || !scenario || !snapshot || !results) return null;
+
+    const savingsBefore = snapshot.liquidSavings;
+    const savingsAfter = scenario.adjustments.liquidSavings ?? savingsBefore;
+    const runwayBefore = calculateRunway(snapshot, 'realistic');
+    const runwayAfter = results.runway.realistic;
+    const bufferStaysSafe = results.zone === 'safe';
+
+    // FI crossover: years until portfolio returns sustain current annual expenses at 7%
+    const portfolio = scenario.adjustments.investments ?? 0;
+    const annualExpenses = calculateMonthlyExpenses(snapshot, 'realistic') * 12;
+    const crossoverYears = portfolio > 0 && annualExpenses > 0
+      ? Math.log(1 + annualExpenses / portfolio) / Math.log(1.07)
+      : null;
+
+    return { savingsBefore, savingsAfter, runwayBefore, runwayAfter, bufferStaysSafe, crossoverYears };
+  }, [isInvestScenario, scenario, snapshot, results]);
+
   const isQuitScenario = scenario?.type === 'quit';
   const quitInterpretation = useMemo(() => {
     if (!isQuitScenario || !results) return null;
@@ -147,6 +166,42 @@ export function ResultsPage() {
 
   const isReduceHoursScenario = scenario?.type === 'reduce-hours';
   const isFreelanceScenario = scenario?.type === 'freelance';
+  const isRaiseScenario = scenario?.type === 'raise';
+  const raiseGapAmount = isRaiseScenario && snapshot
+    ? Math.round(calculateMonthlyExpenses(snapshot, 'realistic'))
+    : null;
+
+  const isInflationScenario = scenario?.type === 'inflation';
+  const inflationInterpretation = useMemo(() => {
+    if (!isInflationScenario || !snapshot || !results) return null;
+
+    // Track 1 (no wage growth) = results.runway.realistic already computed
+    const runwayBefore = calculateRunway(snapshot, 'realistic');
+    const runwayNoGrowth = results.runway.realistic;
+
+    // Monthly cost impact: expenses after inflation minus baseline
+    const expensesBefore = calculateMonthlyExpenses(snapshot, 'realistic');
+    // Inflate income by 3% and recalculate runway against inflated expenses
+    const incomeBase = calculateMonthlyIncome(snapshot, 'realistic');
+    const incomeWithGrowth = incomeBase * 1.03;
+    // Inflated expenses: use midpoint of adjusted fixed + variable + unchanged debt
+    const adjFixed = scenario?.adjustments.fixedCosts;
+    const adjVar = scenario?.adjustments.variableCosts;
+    const fixedAfter = adjFixed ? (adjFixed.min + adjFixed.max) / 2 : (snapshot.fixedCosts.min + snapshot.fixedCosts.max) / 2;
+    const varAfter = adjVar ? (adjVar.min + adjVar.max) / 2 : (snapshot.variableCosts.min + snapshot.variableCosts.max) / 2;
+    const debtMid = (snapshot.monthlyDebtPayment.min + snapshot.monthlyDebtPayment.max) / 2;
+    const expensesAfter = fixedAfter + varAfter + debtMid;
+    const monthlyCostImpact = Math.round(expensesAfter - expensesBefore);
+
+    // Track 2: cash flow with wage growth vs inflated expenses
+    const cashFlowWithGrowth = incomeWithGrowth - expensesAfter;
+    const availableFunds = calculateAvailableFunds(snapshot);
+    const runwayWithGrowth = cashFlowWithGrowth >= 0
+      ? Infinity
+      : Math.max(0, availableFunds / Math.abs(cashFlowWithGrowth));
+
+    return { runwayBefore, runwayNoGrowth, runwayWithGrowth, monthlyCostImpact };
+  }, [isInflationScenario, snapshot, scenario, results]);
 
   const isBuyScenario = scenario?.type === 'buy';
   const buyShowFinancedNote = isBuyScenario && (scenario?.adjustments.monthlyExpenseChange ?? 0) > 0;
@@ -512,21 +567,64 @@ export function ResultsPage() {
               <div className="results-segments">
                 <div className="results-segment results-segment--best">
                   <span className="results-segment__case">{t.results.bestCase}</span>
-                  <span className="results-segment__value">{fmtMonths(results.runway.optimistic)}</span>
+                  <span className={segmentValueClass(results.runway.optimistic)}>{fmtMonths(results.runway.optimistic)}</span>
                 </div>
                 <div className="results-segment results-segment--realistic">
                   <span className="results-segment__case">{t.results.realistic}</span>
-                  <span className="results-segment__value">{fmtMonths(results.runway.realistic)}</span>
+                  <span className={segmentValueClass(results.runway.realistic)}>{fmtMonths(results.runway.realistic)}</span>
                 </div>
                 <div className="results-segment results-segment--worst">
                   <span className="results-segment__case">{t.results.worstCase}</span>
-                  <span className="results-segment__value">{fmtMonths(results.runway.pessimistic)}</span>
+                  <span className={segmentValueClass(results.runway.pessimistic)}>{fmtMonths(results.runway.pessimistic)}</span>
                 </div>
               </div>
               <p className="results-segments__insight">{spectrumInsight}</p>
             </>
           )}
         </div>}
+
+        {/* ── Start investing: interpretation block ── */}
+        {investInterpretation && (() => {
+          const { savingsBefore, savingsAfter, runwayBefore, runwayAfter, bufferStaysSafe, crossoverYears } = investInterpretation;
+          return (
+            <>
+              <p className="results-insight">
+                {bufferStaysSafe ? t.results.investVerdictSafe : t.results.investVerdictCaution}
+              </p>
+              <div className="results-interpretation">
+                <div className="results-interpretation__rows">
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.investSavingsLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {savingsBefore === savingsAfter
+                        ? formatMoney(savingsAfter)
+                        : `${formatMoney(savingsBefore)} → ${formatMoney(savingsAfter)}`}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.investRunwayLabel}</span>
+                    <span className="results-interpretation__row-value results-interpretation__row-value--accent">
+                      {runwayBefore === runwayAfter
+                        ? fmtMonths(runwayAfter)
+                        : `${fmtMonths(runwayBefore)} → ${fmtMonths(runwayAfter)}`}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row results-interpretation__row--separator">
+                    <span className="results-interpretation__row-label">{t.results.investCrossoverLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {crossoverYears !== null
+                        ? t.results.investCrossoverValue.replace('{n}', Math.round(crossoverYears).toString())
+                        : t.results.investCrossoverNone}
+                    </span>
+                  </div>
+                </div>
+                {!bufferStaysSafe && (
+                  <p className="results-interpretation__recovery">{t.results.investFrameCaution}</p>
+                )}
+              </div>
+            </>
+          );
+        })()}
 
         {/* ── Emergency expense interpretation block ── */}
         {emergencyInterpretation && (
@@ -690,6 +788,54 @@ export function ResultsPage() {
             </>
           );
         })()}
+
+        {/* inflation: dual-track interpretation block */}
+        {isInflationScenario && inflationInterpretation && (() => {
+          const { runwayBefore, runwayNoGrowth, runwayWithGrowth, monthlyCostImpact } = inflationInterpretation;
+          return (
+            <>
+              <p className="results-insight">{t.results.inflationVerdict}</p>
+              <div className="results-interpretation">
+                <div className="results-interpretation__rows">
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.inflationSavingsLabel}</span>
+                    <span className="results-interpretation__row-value">{t.results.inflationSavingsUnchanged}</span>
+                  </div>
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.inflationRunwayNoGrowthLabel}</span>
+                    <span className="results-interpretation__row-value results-interpretation__row-value--accent">
+                      {runwayBefore === runwayNoGrowth
+                        ? fmtMonths(runwayNoGrowth)
+                        : `${fmtMonths(runwayBefore)} → ${fmtMonths(runwayNoGrowth)}`}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.inflationRunwayWithGrowthLabel}</span>
+                    <span className="results-interpretation__row-value results-interpretation__row-value--accent">
+                      {runwayBefore === runwayWithGrowth
+                        ? fmtMonths(runwayWithGrowth)
+                        : `${fmtMonths(runwayBefore)} → ${fmtMonths(runwayWithGrowth)}`}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row results-interpretation__row--separator">
+                    <span className="results-interpretation__row-label">{t.results.inflationCostImpactLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {t.results.inflationCostImpactValue.replace('{amount}', formatMoney(monthlyCostImpact))}
+                    </span>
+                  </div>
+                </div>
+                <p className="results-interpretation__recovery">{t.results.inflationFrame}</p>
+              </div>
+            </>
+          );
+        })()}
+
+        {/* new_job_raise: job gap sensitivity note */}
+        {isRaiseScenario && raiseGapAmount !== null && (
+          <p className="results-financed-note">
+            {t.results.raiseGapNote.replace('{amount}', formatMoney(raiseGapAmount))}
+          </p>
+        )}
 
         {/* reduce_hours: work-related cost reduction note */}
         {isReduceHoursScenario && (

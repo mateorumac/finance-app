@@ -41,54 +41,6 @@ Runway: X → Y months
 
 ---
 
-### Interpretation Output: `inflation`
-
-**Dual-track — always show both, no input required:**
-
-```
-⚠ Rising costs reduce your runway
-
-Savings: unchanged
-Runway (no wage growth): X → Y months
-Runway (with ~3% wage growth): X → Z months
-
-Cost impact: ~€N extra per month
-
-→ Fixed costs (rent, loans) are partially insulated — variable spending takes the full hit
-```
-
----
-
-### Interpretation Output: `start_investing`
-
-**Buffer stays Safe:**
-
-```
-✔ Short-term cushion reduces, long-term position builds
-
-Savings: €X → €Y
-Runway: X → Y months
-
-At 7% annual growth: portfolio sustains current lifestyle in ~N years
-
-→ Immediate runway stays within the Safe zone
-```
-
-**Buffer drops to Caution:**
-
-```
-⚠ Investing reduces your immediate buffer
-
-Savings: €X → €Y
-Runway: X → Y months
-
-At 7% annual growth: portfolio sustains current lifestyle in ~N years
-
-→ Runway enters Caution territory — liquidity is the trade-off
-```
-
----
-
 ---
 
 ## Scenario-by-Scenario Findings
@@ -102,28 +54,9 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 - **Fix**: Results note only: "Early months may see lower income as work builds up."
 - **Change type**: Copy/results only.
 
-### `new_job_raise` — New Job / Raise
-- **Gap**: New income starts day 1. No modeling of job search gap.
-- **Fix**: Auto-show sensitivity in results only — no new input: "A 1-month gap would reduce savings by ~€X."
-- **Change type**: Results note only.
-
 ### `roommate` — Get a Roommate
 - **Status**: Already strong. Presets well-calibrated, variable cost reduction realistic.
 - **Do not change.**
-
-### `start_investing` — Start Investing
-- **Status**: Strongest scenario — 5-year projections, liquidity analysis, sustainability check already exist.
-- **Gap**: No crossover/FI milestone — "when does my portfolio sustain my lifestyle?"
-- **Fix**: Add: "At 7% annual returns, your portfolio could sustain your current lifestyle in ~N years."
-  Formula: `crossoverYears = log(1 + annualExpenses / portfolio) / log(1.07)`
-- **Output addition**: Interpretation layer (see above).
-- **Change type**: Results section addition only.
-
-### `inflation` — Inflation Impact
-- **Gap**: Income never adjusted — always pessimistic. Preset labels missing.
-- **Fix**: Auto-calculate dual-track (no wage growth vs ~3% wage growth). Preset labels: "5% — moderate", "10% — high", "15% — severe." No new user input.
-- **Output addition**: Interpretation layer (see above).
-- **Change type**: Logic (second calculation pass) + preset labels + results block.
 
 ### `custom` — Custom Scenario
 - **Gap**: Step 3 has no context for what was selected in step 2.
@@ -138,7 +71,7 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 1. **Hidden assumptions** — `reduce_hours` has hardcoded logic users never see. Erodes trust.
 2. **No transition timing** — Everything applies instantly. Sensitivity notes in results (no new inputs) cover the most important cases.
 3. **Recovery/rebuild never shown** — After large purchases, no scenario shows when funds recover.
-4. **Income not adjusted in risk scenarios** — `inflation` now handles this via auto dual-track. No input needed.
+4. **Income not adjusted in risk scenarios** — handled via auto dual-track. No input needed.
 5. **Presets lack context** — Small label additions make presets feel much smarter.
 
 ---
@@ -146,7 +79,7 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 ## Scenarios Already Strong — Do Not Change
 
 - **`roommate`** — Clean, realistic, well-calibrated.
-- **`start_investing`** — Foundation solid; FI crossover is the one addition worth making.
+- **`start_investing`** — Complete. FI crossover + interpretation layer implemented.
 - **`stay_current_job`** — Correct as baseline by design.
 
 ---
@@ -155,17 +88,10 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 
 | # | Scenario | Change type | What user gets |
 |---|---|---|---|
-| 1 | `inflation` | Logic: auto dual-track + preset labels | Risk assessment, not just impact |
-| 2 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
-| 3 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
-| 4 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
+| 1 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
 
 ---
 
 ## Recommended Top 5 (Implement First)
 
-1. **Interpretation layer** — Apply structured format to `inflation`, `start_investing`. Results-only change across 2 remaining scenarios.
-2. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
-3. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
-4. **`new_job_raise` gap note** — "A 1-month gap would reduce savings by ~€X." Realism without new input.
-5. **`custom` auto-name + step 3 summary** — Makes History/Compare more useful.
+1. **`custom` auto-name + step 3 summary** — Makes History/Compare more useful.

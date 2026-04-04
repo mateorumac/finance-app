@@ -1240,10 +1240,15 @@ export function ScenariosPage() {
                         <button
                           key={pct}
                           type="button"
-                          className={`expense-preset ${inflationRate === pct ? 'expense-preset--selected' : ''}`}
+                          className={`expense-preset expense-preset--labeled ${inflationRate === pct ? 'expense-preset--selected' : ''}`}
                           onClick={() => setInflationRate(pct)}
                         >
-                          {pct}%
+                          <span className="expense-preset__value">{pct}%</span>
+                          <span className="expense-preset__label">
+                            {pct === 5 ? t.scenarios.inflationLabel5
+                              : pct === 10 ? t.scenarios.inflationLabel10
+                              : t.scenarios.inflationLabel15}
+                          </span>
                         </button>
                       ))}
                     </div>
