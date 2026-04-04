@@ -287,15 +287,6 @@
   will-change: transform;
 }
 
-/* Glass depth on primary CTA — matches onboarding ob-actions .btn--primary */
-.wpm-actions .btn--primary,
-.wpm-welcome__actions .btn--primary {
-  box-shadow:
-    0 3px 15px rgba(12, 11, 30, 0.22),
-    inset 0 -9px 14px rgba(30, 26, 72, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
 /* Skip — quiet tertiary action */
 .wpm-skip {
   background: none;
