@@ -5,20 +5,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.5rem;
+  padding: 2.5rem 1.5rem;
   position: relative;
   isolation: isolate;
   overscroll-behavior: none;
   background: var(--color-background);
-
-  /* Subtle gradient */
-  background-image: radial-gradient(
-    ellipse 60% 40% at 50% 0%,
-    rgba(139, 124, 247, 0.06) 0%,
-    transparent 70%
-  );
 }
 
+/* Ambient orb glows — match welcome screen */
 .auth::before {
   content: "";
   position: absolute;
@@ -27,18 +21,19 @@
   pointer-events: none;
   background:
     radial-gradient(
-      340px 340px at 10% 12%,
-      rgba(125, 117, 248, 0.14) 0%,
-      rgba(125, 117, 248, 0) 72%
+      360px 360px at 14% 10%,
+      rgba(120, 114, 248, 0.14) 0%,
+      rgba(120, 114, 248, 0) 72%
     ),
     radial-gradient(
       620px 620px at 108% 108%,
-      rgba(102, 90, 210, 0.27) 0%,
-      rgba(102, 90, 210, 0) 78%
+      rgba(104, 92, 214, 0.27) 0%,
+      rgba(104, 92, 214, 0) 78%
     );
   filter: blur(42px);
 }
 
+/* Noise grain overlay */
 .auth::after {
   content: "";
   position: absolute;
@@ -57,74 +52,123 @@
   z-index: 3;
 }
 
+/* ─── Header ────────────────────────────────────────────────────────────── */
+
 .auth__header {
-  position: relative;
-  z-index: 2;
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 2.25rem;
 }
 
 .auth__logo {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   display: block;
-  margin: 0 auto 1rem auto;
+  margin: 0 auto 1.25rem auto;
   user-select: none;
   -webkit-user-drag: none;
 }
 
 .auth__title {
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.875rem;
+  font-weight: 700;
   color: var(--color-text);
   margin: 0 0 0.5rem 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .auth__subtitle {
   font-size: 0.9375rem;
   color: var(--color-text-muted);
   margin: 0;
+  line-height: 1.5;
 }
+
+/* ─── Glass form card ───────────────────────────────────────────────────── */
+
+/* Replaces the heavy Card component — floats against the background */
+.auth__form-card {
+  background: rgba(14, 14, 20, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 20px;
+  padding: 1.75rem 1.5rem;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* ─── Form ──────────────────────────────────────────────────────────────── */
 
 .auth__form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.125rem;
 }
 
-/* Auth primary CTA - refined glass depth (no layout/color changes) */
-.auth__form .btn--primary {
-  box-shadow:
-    0 3px 15px rgba(12, 11, 30, 0.22),
-    inset 0 -9px 14px rgba(30, 26, 72, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+/* Taller, softer inputs inside the form card */
+.auth__form-card .input {
+  min-height: 52px;
+  padding: 0.9375rem 1rem;
+  border-color: rgba(255, 255, 255, 0.07);
+  background: rgba(22, 22, 31, 0.7);
 }
 
-.auth__form .btn--primary::before {
-  content: "";
-  position: absolute;
-  left: 1px;
-  right: 1px;
-  top: 1px;
-  height: 52%;
-  border-radius: inherit;
-  pointer-events: none;
+.auth__form-card .input:hover {
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+.auth__form-card .input:focus {
+  border-color: rgba(139, 124, 247, 0.45);
+  box-shadow: 0 0 0 3px rgba(139, 124, 247, 0.1);
+  background: rgba(22, 22, 31, 0.9);
+}
+
+.auth__form-card .input::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 0.7;
+}
+
+/* ─── Primary CTA — matches welcome screen pill ─────────────────────────── */
+
+.auth__form-card .btn--primary {
+  border-radius: 999px;
+  color: #1e1250 !important;
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0) 100%
+    150deg,
+    #a99df5 0%,
+    #c2b6ff 55%,
+    #b0a2ff 100%
   );
+  box-shadow:
+    0 6px 20px rgba(8, 9, 20, 0.32),
+    0 2px 6px rgba(8, 9, 20, 0.2),
+    0 0 20px rgba(139, 124, 247, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -2px 4px rgba(80, 60, 160, 0.15);
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
-/* ─── Primary + magic-link action group ────────────────────────────────── */
+.auth__form-card .btn--primary:hover:not(:disabled) {
+  box-shadow:
+    0 0 36px rgba(139, 124, 247, 0.44),
+    0 6px 20px rgba(8, 9, 20, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+  transform: translateY(-1px);
+}
 
-/* Wraps the submit button + "Use magic link instead" so the gap between them
-   is tighter than the general form gap, keeping the link visually subordinate. */
+.auth__form-card .btn--primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow:
+    0 0 16px rgba(139, 124, 247, 0.24),
+    0 2px 8px rgba(8, 9, 20, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ─── Primary + magic-link action group ─────────────────────────────────── */
+
 .auth__form-actions {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.875rem;
 }
 
 .auth__magic-link-btn {
@@ -152,6 +196,8 @@
   cursor: not-allowed;
 }
 
+/* ─── Password hints ─────────────────────────────────────────────────────── */
+
 .auth__password-hint {
   font-size: 0.75rem;
   color: var(--color-text-subtle);
@@ -169,6 +215,8 @@
   margin: 0.25rem 0 0;
 }
 
+/* ─── Error message ──────────────────────────────────────────────────────── */
+
 .auth__error {
   font-size: 0.8125rem;
   color: var(--color-critical);
@@ -178,6 +226,8 @@
   border-radius: var(--radius-md);
   border: 1px solid rgba(252, 165, 165, 0.15);
 }
+
+/* ─── Mode toggle ────────────────────────────────────────────────────────── */
 
 .auth__toggle {
   text-align: center;
@@ -201,23 +251,16 @@
   color: var(--color-accent);
 }
 
-.auth__note {
-  text-align: center;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  margin: 2rem 0 0 0;
-  line-height: 1.6;
-}
-
-/* ─── "or" divider ──────────────────────────────────────────────────────── */
+/* ─── "or" divider ───────────────────────────────────────────────────────── */
 
 .auth__divider {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 1.25rem 0 0;
+  gap: 0.875rem;
+  margin: 1.375rem 0 0;
   color: var(--color-text-subtle);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
 }
 
 .auth__divider::before,
@@ -225,7 +268,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 /* ─── Google / OAuth button ──────────────────────────────────────────────── */
@@ -236,12 +279,12 @@
   justify-content: center;
   gap: 0.625rem;
   width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   margin-top: 0.875rem;
   padding: 0 1.25rem;
-  background: var(--color-surface-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
   color: var(--color-text);
   font-family: inherit;
   font-size: 0.9375rem;
@@ -249,11 +292,12 @@
   cursor: pointer;
   transition:
     background var(--transition-fast),
-    border-color var(--transition-fast);
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .auth__oauth-btn:hover:not(:disabled) {
-  background: var(--color-surface);
+  background: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.14);
 }
 
@@ -266,32 +310,43 @@
   cursor: not-allowed;
 }
 
+/* ─── Privacy note ───────────────────────────────────────────────────────── */
+
+.auth__note {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+  margin: 2rem 0 0 0;
+  line-height: 1.6;
+}
+
 /* ========== Responsive ========== */
 
-/* Extra small devices */
 @media (max-width: 400px) {
   .auth {
-    padding: 1.5rem 1rem;
+    padding: 1.75rem 1rem;
   }
 
   .auth__header {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
   }
 
   .auth__logo {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    margin-bottom: 0.75rem;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 1rem;
   }
 
   .auth__title {
-    font-size: 1.375rem;
-    margin-bottom: 0.375rem;
+    font-size: 1.625rem;
   }
 
   .auth__subtitle {
     font-size: 0.875rem;
+  }
+
+  .auth__form-card {
+    padding: 1.375rem 1.25rem;
   }
 
   .auth__form {

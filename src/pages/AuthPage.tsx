@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
 import { supabase } from '../lib/supabase';
-import { Button, Card, Input, PasswordInput } from '../components/ui';
+import { Button, Input, PasswordInput } from '../components/ui';
 import logoIcon from '../assets/logo.png';
 import './AuthPage.css';
 
@@ -249,7 +249,7 @@ export function AuthPage() {
         </motion.div>
 
         <motion.div variants={item}>
-        <Card padding="lg">
+        <div className="auth__form-card">
           {mode === 'magic' ? (
             <form onSubmit={handleMagicLink} className="auth__form">
               <Input
@@ -321,7 +321,7 @@ export function AuthPage() {
               </div>
             </form>
           )}
-        </Card>
+        </div>
         </motion.div>
 
         {/* Mode toggles */}
