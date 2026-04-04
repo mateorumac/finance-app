@@ -1134,6 +1134,8 @@ export const hr: Translations = {
     appInstall: 'Preuzmi Easeful',
     appInstallDesc: 'Instaliraj aplikaciju na svoj mobitel za još ugodnije korisničko iskustvo.',
     appInstalled: 'Easeful je instaliran na ovom uređaju',
+    appUpdate: 'Ažuriraj aplikaciju',
+    appUpdateDesc: 'Dostupna je nova verzija. Ažuriraj za najnovija poboljšanja.',
   },
 
   // ─── PWA install banner ───────────────────────────────────────────────────────

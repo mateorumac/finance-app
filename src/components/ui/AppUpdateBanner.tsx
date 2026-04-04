@@ -8,7 +8,7 @@ const POLL_INTERVAL = 60_000;
  * Activate the waiting Service Worker and reload once it takes control.
  * Falls back to a plain reload if no SW or no waiting worker is found.
  */
-async function activateAndReload() {
+export async function activateAndReload() {
   if (!('serviceWorker' in navigator)) {
     window.location.reload();
     return;
@@ -42,7 +42,7 @@ async function activateAndReload() {
   }
 }
 
-function useAppUpdate() {
+export function useAppUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const currentVersion = useRef(__APP_VERSION__);

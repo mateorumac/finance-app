@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
 import { useNavigation } from '../context/NavigationContext';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
+import { useAppUpdate, activateAndReload } from '../components/ui/AppUpdateBanner';
 import { supabase } from '../lib/supabase';
 import { formatPlan } from '../utils/capabilities';
 import { openCheckout, openManage } from '../utils/billing';
@@ -66,6 +67,7 @@ export function ProfilePage() {
   const { t, lang } = useTranslation();
   const { navigateWithSwipe } = useNavigation();
   const { isInstallable, isInstalled, install } = useInstallPrompt();
+  const { updateAvailable } = useAppUpdate();
 
   const CURRENCY_OPTIONS: SelectOption[] = [
     { value: 'EUR', label: t.currencies.EUR },
@@ -424,29 +426,56 @@ export function ProfilePage() {
         </Card>
 
         {/* ── App ── */}
-        {isInstallable && !isInstalled && (
+        {(isInstallable && !isInstalled || updateAvailable) && (
           <Card className="profile-card">
             <CardHeader title={t.profile.appTitle} />
             <CardContent>
-              <button
-                className="profile-support__row"
-                onClick={install}
-              >
-                <span className="profile-support__label">{t.profile.appInstall}</span>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
-              <p className="profile-support__hint">{t.profile.appInstallDesc}</p>
+              {isInstallable && !isInstalled && (
+                <>
+                  <button
+                    className="profile-support__row"
+                    onClick={install}
+                  >
+                    <span className="profile-support__label">{t.profile.appInstall}</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                  <p className="profile-support__hint">{t.profile.appInstallDesc}</p>
+                </>
+              )}
+              {updateAvailable && (
+                <>
+                  <button
+                    className="profile-support__row"
+                    onClick={activateAndReload}
+                  >
+                    <span className="profile-support__label">{t.profile.appUpdate}</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                  <p className="profile-support__hint">{t.profile.appUpdateDesc}</p>
+                </>
+              )}
             </CardContent>
           </Card>
         )}

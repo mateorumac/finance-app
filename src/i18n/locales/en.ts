@@ -1285,6 +1285,8 @@ export const en = {
     appInstall: 'Install Easeful',
     appInstallDesc: 'Install the app on your phone for a smoother, more focused experience.',
     appInstalled: 'Easeful is installed on this device',
+    appUpdate: 'Update app',
+    appUpdateDesc: 'A new version is available. Update to get the latest improvements.',
   },
 } as const;
 
