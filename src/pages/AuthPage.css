@@ -56,25 +56,33 @@
 
 .auth__header {
   text-align: center;
-  margin-bottom: 2.25rem;
+  margin-bottom: 2rem;
 }
 
 .auth__logo {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   display: block;
   margin: 0 auto 1.25rem auto;
   user-select: none;
   -webkit-user-drag: none;
 }
 
+/* Subtle gradient text — same language as welcome screen headline */
 .auth__title {
-  font-size: 1.875rem;
+  font-size: 2rem;
   font-weight: 700;
-  color: var(--color-text);
   margin: 0 0 0.5rem 0;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   line-height: 1.15;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(167, 139, 250, 0.9) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .auth__subtitle {
@@ -84,19 +92,19 @@
   line-height: 1.5;
 }
 
-/* ─── Glass form card ───────────────────────────────────────────────────── */
+/* ─── Ghost form card — inputs only ─────────────────────────────────────── */
 
-/* Replaces the heavy Card component — floats against the background */
+/* Very subtle container — inputs provide all the visual weight */
 .auth__form-card {
-  background: rgba(14, 14, 20, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 20px;
-  padding: 1.75rem 1.5rem;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(14, 14, 20, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 18px;
+  padding: 1.5rem 1.375rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
-/* ─── Form ──────────────────────────────────────────────────────────────── */
+/* ─── Form (inputs only inside card) ───────────────────────────────────── */
 
 .auth__form {
   display: flex;
@@ -104,12 +112,12 @@
   gap: 1.125rem;
 }
 
-/* Taller, softer inputs inside the form card */
+/* Taller, softer inputs */
 .auth__form-card .input {
   min-height: 52px;
   padding: 0.9375rem 1rem;
   border-color: rgba(255, 255, 255, 0.07);
-  background: rgba(22, 22, 31, 0.7);
+  background: rgba(22, 22, 31, 0.65);
 }
 
 .auth__form-card .input:hover {
@@ -119,18 +127,31 @@
 .auth__form-card .input:focus {
   border-color: rgba(139, 124, 247, 0.45);
   box-shadow: 0 0 0 3px rgba(139, 124, 247, 0.1);
-  background: rgba(22, 22, 31, 0.9);
+  background: rgba(22, 22, 31, 0.88);
 }
 
 .auth__form-card .input::placeholder {
   color: var(--color-text-subtle);
-  opacity: 0.7;
+  opacity: 0.65;
 }
 
-/* ─── Primary CTA — matches welcome screen pill ─────────────────────────── */
+/* ─── CTA — outside card, dominant action ────────────────────────────────── */
 
-.auth__form-card .btn--primary {
+/* Mirrors welcome__cta-wrap positioning */
+.auth__cta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+/* Premium pill — same gradient as welcome screen CTA */
+.auth__cta-wrap .btn--primary {
   border-radius: 999px;
+  min-width: 230px;
+  padding-left: 2.25rem;
+  padding-right: 2.25rem;
   color: #1e1250 !important;
   background: linear-gradient(
     150deg,
@@ -141,35 +162,29 @@
   box-shadow:
     0 6px 20px rgba(8, 9, 20, 0.32),
     0 2px 6px rgba(8, 9, 20, 0.2),
-    0 0 20px rgba(139, 124, 247, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    inset 0 -2px 4px rgba(80, 60, 160, 0.15);
+    0 0 22px rgba(139, 124, 247, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(80, 60, 160, 0.16);
   transition: box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
-.auth__form-card .btn--primary:hover:not(:disabled) {
+.auth__cta-wrap .btn--primary:hover:not(:disabled) {
   box-shadow:
-    0 0 36px rgba(139, 124, 247, 0.44),
+    0 0 40px rgba(139, 124, 247, 0.48),
     0 6px 20px rgba(8, 9, 20, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transform: translateY(-1px);
 }
 
-.auth__form-card .btn--primary:active:not(:disabled) {
+.auth__cta-wrap .btn--primary:active:not(:disabled) {
   transform: translateY(0);
   box-shadow:
-    0 0 16px rgba(139, 124, 247, 0.24),
+    0 0 18px rgba(139, 124, 247, 0.26),
     0 2px 8px rgba(8, 9, 20, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
-/* ─── Primary + magic-link action group ─────────────────────────────────── */
-
-.auth__form-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-}
+/* ─── Magic link — secondary, below CTA ──────────────────────────────────── */
 
 .auth__magic-link-btn {
   background: none;
@@ -179,9 +194,8 @@
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  padding: 0.5rem;
+  padding: 0.375rem 0.5rem;
   text-align: center;
-  width: 100%;
   min-height: 36px;
   border-radius: var(--radius-md);
   transition: color var(--transition-fast);
@@ -233,7 +247,7 @@
   text-align: center;
   font-size: 0.875rem;
   color: var(--color-text-muted);
-  margin: 1.5rem 0 0 0;
+  margin: 1.375rem 0 0 0;
 }
 
 .auth__toggle-btn {
@@ -328,17 +342,17 @@
   }
 
   .auth__header {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.625rem;
   }
 
   .auth__logo {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     margin-bottom: 1rem;
   }
 
   .auth__title {
-    font-size: 1.625rem;
+    font-size: 1.75rem;
   }
 
   .auth__subtitle {
@@ -346,16 +360,20 @@
   }
 
   .auth__form-card {
-    padding: 1.375rem 1.25rem;
+    padding: 1.25rem 1.125rem;
   }
 
   .auth__form {
     gap: 1rem;
   }
 
+  .auth__cta-wrap {
+    margin-top: 1rem;
+  }
+
   .auth__toggle {
     font-size: 0.8125rem;
-    margin-top: 1.25rem;
+    margin-top: 1.125rem;
   }
 
   .auth__note {

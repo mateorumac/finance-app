@@ -234,13 +234,15 @@ export function AuthPage() {
   return (
     <div className="auth">
       <motion.div className="auth__content page-content" variants={container} initial="hidden" animate="visible">
+
+        {/* Logo + headline */}
         <motion.div className="auth__header" variants={item}>
           <img
             src={logoIcon}
             alt="Easeful"
             className="auth__logo"
-            width={56}
-            height={56}
+            width={52}
+            height={52}
             loading="eager"
             decoding="async"
           />
@@ -248,60 +250,70 @@ export function AuthPage() {
           <p className="auth__subtitle">{subtitle}</p>
         </motion.div>
 
+        {/* Form: wraps both the inputs card and the external CTA */}
         <motion.div variants={item}>
-        <div className="auth__form-card">
           {mode === 'magic' ? (
-            <form onSubmit={handleMagicLink} className="auth__form">
-              <Input
-                label={t.auth.emailLabel}
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-                autoComplete="email"
-              />
+            <form onSubmit={handleMagicLink}>
+              <div className="auth__form-card">
+                <div className="auth__form">
+                  <Input
+                    label={t.auth.emailLabel}
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    required
+                    autoComplete="email"
+                  />
+                  {error && <p className="auth__error">{error}</p>}
+                </div>
+              </div>
 
-              {error && <p className="auth__error">{error}</p>}
-
-              <Button type="submit" fullWidth disabled={isSubmitting}>
-                {isSubmitting ? t.auth.submittingMagic : t.auth.submitMagic}
-              </Button>
+              <div className="auth__cta-wrap">
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? t.auth.submittingMagic : t.auth.submitMagic}
+                </Button>
+              </div>
             </form>
           ) : (
-            <form onSubmit={handleEmailPassword} className="auth__form">
-              <Input
-                label={t.auth.emailLabel}
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-                autoComplete="email"
-              />
+            <form onSubmit={handleEmailPassword}>
+              <div className="auth__form-card">
+                <div className="auth__form">
+                  <Input
+                    label={t.auth.emailLabel}
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    required
+                    autoComplete="email"
+                  />
 
-              <PasswordInput
-                label={t.auth.passwordLabel}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'signup' ? t.auth.passwordCreate : t.auth.passwordEnter}
-                required
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              />
+                  <PasswordInput
+                    label={t.auth.passwordLabel}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === 'signup' ? t.auth.passwordCreate : t.auth.passwordEnter}
+                    required
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  />
 
-              {mode === 'signup' && password.length > 0 && (
-                showPasswordError
-                  ? <p className="auth__password-error">{t.auth.passwordError}</p>
-                  : <p className="auth__password-hint auth__password-hint--valid">{t.auth.passwordHint}</p>
-              )}
-              {mode === 'signup' && password.length === 0 && (
-                <p className="auth__password-hint">{t.auth.passwordHint}</p>
-              )}
+                  {mode === 'signup' && password.length > 0 && (
+                    showPasswordError
+                      ? <p className="auth__password-error">{t.auth.passwordError}</p>
+                      : <p className="auth__password-hint auth__password-hint--valid">{t.auth.passwordHint}</p>
+                  )}
+                  {mode === 'signup' && password.length === 0 && (
+                    <p className="auth__password-hint">{t.auth.passwordHint}</p>
+                  )}
 
-              {error && <p className="auth__error">{error}</p>}
+                  {error && <p className="auth__error">{error}</p>}
+                </div>
+              </div>
 
-              <div className="auth__form-actions">
-                <Button type="submit" fullWidth disabled={isSubmitting || !isPasswordValid}>
+              {/* CTA sits outside the card — dominant, centered */}
+              <div className="auth__cta-wrap">
+                <Button type="submit" disabled={isSubmitting || !isPasswordValid}>
                   {isSubmitting
                     ? t.auth.submitting
                     : mode === 'login'
@@ -321,7 +333,6 @@ export function AuthPage() {
               </div>
             </form>
           )}
-        </div>
         </motion.div>
 
         {/* Mode toggles */}
