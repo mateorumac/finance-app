@@ -41,79 +41,6 @@ Runway: X → Y months
 
 ---
 
-### Interpretation Output: `emergency_expense`
-
-**When cash flow is positive (recovery possible):**
-
-```
-✔ You can absorb this
-
-Savings: €X → €Y
-Runway: X → Y months
-
-Recovery: ~N months at current cash flow
-
-→ This does not change your financial position long-term
-```
-
-**When cash flow is zero or negative:**
-
-```
-⚠ This reduces your buffer with no active rebuild
-
-Savings: €X → €Y
-Runway: X → Y months
-
-Recovery: not automatic — requires income or expense change
-
-→ Your runway is now the main constraint
-```
-
----
-
-### Interpretation Output: `quit_job`
-
-**Zone: Safe**
-
-```
-✔ Your savings cover this period
-
-Savings: unchanged
-Runway: X months
-
-Break-even: €Y/month needed to sustain indefinitely
-
-→ You have time to make a deliberate next move
-```
-
-**Zone: Caution**
-
-```
-⚠ Your buffer covers this, but not indefinitely
-
-Savings: unchanged
-Runway: X months
-
-Break-even: €Y/month needed to sustain indefinitely
-
-→ A clear timeline for next income matters here
-```
-
-**Zone: Stress / Critical**
-
-```
-⚠ Savings deplete within X months at current spending
-
-Savings: unchanged
-Runway: X months
-
-Break-even: €Y/month needed to sustain indefinitely
-
-→ The runway is the binding constraint
-```
-
----
-
 ### Interpretation Output: `inflation`
 
 **Dual-track — always show both, no input required:**
@@ -228,12 +155,6 @@ Monthly saving: €N/month — breakeven in ~M months
 - **Status**: Correct by design. No changes needed.
 - **Minor**: Results page could make the baseline framing more explicit in tone/copy.
 
-### `quit_job` — Quit Job
-- **Gap**: Income zeroes immediately, but work-related expenses (commute, lunches, clothes, memberships) don't drop. Needlessly alarming.
-- **Fix**: When `primaryIncome → [0,0]`, also reduce `variableCosts` by ~7% automatically.
-- **Output addition**: Interpretation layer (see above) + break-even income line computed from cash flow deficit.
-- **Change type**: Logic (single constant in `calculations.ts`) + results interpretation block.
-
 ### `quit_job_side_income` — Quit + Side Income
 - **Gap**: Side income applies at full rate from month 1. Range slider captures this implicitly via pessimistic estimate — low priority.
 - **Fix**: Results note only: "Early months may see lower income as work builds up."
@@ -298,12 +219,6 @@ Monthly saving: €N/month — breakeven in ~M months
 - **Output addition**: Interpretation layer (see above).
 - **Change type**: Logic (second calculation pass) + preset labels + results block.
 
-### `emergency_expense` — Emergency Expense
-- **Gap (critical)**: Shows new runway but never answers "how long until I recover?"
-- **Fix**: If `monthlyCashFlow > 0`: recovery = `amount / monthlyCashFlow` months.
-- **Output addition**: Interpretation layer (see above).
-- **Change type**: Results section addition only. No logic change.
-
 ### `custom` — Custom Scenario
 - **Gap**: Step 3 has no context for what was selected in step 2.
 - **Gap**: No suggested name — users name generically, making History/Compare harder.
@@ -316,7 +231,7 @@ Monthly saving: €N/month — breakeven in ~M months
 
 1. **Hidden assumptions** — `reduce_hours`, `freelance`, `cut_expenses` have hardcoded logic users never see. Erodes trust.
 2. **No transition timing** — Everything applies instantly. Sensitivity notes in results (no new inputs) cover the most important cases.
-3. **Recovery/rebuild never shown** — After savings events, no scenario shows when funds recover. Highest-value missing output.
+3. **Recovery/rebuild never shown** — After `buy_big` and `pay_off_debt`, no scenario shows when funds recover.
 4. **Income not adjusted in risk scenarios** — `inflation` now handles this via auto dual-track. No input needed.
 5. **Presets lack context** — Small label additions make presets feel much smarter.
 
@@ -334,26 +249,23 @@ Monthly saving: €N/month — breakeven in ~M months
 
 | # | Scenario | Change type | What user gets |
 |---|---|---|---|
-| 1 | All key scenarios | Interpretation layer | Verdicts, not just data |
-| 2 | `emergency_expense` | Results: recovery timeline + interpretation | Anxiety → reassurance |
-| 3 | `quit_job` | Logic: 7% variable reduction + break-even line | Realistic, less alarming |
-| 4 | `inflation` | Logic: auto dual-track + preset labels | Risk assessment, not just impact |
-| 5 | `cut_expenses` | Logic: asymmetric fixed/variable reduction | Removes biggest accuracy flaw |
-| 6 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
-| 7 | `pay_off_debt` | Results: breakeven framing + interpretation | Makes trade-off immediately clear |
-| 8 | `move` | Logic: split monthly change to variable too | One line, meaningfully more accurate |
-| 9 | `buy_big` | Copy: financed purchase disclaimer | Honest without complexity |
-| 10 | `reduce_hours` | Copy: contextual preset labels | "20% = Fridays off" |
-| 11 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
-| 12 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
-| 13 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
+| 1 | `inflation` | Logic: auto dual-track + preset labels | Risk assessment, not just impact |
+| 2 | `cut_expenses` | Logic: asymmetric fixed/variable reduction | Removes biggest accuracy flaw |
+| 3 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
+| 4 | `pay_off_debt` | Results: breakeven framing + interpretation | Makes trade-off immediately clear |
+| 5 | `move` | Logic: split monthly change to variable too | One line, meaningfully more accurate |
+| 6 | `buy_big` | Copy: financed purchase disclaimer | Honest without complexity |
+| 7 | `reduce_hours` | Copy: contextual preset labels | "20% = Fridays off" |
+| 8 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
+| 9 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
+| 10 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
 
 ---
 
 ## Recommended Top 5 (Implement First)
 
-1. **Interpretation layer** — Apply structured format to `emergency_expense`, `quit_job`, `inflation`, `cut_expenses`, `start_investing`, `pay_off_debt`. Results-only change across 6 scenarios.
-2. **`emergency_expense` recovery timeline** — One calculation (`amount / monthlyCashFlow`), one results line. Highest emotional payoff.
-3. **`cut_expenses` asymmetric logic** — Single function change in `calculations.ts`. Removes the biggest accuracy flaw with no UI change.
-4. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
-5. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
+1. **Interpretation layer** — Apply structured format to `inflation`, `cut_expenses`, `start_investing`, `pay_off_debt`. Results-only change across 4 remaining scenarios.
+2. **`cut_expenses` asymmetric logic** — Single function change in `calculations.ts`. Removes the biggest accuracy flaw with no UI change.
+3. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
+4. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
+5. **`pay_off_debt` breakeven framing** — One calculation, one results line. Makes trade-off immediately visible.

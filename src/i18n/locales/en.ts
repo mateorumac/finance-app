@@ -856,6 +856,24 @@ export const en = {
     investReturnsPoorRate: 'approx. -1% per year',
     investReturnsNote: 'These are illustrative projections only. Real returns vary and are not guaranteed.',
 
+    // ── Emergency expense: interpretation block ──────────────────────────────
+    emergencyVerdictAbsorb: 'You can absorb this',
+    emergencyVerdictBuffer: 'Your buffer is reduced with no active rebuild',
+    emergencySavingsLabel: 'Savings',
+    emergencyRunwayLabel: 'Runway',
+    emergencyRecoveryLabel: 'Recovery',
+    emergencyRecoveryMonths: '~{n} months to rebuild at current cash flow',
+    emergencyRecoveryNotAuto: 'Not automatic — requires income or expense change',
+    // ── Quit job: interpretation block ───────────────────────────────────────
+    quitVerdictSafe: 'Your savings cover this period',
+    quitVerdictCaution: 'Your buffer covers this, but not indefinitely',
+    quitVerdictStress: 'Savings deplete within {n} at current spending',
+    quitSavingsLabel: 'Savings',
+    quitSavingsUnchanged: 'unchanged',
+    quitRunwayLabel: 'Runway',
+    quitBreakEvenLabel: 'Break-even income',
+    quitBreakEvenValue: '{amount}/month',
+
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',
     tryAnother: 'Try Another Scenario',

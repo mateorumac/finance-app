@@ -4,7 +4,7 @@ import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { ScenarioHealthCard, Button } from '../components/ui';
-import { calculateScenarioResults, calculateMonthlyExpenses } from '../utils/calculations';
+import { calculateScenarioResults, calculateMonthlyExpenses, calculateRunway } from '../utils/calculations';
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
@@ -70,6 +70,30 @@ export function ResultsPage() {
 
     return { amount, liquidAfter, bufferMonths, assessment, monthlyInvestment };
   }, [isInvestScenario, scenario, snapshot]);
+
+  const isQuitScenario = scenario?.type === 'quit';
+  const quitInterpretation = useMemo(() => {
+    if (!isQuitScenario || !results) return null;
+    return {
+      runway: results.runway.realistic,
+      breakEvenIncome: Math.abs(results.monthlyCashFlow.realistic),
+      zone: results.zone,
+    };
+  }, [isQuitScenario, results]);
+
+  const isEmergencyScenario = scenario?.type === 'emergency';
+  const emergencyInterpretation = useMemo(() => {
+    if (!isEmergencyScenario || !snapshot || !scenario || !results) return null;
+    const savingsBefore = snapshot.liquidSavings;
+    // emergency stores the post-expense absolute value in adjustments.liquidSavings
+    const savingsAfter = scenario.adjustments.liquidSavings ?? savingsBefore;
+    const amount = savingsBefore - savingsAfter;
+    const runwayBefore = calculateRunway(snapshot, 'realistic');
+    const cashFlow = results.monthlyCashFlow.realistic;
+    const canAbsorb = cashFlow > 0;
+    const recoveryMonths = canAbsorb && amount > 0 ? Math.round(amount / cashFlow) : null;
+    return { savingsBefore, savingsAfter, runwayBefore, runwayAfter: results.runway.realistic, canAbsorb, recoveryMonths };
+  }, [isEmergencyScenario, snapshot, scenario, results]);
 
   if (!scenario || !snapshot || !results) {
     return (
@@ -422,6 +446,75 @@ export function ResultsPage() {
             </>
           )}
         </div>}
+
+        {/* ── Emergency expense interpretation block ── */}
+        {emergencyInterpretation && (
+          <>
+            <p className="results-insight">
+              {emergencyInterpretation.canAbsorb ? t.results.emergencyVerdictAbsorb : t.results.emergencyVerdictBuffer}
+            </p>
+            <div className="results-interpretation">
+              <div className="results-interpretation__rows">
+                <div className="results-interpretation__row">
+                  <span className="results-interpretation__row-label">{t.results.emergencySavingsLabel}</span>
+                  <span className="results-interpretation__row-value">
+                    {emergencyInterpretation.savingsBefore === emergencyInterpretation.savingsAfter
+                      ? formatMoney(emergencyInterpretation.savingsAfter)
+                      : `${formatMoney(emergencyInterpretation.savingsBefore)} → ${formatMoney(emergencyInterpretation.savingsAfter)}`}
+                  </span>
+                </div>
+                <div className="results-interpretation__row">
+                  <span className="results-interpretation__row-label">{t.results.emergencyRunwayLabel}</span>
+                  <span className="results-interpretation__row-value">
+                    {emergencyInterpretation.runwayBefore === emergencyInterpretation.runwayAfter
+                      ? fmtMonths(emergencyInterpretation.runwayAfter)
+                      : `${fmtMonths(emergencyInterpretation.runwayBefore)} → ${fmtMonths(emergencyInterpretation.runwayAfter)}`}
+                  </span>
+                </div>
+              </div>
+              <p className="results-interpretation__recovery">
+                {t.results.emergencyRecoveryLabel}:{' '}
+                {emergencyInterpretation.canAbsorb
+                  ? t.results.emergencyRecoveryMonths.replace('{n}', String(emergencyInterpretation.recoveryMonths))
+                  : t.results.emergencyRecoveryNotAuto}
+              </p>
+            </div>
+          </>
+        )}
+
+        {/* ── Quit job interpretation block ── */}
+        {quitInterpretation && (() => {
+          const { runway, breakEvenIncome, zone } = quitInterpretation;
+          const verdict =
+            zone === 'safe' ? t.results.quitVerdictSafe
+            : zone === 'caution' ? t.results.quitVerdictCaution
+            : t.results.quitVerdictStress.replace('{n}', fmtMonths(runway));
+          return (
+            <>
+              <p className="results-insight">{verdict}</p>
+              <div className="results-interpretation">
+                <div className="results-interpretation__rows">
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.quitSavingsLabel}</span>
+                    <span className="results-interpretation__row-value">{t.results.quitSavingsUnchanged}</span>
+                  </div>
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.quitRunwayLabel}</span>
+                    <span className="results-interpretation__row-value results-interpretation__row-value--accent">
+                      {fmtMonths(runway)}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row results-interpretation__row--separator">
+                    <span className="results-interpretation__row-label">{t.results.quitBreakEvenLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {t.results.quitBreakEvenValue.replace('{amount}', formatMoney(Math.round(breakEvenIncome)))}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </>
+          );
+        })()}
 
         {/* ── Actions ── */}
         <div className="results-actions">

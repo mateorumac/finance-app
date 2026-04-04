@@ -738,6 +738,89 @@
   color: var(--color-stress);
 }
 
+/* ── Scenario interpretation — standalone insight text ───────── */
+
+.results-insight {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin: 2rem 0 0.75rem;
+  padding: 0 1rem;
+}
+
+/* ── Scenario interpretation — data card ────────────────────── */
+
+.results-interpretation {
+  position: relative;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.125rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.results-interpretation::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gradient-card);
+  pointer-events: none;
+}
+
+.results-interpretation__rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+}
+
+.results-interpretation__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.results-interpretation__row-label {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.results-interpretation__row-value {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-interpretation__row-value--accent {
+  color: var(--zone-color);
+  font-weight: 600;
+}
+
+.results-interpretation__row--separator {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: 0.125rem;
+}
+
+.results-interpretation__recovery {
+  position: relative;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border-subtle);
+  margin: 0;
+  line-height: 1.4;
+}
+
 /* ── Action buttons ─────────────────────────────────────────── */
 
 .results-actions {

@@ -833,6 +833,24 @@ export const hr: Translations = {
     investReturnsPoorRate: 'oko -1% godišnje',
     investReturnsNote: 'Samo ilustrativne projekcije. Stvarni prinosi variraju i nisu zajamčeni.',
 
+    // ── Emergency expense: interpretation block ──────────────────────────────
+    emergencyVerdictAbsorb: 'Ovaj trošak možeš podnijeti',
+    emergencyVerdictBuffer: 'Rezerva se smanjuje bez automatskog oporavka',
+    emergencySavingsLabel: 'Štednja',
+    emergencyRunwayLabel: 'Trajanje',
+    emergencyRecoveryLabel: 'Oporavak',
+    emergencyRecoveryMonths: '~{n} mj. uz trenutni novčani tok',
+    emergencyRecoveryNotAuto: 'Nije automatski — potrebna promjena prihoda ili troškova',
+    // ── Quit job: interpretation block ───────────────────────────────────────
+    quitVerdictSafe: 'Štednja pokriva ovo razdoblje',
+    quitVerdictCaution: 'Rezerva pokriva ovo, ali ne zauvijek',
+    quitVerdictStress: 'Štednja se troši za {n} uz trenutne troškove',
+    quitSavingsLabel: 'Štednja',
+    quitSavingsUnchanged: 'nepromijenjeno',
+    quitRunwayLabel: 'Trajanje',
+    quitBreakEvenLabel: 'Potreban prihod',
+    quitBreakEvenValue: '{amount}/mj.',
+
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',
   },

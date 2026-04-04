@@ -52,12 +52,19 @@ export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapsh
     liquidSavings = scenario.adjustments.liquidSavings;
   }
 
+  // quit_job: auto-reduce variable costs by 7% to reflect dropped work-related spending
+  // (commute, lunches, clothes, memberships). Makes the scenario less alarming and more realistic.
+  const baseVariableCosts = scenario.adjustments.variableCosts ?? snapshot.variableCosts;
+  const variableCosts = scenario.type === 'quit'
+    ? { min: baseVariableCosts.min * 0.93, max: baseVariableCosts.max * 0.93 }
+    : baseVariableCosts;
+
   return {
     ...snapshot,
     primaryIncome: scenario.adjustments.primaryIncome ?? snapshot.primaryIncome,
     sideIncome: scenario.adjustments.sideIncome ?? snapshot.sideIncome,
     fixedCosts,
-    variableCosts: scenario.adjustments.variableCosts ?? snapshot.variableCosts,
+    variableCosts,
     liquidSavings,
     investments: scenario.adjustments.investments ?? snapshot.investments,
     totalDebt: scenario.adjustments.totalDebt ?? snapshot.totalDebt,
