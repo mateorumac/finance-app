@@ -5,7 +5,7 @@ import { useAppData } from "../context/AppDataContext";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useTranslation } from "../context/I18nContext";
-import { Card, CardContent, CardHeader, UpgradeModal } from "../components/ui";
+import { Card, CardContent, CardHeader, UpgradeModal, Button } from "../components/ui";
 import { getCapabilities } from "../utils/capabilities";
 import {
   calculateScenarioResults,
@@ -381,13 +381,12 @@ export function ComparePage() {
               <div className="compare-page__locked-badge">{t.upgrade.proBadge}</div>
               <h2>{t.upgrade.compareLocked}</h2>
               <p>{t.upgrade.compareLockedDesc}</p>
-              <button
-                type="button"
-                className="compare-page__locked-btn"
+              <Button
+                variant="primary"
                 onClick={() => setShowUpgrade(true)}
               >
                 {t.upgrade.compareLearnMore}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

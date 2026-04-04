@@ -765,18 +765,6 @@
     box-shadow var(--transition-fast);
 }
 
-/* Primary: solid indigo, subtle glow */
-.results-btn--primary {
-  background: var(--color-primary);
-  color: #ffffff;
-  box-shadow: 0 2px 16px rgba(139, 124, 247, 0.28);
-}
-
-.results-btn--primary:hover {
-  opacity: 0.9;
-  box-shadow: 0 4px 22px rgba(139, 124, 247, 0.38);
-}
-
 /* Ghost: subtle text, clear but de-emphasised */
 .results-btn--ghost {
   background: transparent;

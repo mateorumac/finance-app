@@ -80,31 +80,6 @@
   max-width: 280px;
 }
 
-.compare-page__locked-btn {
-  margin-top: 0.5rem;
-  padding: 0.75rem 1.75rem;
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-full);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    opacity var(--transition-fast),
-    box-shadow var(--transition-fast),
-    transform var(--transition-fast);
-}
-
-.compare-page__locked-btn:hover {
-  opacity: 0.9;
-  box-shadow: 0 0 20px var(--color-primary-glow);
-}
-
-.compare-page__locked-btn:active {
-  transform: scale(0.98);
-}
-
 /* ========== Selectors ========== */
 
 .compare-page__selectors {

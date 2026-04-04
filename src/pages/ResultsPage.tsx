@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
-import { ScenarioHealthCard } from '../components/ui';
+import { ScenarioHealthCard, Button } from '../components/ui';
 import { calculateScenarioResults, calculateMonthlyExpenses } from '../utils/calculations';
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
@@ -425,12 +425,14 @@ export function ResultsPage() {
 
         {/* ── Actions ── */}
         <div className="results-actions">
-          <button
-            className="results-btn results-btn--primary"
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
             onClick={() => navigate(`/compare/${scenarioId}`)}
           >
             {t.results.compareThis}
-          </button>
+          </Button>
           <button
             className="results-btn results-btn--ghost"
             onClick={() => navigate('/scenarios')}
