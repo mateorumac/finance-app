@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { trackEvent } from '../utils/analytics';
 import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
@@ -230,6 +231,16 @@ export function ResultsPage() {
       isQuickBreakeven: breakevenMonths !== null && breakevenMonths < 12,
     };
   }, [isPayDebtScenario, snapshot, scenario, results]);
+
+  useEffect(() => {
+    if (!scenario || !results) return;
+    trackEvent('results_viewed', {
+      scenario_type: scenario.type,
+      zone: results.zone,
+      runway_months: results.runway.realistic === Infinity ? null : Math.round(results.runway.realistic),
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scenarioId]);
 
   if (!scenario || !snapshot || !results) {
     return (
@@ -858,7 +869,7 @@ export function ResultsPage() {
             variant="primary"
             size="lg"
             fullWidth
-            onClick={() => navigate(`/compare/${scenarioId}`)}
+            onClick={() => { trackEvent('compare_from_results', { scenario_type: scenario.type }); navigate(`/compare/${scenarioId}`); }}
           >
             {t.results.compareThis}
           </Button>

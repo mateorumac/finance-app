@@ -8,6 +8,7 @@ import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { useAppUpdate, activateAndReload } from '../components/ui/AppUpdateBanner';
 import { supabase } from '../lib/supabase';
 import { formatPlan } from '../utils/capabilities';
+import { trackEvent } from '../utils/analytics';
 import { openCheckout, openManage } from '../utils/billing';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
 import type { SelectOption } from '../components/ui';
@@ -250,6 +251,7 @@ export function ProfilePage() {
       console.log('[DeleteAccount] Done — signing out and redirecting.');
       // Auth user is already deleted — signOut will 403 because the JWT is
       // invalidated. Fire-and-forget; the redirect clears the session client-side.
+      trackEvent('account_deleted');
       supabase.auth.signOut().catch(() => {});
       window.location.href = '/';
     } catch (err) {
@@ -270,6 +272,7 @@ export function ProfilePage() {
     setIsSavingSettings(false);
     if (!error) {
       updateProfile({ ...profile, [field]: value });
+      trackEvent(field === 'language' ? 'language_changed' : 'currency_changed', { value });
       showToast(t.profile.savedToast);
     } else {
       // Revert the local select back to the profile value
@@ -296,6 +299,7 @@ export function ProfilePage() {
     if (!error) {
       updateProfile({ ...profile, display_name: trimmed || null });
       setShowEditName(false);
+      trackEvent('display_name_updated');
       showToast(t.profile.nameUpdatedToast);
     } else {
       setEditNameError(t.profile.saveFailedToast);
@@ -391,7 +395,10 @@ export function ProfilePage() {
             <div className="profile-subscription__actions">
               <Button
                 fullWidth
-                onClick={profile.plan === 'free' ? () => openCheckout(lang) : () => openManage(lang)}
+                onClick={profile.plan === 'free'
+                  ? () => { trackEvent('upgrade_plan_clicked', { source: 'profile' }); openCheckout(lang); }
+                  : () => { trackEvent('manage_subscription_clicked'); openManage(lang); }
+                }
               >
                 {profile.plan === 'free' ? t.profile.upgradePlan : t.profile.manageSubscription}
               </Button>
@@ -405,7 +412,7 @@ export function ProfilePage() {
           <CardContent>
             <button
               className="profile-support__row"
-              onClick={() => navigateWithSwipe('/support', 1)}
+              onClick={() => { trackEvent('contact_support_clicked'); navigateWithSwipe('/support', 1); }}
             >
               <span className="profile-support__label">{t.profile.contactSupport}</span>
               <svg
@@ -434,7 +441,7 @@ export function ProfilePage() {
                 <>
                   <button
                     className="profile-support__row"
-                    onClick={install}
+                    onClick={() => { trackEvent('pwa_install_clicked'); install(); }}
                   >
                     <span className="profile-support__label">{t.profile.appInstall}</span>
                     <svg

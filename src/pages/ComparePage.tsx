@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { trackEvent } from "../utils/analytics";
 import { AnimatePresence, motion } from "framer-motion";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useAppData } from "../context/AppDataContext";
@@ -324,6 +325,14 @@ export function ComparePage() {
     const adjusted = applyAdjustments(snapshot, rightScenario);
     return simulateTimeline(calculateAvailableFunds(adjusted), calculateMonthlyCashFlow(adjusted, "realistic"));
   }, [snapshot, rightScenario]);
+
+  useEffect(() => {
+    if (!leftScenario || !rightScenario || !leftResults || !rightResults) return;
+    trackEvent('compare_scenarios_selected', {
+      scenario_a_type: leftScenario.type,
+      scenario_b_type: rightScenario.type,
+    });
+  }, [leftId, rightId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tC = t.compare as unknown as Record<string, string>;
 
