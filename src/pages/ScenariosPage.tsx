@@ -54,7 +54,7 @@ export function ScenariosPage() {
 
   // Buy scenario inputs
   const [buyUpfrontCost, setBuyUpfrontCost] = useState(10000);
-  const [buyMonthlyCostChange, setBuyMonthlyCostChange] = useState(0);
+  const [buyMonthlyCostChange, setBuyMonthlyCostChange] = useState<string>('0');
 
   // ── Reduce hours inputs ───────────────────────────────────────────────────
   const [hoursReduction, setHoursReduction] = useState<20 | 30 | 40>(20);
@@ -313,7 +313,7 @@ export function ScenariosPage() {
             fixedCosts: null,
             variableCosts: null,
             savingsAdjustment: buyUpfrontCost,
-            monthlyExpenseChange: buyMonthlyCostChange,
+            monthlyExpenseChange: Math.max(0, Number(buyMonthlyCostChange) || 0),
           },
         };
       } else if (selectedType === 'reduce-hours') {
@@ -1049,7 +1049,11 @@ export function ScenariosPage() {
                       type="number"
                       className="scenario-input-group__input"
                       value={buyMonthlyCostChange}
-                      onChange={(e) => setBuyMonthlyCostChange(Math.max(0, Number(e.target.value)))}
+                      onChange={(e) => setBuyMonthlyCostChange(e.target.value)}
+                      onBlur={(e) => {
+                        const n = Math.max(0, Number(e.target.value) || 0);
+                        setBuyMonthlyCostChange(String(n));
+                      }}
                       onFocus={e => e.target.select()}
                       min={0}
                       step={10}

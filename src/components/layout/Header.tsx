@@ -145,18 +145,28 @@ export function Header() {
       return;
     }
 
-    // Try each candidate in priority order; .delta-page appears when the
-    // snapshot delta screen is active (same /snapshot path, different state).
-    const selector = isResultsPage
-      ? '.results-page'
-      : '.delta-page, .snapshot-page__content';
-    const container = document.querySelector(selector) as HTMLElement | null;
-    if (!container) return;
+    // Defer one frame so the new page has mounted before we query the DOM.
+    // Without this, the query runs before the route's element is rendered and
+    // returns null — scroll listener never attaches, header stays transparent.
+    let cleanup: (() => void) | undefined;
+    const raf = requestAnimationFrame(() => {
+      // Try each candidate in priority order; .delta-page appears when the
+      // snapshot delta screen is active (same /snapshot path, different state).
+      const selector = isResultsPage
+        ? '.results-page'
+        : '.delta-page, .snapshot-page__content';
+      const container = document.querySelector(selector) as HTMLElement | null;
+      if (!container) return;
 
-    setHeaderScrolled(container.scrollTop > 80);
-    const onScroll = () => setHeaderScrolled(container.scrollTop > 80);
-    container.addEventListener('scroll', onScroll, { passive: true });
-    return () => container.removeEventListener('scroll', onScroll);
+      setHeaderScrolled(container.scrollTop > 80);
+      const onScroll = () => setHeaderScrolled(container.scrollTop > 80);
+      container.addEventListener('scroll', onScroll, { passive: true });
+      cleanup = () => container.removeEventListener('scroll', onScroll);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      cleanup?.();
+    };
   // location.state lets the effect re-run when SnapshotPage switches to delta
   // mode without a path change (see SnapshotPage handleSave).
   }, [location.pathname, location.state]);

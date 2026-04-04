@@ -35,7 +35,7 @@ export function ResultsPage() {
   const { scenarioId } = useParams<{ scenarioId: string }>();
   const navigate = useNavigate();
   const { getScenario, getSnapshot } = useAppData();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { formatMoney } = useSettings();
 
   const fmtMonths = (m: number): string => {
@@ -43,6 +43,13 @@ export function ResultsPage() {
     if (m >= 12) return t.snapshot.runwayYears.replace('{n}', (m / 12).toFixed(1));
     return t.snapshot.runwayMonths.replace('{n}', String(Math.round(m)));
   };
+
+  // "Neograničeno" is wider than other values in the segment grid.
+  // Reduce font size slightly only for that case to prevent column overflow.
+  const segmentValueClass = (m: number) =>
+    lang === 'hr' && m === Infinity
+      ? 'results-segment__value results-segment__value--long'
+      : 'results-segment__value';
 
   const scenario = scenarioId ? getScenario(scenarioId) : undefined;
   const snapshot = scenario ? getSnapshot(scenario.snapshotId) : undefined;
@@ -411,15 +418,15 @@ export function ResultsPage() {
                 <div className="results-segments">
                   <div className="results-segment results-segment--best">
                     <span className="results-segment__case">{t.results.bestCase}</span>
-                    <span className="results-segment__value">{fmtMonths(results.runway.optimistic)}</span>
+                    <span className={segmentValueClass(results.runway.optimistic)}>{fmtMonths(results.runway.optimistic)}</span>
                   </div>
                   <div className="results-segment results-segment--realistic">
                     <span className="results-segment__case">{t.results.realistic}</span>
-                    <span className="results-segment__value">{fmtMonths(results.runway.realistic)}</span>
+                    <span className={segmentValueClass(results.runway.realistic)}>{fmtMonths(results.runway.realistic)}</span>
                   </div>
                   <div className="results-segment results-segment--worst">
                     <span className="results-segment__case">{t.results.worstCase}</span>
-                    <span className="results-segment__value">{fmtMonths(results.runway.pessimistic)}</span>
+                    <span className={segmentValueClass(results.runway.pessimistic)}>{fmtMonths(results.runway.pessimistic)}</span>
                   </div>
                 </div>
                 <p className="results-segments__insight">{spectrumInsight}</p>

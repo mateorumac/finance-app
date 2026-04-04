@@ -406,6 +406,16 @@
   opacity: 0.85;
 }
 
+/* Long value (e.g. "Neograničeno" in HR) — scale down to prevent column overflow */
+.results-segment--best .results-segment__value--long,
+.results-segment--worst .results-segment__value--long {
+  font-size: 0.75rem;
+}
+
+.results-segment--realistic .results-segment__value--long {
+  font-size: 0.9rem;
+}
+
 /* Insight */
 .results-segments__insight {
   margin-top: 0.875rem;
