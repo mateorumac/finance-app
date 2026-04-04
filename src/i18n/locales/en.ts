@@ -895,6 +895,9 @@ export const en = {
     payDebtBreakevenText: 'Breakeven in ~{n} months',
     payDebtNoChange: 'No change in payments',
 
+    // ── Buy big: financed purchase note ───────────────────────────────────────
+    buyFinancedNote: 'If this is financed, actual debt exposure is higher than this model reflects.',
+
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',
     tryAnother: 'Try Another Scenario',

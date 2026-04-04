@@ -107,16 +107,6 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 - **Fix**: Auto-show sensitivity in results only — no new input: "A 1-month gap would reduce savings by ~€X."
 - **Change type**: Results note only.
 
-### `move` — Move to Another City
-- **Gap**: `monthlyExpenseChange` only adjusts `fixedCosts`. Cost-of-living changes affect variable spending too.
-- **Fix**: Split monthly change — 70% to fixed (housing), 30% to variable (CoL). Applied in `applyAdjustments`.
-- **Change type**: Logic only, one line in `calculations.ts`.
-
-### `buy_big` — Big Purchase / Loan
-- **Gap**: Financed purchases don't increase `totalDebt` — modeled identically to cash purchases.
-- **Short-term fix**: If `monthlyExpenseChange > 0`, add results note: "If financed, actual debt exposure is higher than this model reflects."
-- **Change type**: Copy/results only for now.
-
 ### `reduce_hours` — Reduce Hours
 - **Gap**: Hidden variable cost reduction (`pct/2`) — users don't know why expenses went down.
 - **Gap**: Presets have no contextual meaning.
@@ -158,7 +148,7 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 
 1. **Hidden assumptions** — `reduce_hours`, `freelance` have hardcoded logic users never see. Erodes trust.
 2. **No transition timing** — Everything applies instantly. Sensitivity notes in results (no new inputs) cover the most important cases.
-3. **Recovery/rebuild never shown** — After `buy_big`, no scenario shows when funds recover.
+3. **Recovery/rebuild never shown** — After large purchases, no scenario shows when funds recover.
 4. **Income not adjusted in risk scenarios** — `inflation` now handles this via auto dual-track. No input needed.
 5. **Presets lack context** — Small label additions make presets feel much smarter.
 
@@ -178,12 +168,10 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 |---|---|---|---|
 | 1 | `inflation` | Logic: auto dual-track + preset labels | Risk assessment, not just impact |
 | 2 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
-| 3 | `move` | Logic: split monthly change to variable too | One line, meaningfully more accurate |
-| 4 | `buy_big` | Copy: financed purchase disclaimer | Honest without complexity |
-| 5 | `reduce_hours` | Copy: contextual preset labels | "20% = Fridays off" |
-| 6 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
-| 7 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
-| 8 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
+| 3 | `reduce_hours` | Copy: contextual preset labels | "20% = Fridays off" |
+| 4 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
+| 5 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
+| 6 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
 
 ---
 
@@ -192,5 +180,5 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 1. **Interpretation layer** — Apply structured format to `inflation`, `start_investing`. Results-only change across 2 remaining scenarios.
 2. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
 3. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
-4. **`move` split logic** — One line in `applyAdjustments`. Meaningfully more accurate CoL modeling.
-5. **`buy_big` disclaimer** — One results note. Honest about financed purchase risk.
+4. **`reduce_hours` preset labels** — "20% = Fridays off", etc. Small copy change, big clarity gain.
+5. **`freelance` hidden assumption** — Surface the 10% overhead. Transparency without new input.

@@ -145,6 +145,9 @@ export function ResultsPage() {
     };
   }, [isCutScenario, snapshot, scenario, results]);
 
+  const isBuyScenario = scenario?.type === 'buy';
+  const buyShowFinancedNote = isBuyScenario && (scenario?.adjustments.monthlyExpenseChange ?? 0) > 0;
+
   const isPayDebtScenario = scenario?.type === 'pay-debt';
   const payDebtInterpretation = useMemo(() => {
     if (!isPayDebtScenario || !snapshot || !scenario || !results) return null;
@@ -684,6 +687,11 @@ export function ResultsPage() {
             </>
           );
         })()}
+
+        {/* buy_big: financed purchase note */}
+        {buyShowFinancedNote && (
+          <p className="results-financed-note">{t.results.buyFinancedNote}</p>
+        )}
 
         {/* ── Actions ── */}
         <div className="results-actions">

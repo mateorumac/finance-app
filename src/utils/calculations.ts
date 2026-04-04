@@ -24,12 +24,22 @@ export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapsh
   let fixedCosts = scenario.adjustments.fixedCosts ?? snapshot.fixedCosts;
 
   // Apply monthly expense change (for move/buy scenarios)
+  let moveVariableCostDelta = 0;
   if (scenario.adjustments.monthlyExpenseChange) {
     const change = scenario.adjustments.monthlyExpenseChange;
-    fixedCosts = {
-      min: fixedCosts.min + change,
-      max: fixedCosts.max + change,
-    };
+    if (scenario.type === 'move') {
+      // CoL change: housing (fixed) absorbs 70%, variable spending absorbs 30%
+      fixedCosts = {
+        min: fixedCosts.min + change * 0.7,
+        max: fixedCosts.max + change * 0.7,
+      };
+      moveVariableCostDelta = change * 0.3;
+    } else {
+      fixedCosts = {
+        min: fixedCosts.min + change,
+        max: fixedCosts.max + change,
+      };
+    }
   }
 
   // Apply monthly investment contribution (invest scenario)
@@ -54,10 +64,13 @@ export function applyAdjustments(snapshot: Snapshot, scenario: Scenario): Snapsh
 
   // quit_job: auto-reduce variable costs by 7% to reflect dropped work-related spending
   // (commute, lunches, clothes, memberships). Makes the scenario less alarming and more realistic.
+  // move: +30% of monthlyExpenseChange applied to variable costs (CoL split — see above).
   const baseVariableCosts = scenario.adjustments.variableCosts ?? snapshot.variableCosts;
   const variableCosts = scenario.type === 'quit'
     ? { min: baseVariableCosts.min * 0.93, max: baseVariableCosts.max * 0.93 }
-    : baseVariableCosts;
+    : moveVariableCostDelta !== 0
+      ? { min: baseVariableCosts.min + moveVariableCostDelta, max: baseVariableCosts.max + moveVariableCostDelta }
+      : baseVariableCosts;
 
   return {
     ...snapshot,

@@ -872,6 +872,8 @@ export const hr: Translations = {
     payDebtBreakevenText: 'Povrat za ~{n} mj.',
     payDebtNoChange: 'Nema promjene u otplatama',
 
+    buyFinancedNote: 'Ako je kupovina na kredit, stvarni dug je viši nego što ovaj izračun pokazuje.',
+
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',
   },
