@@ -249,7 +249,11 @@ export function ScenariosPage() {
           },
         };
       } else if (selectedType === 'reduce') {
-        const reductionFactor = 1 - expenseReduction / 100;
+        const pct = expenseReduction;
+        // Asymmetric split: fixed costs absorb 30% of the cut, variable costs absorb the rest.
+        // A 20% "cut expenses" → fixed -6%, variable -28% (much more realistic than equal reduction).
+        const fixedFactor = 1 - (pct * 0.30) / 100;
+        const varFactor = 1 - (pct * 1.40) / 100;
         scenarioData = {
           snapshotId: activeSnapshotId,
           template_key: 'cut_expenses',
@@ -259,14 +263,14 @@ export function ScenariosPage() {
             primaryIncome: null,
             sideIncome: null,
             fixedCosts: {
-              min: Math.round(activeSnapshot.fixedCosts.min * reductionFactor),
-              max: Math.round(activeSnapshot.fixedCosts.max * reductionFactor),
+              min: Math.round(activeSnapshot.fixedCosts.min * fixedFactor),
+              max: Math.round(activeSnapshot.fixedCosts.max * fixedFactor),
             },
             variableCosts: {
-              min: Math.round(activeSnapshot.variableCosts.min * reductionFactor),
-              max: Math.round(activeSnapshot.variableCosts.max * reductionFactor),
+              min: Math.round(activeSnapshot.variableCosts.min * varFactor),
+              max: Math.round(activeSnapshot.variableCosts.max * varFactor),
             },
-            reductionPct: expenseReduction,
+            reductionPct: pct,
           },
         };
       } else if (selectedType === 'raise') {

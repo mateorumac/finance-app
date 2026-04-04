@@ -59,36 +59,6 @@ Cost impact: ~€N extra per month
 
 ---
 
-### Interpretation Output: `cut_expenses`
-
-**Zone improves:**
-
-```
-✔ Expense cuts extend your runway
-
-Savings: unchanged
-Runway: X → Y months
-
-Mostly from variable spending — fixed costs are largely unchanged
-
-→ [Zone label] — this keeps you within [current/improved] territory
-```
-
-**Zone unchanged:**
-
-```
-✔ Runway extends, zone unchanged
-
-Savings: unchanged
-Runway: X → Y months
-
-To reach [next zone]: ~€N/month more in reductions needed
-
-→ Variable spending is the primary lever here
-```
-
----
-
 ### Interpretation Output: `start_investing`
 
 **Buffer stays Safe:**
@@ -119,34 +89,6 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 
 ---
 
-### Interpretation Output: `pay_off_debt`
-
-**Breakeven under 12 months:**
-
-```
-✔ Upfront cost recovers quickly
-
-Savings: €X → €Y
-Runway: X → Y months
-
-Monthly saving: €N/month — breakeven in ~M months
-
-→ After breakeven, monthly position improves permanently
-```
-
-**Breakeven over 12 months:**
-
-```
-✔ Debt reduced, cash flow improves
-
-Savings: €X → €Y
-Runway: X → Y months
-
-Monthly saving: €N/month — breakeven in ~M months
-
-→ Long-term gain, slower to recover upfront cost
-```
-
 ---
 
 ## Scenario-by-Scenario Findings
@@ -159,14 +101,6 @@ Monthly saving: €N/month — breakeven in ~M months
 - **Gap**: Side income applies at full rate from month 1. Range slider captures this implicitly via pessimistic estimate — low priority.
 - **Fix**: Results note only: "Early months may see lower income as work builds up."
 - **Change type**: Copy/results only.
-
-### `cut_expenses` — Cut Expenses
-- **Gap (critical)**: Same reduction % applied to both fixed and variable costs. A 30% fixed cut is nearly impossible — model is misleadingly optimistic.
-- **Fix**: Asymmetric cuts. For reduction `P%`:
-  - `fixedCosts × (1 - P×0.30/100)` — fixed absorbs 30% of cut
-  - `variableCosts × (1 - P×1.40/100)` — variable absorbs the rest
-- **Output addition**: Interpretation layer (see above) + "to reach next zone: €N/month more" line.
-- **Change type**: Logic only in `calculations.ts`, no UI change.
 
 ### `new_job_raise` — New Job / Raise
 - **Gap**: New income starts day 1. No modeling of job search gap.
@@ -206,13 +140,6 @@ Monthly saving: €N/month — breakeven in ~M months
 - **Output addition**: Interpretation layer (see above).
 - **Change type**: Results section addition only.
 
-### `pay_off_debt` — Pay Off Debt
-- **Gap**: Trade-off not visible until after calculation.
-- **Fix**: Breakeven framing in results: "Monthly saving of €N/month — upfront cost recovers in ~M months."
-  Computed as `payoffAmount / monthlySaving`.
-- **Output addition**: Interpretation layer (see above).
-- **Change type**: Results only. No logic change.
-
 ### `inflation` — Inflation Impact
 - **Gap**: Income never adjusted — always pessimistic. Preset labels missing.
 - **Fix**: Auto-calculate dual-track (no wage growth vs ~3% wage growth). Preset labels: "5% — moderate", "10% — high", "15% — severe." No new user input.
@@ -229,9 +156,9 @@ Monthly saving: €N/month — breakeven in ~M months
 
 ## Cross-Scenario Patterns
 
-1. **Hidden assumptions** — `reduce_hours`, `freelance`, `cut_expenses` have hardcoded logic users never see. Erodes trust.
+1. **Hidden assumptions** — `reduce_hours`, `freelance` have hardcoded logic users never see. Erodes trust.
 2. **No transition timing** — Everything applies instantly. Sensitivity notes in results (no new inputs) cover the most important cases.
-3. **Recovery/rebuild never shown** — After `buy_big` and `pay_off_debt`, no scenario shows when funds recover.
+3. **Recovery/rebuild never shown** — After `buy_big`, no scenario shows when funds recover.
 4. **Income not adjusted in risk scenarios** — `inflation` now handles this via auto dual-track. No input needed.
 5. **Presets lack context** — Small label additions make presets feel much smarter.
 
@@ -250,22 +177,20 @@ Monthly saving: €N/month — breakeven in ~M months
 | # | Scenario | Change type | What user gets |
 |---|---|---|---|
 | 1 | `inflation` | Logic: auto dual-track + preset labels | Risk assessment, not just impact |
-| 2 | `cut_expenses` | Logic: asymmetric fixed/variable reduction | Removes biggest accuracy flaw |
-| 3 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
-| 4 | `pay_off_debt` | Results: breakeven framing + interpretation | Makes trade-off immediately clear |
-| 5 | `move` | Logic: split monthly change to variable too | One line, meaningfully more accurate |
-| 6 | `buy_big` | Copy: financed purchase disclaimer | Honest without complexity |
-| 7 | `reduce_hours` | Copy: contextual preset labels | "20% = Fridays off" |
-| 8 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
-| 9 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
-| 10 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
+| 2 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
+| 3 | `move` | Logic: split monthly change to variable too | One line, meaningfully more accurate |
+| 4 | `buy_big` | Copy: financed purchase disclaimer | Honest without complexity |
+| 5 | `reduce_hours` | Copy: contextual preset labels | "20% = Fridays off" |
+| 6 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
+| 7 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
+| 8 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
 
 ---
 
 ## Recommended Top 5 (Implement First)
 
-1. **Interpretation layer** — Apply structured format to `inflation`, `cut_expenses`, `start_investing`, `pay_off_debt`. Results-only change across 4 remaining scenarios.
-2. **`cut_expenses` asymmetric logic** — Single function change in `calculations.ts`. Removes the biggest accuracy flaw with no UI change.
-3. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
-4. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
-5. **`pay_off_debt` breakeven framing** — One calculation, one results line. Makes trade-off immediately visible.
+1. **Interpretation layer** — Apply structured format to `inflation`, `start_investing`. Results-only change across 2 remaining scenarios.
+2. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
+3. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
+4. **`move` split logic** — One line in `applyAdjustments`. Meaningfully more accurate CoL modeling.
+5. **`buy_big` disclaimer** — One results note. Honest about financed purchase risk.

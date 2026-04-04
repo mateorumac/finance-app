@@ -874,6 +874,27 @@ export const en = {
     quitBreakEvenLabel: 'Break-even income',
     quitBreakEvenValue: '{amount}/month',
 
+    // ── Cut expenses: interpretation block ───────────────────────────────────
+    cutVerdictImproved: 'Expense cuts extend your runway',
+    cutVerdictSame: 'Runway extends, zone unchanged',
+    cutSavingsLabel: 'Savings',
+    cutSavingsUnchanged: 'unchanged',
+    cutRunwayLabel: 'Runway',
+    cutVarCostsLabel: 'Variable costs',
+    cutFixedCostsLabel: 'Fixed costs',
+    cutCostReductionValue: '-{amount}/mo',
+    cutToNextZone: 'To reach {zone}: ~{amount}/month more in reductions',
+
+    // ── Pay off debt: interpretation block ───────────────────────────────────
+    payDebtVerdictQuick: 'Upfront cost recovers quickly',
+    payDebtVerdictSlow: 'Debt reduced, cash flow improves',
+    payDebtSavingsLabel: 'Savings',
+    payDebtRunwayLabel: 'Runway',
+    payDebtMonthlySavingLabel: 'Monthly saving',
+    payDebtMonthlySavingValue: '{amount}/mo',
+    payDebtBreakevenText: 'Breakeven in ~{n} months',
+    payDebtNoChange: 'No change in payments',
+
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',
     tryAnother: 'Try Another Scenario',

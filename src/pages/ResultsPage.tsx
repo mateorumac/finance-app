@@ -4,7 +4,8 @@ import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { ScenarioHealthCard, Button } from '../components/ui';
-import { calculateScenarioResults, calculateMonthlyExpenses, calculateRunway } from '../utils/calculations';
+import { calculateScenarioResults, calculateMonthlyExpenses, calculateRunway, determineZone } from '../utils/calculations';
+import type { ZoneType } from '../types';
 import { ZONE_COLORS } from '../constants';
 import './ResultsPage.css';
 
@@ -94,6 +95,73 @@ export function ResultsPage() {
     const recoveryMonths = canAbsorb && amount > 0 ? Math.round(amount / cashFlow) : null;
     return { savingsBefore, savingsAfter, runwayBefore, runwayAfter: results.runway.realistic, canAbsorb, recoveryMonths };
   }, [isEmergencyScenario, snapshot, scenario, results]);
+
+  const isCutScenario = scenario?.type === 'reduce';
+  const cutInterpretation = useMemo(() => {
+    if (!isCutScenario || !snapshot || !scenario || !results) return null;
+    const runwayBefore = calculateRunway(snapshot, 'realistic');
+    const zoneBefore = determineZone(runwayBefore);
+    const zoneRank: Record<ZoneType, number> = { safe: 4, caution: 3, stress: 2, critical: 1 };
+    const zoneImproved = zoneRank[results.zone] > zoneRank[zoneBefore];
+
+    // Actual savings amounts per cost type
+    const origFixed = (snapshot.fixedCosts.min + snapshot.fixedCosts.max) / 2;
+    const origVar = (snapshot.variableCosts.min + snapshot.variableCosts.max) / 2;
+    const adjFixed = scenario.adjustments.fixedCosts;
+    const adjVar = scenario.adjustments.variableCosts;
+    const newFixed = adjFixed ? (adjFixed.min + adjFixed.max) / 2 : origFixed;
+    const newVar = adjVar ? (adjVar.min + adjVar.max) / 2 : origVar;
+    const fixedSaving = Math.round(origFixed - newFixed);
+    const varSaving = Math.round(origVar - newVar);
+
+    let toNextZoneAmount: number | null = null;
+    if (!zoneImproved && results.zone !== 'safe') {
+      const nextZoneThreshold: Partial<Record<ZoneType, keyof typeof results.zoneThresholds>> = {
+        critical: 'stress', stress: 'caution', caution: 'safe',
+      };
+      const thresholdKey = nextZoneThreshold[results.zone];
+      const cashFlow = results.monthlyCashFlow.realistic;
+      const availableFunds = results.exportModel?.availableFunds ?? 0;
+      if (thresholdKey && cashFlow < 0 && availableFunds > 0) {
+        const targetBurn = availableFunds / results.zoneThresholds[thresholdKey];
+        const extra = Math.abs(cashFlow) - targetBurn;
+        toNextZoneAmount = extra > 0 ? Math.ceil(extra / 50) * 50 : null;
+      }
+    }
+
+    return {
+      runwayBefore, runwayAfter: results.runway.realistic,
+      zoneImproved, toNextZoneAmount, fixedSaving, varSaving,
+      nextZone: !zoneImproved && results.zone !== 'safe'
+        ? ({ critical: 'stress', stress: 'caution', caution: 'safe' } as Partial<Record<ZoneType, ZoneType>>)[results.zone] ?? null
+        : null,
+    };
+  }, [isCutScenario, snapshot, scenario, results]);
+
+  const isPayDebtScenario = scenario?.type === 'pay-debt';
+  const payDebtInterpretation = useMemo(() => {
+    if (!isPayDebtScenario || !snapshot || !scenario || !results) return null;
+    const savingsBefore = snapshot.liquidSavings;
+    const savingsAfter = scenario.adjustments.liquidSavings ?? savingsBefore;
+    const payoffAmount = savingsBefore - savingsAfter;
+    if (payoffAmount <= 0) return null;
+
+    const origDebt = (snapshot.monthlyDebtPayment.min + snapshot.monthlyDebtPayment.max) / 2;
+    const adj = scenario.adjustments.monthlyDebtPayment;
+    const newDebt = adj ? (adj.min + adj.max) / 2 : origDebt;
+    const monthlySaving = Math.round(origDebt - newDebt);
+    const breakevenMonths = monthlySaving > 0 ? Math.round(payoffAmount / monthlySaving) : null;
+
+    return {
+      savingsBefore,
+      savingsAfter,
+      runwayBefore: calculateRunway(snapshot, 'realistic'),
+      runwayAfter: results.runway.realistic,
+      monthlySaving,
+      breakevenMonths,
+      isQuickBreakeven: breakevenMonths !== null && breakevenMonths < 12,
+    };
+  }, [isPayDebtScenario, snapshot, scenario, results]);
 
   if (!scenario || !snapshot || !results) {
     return (
@@ -511,6 +579,100 @@ export function ResultsPage() {
                     </span>
                   </div>
                 </div>
+              </div>
+            </>
+          );
+        })()}
+
+        {/* ── Cut expenses interpretation block ── */}
+        {cutInterpretation && (() => {
+          const { runwayBefore, runwayAfter, zoneImproved, toNextZoneAmount, nextZone, fixedSaving, varSaving } = cutInterpretation;
+          const verdict = zoneImproved ? t.results.cutVerdictImproved : t.results.cutVerdictSame;
+          const nextZoneLabel = nextZone ? ({
+            stress: t.health.zoneStress,
+            caution: t.health.zoneCaution,
+            safe: t.health.zoneSafe,
+          } as Record<string, string>)[nextZone] : '';
+          const toNextZoneText = !zoneImproved && toNextZoneAmount
+            ? t.results.cutToNextZone.replace('{zone}', nextZoneLabel).replace('{amount}', formatMoney(toNextZoneAmount))
+            : null;
+          return (
+            <>
+              <p className="results-insight">{verdict}</p>
+              <div className="results-interpretation">
+                <div className="results-interpretation__rows">
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.cutSavingsLabel}</span>
+                    <span className="results-interpretation__row-value">{t.results.cutSavingsUnchanged}</span>
+                  </div>
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.cutRunwayLabel}</span>
+                    <span className="results-interpretation__row-value results-interpretation__row-value--accent">
+                      {runwayBefore === runwayAfter
+                        ? fmtMonths(runwayAfter)
+                        : `${fmtMonths(runwayBefore)} → ${fmtMonths(runwayAfter)}`}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row results-interpretation__row--separator">
+                    <span className="results-interpretation__row-label">{t.results.cutVarCostsLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {t.results.cutCostReductionValue.replace('{amount}', formatMoney(varSaving))}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.cutFixedCostsLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {t.results.cutCostReductionValue.replace('{amount}', formatMoney(fixedSaving))}
+                    </span>
+                  </div>
+                </div>
+                {toNextZoneText && (
+                  <p className="results-interpretation__recovery">{toNextZoneText}</p>
+                )}
+              </div>
+            </>
+          );
+        })()}
+
+        {/* ── Pay off debt interpretation block ── */}
+        {payDebtInterpretation && (() => {
+          const { savingsBefore, savingsAfter, runwayBefore, runwayAfter, monthlySaving, breakevenMonths, isQuickBreakeven } = payDebtInterpretation;
+          const verdict = isQuickBreakeven ? t.results.payDebtVerdictQuick : t.results.payDebtVerdictSlow;
+          return (
+            <>
+              <p className="results-insight">{verdict}</p>
+              <div className="results-interpretation">
+                <div className="results-interpretation__rows">
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.payDebtSavingsLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {savingsBefore === savingsAfter
+                        ? formatMoney(savingsAfter)
+                        : `${formatMoney(savingsBefore)} → ${formatMoney(savingsAfter)}`}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row">
+                    <span className="results-interpretation__row-label">{t.results.payDebtRunwayLabel}</span>
+                    <span className="results-interpretation__row-value results-interpretation__row-value--accent">
+                      {runwayBefore === runwayAfter
+                        ? fmtMonths(runwayAfter)
+                        : `${fmtMonths(runwayBefore)} → ${fmtMonths(runwayAfter)}`}
+                    </span>
+                  </div>
+                  <div className="results-interpretation__row results-interpretation__row--separator">
+                    <span className="results-interpretation__row-label">{t.results.payDebtMonthlySavingLabel}</span>
+                    <span className="results-interpretation__row-value">
+                      {monthlySaving > 0
+                        ? t.results.payDebtMonthlySavingValue.replace('{amount}', formatMoney(monthlySaving))
+                        : t.results.payDebtNoChange}
+                    </span>
+                  </div>
+                </div>
+                {breakevenMonths !== null && monthlySaving > 0 && (
+                  <p className="results-interpretation__recovery">
+                    {t.results.payDebtBreakevenText.replace('{n}', fmtMonths(breakevenMonths))}
+                  </p>
+                )}
               </div>
             </>
           );

@@ -851,6 +851,27 @@ export const hr: Translations = {
     quitBreakEvenLabel: 'Potreban prihod',
     quitBreakEvenValue: '{amount}/mj.',
 
+    // ── Cut expenses: interpretation block ───────────────────────────────────
+    cutVerdictImproved: 'Smanjenje troškova produžuje trajanje',
+    cutVerdictSame: 'Trajanje se produžuje, zona ostaje ista',
+    cutSavingsLabel: 'Štednja',
+    cutSavingsUnchanged: 'nepromijenjeno',
+    cutRunwayLabel: 'Trajanje',
+    cutVarCostsLabel: 'Varijabilni troškovi',
+    cutFixedCostsLabel: 'Fiksni troškovi',
+    cutCostReductionValue: '-{amount}/mj.',
+    cutToNextZone: 'Za {zone}: ~{amount}/mj. više',
+
+    // ── Pay off debt: interpretation block ───────────────────────────────────
+    payDebtVerdictQuick: 'Trošak se brzo vraća',
+    payDebtVerdictSlow: 'Dug smanjen, novčani tok se poboljšava',
+    payDebtSavingsLabel: 'Štednja',
+    payDebtRunwayLabel: 'Trajanje',
+    payDebtMonthlySavingLabel: 'Mjesečna ušteda',
+    payDebtMonthlySavingValue: '{amount}/mj.',
+    payDebtBreakevenText: 'Povrat za ~{n} mj.',
+    payDebtNoChange: 'Nema promjene u otplatama',
+
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',
   },
