@@ -993,6 +993,7 @@ export const hr: Translations = {
     profileMenu: 'Izbornik profila',
     myProfile: 'Moj profil',
     logOut: 'Odjavi se',
+    greetingPrefix: 'Hej',
   },
 
   // ─── Support page ─────────────────────────────────────────────────────────────

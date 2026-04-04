@@ -1083,6 +1083,7 @@ export const en = {
     profileMenu: 'Profile menu',
     myProfile: 'My Profile',
     logOut: 'Log out',
+    greetingPrefix: 'Hey',
   },
 
   // ─── Onboarding ───────────────────────────────────────────────────────────────

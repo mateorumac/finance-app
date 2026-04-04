@@ -8,7 +8,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { ExportModal, UpgradeModal } from '../ui';
 import { getCapabilities } from '../../utils/capabilities';
 import { resolveScenarioLabel } from '../../utils/scenarios';
-import logo from '../../assets/logo-icon-text-transparent.png';
+import logoIcon from '../../assets/logo.png';
 import './Header.css';
 
 function BackArrowIcon() {
@@ -86,6 +86,7 @@ export function Header() {
     : undefined;
   const handleBack = () => isResultsPage ? navigate('/scenarios') : navigateBack();
   const capabilities = getCapabilities(profile?.plan);
+  const displayName = profile?.display_name?.trim() || '';
   const [menuOpen, setMenuOpen] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
@@ -216,16 +217,19 @@ export function Header() {
                   <BackArrowIcon />
                 </motion.button>
               ) : (
-                <motion.img
-                  key="logo"
-                  src={logo}
-                  alt="Easeful"
-                  className="header__logo-image"
+                <motion.div
+                  key="brand"
+                  className="header__brand-content"
                   initial={{ opacity: 0, x: 8 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 8 }}
                   transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
-                />
+                >
+                  <img src={logoIcon} alt="Easeful" className="header__logo-icon" />
+                  <span className="header__logo-text">
+                    {displayName ? `${t.header.greetingPrefix}, ${displayName}` : 'Easeful'}
+                  </span>
+                </motion.div>
               )}
             </AnimatePresence>
             <AnimatePresence>
