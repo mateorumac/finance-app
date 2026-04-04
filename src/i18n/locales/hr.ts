@@ -19,8 +19,8 @@ export const hr: Translations = {
     // ── Mode titles & subtitles ──────────────────────────────────────────────
     loginTitle: 'Dobrodošao natrag',
     loginSubtitle: 'Nastavi tamo gdje si stao',
-    signupTitle: 'Stvori račun',
-    signupSubtitle: 'Počni planirati svoju financijsku budućnost',
+    signupTitle: 'Dobrodošao',
+    signupSubtitle: 'Započni svoje financijsko planiranje',
     magicTitle: 'Prijava bez lozinke',
     magicSubtitle: 'Poslat ćemo ti poveznicu za prijavu.',
 

@@ -18,8 +18,8 @@ export const en = {
     // ── Mode titles & subtitles ──────────────────────────────────────────────
     loginTitle: 'Welcome back',
     loginSubtitle: 'Pick up where you left off',
-    signupTitle: 'Create your account',
-    signupSubtitle: 'Start planning your financial future',
+    signupTitle: 'Welcome',
+    signupSubtitle: 'Start your financial planning',
     magicTitle: 'Sign in with email',
     magicSubtitle: "We'll send you a link. No password needed.",
 
