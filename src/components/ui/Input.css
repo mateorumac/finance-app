@@ -101,6 +101,45 @@
   line-height: 1.4;
 }
 
+/* ========== Floating label variant ========== */
+
+.input-group--floating .input-wrapper {
+  position: relative;
+}
+
+/* Default: label sits centered inside the input, acting as a placeholder */
+.input-group--floating .input-label {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  transform-origin: left top;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-text-subtle);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 1;
+  transition:
+    top 160ms cubic-bezier(0.25, 0, 0.35, 1),
+    transform 160ms cubic-bezier(0.25, 0, 0.35, 1),
+    color 160ms ease;
+}
+
+/* Floated: focus anywhere in the wrapper, or input has a value */
+.input-group--floating .input-wrapper:focus-within .input-label,
+.input-group--floating .input:not(:placeholder-shown) ~ .input-label {
+  top: 0.45rem;
+  transform: translateY(0) scale(0.72);
+  color: var(--color-text-muted);
+}
+
+/* Extra top padding so typed text doesn't overlap the floated label */
+.input-group--floating .input {
+  padding-top: 1.375rem;
+  padding-bottom: 0.5rem;
+}
+
 /* ========== Number input ========== */
 
 .input[type="number"] {

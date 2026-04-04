@@ -254,66 +254,62 @@ export function AuthPage() {
         <motion.div variants={item}>
           {mode === 'magic' ? (
             <form onSubmit={handleMagicLink}>
-              <div className="auth__form-card">
-                <div className="auth__form">
-                  <Input
-                    label={t.auth.emailLabel}
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    required
-                    autoComplete="email"
-                  />
-                  {error && <p className="auth__error">{error}</p>}
-                </div>
+              <div className="auth__form">
+                <Input
+                  floating
+                  label={t.auth.emailLabel}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
+                {error && <p className="auth__error">{error}</p>}
               </div>
 
               <div className="auth__cta-wrap">
-                <Button type="submit" disabled={isSubmitting}>
+                <Button type="submit" size="lg" disabled={isSubmitting}>
                   {isSubmitting ? t.auth.submittingMagic : t.auth.submitMagic}
                 </Button>
               </div>
             </form>
           ) : (
             <form onSubmit={handleEmailPassword}>
-              <div className="auth__form-card">
-                <div className="auth__form">
-                  <Input
-                    label={t.auth.emailLabel}
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    required
-                    autoComplete="email"
-                  />
+              <div className="auth__form">
+                <Input
+                  floating
+                  label={t.auth.emailLabel}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
 
-                  <PasswordInput
-                    label={t.auth.passwordLabel}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'signup' ? t.auth.passwordCreate : t.auth.passwordEnter}
-                    required
-                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  />
+                <PasswordInput
+                  floating
+                  label={t.auth.passwordLabel}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                />
 
-                  {mode === 'signup' && password.length > 0 && (
-                    showPasswordError
-                      ? <p className="auth__password-error">{t.auth.passwordError}</p>
-                      : <p className="auth__password-hint auth__password-hint--valid">{t.auth.passwordHint}</p>
-                  )}
-                  {mode === 'signup' && password.length === 0 && (
-                    <p className="auth__password-hint">{t.auth.passwordHint}</p>
-                  )}
+                {mode === 'signup' && password.length > 0 && (
+                  showPasswordError
+                    ? <p className="auth__password-error">{t.auth.passwordError}</p>
+                    : <p className="auth__password-hint auth__password-hint--valid">{t.auth.passwordHint}</p>
+                )}
+                {mode === 'signup' && password.length === 0 && (
+                  <p className="auth__password-hint">{t.auth.passwordHint}</p>
+                )}
 
-                  {error && <p className="auth__error">{error}</p>}
-                </div>
+                {error && <p className="auth__error">{error}</p>}
               </div>
 
               {/* CTA sits outside the card — dominant, centered */}
               <div className="auth__cta-wrap">
-                <Button type="submit" disabled={isSubmitting || !isPasswordValid}>
+                <Button type="submit" size="lg" disabled={isSubmitting || !isPasswordValid}>
                   {isSubmitting
                     ? t.auth.submitting
                     : mode === 'login'
@@ -369,15 +365,17 @@ export function AuthPage() {
             <span>{t.auth.or}</span>
           </div>
 
-          <button
-            type="button"
-            className="auth__oauth-btn"
-            onClick={handleGoogle}
-            disabled={isSubmitting}
-          >
-            <GoogleIcon />
-            {t.auth.continueGoogle}
-          </button>
+          <div className="auth__oauth-wrap">
+            <button
+              type="button"
+              className="auth__oauth-btn"
+              onClick={handleGoogle}
+              disabled={isSubmitting}
+            >
+              <GoogleIcon />
+              {t.auth.continueGoogle}
+            </button>
+          </div>
         </motion.div>
 
         <motion.p className="auth__note" variants={item}>

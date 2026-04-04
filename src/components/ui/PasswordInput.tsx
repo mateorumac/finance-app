@@ -8,6 +8,8 @@ interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   label?: string;
   helpText?: string;
   error?: string;
+  /** Renders label as a floating label inside the input field. */
+  floating?: boolean;
 }
 
 /**
@@ -19,6 +21,7 @@ export function PasswordInput({
   label,
   helpText,
   error,
+  floating = false,
   className = '',
   id,
   ...props
@@ -27,8 +30,8 @@ export function PasswordInput({
   const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
 
   return (
-    <div className={`input-group ${error ? 'input-group--error' : ''} ${className}`}>
-      {label && (
+    <div className={`input-group ${floating ? 'input-group--floating' : ''} ${error ? 'input-group--error' : ''} ${className}`}>
+      {!floating && label && (
         <label htmlFor={inputId} className="input-label">
           {label}
         </label>
@@ -39,7 +42,13 @@ export function PasswordInput({
           className="input input--has-suffix"
           type={visible ? 'text' : 'password'}
           {...props}
+          placeholder={floating ? ' ' : props.placeholder}
         />
+        {floating && label && (
+          <label htmlFor={inputId} className="input-label">
+            {label}
+          </label>
+        )}
         <button
           type="button"
           className="pinput__toggle"
