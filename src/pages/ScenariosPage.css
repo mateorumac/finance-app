@@ -469,20 +469,23 @@
   height: 3.25rem;
   border-radius: var(--radius-full);
   background: linear-gradient(
-    135deg,
-    var(--color-primary) 0%,
-    var(--color-primary-muted) 100%
+    150deg,
+    #a99df5 0%,
+    #c2b6ff 55%,
+    #b0a2ff 100%
   );
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: #1e1250;
   box-shadow:
-    0 4px 16px rgba(139, 124, 247, 0.4),
-    0 2px 6px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 6px 20px rgba(8, 9, 20, 0.32),
+    0 2px 6px rgba(8, 9, 20, 0.2),
+    0 0 22px rgba(139, 124, 247, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(80, 60, 160, 0.16);
   transition:
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
