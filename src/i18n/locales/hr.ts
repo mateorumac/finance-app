@@ -745,6 +745,8 @@ export const hr: Translations = {
     customDebtPaymentHelp: 'Minimalni obavezni mjesečni iznosi',
     customBack: 'Natrag',
     customNext: 'Dalje',
+    customModelingPrefix: 'Modeliraš:',
+    customAutoNameSep: ' + ',
     nameStay: 'Ostani na poslu',
     nameQuit: 'Daj otkaz',
     nameQuitSide: 'Daj otkaz + dodatni prihod',

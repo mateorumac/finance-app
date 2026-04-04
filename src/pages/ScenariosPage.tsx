@@ -213,6 +213,9 @@ export function ScenariosPage() {
 
   const handleCustomNext = () => {
     if (customStep === 2 && customEnabledFields.size === 0) return;
+    if (customStep === 2 && customName === t.scenarios.customNameDefault && autoCustomName) {
+      setCustomName(autoCustomName);
+    }
     setCustomStep(s => (s + 1) as CustomStep);
   };
 
@@ -536,6 +539,12 @@ export function ScenariosPage() {
       ],
     },
   ] as const;
+
+  // Enabled group names for step 3 summary + auto-name
+  const enabledGroupNames = customFieldGroups
+    .filter(g => g.fields.some(f => customEnabledFields.has(f.key)))
+    .map(g => g.titleKey);
+  const autoCustomName = enabledGroupNames.join(t.scenarios.customAutoNameSep);
 
   // Ordered list of enabled fields for step 3 rendering
   const orderedEnabledFields = [
@@ -1357,6 +1366,11 @@ export function ScenariosPage() {
                     {customStep === 3 && (
                       <>
                         <h2 className="scenario-modal__title">{t.scenarios.customStep3}</h2>
+                        {enabledGroupNames.length > 0 && (
+                          <p className="scenario-modal__description custom-step-summary">
+                            {t.scenarios.customModelingPrefix} {enabledGroupNames.join(t.scenarios.customAutoNameSep)}
+                          </p>
+                        )}
                         <div className="scenario-modal__content">
                           {orderedEnabledFields.map(fieldKey => renderCustomFieldInput(fieldKey))}
                         </div>

@@ -751,6 +751,8 @@ export const en = {
     customDebtPaymentHelp: 'Minimum required monthly amounts',
     customBack: 'Back',
     customNext: 'Next',
+    customModelingPrefix: 'Modeling:',
+    customAutoNameSep: ' + ',
 
     // ── Scenario creation names ────────────────────────────────────────────────
     // Use {pct} as placeholder for percentage
