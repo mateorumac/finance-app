@@ -107,12 +107,6 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 - **Fix**: Auto-show sensitivity in results only — no new input: "A 1-month gap would reduce savings by ~€X."
 - **Change type**: Results note only.
 
-### `reduce_hours` — Reduce Hours
-- **Gap**: Hidden variable cost reduction (`pct/2`) — users don't know why expenses went down.
-- **Gap**: Presets have no contextual meaning.
-- **Fix**: Preset labels: "20% — one extra day off", "30% — 3-day weeks", "40% — half-time." Surface cost reduction in results.
-- **Change type**: Copy/label only.
-
 ### `freelance` — Go Freelance
 - **Gap**: 10% variable cost increase is hardcoded and invisible.
 - **Fix**: Surface assumption in results: "Includes ~10% overhead for freelance costs (tools, software, admin)." No new input.
@@ -168,10 +162,9 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 |---|---|---|---|
 | 1 | `inflation` | Logic: auto dual-track + preset labels | Risk assessment, not just impact |
 | 2 | `start_investing` | Results: FI crossover milestone + interpretation | Answers the real question |
-| 3 | `reduce_hours` | Copy: contextual preset labels | "20% = Fridays off" |
-| 4 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
-| 5 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
-| 6 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
+| 3 | `freelance` | Copy: surface hidden 10% assumption | Transparency without new input |
+| 4 | `new_job_raise` | Copy: 1-month gap sensitivity note | Realism without new input |
+| 5 | `custom` | UX: auto-name + step 3 field summary | History/Compare more useful |
 
 ---
 
@@ -180,5 +173,5 @@ At 7% annual growth: portfolio sustains current lifestyle in ~N years
 1. **Interpretation layer** — Apply structured format to `inflation`, `start_investing`. Results-only change across 2 remaining scenarios.
 2. **`inflation` dual-track** — Second calculation pass with ~3% wage growth assumption. Auto-shown, no input.
 3. **`start_investing` FI crossover** — One formula, one results line. Answers the question every investing user is actually asking.
-4. **`reduce_hours` preset labels** — "20% = Fridays off", etc. Small copy change, big clarity gain.
-5. **`freelance` hidden assumption** — Surface the 10% overhead. Transparency without new input.
+4. **`freelance` hidden assumption** — Surface the 10% overhead. Transparency without new input.
+5. **`new_job_raise` gap note** — "A 1-month gap would reduce savings by ~€X." Realism without new input.

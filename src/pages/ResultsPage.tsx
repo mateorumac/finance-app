@@ -145,6 +145,8 @@ export function ResultsPage() {
     };
   }, [isCutScenario, snapshot, scenario, results]);
 
+  const isReduceHoursScenario = scenario?.type === 'reduce-hours';
+
   const isBuyScenario = scenario?.type === 'buy';
   const buyShowFinancedNote = isBuyScenario && (scenario?.adjustments.monthlyExpenseChange ?? 0) > 0;
 
@@ -687,6 +689,11 @@ export function ResultsPage() {
             </>
           );
         })()}
+
+        {/* reduce_hours: work-related cost reduction note */}
+        {isReduceHoursScenario && (
+          <p className="results-financed-note">{t.results.reduceHoursCostNote}</p>
+        )}
 
         {/* buy_big: financed purchase note */}
         {buyShowFinancedNote && (

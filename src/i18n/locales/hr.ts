@@ -677,6 +677,9 @@ export const hr: Translations = {
     reduceHoursModalDesc: 'Radi manje sati uz manji prihod. Varijabilni troškovi će se također malo smanjiti.',
     reduceHoursBy: 'Smanji prihod za',
     reduceHoursNote: 'Varijabilni troškovi smanjit će se za pola od postotka smanjenja prihoda.',
+    reduceHoursLabel20: 'slobodan dan više',
+    reduceHoursLabel30: '3 radna dana tjedno',
+    reduceHoursLabel40: 'pola radnog vremena',
     freelanceModalTitle: 'Freelance / Samozaposlenje',
     freelanceModalDesc: 'Zamijeni plaću freelance prihodima. Dodatni prihod se postavlja na nulu, a varijabilni troškovi malo rastu.',
     freelanceIncomeLabel: 'Mjesečni freelance prihod',
@@ -873,6 +876,7 @@ export const hr: Translations = {
     payDebtNoChange: 'Nema promjene u otplatama',
 
     buyFinancedNote: 'Ako je kupovina na kredit, stvarni dug je viši nego što ovaj izračun pokazuje.',
+    reduceHoursCostNote: 'Manje radnih dana znači i manje troškova prijevoza, hrane i sličnih svakodnevnih izdataka.',
 
     compareThis: 'Usporedi ovaj scenarij',
     tryAnother: 'Isprobaj drugi scenarij',

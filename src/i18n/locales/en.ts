@@ -669,6 +669,9 @@ export const en = {
     reduceHoursModalDesc: 'Work fewer hours with reduced income. Variable costs will also decrease slightly.',
     reduceHoursBy: 'Reduce income by',
     reduceHoursNote: 'Variable costs will decrease by half of the income reduction rate.',
+    reduceHoursLabel20: 'extra day off',
+    reduceHoursLabel30: '3-day weeks',
+    reduceHoursLabel40: 'half-time',
 
     // ── Modal: freelance ──────────────────────────────────────────────────────
     freelanceModalTitle: 'Freelance / Self-Employed',
@@ -897,6 +900,7 @@ export const en = {
 
     // ── Buy big: financed purchase note ───────────────────────────────────────
     buyFinancedNote: 'If this is financed, actual debt exposure is higher than this model reflects.',
+    reduceHoursCostNote: 'Fewer working days also reduces commuting, food, and other work-related costs.',
 
     // ── Actions ───────────────────────────────────────────────────────────────
     compareThis: 'Compare This Scenario',

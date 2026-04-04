@@ -1096,10 +1096,15 @@ export function ScenariosPage() {
                         <button
                           key={pct}
                           type="button"
-                          className={`expense-preset ${hoursReduction === pct ? 'expense-preset--selected' : ''}`}
+                          className={`expense-preset expense-preset--labeled ${hoursReduction === pct ? 'expense-preset--selected' : ''}`}
                           onClick={() => setHoursReduction(pct)}
                         >
-                          {pct}%
+                          <span className="expense-preset__value">{pct}%</span>
+                          <span className="expense-preset__label">
+                            {pct === 20 ? t.scenarios.reduceHoursLabel20
+                              : pct === 30 ? t.scenarios.reduceHoursLabel30
+                              : t.scenarios.reduceHoursLabel40}
+                          </span>
                         </button>
                       ))}
                     </div>
