@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
-import { Button, UpgradeModal, SnapshotDeltaCard } from '../components/ui';
+import { Button, UpgradeModal, SnapshotDeltaCard, PurchaseCheckModal } from '../components/ui';
 import { getCapabilities, normalizePlan } from '../utils/capabilities';
 import { trackEvent } from '../utils/analytics';
 import { calculateMonthlyCashFlow, calculateRunway, determineZone } from '../utils/calculations';
@@ -80,11 +80,12 @@ interface SnapshotViewProps {
   snapshot: Snapshot;
   onCreateNew: () => void;
   fromAppOpen: boolean;
+  onOpenPurchaseCheck: () => void;
 }
 
 const NUDGE_THRESHOLD_DAYS = 14;
 
-function SnapshotView({ snapshot, onCreateNew, fromAppOpen }: SnapshotViewProps) {
+function SnapshotView({ snapshot, onCreateNew, fromAppOpen, onOpenPurchaseCheck }: SnapshotViewProps) {
   const navigate = useNavigate();
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
@@ -210,6 +211,19 @@ function SnapshotView({ snapshot, onCreateNew, fromAppOpen }: SnapshotViewProps)
         {insight}
       </motion.p>
 
+      {/* Purchase Check card */}
+      <motion.button
+        className="snapshot-home__purchase-card"
+        variants={itemV}
+        onClick={onOpenPurchaseCheck}
+      >
+        <div className="snapshot-home__purchase-card-text">
+          <span className="snapshot-home__purchase-card-title">{t.purchaseCheck.cardTitle}</span>
+          <span className="snapshot-home__purchase-card-body">{t.purchaseCheck.cardBody}</span>
+        </div>
+        <span className="snapshot-home__purchase-card-cta">{t.purchaseCheck.cardCta}</span>
+      </motion.button>
+
       {/* Explore */}
       <motion.div className="snapshot-home__explore" variants={itemV}>
         <p className="snapshot-home__explore-title">{t.snapshot.exploreTitle}</p>
@@ -278,6 +292,7 @@ export function SnapshotPage() {
   const [deltaContext, setDeltaContext] = useState<SnapshotDelta | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showPurchaseCheck, setShowPurchaseCheck] = useState(false);
 
   const handleCreateNew = () => {
     const plan = normalizePlan(profile?.plan);
@@ -362,6 +377,7 @@ export function SnapshotPage() {
               snapshot={activeSnapshot}
               onCreateNew={handleCreateNew}
               fromAppOpen={fromAppOpen}
+              onOpenPurchaseCheck={() => setShowPurchaseCheck(true)}
             />
           </motion.div>
         </div>
@@ -370,6 +386,11 @@ export function SnapshotPage() {
           isOpen={showUpgrade}
           reason="snapshot-limit"
           onClose={() => setShowUpgrade(false)}
+        />
+        <PurchaseCheckModal
+          isOpen={showPurchaseCheck}
+          snapshotId={activeSnapshot.id}
+          onClose={() => setShowPurchaseCheck(false)}
         />
       </>
     );

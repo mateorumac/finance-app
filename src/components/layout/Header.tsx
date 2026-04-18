@@ -70,7 +70,8 @@ export function Header() {
   const isComparePage = location.pathname.startsWith('/compare');
   const isProfilePage = location.pathname === '/profile';
   const isSupportPage = location.pathname === '/support';
-  const isDetailPage = isResultsPage || isComparePage || isProfilePage || isSupportPage;
+  const isPurchaseCheckPage = location.pathname === '/purchase-check';
+  const isDetailPage = isResultsPage || isComparePage || isProfilePage || isSupportPage || isPurchaseCheckPage;
   const { user, logout, profile } = useAuth();
   const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
@@ -83,6 +84,7 @@ export function Header() {
     : isComparePage ? t.compare.pageTitle
     : isProfilePage ? t.profile.title
     : isSupportPage ? t.support.title
+    : isPurchaseCheckPage ? t.purchaseCheck.pageTitle
     : undefined;
   const handleBack = () => isResultsPage ? navigate('/scenarios') : navigateBack();
   const capabilities = getCapabilities(profile?.plan);
@@ -154,7 +156,9 @@ export function Header() {
       // snapshot delta screen is active (same /snapshot path, different state).
       const selector = isResultsPage
         ? '.results-page'
-        : '.delta-page, .snapshot-page__content';
+        : isPurchaseCheckPage
+          ? '.purchase-check-page'
+          : '.delta-page, .snapshot-page__content';
       const container = document.querySelector(selector) as HTMLElement | null;
       if (!container) return;
 

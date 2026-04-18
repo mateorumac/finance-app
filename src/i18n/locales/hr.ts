@@ -1210,6 +1210,37 @@ export const hr: Translations = {
     appUpdateDesc: 'Dostupna je nova verzija. Ažuriraj za najnovija poboljšanja.',
   },
 
+  // ─── Provjera kupnje ──────────────────────────────────────────────────────────
+  purchaseCheck: {
+    // ── Ulazna kartica na SnapshotPage ────────────────────────────────────────
+    cardTitle: 'Razmišljaš o kupnji?',
+    cardBody: 'Vidi koliko te zapravo košta.',
+    cardCta: 'Provjeri →',
+
+    // ── Modal za unos ─────────────────────────────────────────────────────────
+    modalTitle: 'Provjera kupnje',
+    amountLabel: 'Iznos',
+    amountPlaceholder: '0',
+    labelLabel: 'Što je to?',
+    labelPlaceholder: 'npr. Slušalice (opcionalno)',
+    submit: 'Provjeri',
+
+    // ── Stranica rezultata ────────────────────────────────────────────────────
+    pageTitle: 'Provjera kupnje',
+    heroDaysLost: '–{n} dana piste',
+    heroNoDaysLost: 'Bez utjecaja na pistu',
+    recoveryLabel: 'Povrat',
+    recoveryValue: '~{n} dana prihoda',
+    safetyLabel: 'Sigurnost',
+    safetyStillSafe: 'I dalje sigurno',
+    safetyApproachingRisk: 'Blizu rizika',
+    safetyDropsBelow: 'Pada ispod sigurnosne rezerve',
+    reframe: 'Ako preskoči ovo, dobivaš ~{n} dodatnih dana slobode.',
+    checkAnother: 'Provjeri drugi iznos',
+    done: 'Gotovo',
+    invalidAmount: 'Unesi valjani iznos.',
+  },
+
   // ─── PWA install banner ───────────────────────────────────────────────────────
   installBanner: {
     text: 'Dodaj na početni zaslon',

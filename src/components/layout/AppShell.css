@@ -32,9 +32,10 @@
   touch-action: pan-y;
 }
 
-/* Results page + delta page: hero connects flush to top — zero top padding */
+/* Results page + delta page + purchase-check: hero connects flush to top — zero top padding */
 .app-shell__content:has(.results-page),
-.app-shell__content:has(.delta-page) {
+.app-shell__content:has(.delta-page),
+.app-shell__content:has(.purchase-check-page) {
   padding-top: 0;
 }
 
@@ -65,12 +66,14 @@
  * at the top while the inner results-page scroll container scrolls beneath it.
  */
 .app-shell:has(.results-page),
-.app-shell:has(.delta-page) {
+.app-shell:has(.delta-page),
+.app-shell:has(.purchase-check-page) {
   position: relative;
 }
 
 .app-shell:has(.results-page) .header,
-.app-shell:has(.delta-page) .header {
+.app-shell:has(.delta-page) .header,
+.app-shell:has(.purchase-check-page) .header {
   position: absolute;
   top: 0;
   left: 0;
@@ -84,7 +87,8 @@
 
 /* Header gains a filled surface once the user scrolls past the hero. */
 .app-shell:has(.results-page) .header.header--scrolled,
-.app-shell:has(.delta-page) .header.header--scrolled {
+.app-shell:has(.delta-page) .header.header--scrolled,
+.app-shell:has(.purchase-check-page) .header.header--scrolled {
   background: rgba(15, 15, 20, 0.88);
   border-bottom-color: var(--color-border-subtle);
   backdrop-filter: blur(14px);
@@ -116,7 +120,8 @@
   }
 
   .app-shell__content:has(.results-page),
-  .app-shell__content:has(.delta-page) {
+  .app-shell__content:has(.delta-page),
+  .app-shell__content:has(.purchase-check-page) {
     padding-top: 0;
   }
 }

@@ -18,6 +18,7 @@ import {
   ComparePage,
   ProfilePage,
   SupportPage,
+  PurchaseCheckPage,
 } from './pages';
 import { AppUpdateBanner } from './components/ui/AppUpdateBanner';
 import { AppInstallBanner } from './components/ui/AppInstallBanner';
@@ -69,6 +70,7 @@ function App() {
                   <Route path="/compare/:scenarioId?" element={<ComparePage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/support" element={<SupportPage />} />
+                  <Route path="/purchase-check" element={<PurchaseCheckPage />} />
                 </Route>
               </Route>
 

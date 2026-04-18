@@ -1363,6 +1363,37 @@ export const en = {
     appUpdate: 'Update app',
     appUpdateDesc: 'A new version is available. Update to get the latest improvements.',
   },
+
+  // ─── Purchase Check ───────────────────────────────────────────────────────────
+  purchaseCheck: {
+    // ── Entry card on SnapshotPage ────────────────────────────────────────────
+    cardTitle: 'Thinking about a purchase?',
+    cardBody: 'See what it actually costs you.',
+    cardCta: 'Check it →',
+
+    // ── Input modal ───────────────────────────────────────────────────────────
+    modalTitle: 'Purchase Check',
+    amountLabel: 'Amount',
+    amountPlaceholder: '0',
+    labelLabel: 'What is it?',
+    labelPlaceholder: 'e.g. New headphones (optional)',
+    submit: 'Check',
+
+    // ── Results page ──────────────────────────────────────────────────────────
+    pageTitle: 'Purchase Check',
+    heroDaysLost: '–{n} days of runway',
+    heroNoDaysLost: 'No runway impact',
+    recoveryLabel: 'Recovery',
+    recoveryValue: '~{n} days of income',
+    safetyLabel: 'Safety',
+    safetyStillSafe: 'Still safe',
+    safetyApproachingRisk: 'Approaching risk',
+    safetyDropsBelow: 'Drops below safety buffer',
+    reframe: 'If you skip this, you gain ~{n} extra days of freedom.',
+    checkAnother: 'Check another amount',
+    done: 'Done',
+    invalidAmount: 'Please enter a valid amount.',
+  },
 } as const;
 
 // Recursively replaces every leaf string literal with `string`.
