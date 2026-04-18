@@ -26,6 +26,14 @@
     0 0 0 1px rgba(255, 255, 255, 0.04) inset;
 }
 
+.purchase-modal__helper {
+  font-size: 0.8125rem;
+  color: var(--color-text-subtle);
+  margin: -0.25rem 0 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
 .purchase-modal__title {
   font-size: 1.0625rem;
   font-weight: 600;

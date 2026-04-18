@@ -131,6 +131,8 @@ export function PurchaseCheckModal({ isOpen, snapshotId, onClose }: PurchaseChec
             <Button fullWidth onClick={handleSubmit}>
               {t.purchaseCheck.submit}
             </Button>
+
+            <p className="purchase-modal__helper">{t.purchaseCheck.modalHelper}</p>
           </motion.div>
         </motion.div>
       )}

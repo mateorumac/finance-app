@@ -1218,12 +1218,13 @@ export const hr: Translations = {
     cardCta: 'Izračunaj',
 
     // ── Modal za unos ─────────────────────────────────────────────────────────
-    modalTitle: 'Provjera kupnje',
+    modalTitle: 'Koliko te ovo stvarno košta?',
     amountLabel: 'Iznos',
     amountPlaceholder: '0',
-    labelLabel: 'Što je to?',
-    labelPlaceholder: 'npr. Slušalice (opcionalno)',
-    submit: 'Provjeri',
+    labelLabel: 'Što kupuješ? (opcionalno)',
+    labelPlaceholder: 'npr. nove slušalice',
+    modalHelper: 'Saznaj koliko te dana rada ovo košta.',
+    submit: 'Izračunaj',
 
     // ── Stranica rezultata ────────────────────────────────────────────────────
     pageTitle: 'Provjera kupnje',
@@ -1233,6 +1234,12 @@ export const hr: Translations = {
     heroSubline: 'Tvoja pista se skraćuje za ~{n} dana.',
     heroSublineZero: 'Tvoja pista ostaje nepromijenjena.',
     runwayLabel: 'Stanje',
+    remainingLabel: 'Preostaje ti',
+    stateNoImpact: 'Bez utjecaja na stanje.',
+    stateMinor: 'Minimalan utjecaj na stanje.',
+    stateModerate: 'Blagi pad financijske sigurnosti.',
+    stateSignificant: 'Ova kupnja osjetno smanjuje tvoju sigurnost.',
+    stateCritical: 'Ova kupnja te dovodi ispod sigurnog nivoa.',
     recoveryLabel: 'Povrat',
     recoveryValue: 'To je {pct}% tvog mjesečnog prihoda.',
     recoveryValueLessThanOne: 'Manje od jednog dana plaće.',

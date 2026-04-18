@@ -111,10 +111,16 @@ export function PurchaseCheckPage() {
       ? t.purchaseCheck.heroNoDaysWork
       : t.purchaseCheck.heroDaysWork.replace('{n}', String(recoveryDays));
 
-  const runwayText =
+  const stateText =
     daysLost === 0
-      ? t.purchaseCheck.heroSublineZero
-      : t.purchaseCheck.heroSubline.replace('{n}', String(daysLost));
+      ? t.purchaseCheck.stateNoImpact
+      : newZone === 'safe'
+        ? t.purchaseCheck.stateMinor
+        : newZone === 'caution'
+          ? t.purchaseCheck.stateModerate
+          : newZone === 'stress'
+            ? t.purchaseCheck.stateSignificant
+            : t.purchaseCheck.stateCritical;
 
   const contextLine = label ? `${label} · ${formatMoney(amount)}` : formatMoney(amount);
 
@@ -134,6 +140,7 @@ export function PurchaseCheckPage() {
     return <>{before}<span className="purchase-check-hero__subline-pct">{incomePct}%</span>{after.slice(1)}</>;
   })();
 
+  const remainingSavings = Math.max(0, snapshot.liquidSavings - amount);
   const reframeText = t.purchaseCheck.reframe.replace('{n}', String(daysLost));
 
   return (
@@ -195,7 +202,11 @@ export function PurchaseCheckPage() {
         >
           <div className="purchase-check-stat">
             <span className="purchase-check-stat__label">{t.purchaseCheck.runwayLabel}</span>
-            <span className="purchase-check-stat__value">{runwayText}</span>
+            <span className="purchase-check-stat__value">{stateText}</span>
+          </div>
+          <div className="purchase-check-stat">
+            <span className="purchase-check-stat__label">{t.purchaseCheck.remainingLabel}</span>
+            <span className="purchase-check-stat__value">{formatMoney(remainingSavings)}</span>
           </div>
           <div className="purchase-check-stat">
             <span className="purchase-check-stat__label">{t.purchaseCheck.safetyLabel}</span>
