@@ -221,7 +221,12 @@ function SnapshotView({ snapshot, onCreateNew, fromAppOpen, onOpenPurchaseCheck 
           <span className="snapshot-home__purchase-card-title">{t.purchaseCheck.cardTitle}</span>
           <span className="snapshot-home__purchase-card-body">{t.purchaseCheck.cardBody}</span>
         </div>
-        <span className="snapshot-home__purchase-card-cta">{t.purchaseCheck.cardCta}</span>
+        <span className="snapshot-home__purchase-card-cta">
+          {t.purchaseCheck.cardCta}
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 3l5 5-5 5" />
+          </svg>
+        </span>
       </motion.button>
 
       {/* Explore */}

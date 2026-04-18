@@ -1214,8 +1214,8 @@ export const hr: Translations = {
   purchaseCheck: {
     // ── Ulazna kartica na SnapshotPage ────────────────────────────────────────
     cardTitle: 'Razmišljaš o kupnji?',
-    cardBody: 'Vidi koliko te zapravo košta.',
-    cardCta: 'Provjeri →',
+    cardBody: 'Saznaj koliko te dana rada ovo košta.',
+    cardCta: 'Izračunaj',
 
     // ── Modal za unos ─────────────────────────────────────────────────────────
     modalTitle: 'Provjera kupnje',
@@ -1227,14 +1227,19 @@ export const hr: Translations = {
 
     // ── Stranica rezultata ────────────────────────────────────────────────────
     pageTitle: 'Provjera kupnje',
-    heroDaysLost: '–{n} dana piste',
-    heroNoDaysLost: 'Bez utjecaja na pistu',
+    heroDaysWork: '~{n} dana rada',
+    heroNoDaysWork: '~0 dana rada',
+    heroWorkLessThanOne: '< 1 dan rada',
+    heroSubline: 'Tvoja pista se skraćuje za ~{n} dana.',
+    heroSublineZero: 'Tvoja pista ostaje nepromijenjena.',
+    runwayLabel: 'Stanje',
     recoveryLabel: 'Povrat',
-    recoveryValue: '~{n} dana prihoda',
+    recoveryValue: 'To je {pct}% tvog mjesečnog prihoda.',
+    recoveryValueLessThanOne: 'Manje od jednog dana plaće.',
     safetyLabel: 'Sigurnost',
-    safetyStillSafe: 'I dalje sigurno',
-    safetyApproachingRisk: 'Blizu rizika',
-    safetyDropsBelow: 'Pada ispod sigurnosne rezerve',
+    safetyStillSafe: 'Unutar sigurne zone',
+    safetyApproachingRisk: 'Blizu zone rizika',
+    safetyDropsBelow: 'Ispod sigurnosne rezerve',
     reframe: 'Ako preskoči ovo, dobivaš ~{n} dodatnih dana slobode.',
     checkAnother: 'Provjeri drugi iznos',
     done: 'Gotovo',

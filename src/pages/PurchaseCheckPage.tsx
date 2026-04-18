@@ -36,9 +36,11 @@ function computePurchaseImpact(snapshot: Snapshot, amount: number) {
   const daysLost = Math.round(runwayLossMonths * 30);
 
   const dailyIncome = monthlyIncome / 30;
-  const recoveryDays = dailyIncome > 0 ? Math.round(amount / dailyIncome) : 0;
+  const rawRecoveryDays = dailyIncome > 0 ? amount / dailyIncome : 0;
+  const recoveryDays = Math.round(rawRecoveryDays);
+  const recoveryLessThanOne = dailyIncome > 0 && rawRecoveryDays > 0 && rawRecoveryDays < 1;
 
-  return { daysLost, recoveryDays, newZone };
+  return { daysLost, recoveryDays, recoveryLessThanOne, newZone };
 }
 
 const fadeUp = {
@@ -49,6 +51,34 @@ const fadeUp = {
     transition: { duration: 0.4, ease: [0.25, 0, 0.35, 1], delay: i * 0.08 },
   }),
 };
+
+function CheckIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="2,7 5.5,10.5 12,3.5" />
+    </svg>
+  );
+}
+
+function WarningIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 2L12.5 11.5H1.5L7 2Z" />
+      <line x1="7" y1="6" x2="7" y2="8.5" />
+      <circle cx="7" cy="10.5" r="0.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function ErrorIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="7" cy="7" r="5.5" />
+      <line x1="5" y1="5" x2="9" y2="9" />
+      <line x1="9" y1="5" x2="5" y2="9" />
+    </svg>
+  );
+}
 
 export function PurchaseCheckPage() {
   const location = useLocation();
@@ -70,13 +100,21 @@ export function PurchaseCheckPage() {
 
   if (!snapshot || !amount) return null;
 
-  const { daysLost, recoveryDays, newZone } = computePurchaseImpact(snapshot, amount);
+  const { daysLost, recoveryDays, recoveryLessThanOne, newZone } = computePurchaseImpact(snapshot, amount);
   const zoneColors = ZONE_COLORS[newZone];
+  const monthlyIncome = calculateMonthlyIncome(snapshot, 'realistic');
+  const incomePct = monthlyIncome > 0 ? Math.round((amount / monthlyIncome) * 100) : null;
 
-  const heroText =
+  const heroText = recoveryLessThanOne
+    ? t.purchaseCheck.heroWorkLessThanOne
+    : recoveryDays === 0
+      ? t.purchaseCheck.heroNoDaysWork
+      : t.purchaseCheck.heroDaysWork.replace('{n}', String(recoveryDays));
+
+  const runwayText =
     daysLost === 0
-      ? t.purchaseCheck.heroNoDaysLost
-      : t.purchaseCheck.heroDaysLost.replace('{n}', String(daysLost));
+      ? t.purchaseCheck.heroSublineZero
+      : t.purchaseCheck.heroSubline.replace('{n}', String(daysLost));
 
   const contextLine = label ? `${label} · ${formatMoney(amount)}` : formatMoney(amount);
 
@@ -87,11 +125,16 @@ export function PurchaseCheckPage() {
         ? t.purchaseCheck.safetyApproachingRisk
         : t.purchaseCheck.safetyDropsBelow;
 
-  const safetyIcon =
-    newZone === 'safe' ? '✅' : newZone === 'caution' ? '⚠️' : '❌';
+  const SafetyIcon = newZone === 'safe' ? CheckIcon : newZone === 'caution' ? WarningIcon : ErrorIcon;
+
+  const recoverySubline = (() => {
+    if (recoveryLessThanOne) return <>{t.purchaseCheck.recoveryValueLessThanOne}</>;
+    if (incomePct === null) return null;
+    const [before, after] = t.purchaseCheck.recoveryValue.split('{pct}');
+    return <>{before}<span className="purchase-check-hero__subline-pct">{incomePct}%</span>{after.slice(1)}</>;
+  })();
 
   const reframeText = t.purchaseCheck.reframe.replace('{n}', String(daysLost));
-  const recoveryText = t.purchaseCheck.recoveryValue.replace('{n}', String(recoveryDays));
 
   return (
     <div
@@ -124,29 +167,41 @@ export function PurchaseCheckPage() {
           >
             {heroText}
           </motion.p>
+          {recoverySubline && (
+            <motion.p
+              className="purchase-check-hero__subline"
+              custom={2}
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+            >
+              {recoverySubline}
+            </motion.p>
+          )}
         </div>
         <div className="purchase-check-hero__fade" />
       </div>
 
       {/* ── Content ── */}
-      <div className="purchase-check-content page-content">
-        {/* Stats grid */}
+      <div className="purchase-check-content">
+
+        {/* Inline stats — no card */}
         <motion.div
           className="purchase-check-stats"
-          custom={2}
+          custom={3}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
         >
-          <div className="purchase-check-stats__row">
-            <span className="purchase-check-stats__label">{t.purchaseCheck.recoveryLabel}</span>
-            <span className="purchase-check-stats__value">{recoveryText}</span>
+          <div className="purchase-check-stat">
+            <span className="purchase-check-stat__label">{t.purchaseCheck.runwayLabel}</span>
+            <span className="purchase-check-stat__value">{runwayText}</span>
           </div>
-          <div className="purchase-check-stats__divider" />
-          <div className="purchase-check-stats__row">
-            <span className="purchase-check-stats__label">{t.purchaseCheck.safetyLabel}</span>
-            <span className="purchase-check-stats__value">
-              {safetyIcon} {safetyText}
+          <div className="purchase-check-stat">
+            <span className="purchase-check-stat__label">{t.purchaseCheck.safetyLabel}</span>
+            <span className="purchase-check-stat__value purchase-check-stat__value--zone">
+              <SafetyIcon />
+              {safetyText}
             </span>
           </div>
         </motion.div>
@@ -155,7 +210,7 @@ export function PurchaseCheckPage() {
         {daysLost > 0 && (
           <motion.p
             className="purchase-check-reframe"
-            custom={3}
+            custom={4}
             variants={fadeUp}
             initial="hidden"
             animate="visible"
@@ -167,15 +222,15 @@ export function PurchaseCheckPage() {
         {/* CTAs */}
         <motion.div
           className="purchase-check-actions"
-          custom={4}
+          custom={5}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
         >
-          <Button variant="secondary" fullWidth onClick={() => navigate(-1)}>
+          <Button fullWidth onClick={() => navigate(-1)}>
             {t.purchaseCheck.checkAnother}
           </Button>
-          <Button fullWidth onClick={() => navigate('/snapshot')}>
+          <Button variant="secondary" fullWidth onClick={() => navigate('/snapshot')}>
             {t.purchaseCheck.done}
           </Button>
         </motion.div>

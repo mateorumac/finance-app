@@ -1368,8 +1368,8 @@ export const en = {
   purchaseCheck: {
     // ── Entry card on SnapshotPage ────────────────────────────────────────────
     cardTitle: 'Thinking about a purchase?',
-    cardBody: 'See what it actually costs you.',
-    cardCta: 'Check it →',
+    cardBody: 'Find out how many days of work it costs you.',
+    cardCta: 'Calculate',
 
     // ── Input modal ───────────────────────────────────────────────────────────
     modalTitle: 'Purchase Check',
@@ -1381,14 +1381,19 @@ export const en = {
 
     // ── Results page ──────────────────────────────────────────────────────────
     pageTitle: 'Purchase Check',
-    heroDaysLost: '–{n} days of runway',
-    heroNoDaysLost: 'No runway impact',
+    heroDaysWork: '~{n} days of work',
+    heroNoDaysWork: '~0 days of work',
+    heroWorkLessThanOne: '< 1 day of work',
+    heroSubline: 'Your runway shortens by ~{n} days.',
+    heroSublineZero: 'Your runway remains unchanged.',
+    runwayLabel: 'Runway',
     recoveryLabel: 'Recovery',
-    recoveryValue: '~{n} days of income',
+    recoveryValue: "That's {pct}% of your monthly income.",
+    recoveryValueLessThanOne: "Less than a day's pay.",
     safetyLabel: 'Safety',
-    safetyStillSafe: 'Still safe',
-    safetyApproachingRisk: 'Approaching risk',
-    safetyDropsBelow: 'Drops below safety buffer',
+    safetyStillSafe: 'Within safe zone',
+    safetyApproachingRisk: 'Approaching risk zone',
+    safetyDropsBelow: 'Below safety buffer',
     reframe: 'If you skip this, you gain ~{n} extra days of freedom.',
     checkAnother: 'Check another amount',
     done: 'Done',
