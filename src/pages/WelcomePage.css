@@ -145,6 +145,16 @@
 
 /* Middle word — brand gradient + soft glow, sole visual highlight */
 .welcome__headline-white {
+  /* Larger than the surrounding lines so the highlight word carries the emphasis */
+  font-size: 1.14em;
+  /*
+    background-clip:text clips to the line box, so a tight line-height cuts
+    descenders (the "gg" in "biggest"). Give the word its own breathing room
+    and pull it back with negative margins so the block spacing is unchanged.
+  */
+  line-height: 1.15;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
   background: linear-gradient(
     135deg,
     var(--color-text) 0%,
