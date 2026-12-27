@@ -9,7 +9,6 @@ import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
 import { Button, UpgradeModal, SnapshotDeltaCard, PurchaseCheckModal } from '../components/ui';
 import { getCapabilities, normalizePlan } from '../utils/capabilities';
-import { trackEvent } from '../utils/analytics';
 import { calculateMonthlyCashFlow, calculateRunway, determineZone } from '../utils/calculations';
 import { calculateSnapshotDelta } from '../utils/snapshotDelta';
 import type { SnapshotDelta } from '../utils/snapshotDelta';
@@ -317,17 +316,8 @@ export function SnapshotPage() {
   const handleSave = async (data: CreateSnapshotDTO) => {
     setIsSaving(true);
     try {
-      const isFirst = snapshots.length === 0;
       const prevSnapshot = activeSnapshot;
       const newSnapshot = await createSnapshot(data);
-      trackEvent('snapshot_created');
-      if (isFirst && profile?.id) {
-        const key = `easeful_first_snapshot_${profile.id}`;
-        if (!localStorage.getItem(key)) {
-          localStorage.setItem(key, '1');
-          trackEvent('first_snapshot_created');
-        }
-      }
       if (prevSnapshot) {
         // Show delta screen. Replace location state so Header re-runs its
         // scroll-listener effect and attaches to .delta-page instead of

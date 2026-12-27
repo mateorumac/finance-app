@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from '../../context/I18nContext';
 import { openCheckout } from '../../utils/billing';
-import { trackEvent } from '../../utils/analytics';
 import './UpgradeModal.css';
 
 export type UpgradeReason = 'snapshot-limit' | 'scenario-limit' | 'pdf' | 'compare' | 'delete-scenario';
@@ -60,16 +59,13 @@ export function UpgradeModal({ isOpen, reason, onClose }: UpgradeModalProps) {
   }, [onClose]);
 
   const handleUpgrade = useCallback(() => {
-    trackEvent('upgrade_clicked', { reason });
     // TODO: track checkout_completed once Stripe webhook / post-payment redirect is wired up
-    trackEvent('checkout_started', { reason });
     onClose();
     openCheckout(lang);
   }, [onClose, lang, reason]);
 
   useEffect(() => {
     if (!isOpen) return;
-    trackEvent('upgrade_prompt_shown', { reason });
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') handleClose();
     };

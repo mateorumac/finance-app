@@ -12,7 +12,6 @@ import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
 import { resolveScenarioLabel, resolveScenarioTypeLabel } from '../utils/scenarios';
 import { getCapabilities } from '../utils/capabilities';
-import { trackEvent } from '../utils/analytics';
 import './ScenariosPage.css';
 
 type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency';
@@ -156,7 +155,6 @@ export function ScenariosPage() {
       setShowUpgrade(true);
       return;
     }
-    trackEvent('scenario_opened', { scenario_type: 'custom' });
     // Initialise field values from the active snapshot
     if (activeSnapshot) {
       setCustomPrimaryIncome(activeSnapshot.primaryIncome);
@@ -180,7 +178,6 @@ export function ScenariosPage() {
       setShowUpgrade(true);
       return;
     }
-    trackEvent('scenario_opened', { scenario_type: type });
     if (scenariosWithInput.includes(type)) {
       setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency');
       setSelectedType(type);
@@ -481,7 +478,6 @@ export function ScenariosPage() {
       }
 
       const scenario = await createScenario(scenarioData);
-      trackEvent('scenario_applied', { scenario_type: selectedType });
       navigate(`/results/${scenario.id}`);
     } catch (error) {
       console.error('Failed to create scenario:', error);

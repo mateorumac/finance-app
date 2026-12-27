@@ -69,9 +69,8 @@ export function Header() {
   const isResultsPage = location.pathname.startsWith('/results/');
   const isComparePage = location.pathname.startsWith('/compare');
   const isProfilePage = location.pathname === '/profile';
-  const isSupportPage = location.pathname === '/support';
   const isPurchaseCheckPage = location.pathname === '/purchase-check';
-  const isDetailPage = isResultsPage || isComparePage || isProfilePage || isSupportPage || isPurchaseCheckPage;
+  const isDetailPage = isResultsPage || isComparePage || isProfilePage || isPurchaseCheckPage;
   const { user, logout, profile } = useAuth();
   const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
@@ -83,7 +82,6 @@ export function Header() {
     ? (resultsScenario ? resolveScenarioLabel(resultsScenario, t) : undefined)
     : isComparePage ? t.compare.pageTitle
     : isProfilePage ? t.profile.title
-    : isSupportPage ? t.support.title
     : isPurchaseCheckPage ? t.purchaseCheck.pageTitle
     : undefined;
   const handleBack = () => isResultsPage ? navigate('/scenarios') : navigateBack();

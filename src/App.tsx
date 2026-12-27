@@ -1,7 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { trackEvent, trackPageView } from './utils/analytics';
 import { AppDataProvider } from './context/AppDataContext';
 import { NavigationProvider } from './context/NavigationContext';
 import { SettingsProvider } from './context/SettingsContext';
@@ -17,29 +15,13 @@ import {
   HistoryPage,
   ComparePage,
   ProfilePage,
-  SupportPage,
   PurchaseCheckPage,
 } from './pages';
 import { AppUpdateBanner } from './components/ui/AppUpdateBanner';
 import { AppInstallBanner } from './components/ui/AppInstallBanner';
 import './App.css';
 
-function RouteTracker() {
-  const location = useLocation();
-  useEffect(() => {
-    trackPageView(location.pathname);
-  }, [location.pathname]);
-  return null;
-}
-
 function App() {
-  useEffect(() => {
-    if (!sessionStorage.getItem('easeful_app_opened')) {
-      sessionStorage.setItem('easeful_app_opened', '1');
-      trackEvent('app_opened');
-    }
-  }, []);
-
   return (
     <AuthProvider>
       <SettingsProvider>
@@ -47,7 +29,6 @@ function App() {
       <AppDataProvider>
         <BrowserRouter>
           <NavigationProvider>
-            <RouteTracker />
             <AppUpdateBanner />
             <AppInstallBanner />
             <Routes>
@@ -69,7 +50,7 @@ function App() {
                   <Route path="/history" element={<HistoryPage />} />
                   <Route path="/compare/:scenarioId?" element={<ComparePage />} />
                   <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/support" element={<SupportPage />} />
+                  <Route path="/support" element={<Navigate to="/profile" replace />} />
                   <Route path="/purchase-check" element={<PurchaseCheckPage />} />
                 </Route>
               </Route>

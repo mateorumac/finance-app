@@ -3,12 +3,10 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
-import { useNavigation } from '../context/NavigationContext';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { useAppUpdate, activateAndReload } from '../components/ui/AppUpdateBanner';
 import { supabase } from '../lib/supabase';
 import { formatPlan } from '../utils/capabilities';
-import { trackEvent } from '../utils/analytics';
 import { openCheckout, openManage } from '../utils/billing';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
 import type { SelectOption } from '../components/ui';
@@ -66,7 +64,6 @@ function formatMemberSince(dateStr: string, lang: string): string {
 export function ProfilePage() {
   const { user, profile, logout, updateProfile } = useAuth();
   const { t, lang } = useTranslation();
-  const { navigateWithSwipe } = useNavigation();
   const { isInstallable, isInstalled, install } = useInstallPrompt();
   const { updateAvailable } = useAppUpdate();
 
@@ -251,7 +248,6 @@ export function ProfilePage() {
       console.log('[DeleteAccount] Done — signing out and redirecting.');
       // Auth user is already deleted — signOut will 403 because the JWT is
       // invalidated. Fire-and-forget; the redirect clears the session client-side.
-      trackEvent('account_deleted');
       supabase.auth.signOut().catch(() => {});
       window.location.href = '/';
     } catch (err) {
@@ -272,7 +268,6 @@ export function ProfilePage() {
     setIsSavingSettings(false);
     if (!error) {
       updateProfile({ ...profile, [field]: value });
-      trackEvent(field === 'language' ? 'language_changed' : 'currency_changed', { value });
       showToast(t.profile.savedToast);
     } else {
       // Revert the local select back to the profile value
@@ -299,7 +294,6 @@ export function ProfilePage() {
     if (!error) {
       updateProfile({ ...profile, display_name: trimmed || null });
       setShowEditName(false);
-      trackEvent('display_name_updated');
       showToast(t.profile.nameUpdatedToast);
     } else {
       setEditNameError(t.profile.saveFailedToast);
@@ -396,39 +390,13 @@ export function ProfilePage() {
               <Button
                 fullWidth
                 onClick={profile.plan === 'free'
-                  ? () => { trackEvent('upgrade_plan_clicked', { source: 'profile' }); openCheckout(lang); }
-                  : () => { trackEvent('manage_subscription_clicked'); openManage(lang); }
+                  ? () => { openCheckout(lang); }
+                  : () => { openManage(lang); }
                 }
               >
                 {profile.plan === 'free' ? t.profile.upgradePlan : t.profile.manageSubscription}
               </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* ── Support ── */}
-        <Card className="profile-card">
-          <CardHeader title={t.profile.supportTitle} />
-          <CardContent>
-            <button
-              className="profile-support__row"
-              onClick={() => { trackEvent('contact_support_clicked'); navigateWithSwipe('/support', 1); }}
-            >
-              <span className="profile-support__label">{t.profile.contactSupport}</span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-            <p className="profile-support__hint">{t.profile.supportHint}</p>
           </CardContent>
         </Card>
 
@@ -441,7 +409,7 @@ export function ProfilePage() {
                 <>
                   <button
                     className="profile-support__row"
-                    onClick={() => { trackEvent('pwa_install_clicked'); install(); }}
+                    onClick={() => install()}
                   >
                     <span className="profile-support__label">{t.profile.appInstall}</span>
                     <svg

@@ -1207,31 +1207,6 @@ export const en = {
     RON: 'Romanian Leu (lei)',
   },
 
-  // ─── Support page ─────────────────────────────────────────────────────────────
-
-  support: {
-    title: 'Support',
-    subtitle: 'How can we help?',
-    goBack: 'Go back',
-    reasonAccount: 'Account issue',
-    reasonScenario: 'Scenario issue',
-    reasonBilling: 'Billing issue',
-    reasonFeature: 'Feature request',
-    reasonBug: 'Report a bug',
-    reasonOther: 'Something else',
-    messageLabel: 'Describe your issue',
-    messagePlaceholder: 'Tell us what\'s happening…',
-    attachLabel: 'Attach screenshot (optional)',
-    attachRemove: 'Remove attachment',
-    send: 'Send',
-    sending: 'Sending…',
-    successTitle: 'Request sent',
-    successMessage: 'Your support request has been submitted successfully. We\'ll get back to you within 24–48 hours.',
-    errorTitle: 'Something went wrong',
-    errorMessage: 'We couldn\'t send your request right now. Please try again.',
-    comingSoon: 'Messaging support will be available soon.',
-  },
-
   // ─── Upgrade modal ────────────────────────────────────────────────────────────
   upgrade: {
     title: 'Unlock Pro',
@@ -1308,12 +1283,6 @@ export const en = {
     upgradePlan: 'Upgrade Plan',
     manageSubscription: 'Manage Subscription',
     subscriptionComingSoon: 'Subscription management coming soon.',
-
-    // ── Support card ──────────────────────────────────────────────────────────
-    supportTitle: 'Support',
-    contactSupport: 'Contact support',
-    supportHint: 'We usually reply within 24-48h.',
-    supportComingSoon: 'Support inbox coming soon.',
 
     // ── Log out ───────────────────────────────────────────────────────────────
     logOut: 'Log out',

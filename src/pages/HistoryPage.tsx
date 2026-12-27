@@ -10,7 +10,6 @@ import { Button, Card, ConfirmModal, Input, LockedSnapshotModal, UpgradeModal } 
 import { calculateRunway, determineZone } from '../utils/calculations';
 import { calculateSnapshotDelta } from '../utils/snapshotDelta';
 import { resolveScenarioLabel } from '../utils/scenarios';
-import { trackEvent } from '../utils/analytics';
 import type { Snapshot, ZoneType } from '../types';
 import type { Translations } from '../i18n';
 import './HistoryPage.css';
@@ -134,7 +133,6 @@ export function HistoryPage() {
       await deleteSnapshot(deleteTarget.id);
     } else {
       await deleteScenario(deleteTarget.id);
-      trackEvent('scenario_deleted', { scenario_type: deleteTarget.scenarioType, scenario_name: deleteTarget.name });
     }
 
     setDeleteTarget(null);

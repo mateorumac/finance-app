@@ -1068,31 +1068,6 @@ export const hr: Translations = {
     greetingPrefix: 'Hej',
   },
 
-  // ─── Support page ─────────────────────────────────────────────────────────────
-
-  support: {
-    title: 'Podrška',
-    subtitle: 'Kako ti možemo pomoći danas?',
-    goBack: 'Natrag',
-    reasonAccount: 'Poteškoća s računom',
-    reasonScenario: 'Poteškoća sa scenarijem',
-    reasonBilling: 'Pitanje o naplati',
-    reasonFeature: 'Prijedlog nove mogućnosti',
-    reasonBug: 'Prijava greške',
-    reasonOther: 'Nešto drugo',
-    messageLabel: 'Opiši problem',
-    messagePlaceholder: 'Opiši nam što se dogodilo…',
-    attachLabel: 'Priloži fotografiju (nije obavezno)',
-    attachRemove: 'Ukloni prilog',
-    send: 'Pošalji',
-    sending: 'Slanje…',
-    successTitle: 'Zahtjev poslan',
-    successMessage: 'Tvoj zahtjev za podršku je uspješno poslan. Javit ćemo ti se u roku 24–48 sati.',
-    errorTitle: 'Nešto je pošlo po krivu',
-    errorMessage: 'Nismo uspjeli poslati tvoj zahtjev. Pokušaj ponovo.',
-    comingSoon: 'Odgovor možeš očekivati unutar 24–48 sati.',
-  },
-
   // ─── Upgrade modal ────────────────────────────────────────────────────────────
   upgrade: {
     title: 'Otključaj Pro',
@@ -1154,12 +1129,6 @@ export const hr: Translations = {
     upgradePlan: 'Nadogradi plan',
     manageSubscription: 'Upravljaj pretplatom',
     subscriptionComingSoon: 'Upravljanje pretplatom uskoro dolazi.',
-
-    // ── Support card ──────────────────────────────────────────────────────────
-    supportTitle: 'Podrška',
-    contactSupport: 'Kontaktiraj podršku',
-    supportHint: 'Obično odgovorimo unutar 24–48 sati.',
-    supportComingSoon: 'Inbox podrške uskoro dolazi.',
 
     // ── Log out ───────────────────────────────────────────────────────────────
     logOut: 'Odjavi se',
