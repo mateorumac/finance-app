@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button, Input, Select } from "../components/ui";
@@ -88,7 +88,7 @@ export function OnboardingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Tracks slide direction: 1 = forward, -1 = back
-  const direction = useRef(1);
+  const [direction, setDirection] = useState(1);
 
   const { settings, updateSettings } = useSettings();
   const { t } = useTranslation();
@@ -97,12 +97,12 @@ export function OnboardingPage() {
   const currencyOptions = CURRENCIES.map((code) => ({ value: code, label: t.currencies[code] }));
 
   function goNext() {
-    direction.current = 1;
+    setDirection(1);
     setStep((s) => Math.min(s + 1, 3));
   }
 
   function goBack() {
-    direction.current = -1;
+    setDirection(-1);
     setStep((s) => Math.max(s - 1, 1));
   }
 
@@ -175,12 +175,12 @@ export function OnboardingPage() {
           <div className="ob-content">
             <AnimatePresence
               mode="wait"
-              custom={direction.current}
+              custom={direction}
               initial={false}
             >
               <motion.div
                 key={step}
-                custom={direction.current}
+                custom={direction}
                 variants={stepVariants}
                 initial="enter"
                 animate="center"

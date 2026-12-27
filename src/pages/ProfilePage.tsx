@@ -5,7 +5,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { useStore } from '../context/useStore';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
-import { useAppUpdate, activateAndReload } from '../components/ui/AppUpdateBanner';
+import { useAppUpdate, activateAndReload } from '../hooks/useAppUpdate';
 import { Button, Card, CardHeader, CardContent, ConfirmModal, Select, Input } from '../components/ui';
 import type { SelectOption } from '../components/ui';
 import {

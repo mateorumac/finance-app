@@ -16,9 +16,9 @@ interface MonthlyCheckInProps {
 }
 
 export function MonthlyCheckIn({ currentSnapshot, previousSnapshot }: MonthlyCheckInProps) {
-  if (!previousSnapshot) return null;
   const { formatMoney } = useSettings();
   const { t } = useTranslation();
+  if (!previousSnapshot) return null;
 
   const currentRunway    = calculateRunway(currentSnapshot,  'realistic');
   const currentCashFlow  = calculateMonthlyCashFlow(currentSnapshot,  'realistic');

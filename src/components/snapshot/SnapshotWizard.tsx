@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { AnimatePresence, motion, type Variants, type Transition } from 'framer-motion';
 import type { Range, CreateSnapshotDTO } from '../../types';
 import { Button, Card, Input } from '../ui';
 import { StepIndicator } from '../ui/StepIndicator';
 import { useTranslation } from '../../context/I18nContext';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { IncomeStep } from './IncomeStep';
 import { ExpensesStep } from './ExpensesStep';
 import { DebtsInvestmentsStep } from './DebtsInvestmentsStep';
@@ -54,24 +55,11 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
     ...initialData,
     name: '',  // name is always blank — user picks a new name
   });
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const contentRef = useRef<HTMLDivElement>(null);
   const { t, lang } = useTranslation();
 
   const stepTitles = [t.snapshot.stepIncome, t.snapshot.stepExpenses, t.snapshot.stepDebts, t.snapshot.stepSummary];
-
-  // Check for reduced motion preference
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handleChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
 
   const updateRange = (field: keyof SnapshotFormData) => (value: Range) => {
     setFormData(prev => ({ ...prev, [field]: value }));

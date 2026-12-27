@@ -24,11 +24,19 @@ export function PurchaseCheckModal({ isOpen, snapshotId, onClose }: PurchaseChec
   const [error, setError] = useState('');
   const amountRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  // Start with an empty form every time it opens
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setAmount('');
       setLabel('');
       setError('');
+    }
+  }
+
+  useEffect(() => {
+    if (isOpen) {
       const timer = setTimeout(() => amountRef.current?.focus(), 150);
       return () => clearTimeout(timer);
     }

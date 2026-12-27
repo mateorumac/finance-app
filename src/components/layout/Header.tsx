@@ -134,10 +134,7 @@ export function Header() {
   // Snapshot view page: scroll container is .snapshot-page__content
   useEffect(() => {
     const needsScrollHeader = isDetailPage || isSnapshotPage;
-    if (!needsScrollHeader) {
-      setHeaderScrolled(false);
-      return;
-    }
+    if (!needsScrollHeader) return;
 
     // Defer one frame so the new page has mounted before we query the DOM.
     // Without this, the query runs before the route's element is rendered and
@@ -162,10 +159,11 @@ export function Header() {
     return () => {
       cancelAnimationFrame(raf);
       cleanup?.();
+      setHeaderScrolled(false);
     };
   // location.state lets the effect re-run when SnapshotPage switches to delta
   // mode without a path change (see SnapshotPage handleSave).
-  }, [location.pathname, location.state]);
+  }, [location.pathname, location.state, isDetailPage, isSnapshotPage, isResultsPage, isPurchaseCheckPage]);
 
   return (
     <>

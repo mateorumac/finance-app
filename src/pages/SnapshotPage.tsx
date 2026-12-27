@@ -62,12 +62,15 @@ function ChevronRight() {
   );
 }
 
+function getDaysSince(date: string): number {
+  return Math.floor((Date.now() - new Date(date).getTime()) / (1000 * 60 * 60 * 24));
+}
+
 function getLastUpdated(
   snapshot: Snapshot,
   t: { lastUpdated: string; lastUpdatedToday: string; lastUpdatedYesterday: string; lastUpdatedDaysAgo: string }
 ): string {
-  const date = new Date(snapshot.createdAt);
-  const diffDays = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
+  const diffDays = getDaysSince(snapshot.createdAt);
   if (diffDays === 0) return t.lastUpdated.replace('{when}', t.lastUpdatedToday);
   if (diffDays === 1) return t.lastUpdated.replace('{when}', t.lastUpdatedYesterday);
   return t.lastUpdated.replace('{when}', t.lastUpdatedDaysAgo.replace('{n}', String(diffDays)));
@@ -98,9 +101,7 @@ function SnapshotView({ snapshot, onCreateNew, fromAppOpen, onOpenPurchaseCheck 
     return () => cancelAnimationFrame(raf);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const daysSince = Math.floor(
-    (Date.now() - new Date(snapshot.createdAt).getTime()) / (1000 * 60 * 60 * 24)
-  );
+  const daysSince = getDaysSince(snapshot.createdAt);
   const showNudge = daysSince >= NUDGE_THRESHOLD_DAYS;
 
   const realisticCashFlow = calculateMonthlyCashFlow(snapshot, 'realistic');

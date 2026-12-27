@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 // Tab order for determining navigation direction
 export const TAB_ORDER = ['/snapshot', '/scenarios', '/history'] as const;
@@ -23,21 +24,8 @@ const NavigationContext = createContext<NavigationContextValue | null>(null);
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
   const [direction, setDirection] = useState<NavigationDirection>(0);
   const [intent, setIntent] = useState<NavigationIntent>('nonSwipe');
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const navigate = useNavigate();
-
-  // Check for reduced motion preference
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handleChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
 
   // Navigate with swipe intent (horizontal slide animation)
   const navigateWithSwipe = useCallback((targetPath: string, swipeDirection: NavigationDirection) => {

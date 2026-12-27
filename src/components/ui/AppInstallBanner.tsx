@@ -19,11 +19,10 @@ export function AppInstallBanner() {
   const { isInstallable, install } = useInstallPrompt();
   const { t } = useTranslation();
   const [shouldShow, setShouldShow] = useState(false);
-  const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
   const bannerRef = useRef<HTMLDivElement>(null);
   const interactionCount = useRef(0);
-  const startTime = useRef(Date.now());
+  const startTime = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const tryShow = useCallback(() => {
@@ -34,6 +33,7 @@ export function AppInstallBanner() {
   useEffect(() => {
     if (isInstalledPWA() || isInCooldown()) return;
 
+    startTime.current = Date.now();
     timerRef.current = setTimeout(tryShow, AUTO_SHOW_MS);
 
     const handleInteraction = () => {
@@ -55,23 +55,19 @@ export function AppInstallBanner() {
     };
   }, [tryShow]);
 
-  useEffect(() => {
-    if (shouldShow && isInstallable) setVisible(true);
-  }, [shouldShow, isInstallable]);
-
   const animateOut = useCallback((onDone: () => void) => {
     setExiting(true);
     const el = bannerRef.current;
     if (el) {
       const onEnd = () => {
         el.removeEventListener('animationend', onEnd);
-        setVisible(false);
+        setShouldShow(false);
         setExiting(false);
         onDone();
       };
       el.addEventListener('animationend', onEnd);
     } else {
-      setVisible(false);
+      setShouldShow(false);
       onDone();
     }
   }, []);
@@ -83,11 +79,10 @@ export function AppInstallBanner() {
   const handleDismiss = useCallback(() => {
     animateOut(() => {
       localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
-      setShouldShow(false);
     });
   }, [animateOut]);
 
-  if (!visible) return null;
+  if (!shouldShow || !isInstallable) return null;
 
   return (
     <div

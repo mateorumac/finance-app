@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { Range } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useTranslation } from '../../context/I18nContext';
@@ -47,19 +47,13 @@ export function RangeSlider({
   );
 
   // Sync input values when prop value changes from external sources
-  useEffect(() => {
-    setMinInputValue(value.min.toString());
-  }, [value.min]);
-
-  useEffect(() => {
-    setMaxInputValue(value.max.toString());
-  }, [value.max]);
-
-  useEffect(() => {
-    if (mode === 'exact') {
-      setExactInputValue(value.min.toString());
-    }
-  }, [value.min, mode]);
+  const [synced, setSynced] = useState({ min: value.min, max: value.max, mode });
+  if (synced.min !== value.min || synced.max !== value.max || synced.mode !== mode) {
+    setSynced({ min: value.min, max: value.max, mode });
+    if (synced.min !== value.min) setMinInputValue(value.min.toString());
+    if (synced.max !== value.max) setMaxInputValue(value.max.toString());
+    if (mode === 'exact') setExactInputValue(value.min.toString());
+  }
 
   const roundToStep = (val: number): number => {
     return Math.round(val / step) * step;
@@ -260,7 +254,6 @@ export function SingleSlider({
   onChange,
   min,
   max,
-  step: _step = 1,
   helpText,
   formatValue,
   currencySymbol,
@@ -271,9 +264,11 @@ export function SingleSlider({
   const effectiveSymbol = currencySymbol ?? defaultSymbol;
   const [inputValue, setInputValue] = useState(value.toString());
 
-  useEffect(() => {
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (syncedValue !== value) {
+    setSyncedValue(value);
     setInputValue(value.toString());
-  }, [value]);
+  }
 
   const clamp = (val: number, minVal: number, maxVal: number): number => {
     return Math.max(minVal, Math.min(maxVal, val));
