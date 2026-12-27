@@ -14,62 +14,6 @@ export const en = {
     privacy: 'Clarity without complexity',
   },
 
-  auth: {
-    // ── Mode titles & subtitles ──────────────────────────────────────────────
-    loginTitle: 'Welcome back',
-    loginSubtitle: 'Pick up where you left off',
-    signupTitle: 'Welcome',
-    signupSubtitle: 'Start your financial planning',
-    magicTitle: 'Sign in with email',
-    magicSubtitle: "We'll send you a link. No password needed.",
-
-    // ── Form fields ──────────────────────────────────────────────────────────
-    emailLabel: 'Email',
-    passwordLabel: 'Password',
-    passwordEnter: 'Enter password',
-    passwordCreate: 'Create a password',
-    passwordHint: 'Use at least 6 characters, including 1 uppercase letter and 1 number.',
-    passwordError: 'Password must be at least 6 characters, include 1 uppercase letter and 1 number.',
-    invalidCredentials: 'Incorrect email or password. Please try again.',
-
-    // ── Submit buttons ───────────────────────────────────────────────────────
-    submitLogin: 'Sign in',
-    submitSignup: 'Create account',
-    submitMagic: 'Send magic link',
-    submitting: 'Please wait…',
-    submittingMagic: 'Sending…',
-
-    // ── Secondary actions ────────────────────────────────────────────────────
-    magicLinkBtn: 'Use magic link instead',
-    usePasswordPre: 'Use password instead?',
-
-    // ── Mode toggles ─────────────────────────────────────────────────────────
-    noAccountPre: "Don't have an account?",
-    signUp: 'Sign up',
-    haveAccountPre: 'Already have an account?',
-    signIn: 'Sign in',
-
-    // ── OAuth ────────────────────────────────────────────────────────────────
-    or: 'or',
-    continueGoogle: 'Continue with Google',
-
-    // ── Bottom note ──────────────────────────────────────────────────────────
-    privacyNote: 'Your data is securely stored and accessible only to you.',
-
-    // ── Magic link sent state ────────────────────────────────────────────────
-    // magicSentPre + <email> + ". " + magicSentPost
-    magicSentTitle: 'Check your inbox',
-    magicSentPre: 'We sent a sign-in link to',
-    magicSentPost: 'Click it to continue.',
-    backToSignIn: 'Back to sign in',
-
-    // ── Signup pending (email confirmation required) ──────────────────────────
-    // signupPendingPre + <email> + ". " + signupPendingPost
-    signupPendingTitle: 'Confirm your email',
-    signupPendingPre: 'We sent a confirmation link to',
-    signupPendingPost: 'Click it to activate your account.',
-  },
-
   // ─── Export modal ─────────────────────────────────────────────────────────────
   export: {
     // ── Loader ────────────────────────────────────────────────────────────────
@@ -134,7 +78,6 @@ export const en = {
     // ── Hints ─────────────────────────────────────────────────────────────────
     sparseHint: 'Create a new snapshot when something changes in your income, expenses, or plans.',
     createBtn: 'Create New Snapshot',
-    createBtnUpgrade: 'Upgrade for more snapshots',
 
     // ── Zone badge labels ──────────────────────────────────────────────────────
     zoneSafe: 'Safe',
@@ -387,13 +330,6 @@ export const en = {
     seeHistory: 'See past scenarios',
 
     // ── Locked snapshot state ──────────────────────────────────────────────────
-    lockedBadge: 'Locked snapshot',
-    lockedHint: 'Created during your Pro subscription',
-    lockedModalTitle: 'This snapshot is locked',
-    lockedModalBody: 'This snapshot was created while you had a Pro subscription. Upgrade to Pro to access and switch to it again.',
-    lockedModalUpgrade: 'Upgrade to Pro',
-    lockedModalDelete: 'Delete Snapshot',
-    lockedModalCancel: 'Cancel',
 
     // ── Wizard step titles ────────────────────────────────────────────────────
     stepIncome: 'Income',
@@ -1155,9 +1091,7 @@ export const en = {
   // ─── Header / profile dropdown ───────────────────────────────────────────────
   header: {
     exportSummary: 'Export summary',
-    profileMenu: 'Profile menu',
-    myProfile: 'My Profile',
-    logOut: 'Log out',
+    settings: 'Settings',
     greetingPrefix: 'Hey',
   },
 
@@ -1180,6 +1114,7 @@ export const en = {
     nameTitle: 'How should we call you?',
     nameSubtitle: 'Only visible to you.',
     namePlaceholder: 'Your name',
+    dataNote: 'Your data stays in this browser, on this device. You can save a copy in Settings at any time.',
 
     // ── Actions ───────────────────────────────────────────────────────────────
     continue: 'Continue',
@@ -1207,42 +1142,6 @@ export const en = {
     RON: 'Romanian Leu (lei)',
   },
 
-  // ─── Upgrade modal ────────────────────────────────────────────────────────────
-  upgrade: {
-    title: 'Unlock Pro',
-    proBadge: 'Pro',
-    featureUnlimited: 'Unlimited snapshots & scenarios',
-    featurePDF: 'PDF export & shareable reports',
-    featureCompare: 'Side-by-side scenario comparison',
-    cta: 'Upgrade to Pro',
-    dismiss: 'Not now',
-    reasonSnapshotLimit: "You've reached the snapshot limit on the Free plan.",
-    reasonScenarioLimit: "You've reached the scenario limit on the Free plan.",
-    reasonPDF: 'Export your decision summary as a PDF, available on Pro.',
-    reasonCompare: 'Compare scenarios side by side, available on Pro.',
-    reasonDeleteScenario: 'Deleting scenarios is available on Pro. Upgrade to manage your scenarios freely.',
-    // Compare page inline locked state
-    compareLocked: 'Scenario Comparison',
-    compareLockedDesc: 'Compare scenarios side by side and understand the structural difference between paths.',
-    compareLearnMore: 'Upgrade to Pro',
-  },
-
-  // ─── Welcome to Pro modal ─────────────────────────────────────────────────────
-  welcomePro: {
-    welcomeTitle: 'Welcome to Pro',
-    welcomeSubtitle: 'Model decisions without limits. Move forward with clarity.',
-    welcomeCta: 'Continue',
-    step1Title: 'Unlimited scenarios',
-    step1Desc: 'Create as many snapshots and decision paths as you need.',
-    step2Title: 'Side-by-side comparison',
-    step2Desc: 'See structural differences between any two scenarios at a glance.',
-    step3Title: 'Export your decisions',
-    step3Desc: "Generate a clean, shareable report whenever you're ready.",
-    ctaContinue: 'Continue',
-    ctaFinish: 'Start exploring',
-    skip: 'Skip',
-  },
-
   // ─── PWA install banner ───────────────────────────────────────────────────────
   installBanner: {
     text: 'Add to your home screen',
@@ -1259,78 +1158,67 @@ export const en = {
 
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
-    // ── Page header ──────────────────────────────────────────────────────────
-    title: 'Profile',
-    description: 'Manage your account details, subscription and personal preferences in one place.',
-    goBack: 'Go back',
-    settingsAriaLabel: 'Settings',
-    editDisplayName: 'Edit display name',
-
-    // ── User card ─────────────────────────────────────────────────────────────
-    freePlan: 'Free Plan',
-    memberSince: 'Member since',
-
-    // ── Subscription card ─────────────────────────────────────────────────────
-    subscriptionTitle: 'Subscription',
-    planFree: 'Free',
-    planActive: 'Active',
-    nextBilling: 'Next billing',
-    noUpcomingCharges: 'No upcoming charges',
-    renewsOn: 'Renews on',
-    expiresOn: 'Expires on',
-    noActiveSubscription: 'No active subscription',
-    paymentIssue: 'Payment issue — update billing',
-    upgradePlan: 'Upgrade Plan',
-    manageSubscription: 'Manage Subscription',
-    subscriptionComingSoon: 'Subscription management coming soon.',
-
-    // ── Log out ───────────────────────────────────────────────────────────────
-    logOut: 'Log out',
-
-    // ── Log out confirmation modal ────────────────────────────────────────────
-    logOutTitle: 'Log out?',
-    logOutMessage: "You'll need to sign in again to access your data.",
-    logOutConfirm: 'Log out',
-    cancel: 'Cancel',
-
-    // ── Settings modal ────────────────────────────────────────────────────────
-    settingsTitle: 'Settings',
-    close: 'Close',
+    title: 'Settings',
+    description: 'Your name, language, currency and data.',
+    editDisplayName: 'Edit name',
+    noName: 'No name added',
+    preferencesTitle: 'Preferences',
     languageLabel: 'Language',
     currencyLabel: 'Currency',
     savedToast: 'Saved.',
-    saveFailedToast: 'Failed to save. Please try again.',
 
-    // ── Edit name modal ───────────────────────────────────────────────────────
+    // Data card
+    dataTitle: 'Your data',
+    dataInfo: "Everything you enter stays in this browser, on this device. It isn't synced to your other devices.",
+    dataAdvice: 'Clearing your browser data deletes it too, and some browsers, such as Safari, may remove it after a long break. Save a copy now and then.',
+    exportData: 'Export data',
+    exportDataHint: 'Saves one file with your snapshots, scenarios and settings.',
+    importData: 'Import data',
+    importDataHint: 'Replaces everything here with the contents of a saved file.',
+
+    // Import: {date} and the counts are replaced in ProfilePage
+    importConfirmTitle: 'Replace your data?',
+    importConfirmMessage: 'In the file ({date}): snapshots: {fileSnapshots}, scenarios: {fileScenarios}. Here now: snapshots: {snapshots}, scenarios: {scenarios}. Everything here will be replaced, including your name, language and currency.',
+    importConfirm: 'Replace',
+    importedToast: 'Data imported.',
+    importInvalid: "That isn't a valid Easeful file. Nothing was changed.",
+    importNewer: 'That file is from a newer version. Update the app first.',
+
+    // Delete
+    deleteAll: 'Delete all data',
+    deleteAllTitle: 'Delete all data?',
+    deleteAllMessage: "All snapshots, scenarios and settings will be deleted from this browser. This can't be undone unless you have exported a copy.",
+
+    // Edit name modal
     editNameTitle: 'Edit name',
     namePlaceholder: 'Your name',
     nameTooLong: 'Name must be 40 characters or fewer.',
     nameUpdatedToast: 'Name updated.',
     saveBtn: 'Save',
-    savingBtn: 'Saving…',
+    cancel: 'Cancel',
+    close: 'Close',
 
-    // ── Account card ──────────────────────────────────────────────────────────
-    accountTitle: 'Account',
-    deleteAccount: 'Delete account',
-    deleteAccountHint: 'This action permanently removes all your data.',
-
-    // ── Delete account confirmation modal ─────────────────────────────────────
-    deleteModalTitle: 'Delete your account?',
-    deleteModalBody: 'This action is permanent. All scenarios and data will be deleted.',
-    deleteModalInputPlaceholder: 'Type DELETE to confirm',
-    deleteModalConfirm: 'Delete permanently',
-    deleteModalCancel: 'Cancel',
-    deleteAccountComingSoon: 'Account deletion is not yet available in this version.',
-    deleteAccountError: 'Something went wrong. Your account was not deleted.',
-    deleteAccountDeleting: 'Deleting…',
-
-    // ── App card ──────────────────────────────────────────────────────────────
+    // App card
     appTitle: 'App',
     appInstall: 'Install Easeful',
     appInstallDesc: 'Install the app on your phone for a smoother, more focused experience.',
-    appInstalled: 'Easeful is installed on this device',
     appUpdate: 'Update app',
     appUpdateDesc: 'A new version is available. Update to get the latest improvements.',
+  },
+
+  // ─── Problems with the data stored in the browser ───
+  storage: {
+    full: "This browser has run out of space, so your last change wasn't saved. Free up some space and try again.",
+    failed: "Your last change couldn't be saved in this browser.",
+    dismiss: 'OK',
+    unreadableTitle: "Your saved data can't be opened",
+    unreadableDesc: 'The data in this browser is damaged. It has been left as it is. You can download it before starting fresh.',
+    newerDesc: 'This data was saved by a newer version of Easeful. Reload the page to get the latest version.',
+    download: 'Download the data',
+    reload: 'Reload',
+    startFresh: 'Start fresh',
+    startFreshTitle: 'Start fresh?',
+    startFreshDesc: 'The damaged data will be deleted from this browser. Download it first if you want to keep it.',
   },
 
   // ─── Purchase Check ───────────────────────────────────────────────────────────

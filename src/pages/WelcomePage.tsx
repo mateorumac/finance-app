@@ -1,8 +1,6 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { useAuth } from "../context/AuthContext";
-import { useAppData } from "../context/AppDataContext";
+import { useSettings } from "../context/SettingsContext";
 import { useTranslation } from "../context/I18nContext";
 import { Button } from "../components/ui";
 import "./WelcomePage.css";
@@ -39,28 +37,12 @@ const ArrowIcon = () => (
 
 export function WelcomePage() {
   const navigate = useNavigate();
-  const { isAuthenticated, isLoading: authLoading, profile } = useAuth();
-  const { isLoading: dataLoading } = useAppData();
+  const { settings } = useSettings();
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (!authLoading && !dataLoading && isAuthenticated) {
-      navigate(
-        profile?.onboarding_done ? '/snapshot' : '/onboarding',
-        { replace: true, state: { fromAppOpen: true } }
-      );
-    }
-  }, [authLoading, dataLoading, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (authLoading || (isAuthenticated && dataLoading)) return null;
-
-  const handleGetStarted = () => {
-    if (isAuthenticated) {
-      navigate(profile?.onboarding_done ? '/snapshot' : '/onboarding');
-    } else {
-      navigate('/auth');
-    }
-  };
+  if (settings.onboardingDone) {
+    return <Navigate to="/snapshot" replace state={{ fromAppOpen: true }} />;
+  }
 
   return (
     <div className="welcome">
@@ -100,7 +82,7 @@ export function WelcomePage() {
           </motion.div>
 
           <motion.div className="welcome__cta-wrap" variants={item}>
-            <Button size="lg" onClick={handleGetStarted}>
+            <Button size="lg" onClick={() => navigate("/onboarding")}>
               {t.welcome.cta} <ArrowIcon />
             </Button>
           </motion.div>

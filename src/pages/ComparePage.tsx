@@ -2,11 +2,9 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useAppData } from "../context/AppDataContext";
-import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useTranslation } from "../context/I18nContext";
-import { Card, CardContent, CardHeader, UpgradeModal, Button } from "../components/ui";
-import { getCapabilities } from "../utils/capabilities";
+import { Card, CardContent, CardHeader } from "../components/ui";
 import {
   calculateScenarioResults,
   applyAdjustments,
@@ -264,18 +262,17 @@ export function ComparePage() {
   const syntheticRight = location.state?.syntheticRight as Scenario | undefined;
   const preferredLeftId = location.state?.preferredLeftId as string | undefined;
   const { scenarios, activeSnapshotId, getSnapshot } = useAppData();
-  const { profile } = useAuth();
-  const capabilities = getCapabilities(profile?.plan);
   const { t } = useTranslation();
-  const [showUpgrade, setShowUpgrade] = useState(false);
 
   const { formatMoney } = useSettings();
+  // The scenario may belong to an older snapshot, not only to the active one
+  const snapshotId =
+    scenarios.find((s) => s.id === scenarioId)?.snapshotId ??
+    syntheticRight?.snapshotId ??
+    activeSnapshotId;
   const availableScenarios = useMemo(
-    () =>
-      activeSnapshotId
-        ? scenarios.filter((s) => s.snapshotId === activeSnapshotId)
-        : [],
-    [scenarios, activeSnapshotId],
+    () => scenarios.filter((s) => s.snapshotId === snapshotId),
+    [scenarios, snapshotId],
   );
 
   const defaultLeftId = useMemo(() => {
@@ -295,7 +292,7 @@ export function ComparePage() {
 
   const leftScenario = availableScenarios.find((s) => s.id === leftId);
   const rightScenario = syntheticRight ?? availableScenarios.find((s) => s.id === rightId);
-  const snapshot = activeSnapshotId ? getSnapshot(activeSnapshotId) : undefined;
+  const snapshot = snapshotId ? getSnapshot(snapshotId) : undefined;
 
   const leftResults = useMemo(() => {
     if (!snapshot || !leftScenario) return null;
@@ -365,40 +362,6 @@ export function ComparePage() {
     rightScenario &&
     leftTimeline &&
     rightTimeline;
-
-  if (!capabilities.canCompareScenarios) {
-    return (
-      <>
-        <div className="compare-page">
-          <div className="page-content">
-            <div className="compare-page__locked">
-              <div className="compare-page__locked-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              </div>
-              <div className="compare-page__locked-badge">{t.upgrade.proBadge}</div>
-              <h2>{t.upgrade.compareLocked}</h2>
-              <p>{t.upgrade.compareLockedDesc}</p>
-              <Button
-                variant="primary"
-                onClick={() => setShowUpgrade(true)}
-              >
-                {t.upgrade.compareLearnMore}
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <UpgradeModal
-          isOpen={showUpgrade}
-          reason="compare"
-          onClose={() => setShowUpgrade(false)}
-        />
-      </>
-    );
-  }
 
   if (!snapshot || (availableScenarios.length < (syntheticRight ? 1 : 2))) {
     return (

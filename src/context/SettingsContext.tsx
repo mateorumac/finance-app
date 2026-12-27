@@ -1,10 +1,10 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import { useAuth } from './AuthContext';
-import { supabase } from '../lib/supabase';
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { change, type Settings } from '../services';
+import { useStore } from './useStore';
 
 // ─── Symbol map ───────────────────────────────────────────────────────────────
 
-export const CURRENCY_SYMBOLS: Record<string, string> = {
+const CURRENCY_SYMBOLS: Record<string, string> = {
   EUR: '€',
   USD: '$',
   GBP: '£',
@@ -21,35 +21,18 @@ export const CURRENCY_SYMBOLS: Record<string, string> = {
   RON: 'lei',
 };
 
-// ─── Locale helper ────────────────────────────────────────────────────────────
-
-/**
- * Returns a BCP-47 locale string suitable for Intl.NumberFormat.
- * Priority: profile language → browser → "en".
- */
-function resolveLocale(language?: string | null): string {
-  if (language === 'hr') return 'hr-HR';
-  if (language === 'en') return 'en-IE';
-  return navigator.language ?? 'en';
-}
-
 // ─── Context types ────────────────────────────────────────────────────────────
 
 interface SettingsContextValue {
-  /** Active currency code, e.g. "USD". Defaults to "EUR". */
+  settings: Settings;
+  /** Active currency code, e.g. "USD". */
   currency: string;
   /** Pre-derived symbol from CURRENCY_SYMBOLS map. */
   currencySymbol: string;
-  /**
-   * Format a numeric value as currency using Intl.NumberFormat.
-   * Respects the user's profile currency and language.
-   */
+  /** Format a value in the chosen currency and language. */
   formatMoney: (value: number) => string;
-  /**
-   * Optimistically updates currency in context and persists to Supabase.
-   * Reverts on error.
-   */
-  setCurrency: (code: string) => Promise<{ error: string | null }>;
+  /** Saves the given settings. Rejects if they can't be stored. */
+  updateSettings: (patch: Partial<Settings>) => Promise<void>;
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -57,64 +40,33 @@ interface SettingsContextValue {
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const { profile, updateProfile } = useAuth();
-
-  // Local state — initialises from profile, stays in sync via useEffect
-  const [currency, setCurrencyState] = useState<string>(
-    profile?.currency ?? 'EUR'
-  );
-
-  // Sync whenever the profile changes (e.g. initial load, profile update)
-  useEffect(() => {
-    setCurrencyState(profile?.currency ?? 'EUR');
-  }, [profile?.currency]);
-
+  const { settings } = useStore().data;
+  const { currency, language } = settings;
   const currencySymbol = CURRENCY_SYMBOLS[currency] ?? '€';
 
-  const locale = resolveLocale(profile?.language);
-
-  const formatMoney = (value: number): string => {
-    try {
-      return new Intl.NumberFormat(locale, {
+  const formatMoney = useCallback(
+    (value: number) =>
+      new Intl.NumberFormat(language === 'hr' ? 'hr-HR' : 'en-IE', {
         style: 'currency',
         currency,
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
-      }).format(value);
-    } catch {
-      // Fallback if Intl fails for an unexpected code
-      return `${currencySymbol}${Math.round(value).toLocaleString()}`;
-    }
-  };
-
-  const setCurrency = async (code: string): Promise<{ error: string | null }> => {
-    if (!profile) return { error: 'Not logged in' };
-
-    const previous = currency;
-    // Optimistic update
-    setCurrencyState(code);
-
-    const { error } = await supabase
-      .from('profiles')
-      .update({ currency: code })
-      .eq('id', profile.id);
-
-    if (error) {
-      // Revert
-      setCurrencyState(previous);
-      return { error: error.message };
-    }
-
-    // Keep AuthContext profile in sync
-    updateProfile({ ...profile, currency: code });
-    return { error: null };
-  };
-
-  return (
-    <SettingsContext.Provider value={{ currency, currencySymbol, formatMoney, setCurrency }}>
-      {children}
-    </SettingsContext.Provider>
+      }).format(value),
+    [currency, language],
   );
+
+  const updateSettings = useCallback(
+    (patch: Partial<Settings>) =>
+      change(data => ({ ...data, settings: { ...data.settings, ...patch } })),
+    [],
+  );
+
+  const value = useMemo(
+    () => ({ settings, currency, currencySymbol, formatMoney, updateSettings }),
+    [settings, currency, currencySymbol, formatMoney, updateSettings],
+  );
+
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
 export function useSettings(): SettingsContextValue {

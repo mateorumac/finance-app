@@ -1,12 +1,11 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useSettings } from '../../context/SettingsContext';
 import { useTranslation } from '../../context/I18nContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { useAppData } from '../../context/AppDataContext';
-import { ExportModal, UpgradeModal } from '../ui';
-import { getCapabilities } from '../../utils/capabilities';
+import { ExportModal } from '../ui';
 import { resolveScenarioLabel } from '../../utils/scenarios';
 import logoIcon from '../../assets/logo.png';
 import './Header.css';
@@ -71,7 +70,7 @@ export function Header() {
   const isProfilePage = location.pathname === '/profile';
   const isPurchaseCheckPage = location.pathname === '/purchase-check';
   const isDetailPage = isResultsPage || isComparePage || isProfilePage || isPurchaseCheckPage;
-  const { user, logout, profile } = useAuth();
+  const { settings } = useSettings();
   const { t } = useTranslation();
   const { activeSnapshotId, getSnapshot, getScenario, getScenariosForSnapshot } = useAppData();
   const resultsScenarioId = isResultsPage
@@ -85,13 +84,9 @@ export function Header() {
     : isPurchaseCheckPage ? t.purchaseCheck.pageTitle
     : undefined;
   const handleBack = () => isResultsPage ? navigate('/scenarios') : navigateBack();
-  const capabilities = getCapabilities(profile?.plan);
-  const displayName = profile?.display_name?.trim() || '';
-  const [menuOpen, setMenuOpen] = useState(false);
+  const displayName = settings.displayName;
   const [showExport, setShowExport] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
   const [headerScrolled, setHeaderScrolled] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
 
   // Route-aware export context
   const exportContext = useMemo(() => {
@@ -107,14 +102,13 @@ export function Header() {
       }
     }
 
-    // /compare → compare mode, all scenarios for active snapshot
+    // /compare/:scenarioId? → compare mode, all scenarios of the compared snapshot
     if (path.startsWith('/compare')) {
-      if (activeSnapshotId) {
-        const snapshot = getSnapshot(activeSnapshotId);
-        const scenarios = getScenariosForSnapshot(activeSnapshotId);
-        if (snapshot && scenarios.length > 0) {
-          return { context: 'compare' as const, snapshot, scenarios };
-        }
+      const snapshotId = getScenario(path.split('/')[2] ?? '')?.snapshotId ?? activeSnapshotId;
+      const snapshot = snapshotId ? getSnapshot(snapshotId) : undefined;
+      if (snapshot) {
+        const scenarios = getScenariosForSnapshot(snapshot.id);
+        if (scenarios.length > 0) return { context: 'compare' as const, snapshot, scenarios };
       }
     }
 
@@ -173,42 +167,6 @@ export function Header() {
   // mode without a path change (see SnapshotPage handleSave).
   }, [location.pathname, location.state]);
 
-  // Close menu on click outside
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [menuOpen]);
-
-  // Close menu on Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-
-    document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
-  }, [menuOpen]);
-
-  const handleProfileClick = () => {
-    setMenuOpen(false);
-    navigateNonSwipe('/profile');
-  };
-
-  const handleLogout = async () => {
-    setMenuOpen(false);
-    await logout();
-  };
-
   return (
     <>
       <header className={`header${headerScrolled ? ' header--scrolled' : ''}`}>
@@ -259,7 +217,6 @@ export function Header() {
             </AnimatePresence>
           </div>
 
-          {user && (
             <div className="header__actions">
               <button
                 className="header__export-btn"
@@ -270,35 +227,14 @@ export function Header() {
                 <ExportIcon />
               </button>
 
-              <div className="header__profile-wrapper" ref={menuRef}>
-                <button
-                  className={`header__profile-btn ${menuOpen ? 'header__profile-btn--active' : ''}`}
-                  onClick={() => setMenuOpen(!menuOpen)}
-                  aria-label={t.header.profileMenu}
-                  aria-expanded={menuOpen}
-                >
-                  <ProfileIcon />
-                </button>
-
-                {menuOpen && (
-                  <div className="header__menu">
-                    <button
-                      className="header__menu-item"
-                      onClick={handleProfileClick}
-                    >
-                      {t.header.myProfile}
-                    </button>
-                    <button
-                      className="header__menu-item header__menu-item--destructive"
-                      onClick={handleLogout}
-                    >
-                      {t.header.logOut}
-                    </button>
-                  </div>
-                )}
-              </div>
+              <button
+                className="header__profile-btn"
+                onClick={() => navigateNonSwipe('/profile')}
+                aria-label={t.header.settings}
+              >
+                <ProfileIcon />
+              </button>
             </div>
-          )}
         </div>
       </header>
 
@@ -309,15 +245,8 @@ export function Header() {
           snapshot={exportContext.snapshot}
           scenarios={exportContext.scenarios}
           onClose={() => setShowExport(false)}
-          onUpgrade={!capabilities.canExportPDF ? () => { setShowExport(false); setShowUpgrade(true); } : undefined}
         />
       )}
-
-      <UpgradeModal
-        isOpen={showUpgrade}
-        reason="pdf"
-        onClose={() => setShowUpgrade(false)}
-      />
     </>
   );
 }

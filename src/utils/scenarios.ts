@@ -3,7 +3,7 @@ import type { Translations } from '../i18n';
 
 // ─── Template key → default English name (for PDF and backward compat) ────────
 
-export const TEMPLATE_KEY_DEFAULT_NAMES: Record<string, string> = {
+const TEMPLATE_KEY_DEFAULT_NAMES: Record<string, string> = {
   stay_current_job:    'Stay at Current Job',
   quit_job:            'Quit Job',
   quit_job_side_income:'Quit Job + Side Income',
@@ -20,6 +20,21 @@ export const TEMPLATE_KEY_DEFAULT_NAMES: Record<string, string> = {
   inflation:           'Inflation Increase',
   emergency_expense:   'Emergency Expense',
 };
+
+/** Default English name, with the percentage where the template has one. */
+export function defaultScenarioName(
+  { template_key, adjustments: { reductionPct: pct } }: Pick<Scenario, 'template_key' | 'adjustments'>,
+): string {
+  if (pct !== undefined) {
+    switch (template_key) {
+      case 'cut_expenses': return `Cut expenses (${pct}%)`;
+      case 'reduce_hours': return `Reduced Hours (−${pct}%)`;
+      case 'roommate':     return `Share Housing (−${pct}%)`;
+      case 'inflation':    return `Inflation (+${pct}%)`;
+    }
+  }
+  return TEMPLATE_KEY_DEFAULT_NAMES[template_key] ?? template_key;
+}
 
 /**
  * Returns the translated, user-overridable display label for a scenario.

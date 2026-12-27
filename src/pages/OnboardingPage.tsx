@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useRef } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button, Input, Select } from "../components/ui";
 import type { SelectOption } from "../components/ui";
-import { supabase } from "../lib/supabase";
-import { useAuth } from "../context/AuthContext";
+import { CURRENCIES } from "../services";
+import { useSettings } from "../context/SettingsContext";
 import { useTranslation } from "../context/I18nContext";
 import type { SupportedLocale } from "../i18n";
 import illustrationLanguage from "../assets/onboarding/language.png";
@@ -18,75 +18,6 @@ const LANGUAGE_OPTIONS: SelectOption[] = [
   { value: "en", label: "English" },
   { value: "hr", label: "Hrvatski" },
 ];
-
-
-const LOCALE_CURRENCY_MAP: Record<string, string> = {
-  "en-US": "USD",
-  "en-CA": "CAD",
-  "en-AU": "AUD",
-  "en-NZ": "AUD",
-  "en-GB": "GBP",
-  "en-IE": "EUR",
-  "de-DE": "EUR",
-  "de-AT": "EUR",
-  "de-CH": "CHF",
-  de: "EUR",
-  "fr-FR": "EUR",
-  "fr-CH": "CHF",
-  "fr-CA": "CAD",
-  fr: "EUR",
-  "it-IT": "EUR",
-  "it-CH": "CHF",
-  it: "EUR",
-  "es-ES": "EUR",
-  es: "EUR",
-  "nl-NL": "EUR",
-  nl: "EUR",
-  "pt-PT": "EUR",
-  pt: "EUR",
-  "sv-SE": "SEK",
-  sv: "SEK",
-  "nb-NO": "NOK",
-  nb: "NOK",
-  no: "NOK",
-  "da-DK": "DKK",
-  da: "DKK",
-  "fi-FI": "EUR",
-  fi: "EUR",
-  "pl-PL": "PLN",
-  pl: "PLN",
-  "cs-CZ": "CZK",
-  cs: "CZK",
-  "hu-HU": "HUF",
-  hu: "HUF",
-  "ro-RO": "RON",
-  ro: "RON",
-  "hr-HR": "EUR",
-  hr: "EUR",
-  "ja-JP": "JPY",
-  ja: "JPY",
-};
-
-// ─── Helpers ───────────────────────────────────────────────────────────────
-
-function getBrowserLanguage(): string {
-  const locale = navigator.language ?? navigator.languages?.[0] ?? "en";
-  return locale.startsWith("hr") ? "hr" : "en";
-}
-
-const SUPPORTED_CURRENCIES = new Set([
-  "EUR", "USD", "GBP", "CHF", "JPY", "CAD", "AUD",
-  "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON",
-]);
-
-function getBrowserCurrency(): string {
-  const locale = navigator.language ?? "en";
-  const candidate =
-    LOCALE_CURRENCY_MAP[locale] ?? LOCALE_CURRENCY_MAP[locale.split("-")[0]];
-  return candidate !== undefined && SUPPORTED_CURRENCIES.has(candidate)
-    ? candidate
-    : "EUR";
-}
 
 // ─── Animation ─────────────────────────────────────────────────────────────
 
@@ -153,41 +84,17 @@ function DotProgress({ total, current, ariaLabel }: DotProgressProps) {
 
 export function OnboardingPage() {
   const [step, setStep] = useState(1);
-  const [language, setLanguage] = useState<string>(() => getBrowserLanguage());
-  const [currency, setCurrency] = useState<string>(() => getBrowserCurrency());
   const [displayName, setDisplayName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Tracks slide direction: 1 = forward, -1 = back
   const direction = useRef(1);
 
-  const { profile, updateProfile } = useAuth();
-  const { t, setLang } = useTranslation();
+  const { settings, updateSettings } = useSettings();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const CURRENCY_OPTIONS: SelectOption[] = [
-    { value: "EUR", label: t.currencies.EUR },
-    { value: "USD", label: t.currencies.USD },
-    { value: "GBP", label: t.currencies.GBP },
-    { value: "CHF", label: t.currencies.CHF },
-    { value: "JPY", label: t.currencies.JPY },
-    { value: "CAD", label: t.currencies.CAD },
-    { value: "AUD", label: t.currencies.AUD },
-    { value: "SEK", label: t.currencies.SEK },
-    { value: "NOK", label: t.currencies.NOK },
-    { value: "DKK", label: t.currencies.DKK },
-    { value: "PLN", label: t.currencies.PLN },
-    { value: "CZK", label: t.currencies.CZK },
-    { value: "HUF", label: t.currencies.HUF },
-    { value: "RON", label: t.currencies.RON },
-  ];
-
-  // If user already completed onboarding, skip straight to the app
-  useEffect(() => {
-    if (profile?.onboarding_done) {
-      navigate("/snapshot", { replace: true });
-    }
-  }, [profile, navigate]);
+  const currencyOptions = CURRENCIES.map((code) => ({ value: code, label: t.currencies[code] }));
 
   function goNext() {
     direction.current = 1;
@@ -199,38 +106,13 @@ export function OnboardingPage() {
     setStep((s) => Math.max(s - 1, 1));
   }
 
-  async function handleSubmit(values: {
-    language: string;
-    currency: string;
-    displayName: string;
-  }) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        language: values.language,
-        currency: values.currency,
-        display_name: values.displayName || null,
-        onboarding_done: true,
-      })
-      .eq("id", user.id);
-
-    if (!error) {
-      if (profile) {
-        updateProfile({
-          ...profile,
-          language: values.language,
-          currency: values.currency,
-          display_name: values.displayName || null,
-          onboarding_done: true,
-        });
-      }
-      navigate("/snapshot", { replace: true });
-    }
+  // If saving fails, StorageNotice says why and this step stays open.
+  function finish(name: string) {
+    setIsSubmitting(true);
+    updateSettings({ displayName: name.trim() || null, onboardingDone: true }).then(
+      () => navigate("/snapshot", { replace: true }),
+      () => setIsSubmitting(false),
+    );
   }
 
   function handleContinueOrFinish() {
@@ -238,18 +120,10 @@ export function OnboardingPage() {
       goNext();
       return;
     }
-    setIsSubmitting(true);
-    handleSubmit({ language, currency, displayName }).finally(() =>
-      setIsSubmitting(false),
-    );
+    finish(displayName);
   }
 
-  function handleSkip() {
-    setIsSubmitting(true);
-    handleSubmit({ language, currency, displayName: "" }).finally(() =>
-      setIsSubmitting(false),
-    );
-  }
+  if (settings.onboardingDone) return <Navigate to="/snapshot" replace />;
 
   const ctaLabel = isSubmitting
     ? t.onboarding.submitting
@@ -329,11 +203,8 @@ export function OnboardingPage() {
                     </div>
                     <Select
                       options={LANGUAGE_OPTIONS}
-                      value={language}
-                      onChange={(val) => {
-                        setLanguage(val);
-                        setLang(val as SupportedLocale);
-                      }}
+                      value={settings.language}
+                      onChange={(val) => { updateSettings({ language: val as SupportedLocale }).catch(() => {}); }}
                       disabled={isSubmitting}
                     />
                   </div>
@@ -354,9 +225,9 @@ export function OnboardingPage() {
                       </p>
                     </div>
                     <Select
-                      options={CURRENCY_OPTIONS}
-                      value={currency}
-                      onChange={setCurrency}
+                      options={currencyOptions}
+                      value={settings.currency}
+                      onChange={(val) => { updateSettings({ currency: val }).catch(() => {}); }}
                       disabled={isSubmitting}
                     />
                   </div>
@@ -381,8 +252,10 @@ export function OnboardingPage() {
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder={t.onboarding.namePlaceholder}
+                      maxLength={40}
                       disabled={isSubmitting}
                     />
+                    <p className="ob-step__note">{t.onboarding.dataNote}</p>
                   </div>
                 )}
               </motion.div>
@@ -402,7 +275,7 @@ export function OnboardingPage() {
               type="button"
               className={`ob-skip${step !== 3 ? " ob-skip--hidden" : ""}`}
               disabled={isSubmitting}
-              onClick={handleSkip}
+              onClick={() => finish("")}
             >
               {t.onboarding.skip}
             </button>

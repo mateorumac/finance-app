@@ -156,8 +156,7 @@ function buildPageList(options: PDFExportOptions, strings: typeof DEFAULT_PDF_ST
     const primary = scenarioResults[0];
     const health = primary.results.exportModel
       ? computeScenarioHealthFast(primary.results.exportModel, primary.results, fmt, healthStrings)
-      : (console.warn('[PDF] exportModel missing for scenario', primary.scenario.id, '— recomputing from snapshot'),
-         computeScenarioHealth(snapshot, primary.scenario, fmt, healthStrings));
+      : computeScenarioHealth(snapshot, primary.scenario, fmt, healthStrings);
     const hasWhatIfItems = health.isSafeMode
       ? health.resilienceChecks.length > 0
       : health.whatIfs.length > 0;
@@ -246,28 +245,17 @@ function injectH2CAlignmentFix(): HTMLStyleElement {
 
 const H2C_SCALE = 1.5;
 
-// ─── Profiling helper ─────────────────────────────────────────────────────────
-
-function lap(label: string, t0: number): number {
-  const now = performance.now();
-  console.log(`[PDF] ${label}: ${(now - t0).toFixed(0)}ms`);
-  return now;
-}
-
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
-  const T_START = performance.now();
   const theme = options.appearance === 'light' ? 'light' : 'dark';
 
   // ── Step 1: logos (cached after first load) ──────────────────────────────
-  let t = performance.now();
   const [logoBase64, logoTextBase64, date] = await Promise.all([
     loadLogoAsBase64(),
     theme === 'light' ? loadLogoTextDarkAsBase64() : loadLogoTextAsBase64(),
     Promise.resolve(formatPDFDate()),
   ]);
-  t = lap('Logo loading', t);
 
   // ── Step 2: build page data (sync; uses exportModel when available) ──────
   const lang = options.lang as SupportedLocale | undefined;
@@ -277,7 +265,6 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
 
   const healthStrings = lang ? getTranslations(lang).health as unknown as HealthStrings : undefined;
   const pageSpecs = buildPageList(options, strings, healthStrings);
-  t = lap(`buildPageList (${pageSpecs.length} pages)`, t);
 
   // Scenario name resolver: maps stored English names → localized names
   const resolveScenarioName = lang
@@ -379,7 +366,6 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
       requestAnimationFrame(() => setTimeout(res, 200))
     )
   );
-  t = lap('React render + settle', t);
 
   // ── Step 4: capture each page ────────────────────────────────────────────
   // Inject baseline-alignment fix immediately before html2canvas runs
@@ -397,19 +383,15 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     const el = pageEls[i];
     const pageEl = (el.firstElementChild as HTMLElement | null) ?? el;
 
-    const tPage = performance.now();
     const canvas = await html2canvas(pageEl, {
       scale:           H2C_SCALE,
       useCORS:         true,
       logging:         false,
       backgroundColor: pageBg,
     });
-    const tEncode = performance.now();
-    console.log(`[PDF] html2canvas page ${i + 1}/${pageEls.length}: ${(tEncode - tPage).toFixed(0)}ms`);
 
     // JPEG at 0.88: dark radial gradients compress 10-20× better than PNG.
     const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-    console.log(`[PDF] JPEG encode page ${i + 1}: ${(performance.now() - tEncode).toFixed(0)}ms`);
 
     if (!isFirst) doc.addPage();
     doc.addImage(dataUrl, 'JPEG', 0, 0, 297, 210);
@@ -420,7 +402,6 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
     await new Promise<void>(r => setTimeout(r, 0));
   }
 
-  lap(`Total capture (${pageEls.length} pages)`, t);
 
   // ── Step 5: cleanup and save ─────────────────────────────────────────────
   h2cStyle.remove();
@@ -428,5 +409,4 @@ export async function renderDarkPDF(options: PDFExportOptions): Promise<void> {
   document.body.removeChild(container);
   doc.save(buildFilename(options));
 
-  console.log(`[PDF] Grand total: ${(performance.now() - T_START).toFixed(0)}ms`);
 }

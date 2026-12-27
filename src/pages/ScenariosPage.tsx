@@ -4,14 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
-import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/I18nContext';
-import { Button, Card, RangeSlider, Input, UpgradeModal, StepIndicator } from '../components/ui';
+import { Button, Card, RangeSlider, Input, StepIndicator } from '../components/ui';
 import { MonthlyCheckIn } from '../components/snapshot';
 import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
 import { resolveScenarioLabel, resolveScenarioTypeLabel } from '../utils/scenarios';
-import { getCapabilities } from '../utils/capabilities';
 import './ScenariosPage.css';
 
 type ScenarioType = 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency';
@@ -29,11 +27,8 @@ export function ScenariosPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { snapshots, activeSnapshotId, createScenario, getScenariosForSnapshot } = useAppData();
-  const { profile } = useAuth();
-  const capabilities = getCapabilities(profile?.plan);
   const { t } = useTranslation();
 
-  const [showUpgrade, setShowUpgrade] = useState(false);
   const [selectedType, setSelectedType] = useState<ScenarioType | null>(null);
   const [customName, setCustomName] = useState(t.scenarios.customNameDefault);
   const [isCreating, setIsCreating] = useState(false);
@@ -102,7 +97,7 @@ export function ScenariosPage() {
     ? snapshots[activeIndex + 1]
     : null;
 
-  // Show only 2 most recent scenarios (Supabase returns newest-first)
+  // Show only 2 most recent scenarios (newest first)
   const recentScenarios = existingScenarios.slice(0, 2);
   const hasMoreScenarios = existingScenarios.length > 2;
 
@@ -151,10 +146,6 @@ export function ScenariosPage() {
   }, [activeSnapshot]);
 
   const handleOpenCustomModal = () => {
-    if (existingScenarios.length >= capabilities.maxScenariosPerSnapshot) {
-      setShowUpgrade(true);
-      return;
-    }
     // Initialise field values from the active snapshot
     if (activeSnapshot) {
       setCustomPrimaryIncome(activeSnapshot.primaryIncome);
@@ -174,10 +165,6 @@ export function ScenariosPage() {
   };
 
   const handleScenarioSelect = (type: ScenarioType) => {
-    if (existingScenarios.length >= capabilities.maxScenariosPerSnapshot) {
-      setShowUpgrade(true);
-      return;
-    }
     if (scenariosWithInput.includes(type)) {
       setConfigModalType(type as 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency');
       setSelectedType(type);
@@ -1419,12 +1406,6 @@ export function ScenariosPage() {
         </div>,
         document.body
       )}
-
-      <UpgradeModal
-        isOpen={showUpgrade}
-        reason="scenario-limit"
-        onClose={() => setShowUpgrade(false)}
-      />
     </div>
   );
 }

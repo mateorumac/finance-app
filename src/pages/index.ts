@@ -1,5 +1,4 @@
 export { WelcomePage } from './WelcomePage';
-export { AuthPage } from './AuthPage';
 export { OnboardingPage } from './OnboardingPage';
 export { SnapshotPage } from './SnapshotPage';
 export { ScenariosPage } from './ScenariosPage';
@@ -8,3 +7,4 @@ export { HistoryPage } from './HistoryPage';
 export { ComparePage } from './ComparePage';
 export { ProfilePage } from './ProfilePage';
 export { PurchaseCheckPage } from './PurchaseCheckPage';
+export { RecoveryPage } from './RecoveryPage';

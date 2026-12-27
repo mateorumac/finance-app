@@ -117,7 +117,6 @@ export async function generatePDF(options: PDFExportOptions): Promise<void> {
     if (results.exportModel) {
       return computeScenarioHealthFast(results.exportModel, results, fmt);
     }
-    console.warn('[PDF] exportModel missing for scenario', scenario.id, '— recomputing from snapshot');
     return computeScenarioHealth(snapshot, scenario, fmt);
   })();
 

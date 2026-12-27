@@ -1,5 +1,5 @@
 /* ============================================
-   ProfilePage - Account & settings screen
+   ProfilePage - Settings screen
    ============================================ */
 
 .profile-page {
@@ -7,24 +7,12 @@
   padding-bottom: 1rem;
 }
 
-.profile-page__toolbar {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
 .profile-page__description {
   font-size: 0.875rem;
   color: var(--color-text-secondary);
-  margin: 0;
+  margin: 0 0 1.5rem;
   line-height: 1.55;
   padding-left: 0.5rem;
-  max-width: 34ch;
-}
-
-.profile-page__toolbar .profile-header-settings-btn {
-  margin-left: auto;
 }
 
 /* ========== Icon tint ========== */
@@ -36,31 +24,8 @@
   transition: filter var(--transition-fast);
 }
 
-.profile-header-settings-btn:hover .icon--tint,
 .profile-user__edit-btn:hover .icon--tint {
   filter: brightness(0) invert(1) opacity(0.90);
-}
-
-/* ========== Header settings button ========== */
-
-.profile-header-settings-btn {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  color: var(--color-text-muted);
-  transition: background var(--transition-fast), color var(--transition-fast);
-  margin-top: -0.125rem; /* optical alignment with back button */
-}
-
-.profile-header-settings-btn:hover {
-  background: var(--color-surface-elevated);
 }
 
 /* ========== Cards ========== */
@@ -137,113 +102,9 @@
   background: var(--color-surface-elevated);
 }
 
-.profile-user__email {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-top: 0.0625rem;
-  line-height: 1.3;
-}
+/* ========== Action rows ========== */
 
-.profile-user__plan-badge {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--radius-full);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  border: 1px solid rgba(139, 124, 247, 0.15);
-  margin-top: 0.375rem;
-}
-
-.profile-user__since {
-  font-size: 0.6875rem;
-  color: var(--color-text-subtle);
-  margin-top: 0.5rem;
-}
-
-/* ========== Subscription Section ========== */
-
-.profile-subscription {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.profile-subscription__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.profile-subscription__plan-name {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.profile-subscription__badge {
-  display: inline-flex;
-  padding: 0.1875rem 0.5rem;
-  border-radius: var(--radius-full);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.profile-subscription__badge--active {
-  background: rgba(110, 231, 183, 0.08);
-  color: var(--color-safe-muted);
-  border: 1px solid rgba(110, 231, 183, 0.12);
-}
-
-.profile-subscription__badge--neutral {
-  background: rgba(136, 130, 160, 0.08);
-  color: var(--color-text-muted);
-  border: 1px solid rgba(136, 130, 160, 0.12);
-}
-
-.profile-subscription__detail {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 0.25rem;
-}
-
-.profile-subscription__label {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-}
-
-.profile-subscription__value {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-.profile-subscription__value--muted {
-  color: var(--color-text-subtle);
-  font-weight: 400;
-}
-
-.profile-subscription__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-/* ========== Support Section ========== */
-
-.profile-support__row {
+.profile-action__row {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -260,39 +121,44 @@
     color var(--transition-fast);
 }
 
-.profile-support__row:hover {
+.profile-action__row:hover {
   color: var(--color-primary);
 }
 
-.profile-support__row svg {
+.profile-action__row svg {
   color: var(--color-text-muted);
   flex-shrink: 0;
 }
 
-.profile-support__hint {
+.profile-action__hint {
   font-size: 0.6875rem;
   color: var(--color-text-subtle);
   margin: 0;
   line-height: 1.4;
 }
 
-/* ========== Account Section (Delete) ========== */
+/* ========== Data card ========== */
 
-.profile-account__delete-label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text);
+.profile-data__info {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin: 0 0 0.625rem;
 }
 
-.profile-account__delete-hint {
-  font-size: 0.6875rem;
-  color: var(--color-text-muted);
-  margin: 0.25rem 0 0.875rem;
-  line-height: 1.4;
+/* The open list must sit above the cards that follow */
+.profile-card--preferences {
+  position: relative;
+  z-index: 1;
 }
 
-.profile-account__delete-btn {
+.profile-card--preferences .pmodal__section + .pmodal__section {
+  margin-top: 1rem;
+}
+
+.profile-data__delete-btn {
   width: 100%;
+  margin-top: 1rem;
   padding: 0.6875rem 1rem;
   background: transparent;
   border: 1px solid rgba(252, 165, 165, 0.35);
@@ -308,25 +174,10 @@
     color var(--transition-fast);
 }
 
-.profile-account__delete-btn:hover {
+.profile-data__delete-btn:hover {
   background: rgba(252, 165, 165, 0.06);
   border-color: rgba(252, 165, 165, 0.55);
   color: var(--color-critical);
-}
-
-/* ========== Log Out Section ========== */
-
-.profile-page__logout {
-  margin-top: 1.5rem;
-}
-
-.profile-logout-btn {
-  color: var(--color-critical-muted) !important;
-}
-
-.profile-logout-btn:hover {
-  background: var(--color-critical-bg) !important;
-  color: var(--color-critical) !important;
 }
 
 /* ========== Toast ========== */
@@ -345,7 +196,9 @@
   box-shadow: var(--shadow-lg);
   z-index: 200;
   animation: toast-enter 200ms ease-out;
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  text-align: center;
 }
 
 @keyframes toast-enter {
@@ -359,7 +212,7 @@
   }
 }
 
-/* ========== Profile modals (Settings + Edit Name) ========== */
+/* ========== Profile modals (Edit Name) ========== */
 
 .pmodal__backdrop {
   position: fixed;
@@ -445,125 +298,11 @@
   margin: 0;
 }
 
-/* ========== Delete Account Modal ========== */
-
-.dmodal__body {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-  margin: 0;
-}
-
-.dmodal__input-label {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-text-muted);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  margin-bottom: 0.375rem;
-}
-
-.dmodal__cancel-btn {
-  padding: 0 0.875rem;
-  height: 2.5rem;
-  background: none;
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.dmodal__cancel-btn:hover:not(:disabled) {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.dmodal__cancel-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.dmodal__confirm-btn {
-  flex: 1;
-  padding: 0.6875rem 1rem;
-  background: transparent;
-  border: 1px solid rgba(252, 165, 165, 0.35);
-  border-radius: var(--radius-md);
-  color: var(--color-critical-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: center;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    opacity var(--transition-fast);
-}
-
-.dmodal__confirm-btn:not(:disabled):hover {
-  background: rgba(252, 165, 165, 0.06);
-  border-color: rgba(252, 165, 165, 0.55);
-  color: var(--color-critical);
-}
-
-.dmodal__confirm-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-/* Override input focus — muted desaturated red, no glow */
-.dmodal__input .input:focus {
-  border-color: rgba(172, 110, 110, 0.78);
-  box-shadow: none;
-}
-
-/* Warning icon + title inline */
-.dmodal__title-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4375rem;
-}
-
-.dmodal__warning-icon {
-  color: var(--color-text-muted);
-  opacity: 0.57;
-  flex-shrink: 0;
-  align-self: center;
-}
-
-/* Extra breathing room: body → label gap, input → buttons gap */
-.dmodal .dmodal__body {
-  margin-bottom: 0.375rem;
-}
-
-.dmodal .pmodal__actions {
-  margin-top: 0.375rem;
-}
-
 /* ========== Responsive: small screens ========== */
 
 @media (max-width: 400px) {
   .profile-page {
     padding-bottom: 0.5rem;
-  }
-
-  .profile-page__header {
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-  }
-
-  .profile-page__header h1 {
-    font-size: 1.125rem;
-    margin-bottom: 0.125rem;
-  }
-
-  .profile-page__header p {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
   }
 
   .profile-user__avatar {
@@ -576,66 +315,19 @@
     font-size: 0.9375rem;
   }
 
-  .profile-user__email {
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
-  }
-
-  .profile-user__plan-badge {
-    font-size: 0.6875rem;
-  }
-
-  .profile-user__since {
-    font-size: 0.6875rem;
-    color: var(--color-text-muted);
-  }
-
-  .profile-subscription__plan-name {
-    font-size: 0.875rem;
-  }
-
-  .profile-subscription__badge {
-    font-size: 0.6875rem;
-  }
-
-  .profile-subscription__label {
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
-  }
-
-  .profile-subscription__value {
+  .profile-action__row {
     font-size: 0.8125rem;
   }
 
-  .profile-subscription__value--muted {
-    color: var(--color-text-muted);
-  }
-
-  .profile-support__row {
-    font-size: 0.8125rem;
-  }
-
-  .profile-support__hint {
+  .profile-action__hint {
     font-size: 0.6875rem;
     color: var(--color-text-muted);
     line-height: 1.5;
   }
 
-  .profile-account__delete-label {
-    font-size: 0.8125rem;
-  }
-
-  .profile-account__delete-hint {
-    font-size: 0.6875rem;
-  }
-
-  .profile-account__delete-btn {
+  .profile-data__delete-btn {
     font-size: 0.8125rem;
     padding: 0.625rem 1rem;
-  }
-
-  .profile-page__logout {
-    margin-top: 1rem;
   }
 
   .profile-toast {
@@ -652,18 +344,6 @@
     padding-bottom: 2rem;
   }
 
-  .profile-page__header {
-    margin-bottom: 2rem;
-  }
-
-  .profile-page__header h1 {
-    font-size: 1.375rem;
-  }
-
-  .profile-page__header p {
-    font-size: 0.8125rem;
-  }
-
   .profile-user__avatar {
     width: 62px;
     height: 62px;
@@ -674,7 +354,4 @@
     margin-bottom: 1rem;
   }
 
-  .profile-page__logout {
-    margin-top: 2rem;
-  }
 }

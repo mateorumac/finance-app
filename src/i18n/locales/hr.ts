@@ -7,66 +7,12 @@ import type { Translations } from './en';
 
 export const hr: Translations = {
   welcome: {
-    headlineTop: 'Jasnoća za vaše',
+    headlineTop: 'Jasnoća za tvoje',
     headlineMid: 'najveće',
     headlineBottom: 'odluke.',
-    subtitle: 'Modelirajte svoju financijsku budućnost s povjerenjem.',
+    subtitle: 'Sigurnije planiraj svoju financijsku budućnost.',
     cta: 'Započni',
     privacy: 'Jasno i jednostavno',
-  },
-
-  auth: {
-    // ── Mode titles & subtitles ──────────────────────────────────────────────
-    loginTitle: 'Dobrodošao natrag',
-    loginSubtitle: 'Nastavi tamo gdje si stao',
-    signupTitle: 'Dobrodošao',
-    signupSubtitle: 'Započni svoje financijsko planiranje',
-    magicTitle: 'Prijava bez lozinke',
-    magicSubtitle: 'Poslat ćemo ti poveznicu za prijavu.',
-
-    // ── Form fields ──────────────────────────────────────────────────────────
-    emailLabel: 'Email',
-    passwordLabel: 'Lozinka',
-    passwordEnter: 'Upiši lozinku',
-    passwordCreate: 'Odaberi lozinku',
-    passwordHint: 'Koristi najmanje 6 znakova, uključujući 1 veliko slovo i 1 broj.',
-    passwordError: 'Lozinka mora imati najmanje 6 znakova, jedno veliko slovo i jedan broj.',
-    invalidCredentials: 'Pogrešan email ili lozinka. Pokušaj ponovo.',
-
-    // ── Submit buttons ───────────────────────────────────────────────────────
-    submitLogin: 'Prijavi se',
-    submitSignup: 'Stvori račun',
-    submitMagic: 'Pošalji link',
-    submitting: 'Trenutak…',
-    submittingMagic: 'Šaljem…',
-
-    // ── Secondary actions ────────────────────────────────────────────────────
-    magicLinkBtn: 'Prijavi se bez lozinke',
-    usePasswordPre: 'Ipak preferiraš lozinku?',
-
-    // ── Mode toggles ─────────────────────────────────────────────────────────
-    noAccountPre: 'Nemaš račun?',
-    signUp: 'Registriraj se',
-    haveAccountPre: 'Već imaš račun?',
-    signIn: 'Prijavi se',
-
-    // ── OAuth ────────────────────────────────────────────────────────────────
-    or: 'ili',
-    continueGoogle: 'Nastavi s Googleom',
-
-    // ── Bottom note ──────────────────────────────────────────────────────────
-    privacyNote: 'Tvoji podaci su sigurno pohranjeni i dostupni samo tebi.',
-
-    // ── Magic link sent state ────────────────────────────────────────────────
-    magicSentTitle: 'Provjeri inbox',
-    magicSentPre: 'Poslali smo link za prijavu na adresu',
-    magicSentPost: 'Klikni na njega za nastavak.',
-    backToSignIn: 'Natrag na prijavu',
-
-    // ── Signup pending (email confirmation required) ──────────────────────────
-    signupPendingTitle: 'Potvrdi email',
-    signupPendingPre: 'Poslali smo potvrdni link na adresu',
-    signupPendingPost: 'Klikni na njega kako bismo aktivirali tvoj račun.',
   },
 
   // ─── Onboarding ───────────────────────────────────────────────────────────────
@@ -87,6 +33,7 @@ export const hr: Translations = {
     nameTitle: 'Kako da te zovemo?',
     nameSubtitle: 'Vidljivo samo tebi.',
     namePlaceholder: 'Tvoje ime',
+    dataNote: 'Tvoji podaci ostaju u ovom pregledniku, na ovom uređaju. Kopiju možeš spremiti u Postavkama kad god želiš.',
 
     // ── Actions ───────────────────────────────────────────────────────────────
     continue: 'Nastavi',
@@ -178,7 +125,6 @@ export const hr: Translations = {
     // ── Hints ─────────────────────────────────────────────────────────────────
     sparseHint: 'Stvori novo stanje kad se nešto promijeni u tvojim prihodima, troškovima ili planovima.',
     createBtn: 'Stvori novo stanje',
-    createBtnUpgrade: 'Nadogradi za više snimki',
 
     // ── Zone badge labels ──────────────────────────────────────────────────────
     zoneSafe: 'Sigurno',
@@ -431,13 +377,6 @@ export const hr: Translations = {
     seeHistory: 'Pogledaj prošle scenarije',
 
     // ── Locked snapshot state ──────────────────────────────────────────────────
-    lockedBadge: 'Zaključana snimka',
-    lockedHint: 'Stvoreno tijekom Pro pretplate',
-    lockedModalTitle: 'Ova snimka je zaključana',
-    lockedModalBody: 'Ova snimka je stvorena dok ste imali Pro pretplatu. Nadogradite na Pro za pristup i mogućnost prebacivanja.',
-    lockedModalUpgrade: 'Nadogradi na Pro',
-    lockedModalDelete: 'Izbriši snimku',
-    lockedModalCancel: 'Odustani',
 
     // ── Wizard step titles ────────────────────────────────────────────────────
     stepIncome: 'Prihodi',
@@ -1062,121 +1001,73 @@ export const hr: Translations = {
   // ─── Header / profile dropdown ───────────────────────────────────────────────
   header: {
     exportSummary: 'Izvezi sažetak',
-    profileMenu: 'Izbornik profila',
-    myProfile: 'Moj profil',
-    logOut: 'Odjavi se',
+    settings: 'Postavke',
     greetingPrefix: 'Hej',
-  },
-
-  // ─── Upgrade modal ────────────────────────────────────────────────────────────
-  upgrade: {
-    title: 'Otključaj Pro',
-    proBadge: 'Pro',
-    featureUnlimited: 'Neograničena stanja i scenariji',
-    featurePDF: 'PDF izvoz i dijeljivi izvještaji',
-    featureCompare: 'Usporedbe scenarija jedan uz drugi',
-    cta: 'Nadogradi na Pro',
-    dismiss: 'Možda kasnije',
-    reasonSnapshotLimit: 'Dostigao si limit stanja na Besplatnom planu.',
-    reasonScenarioLimit: 'Dostigao si limit scenarija na Besplatnom planu.',
-    reasonPDF: 'Izvezi odluku kao PDF, dostupno na Pro planu.',
-    reasonCompare: 'Usporedi scenarije jedan uz drugog, dostupno na Pro planu.',
-    reasonDeleteScenario: 'Brisanje scenarija dostupno je na Pro planu. Nadogradi kako bi slobodno upravljao svojim scenarijima.',
-    compareLocked: 'Usporedba scenarija',
-    compareLockedDesc: 'Usporedi scenarije jedan uz drugog i razumij strukturnu razliku između puteva.',
-    compareLearnMore: 'Nadogradi na Pro',
-  },
-
-  // ─── Welcome to Pro modal ─────────────────────────────────────────────────────
-  welcomePro: {
-    welcomeTitle: 'Dobrodošao u Pro',
-    welcomeSubtitle: 'Modeliraj odluke bez ograničenja. Kreni naprijed s jasnoćom.',
-    welcomeCta: 'Nastavi',
-    step1Title: 'Neograničeni scenariji',
-    step1Desc: 'Kreiraj koliko god stanja i puteva odlučivanja trebaš.',
-    step2Title: 'Usporedba scenarija',
-    step2Desc: 'Vidi strukturnu razliku između bilo koja dva scenarija jednim pogledom.',
-    step3Title: 'Izvezi odluke',
-    step3Desc: 'Generiraj čist, djeljivi izvještaj kad god budeš spreman.',
-    ctaContinue: 'Nastavi',
-    ctaFinish: 'Počni istraživati',
-    skip: 'Preskoči',
   },
 
   // ─── Profile page ─────────────────────────────────────────────────────────────
   profile: {
-    // ── Page header ──────────────────────────────────────────────────────────
-    title: 'Profil',
-    description: 'Upravljaj podacima računa, pretplatom i osobnim postavkama na jednom mjestu.',
-    goBack: 'Natrag',
-    settingsAriaLabel: 'Postavke',
+    title: 'Postavke',
+    description: 'Ime, jezik, valuta i tvoji podaci.',
     editDisplayName: 'Uredi ime',
-
-    // ── User card ─────────────────────────────────────────────────────────────
-    freePlan: 'Besplatni plan',
-    memberSince: 'Član od',
-
-    // ── Subscription card ─────────────────────────────────────────────────────
-    subscriptionTitle: 'Pretplata',
-    planFree: 'Besplatno',
-    planActive: 'Aktivno',
-    nextBilling: 'Sljedeća naplata',
-    noUpcomingCharges: 'Nema nadolazećih troškova',
-    renewsOn: 'Obnavlja se',
-    expiresOn: 'Istječe',
-    noActiveSubscription: 'Nema aktivne pretplate',
-    paymentIssue: 'Problem s plaćanjem — ažuriraj naplatu',
-    upgradePlan: 'Nadogradi plan',
-    manageSubscription: 'Upravljaj pretplatom',
-    subscriptionComingSoon: 'Upravljanje pretplatom uskoro dolazi.',
-
-    // ── Log out ───────────────────────────────────────────────────────────────
-    logOut: 'Odjavi se',
-
-    // ── Log out confirmation modal ────────────────────────────────────────────
-    logOutTitle: 'Odjaviti se?',
-    logOutMessage: 'Morat ćeš se ponovo prijaviti kako bi pristupio podacima.',
-    logOutConfirm: 'Odjavi se',
-    cancel: 'Odustani',
-
-    // ── Settings modal ────────────────────────────────────────────────────────
-    settingsTitle: 'Postavke',
-    close: 'Zatvori',
+    noName: 'Ime nije upisano',
+    preferencesTitle: 'Prikaz',
     languageLabel: 'Jezik',
     currencyLabel: 'Valuta',
     savedToast: 'Spremljeno.',
-    saveFailedToast: 'Nije moguće spremiti. Pokušaj ponovo.',
 
-    // ── Edit name modal ───────────────────────────────────────────────────────
+    // Data card
+    dataTitle: 'Tvoji podaci',
+    dataInfo: 'Sve što upišeš ostaje u ovom pregledniku, na ovom uređaju. Podaci se ne prenose na tvoje druge uređaje.',
+    dataAdvice: 'Ako obrišeš podatke preglednika, brišu se i oni, a neki preglednici, poput Safarija, mogu ih ukloniti i nakon dulje stanke. Zato povremeno spremi kopiju.',
+    exportData: 'Izvezi podatke',
+    exportDataHint: 'Sprema jednu datoteku sa svim stanjima, scenarijima i postavkama.',
+    importData: 'Uvezi podatke',
+    importDataHint: 'Zamjenjuje sve što je ovdje sadržajem spremljene datoteke.',
+
+    // Import: {date} and the counts are replaced in ProfilePage
+    importConfirmTitle: 'Zamijeniti podatke?',
+    importConfirmMessage: 'U datoteci ({date}): stanja: {fileSnapshots}, scenarija: {fileScenarios}. Trenutačno ovdje: stanja: {snapshots}, scenarija: {scenarios}. Sve što je ovdje bit će zamijenjeno, uključujući ime, jezik i valutu.',
+    importConfirm: 'Zamijeni',
+    importedToast: 'Podaci su uvezeni.',
+    importInvalid: 'Ovo nije ispravna Easeful datoteka. Ništa nije promijenjeno.',
+    importNewer: 'Datoteka je iz novije verzije. Najprije ažuriraj aplikaciju.',
+
+    // Delete
+    deleteAll: 'Obriši sve podatke',
+    deleteAllTitle: 'Obrisati sve podatke?',
+    deleteAllMessage: 'Sva stanja, scenariji i postavke bit će obrisani iz ovog preglednika. Vratiti ih možeš samo ako imaš izvezenu kopiju.',
+
+    // Edit name modal
     editNameTitle: 'Uredi ime',
     namePlaceholder: 'Tvoje ime',
     nameTooLong: 'Ime može imati najviše 40 znakova.',
     nameUpdatedToast: 'Ime je ažurirano.',
     saveBtn: 'Spremi',
-    savingBtn: 'Spremam…',
+    cancel: 'Odustani',
+    close: 'Zatvori',
 
-    // ── Account card ──────────────────────────────────────────────────────────
-    accountTitle: 'Račun',
-    deleteAccount: 'Obriši račun',
-    deleteAccountHint: 'Ova radnja trajno uklanja sve tvoje podatke.',
-
-    // ── Delete account confirmation modal ─────────────────────────────────────
-    deleteModalTitle: 'Obrisati račun?',
-    deleteModalBody: 'Ova radnja je trajna. Svi scenariji i podaci bit će obrisani.',
-    deleteModalInputPlaceholder: 'Upiši DELETE za potvrdu',
-    deleteModalConfirm: 'Trajno obriši',
-    deleteModalCancel: 'Odustani',
-    deleteAccountComingSoon: 'Brisanje računa nije još dostupno u ovoj verziji.',
-    deleteAccountError: 'Nešto je pošlo po krivu. Tvoj račun nije obrisan.',
-    deleteAccountDeleting: 'Brisanje…',
-
-    // ── App card ──────────────────────────────────────────────────────────────
+    // App card
     appTitle: 'Aplikacija',
-    appInstall: 'Preuzmi Easeful',
-    appInstallDesc: 'Instaliraj aplikaciju na svoj mobitel za još ugodnije korisničko iskustvo.',
-    appInstalled: 'Easeful je instaliran na ovom uređaju',
+    appInstall: 'Instaliraj Easeful',
+    appInstallDesc: 'Instaliraj aplikaciju na mobitel da ti uvijek bude pri ruci.',
     appUpdate: 'Ažuriraj aplikaciju',
-    appUpdateDesc: 'Dostupna je nova verzija. Ažuriraj za najnovija poboljšanja.',
+    appUpdateDesc: 'Dostupna je nova verzija s najnovijim poboljšanjima.',
+  },
+
+  // ─── Problems with the data stored in the browser ───
+  storage: {
+    full: 'U pregledniku više nema mjesta pa zadnja promjena nije spremljena. Oslobodi malo prostora i pokušaj ponovo.',
+    failed: 'Zadnju promjenu nije bilo moguće spremiti u ovom pregledniku.',
+    dismiss: 'U redu',
+    unreadableTitle: 'Spremljeni podaci ne mogu se otvoriti',
+    unreadableDesc: 'Podaci u ovom pregledniku su oštećeni. Nismo ih dirali. Možeš ih preuzeti prije nego što kreneš ispočetka.',
+    newerDesc: 'Ove je podatke spremila novija verzija Easefula. Osvježi stranicu za najnoviju verziju.',
+    download: 'Preuzmi podatke',
+    reload: 'Osvježi',
+    startFresh: 'Kreni ispočetka',
+    startFreshTitle: 'Krenuti ispočetka?',
+    startFreshDesc: 'Oštećeni podaci bit će obrisani iz ovog preglednika. Ako ih želiš zadržati, najprije ih preuzmi.',
   },
 
   // ─── Provjera kupnje ──────────────────────────────────────────────────────────

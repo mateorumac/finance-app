@@ -31,9 +31,6 @@ export interface Snapshot {
   investments: number;
   totalDebt: number;
   monthlyDebtPayment: Range;
-
-  // Plan gating — set server-side; optional so cached data pre-migration stays valid
-  isLocked?: boolean;
 }
 
 /**
@@ -48,11 +45,11 @@ export interface Scenario {
   template_key: string;
   /** User-supplied rename. Overrides the translated template_key label. */
   name_override: string | null;
-  /** Backward-compat display name — derived by the service mapper, not stored. */
+  /** Backward-compat display name — derived on load, not stored. */
   name: string;
   type: 'stay' | 'quit' | 'quit-side' | 'reduce' | 'raise' | 'move' | 'buy' | 'custom' | 'reduce-hours' | 'freelance' | 'roommate' | 'invest' | 'pay-debt' | 'inflation' | 'emergency';
   description?: string;
-  /** Persisted computation result. Source of truth; recomputed on the fly only if absent. */
+  /** Calculated on load from the snapshot and adjustments, not stored. */
   results?: CalculationResults;
 
   // Adjustments override snapshot values (null = use snapshot value)
@@ -81,7 +78,7 @@ export type EstimateType = 'optimistic' | 'realistic' | 'pessimistic';
 export type ZoneType = 'safe' | 'caution' | 'stress' | 'critical';
 
 /**
- * Export-ready model stored inside CalculationResults.
+ * Export-ready model inside CalculationResults.
  * Contains all numeric/key data needed by Compare and PDF without recalculation.
  * No localized strings — i18n applied at render time.
  */
@@ -160,61 +157,8 @@ export interface CalculationResults {
   exportModel?: ExportModel;
 }
 
-/**
- * User preferences
- */
-export interface UserPreferences {
-  currency: string;
-  safeZoneMonths: number;
-  cautionZoneMonths: number;
-  stressZoneMonths: number;
-}
-
-/**
- * Mocked user for localStorage persistence
- */
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  createdAt: string;
-  preferences: UserPreferences;
-}
-
-/**
- * Auth state
- */
-export interface AuthState {
-  isAuthenticated: boolean;
-  user: User | null;
-  isLoading: boolean;
-}
-
-/**
- * Complete app data structure for localStorage
- */
-export interface AppData {
-  version: number;
-  user: User | null;
-  snapshots: Snapshot[];
-  scenarios: Scenario[];
-  activeSnapshotId: string | null;
-}
-
-/**
- * App state for context
- */
-export interface AppState {
-  snapshots: Snapshot[];
-  scenarios: Scenario[];
-  activeSnapshotId: string | null;
-  isLoading: boolean;
-  error: string | null;
-}
-
 // DTOs for create/update operations
-// isLocked is server-managed — never supplied by callers
-export type CreateSnapshotDTO = Omit<Snapshot, 'id' | 'createdAt' | 'updatedAt' | 'isLocked'>;
+export type CreateSnapshotDTO = Omit<Snapshot, 'id' | 'createdAt' | 'updatedAt'>;
 export type UpdateSnapshotDTO = Partial<Omit<Snapshot, 'id' | 'createdAt'>>;
-// name and updatedAt are DB-managed; name is derived from template_key + name_override
-export type CreateScenarioDTO = Omit<Scenario, 'id' | 'createdAt' | 'updatedAt' | 'name'>;
+// name is derived from template_key + name_override
+export type CreateScenarioDTO = Omit<Scenario, 'id' | 'createdAt' | 'updatedAt' | 'name' | 'results'>;

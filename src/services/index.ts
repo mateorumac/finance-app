@@ -1,6 +1,8 @@
-export { localDataService, storage } from './localDataService';
-export type { DataService } from './types';
-export { snapshotsService } from './snapshotsService';
-export type { FetchedSnapshot } from './snapshotsService';
-export { scenariosService } from './scenariosService';
-export type { UpdateScenarioDTO } from './scenariosService';
+export {
+  change, deleteAllData, dismissSaveProblem, getState, initStore, replaceData, subscribe,
+} from './store';
+export type { SaveProblem, StoreState } from './store';
+export { CURRENCIES } from './schema';
+export type { Settings, StoredData, StoredScenario } from './schema';
+export { downloadFile, exportData, readBackupFile } from './backupFile';
+export type { BackupResult } from './backupFile';

@@ -3,12 +3,10 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import type { CreateSnapshotDTO, Snapshot } from '../types';
 import { useAppData } from '../context/AppDataContext';
-import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
 import { SnapshotWizard } from '../components/snapshot';
-import { Button, UpgradeModal, SnapshotDeltaCard, PurchaseCheckModal } from '../components/ui';
-import { getCapabilities, normalizePlan } from '../utils/capabilities';
+import { Button, SnapshotDeltaCard, PurchaseCheckModal } from '../components/ui';
 import { calculateMonthlyCashFlow, calculateRunway, determineZone } from '../utils/calculations';
 import { calculateSnapshotDelta } from '../utils/snapshotDelta';
 import type { SnapshotDelta } from '../utils/snapshotDelta';
@@ -273,9 +271,7 @@ function SnapshotView({ snapshot, onCreateNew, fromAppOpen, onOpenPurchaseCheck 
 }
 
 export function SnapshotPage() {
-  const { createSnapshot, snapshots, activeSnapshotId, getSnapshot, isLoading } = useAppData();
-  const { profile } = useAuth();
-  const capabilities = getCapabilities(profile?.plan);
+  const { createSnapshot, snapshots, activeSnapshotId, getSnapshot } = useAppData();
   const navigate = useNavigate();
   const location = useLocation();
   const fromAppOpen = location.state?.fromAppOpen === true;
@@ -287,31 +283,11 @@ export function SnapshotPage() {
 
   type PageMode = 'view' | 'create' | 'delta';
   const [pageMode, setPageMode] = useState<PageMode>(
-    !isLoading && !activeSnapshot ? 'create' : 'view'
+    activeSnapshot ? 'view' : 'create'
   );
   const [deltaContext, setDeltaContext] = useState<SnapshotDelta | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
   const [showPurchaseCheck, setShowPurchaseCheck] = useState(false);
-
-  const handleCreateNew = () => {
-    const plan = normalizePlan(profile?.plan);
-    const countAgainstLimit =
-      plan === 'free'
-        ? snapshots.filter(s => !s.isLocked).length
-        : snapshots.length;
-
-    if (countAgainstLimit >= capabilities.maxSnapshots) {
-      setShowUpgrade(true);
-      return;
-    }
-    setPageMode('create');
-  };
-
-  // Show nothing until data is fully ready. Covers:
-  // - still fetching (isLoading)
-  // - snapshots arrived but activeSnapshotId not yet dispatched (transient race)
-  if (isLoading || (snapshots.length > 0 && !activeSnapshot)) return null;
 
   const handleSave = async (data: CreateSnapshotDTO) => {
     setIsSaving(true);
@@ -366,18 +342,13 @@ export function SnapshotPage() {
           >
             <SnapshotView
               snapshot={activeSnapshot}
-              onCreateNew={handleCreateNew}
+              onCreateNew={() => setPageMode('create')}
               fromAppOpen={fromAppOpen}
               onOpenPurchaseCheck={() => setShowPurchaseCheck(true)}
             />
           </motion.div>
         </div>
 
-        <UpgradeModal
-          isOpen={showUpgrade}
-          reason="snapshot-limit"
-          onClose={() => setShowUpgrade(false)}
-        />
         <PurchaseCheckModal
           isOpen={showPurchaseCheck}
           snapshotId={activeSnapshot.id}

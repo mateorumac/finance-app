@@ -1,9 +1,3 @@
-import type { UserPreferences } from '../types';
-
-// Storage
-export const STORAGE_KEY = 'runway-calculator-data';
-export const STORAGE_VERSION = 1;
-
 // ============================================
 // Currency Configuration (centralized)
 // ============================================
@@ -19,14 +13,6 @@ export const DEFAULT_THRESHOLDS = {
   caution: 6,   // 6-12 months = caution
   stress: 3,    // 3-6 months = stress
   // Below 3 months = critical
-};
-
-// Default user preferences
-export const DEFAULT_PREFERENCES: UserPreferences = {
-  currency: CURRENCY_CONFIG.code,
-  safeZoneMonths: 12,
-  cautionZoneMonths: 6,
-  stressZoneMonths: 3,
 };
 
 // Slider configurations - generous limits to accommodate all income levels
