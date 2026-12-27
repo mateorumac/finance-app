@@ -255,7 +255,6 @@ export function OnboardingPage() {
                       maxLength={40}
                       disabled={isSubmitting}
                     />
-                    <p className="ob-step__note">{t.onboarding.dataNote}</p>
                   </div>
                 )}
               </motion.div>
@@ -279,6 +278,8 @@ export function OnboardingPage() {
             >
               {t.onboarding.skip}
             </button>
+
+            <p className={`ob-note${step !== 3 ? " ob-note--hidden" : ""}`}>{t.onboarding.dataNote}</p>
           </div>
         </div>
       </div>

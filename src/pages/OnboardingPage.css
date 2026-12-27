@@ -252,14 +252,6 @@
   line-height: 1.6;
 }
 
-.ob-step__note {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  margin: 0;
-  line-height: 1.5;
-  text-align: center;
-}
-
 /* ─── CTA block ──────────────────────────────────────────────── */
 
 .ob-actions {
@@ -296,6 +288,18 @@
 .ob-skip:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.ob-note {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  margin: 0.5rem 0 0;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.ob-note--hidden {
+  visibility: hidden;
 }
 
 /*

@@ -14,6 +14,6 @@ npm install
 npm run dev
 ```
 
-It needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in a `.env` file.
+There is no server and nothing to configure. Everything a user enters stays in their browser's localStorage, and Settings has export and import.
 
 Made by [Mateo Rumac](https://mateorumac.com).
