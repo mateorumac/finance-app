@@ -5,7 +5,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CreateScenarioDTO, Range } from '../types';
 import { useAppData } from '../context/AppDataContext';
 import { useTranslation } from '../context/I18nContext';
-import { Button, Card, RangeSlider, Input, StepIndicator } from '../components/ui';
+import { Button, Card, RangeSlider, RangeErrors, Input, StepIndicator } from '../components/ui';
+import { isReversed } from '../utils/ranges';
 import { MonthlyCheckIn } from '../components/snapshot';
 import { SLIDER_CONFIGS } from '../constants';
 import { createStayScenario, createQuitScenario } from '../utils/calculations';
@@ -536,6 +537,21 @@ export function ScenariosPage() {
     'liquidSavings', 'investments',
     'totalDebt', 'monthlyDebtPayment',
   ].filter(f => customEnabledFields.has(f));
+
+  // The two-value fields in the open form: none may have its minimum above its maximum
+  const formRanges =
+    configModalType === 'quit-side' ? [{ label: t.scenarios.quitSideSideIncomeLabel, value: quitSideIncome }]
+    : configModalType === 'raise' ? [{ label: t.scenarios.raiseIncomeLabel, value: newIncome }]
+    : configModalType === 'freelance' ? [{ label: t.scenarios.freelanceIncomeLabel, value: freelanceIncome }]
+    : configModalType === 'custom' && customStep === 3 ? [
+        { key: 'primaryIncome', label: t.scenarios.customPrimaryLabel, value: customPrimaryIncome },
+        { key: 'sideIncome', label: t.scenarios.customSideLabel, value: customSideIncome },
+        { key: 'fixedCosts', label: t.scenarios.customFixedLabel, value: customFixedCosts },
+        { key: 'variableCosts', label: t.scenarios.customVariableLabel, value: customVariableCosts },
+        { key: 'monthlyDebtPayment', label: t.scenarios.customDebtPaymentLabel, value: customMonthlyDebtPayment },
+      ].filter(field => customEnabledFields.has(field.key))
+    : [];
+  const hasReversed = formRanges.some(field => isReversed(field.value));
 
   const renderCustomFieldInput = (fieldKey: string) => {
     switch (fieldKey) {
@@ -1364,6 +1380,8 @@ export function ScenariosPage() {
               </>
             )}
 
+            <RangeErrors fields={formRanges} />
+
             {/* ── Actions ──────────────────────────────────────────────────────── */}
             <div className="scenario-modal__actions">
               {/* Left button: Cancel on step 1 / non-custom; Back on steps 2-3 */}
@@ -1396,7 +1414,7 @@ export function ScenariosPage() {
               ) : (
                 <Button
                   onClick={handleConfigModalCreate}
-                  disabled={isCreating}
+                  disabled={isCreating || hasReversed}
                 >
                   {isCreating ? t.scenarios.calculating : t.scenarios.calculateResults}
                 </Button>

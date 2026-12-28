@@ -22,6 +22,7 @@ interface AppDataContextValue {
   // Scenario operations
   createScenario: (data: CreateScenarioDTO) => Promise<Scenario>;
   renameScenario: (id: string, name: string) => Promise<void>;
+  updateScenarioAdjustments: (id: string, patch: Partial<Scenario['adjustments']>) => Promise<void>;
   deleteScenario: (id: string) => Promise<void>;
   getScenario: (id: string) => Scenario | undefined;
   getScenariosForSnapshot: (snapshotId: string) => Scenario[];
@@ -83,17 +84,22 @@ async function createScenario(dto: CreateScenarioDTO): Promise<Scenario> {
   return created!;
 }
 
-function renameScenario(id: string, name: string): Promise<void> {
+function patchScenario(id: string, patch: (s: StoredScenario) => Partial<StoredScenario>): Promise<void> {
   return change(data => {
     if (!data.scenarios.some(s => s.id === id)) throw new Error('Scenario no longer exists');
     return {
       ...data,
       scenarios: data.scenarios.map(s =>
-        s.id === id ? { ...s, name_override: name, updatedAt: new Date().toISOString() } : s
+        s.id === id ? { ...s, ...patch(s), updatedAt: new Date().toISOString() } : s
       ),
     };
   });
 }
+
+const renameScenario = (id: string, name: string) => patchScenario(id, () => ({ name_override: name }));
+
+const updateScenarioAdjustments = (id: string, patch: Partial<Scenario['adjustments']>) =>
+  patchScenario(id, s => ({ adjustments: { ...s.adjustments, ...patch } }));
 
 function deleteScenario(id: string): Promise<void> {
   return change(data => ({ ...data, scenarios: data.scenarios.filter(s => s.id !== id) }));
@@ -126,6 +132,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     getSnapshot: id => snapshots.find(s => s.id === id),
     createScenario,
     renameScenario,
+    updateScenarioAdjustments,
     deleteScenario,
     getScenario: id => scenarios.find(s => s.id === id),
     getScenariosForSnapshot: snapshotId => scenarios.filter(s => s.snapshotId === snapshotId),

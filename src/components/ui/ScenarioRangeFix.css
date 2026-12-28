@@ -1,0 +1,9 @@
+.range-fix {
+  margin-bottom: 1rem;
+}
+
+.range-fix__title {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+}

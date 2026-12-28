@@ -720,6 +720,8 @@ export const hr: Translations = {
 
   // ─── Results page ─────────────────────────────────────────────────────────────
   results: {
+    rangeFixTitle: 'Ispravi ove iznose',
+    rangeFixSave: 'Spremi izmjene',
     notFoundTitle: 'Scenarij nije pronađen',
     notFoundDesc: 'Scenarij koji tražiš ne postoji.',
     backToScenarios: 'Natrag na scenarije',

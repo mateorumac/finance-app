@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { AnimatePresence, motion, type Variants, type Transition } from 'framer-motion';
 import type { Range, CreateSnapshotDTO } from '../../types';
-import { Button, Card, Input } from '../ui';
+import { Button, Card, Input, RangeErrors } from '../ui';
 import { StepIndicator } from '../ui/StepIndicator';
 import { useTranslation } from '../../context/I18nContext';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
@@ -9,6 +9,7 @@ import { IncomeStep } from './IncomeStep';
 import { ExpensesStep } from './ExpensesStep';
 import { DebtsInvestmentsStep } from './DebtsInvestmentsStep';
 import { SummaryStep } from './SummaryStep';
+import { isReversed } from '../../utils/ranges';
 import './SnapshotWizard.css';
 
 interface SnapshotFormData {
@@ -69,8 +70,9 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
 
   const stepTitles = [t.snapshot.stepIncome, t.snapshot.stepExpenses, t.snapshot.stepDebts, t.snapshot.stepSummary];
 
-  const invalidRanges = STEP_RANGES[currentStep as keyof typeof STEP_RANGES]
-    .filter(field => formData[field].min > formData[field].max);
+  const stepRanges = STEP_RANGES[currentStep as keyof typeof STEP_RANGES]
+    .map(field => ({ label: t.snapshot[field], value: formData[field] }));
+  const hasReversed = stepRanges.some(field => isReversed(field.value));
 
   const updateRange = (field: keyof SnapshotFormData) => (value: Range) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -94,7 +96,7 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
   };
 
   const handleNext = () => {
-    if (currentStep < TOTAL_STEPS && invalidRanges.length === 0) {
+    if (currentStep < TOTAL_STEPS && !hasReversed) {
       goToStep(currentStep + 1);
     }
   };
@@ -241,13 +243,7 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
 
             {/* Footer - inside scrollable content */}
             <div className="snapshot-wizard__footer">
-              {invalidRanges.length > 0 && (
-                <div className="snapshot-wizard__error" role="alert">
-                  {invalidRanges.map(field => (
-                    <p key={field}>{t.snapshot.rangeError.replace('{label}', t.snapshot[field])}</p>
-                  ))}
-                </div>
-              )}
+              <RangeErrors fields={stepRanges} />
               {currentStep === TOTAL_STEPS ? (
                 <>
                   <div className="snapshot-wizard__name-input snapshot-wizard__name-input--final">
@@ -279,7 +275,7 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
                   ) : (
                     <div />
                   )}
-                  <Button onClick={handleNext} disabled={invalidRanges.length > 0}>
+                  <Button onClick={handleNext} disabled={hasReversed}>
                     {currentStep === 3 ? t.snapshot.review : t.snapshot.next}
                   </Button>
                 </div>

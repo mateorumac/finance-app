@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTranslation } from '../context/I18nContext';
-import { ScenarioHealthCard, Button } from '../components/ui';
+import { ScenarioHealthCard, ScenarioRangeFix, Button } from '../components/ui';
 import { calculateScenarioResults, calculateMonthlyExpenses, calculateMonthlyIncome, calculateAvailableFunds, calculateRunway, determineZone } from '../utils/calculations';
 import type { ZoneType } from '../types';
 import { ZONE_COLORS } from '../constants';
@@ -328,6 +328,8 @@ export function ResultsPage() {
 
       {/* ── Content ── */}
       <div className="results-stream page-content">
+
+        <ScenarioRangeFix key={scenario.id} scenario={scenario} />
 
         {/* Negative cash flow warning — always directly below hero */}
         {isNegativeCashFlow && (

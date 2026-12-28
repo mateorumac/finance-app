@@ -728,6 +728,8 @@ export const en = {
 
   // ─── Results page ─────────────────────────────────────────────────────────────
   results: {
+    rangeFixTitle: 'Correct these values',
+    rangeFixSave: 'Save changes',
     // ── Empty state ───────────────────────────────────────────────────────────
     notFoundTitle: 'Scenario Not Found',
     notFoundDesc: "The scenario you're looking for doesn't exist.",
