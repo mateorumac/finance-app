@@ -38,6 +38,14 @@ const initialFormData: SnapshotFormData = {
 
 const TOTAL_STEPS = 4;
 
+/** The two-value fields on each step, where the minimum must not exceed the maximum. */
+const STEP_RANGES = {
+  1: ['primaryIncome', 'sideIncome'],
+  2: ['fixedCosts', 'variableCosts'],
+  3: ['monthlyDebtPayment'],
+  4: [],
+} as const;
+
 interface SnapshotWizardProps {
   onSave: (data: CreateSnapshotDTO) => Promise<void>;
   isSaving?: boolean;
@@ -61,6 +69,9 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
 
   const stepTitles = [t.snapshot.stepIncome, t.snapshot.stepExpenses, t.snapshot.stepDebts, t.snapshot.stepSummary];
 
+  const invalidRanges = STEP_RANGES[currentStep as keyof typeof STEP_RANGES]
+    .filter(field => formData[field].min > formData[field].max);
+
   const updateRange = (field: keyof SnapshotFormData) => (value: Range) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
@@ -83,7 +94,7 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
   };
 
   const handleNext = () => {
-    if (currentStep < TOTAL_STEPS) {
+    if (currentStep < TOTAL_STEPS && invalidRanges.length === 0) {
       goToStep(currentStep + 1);
     }
   };
@@ -230,6 +241,13 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
 
             {/* Footer - inside scrollable content */}
             <div className="snapshot-wizard__footer">
+              {invalidRanges.length > 0 && (
+                <div className="snapshot-wizard__error" role="alert">
+                  {invalidRanges.map(field => (
+                    <p key={field}>{t.snapshot.rangeError.replace('{label}', t.snapshot[field])}</p>
+                  ))}
+                </div>
+              )}
               {currentStep === TOTAL_STEPS ? (
                 <>
                   <div className="snapshot-wizard__name-input snapshot-wizard__name-input--final">
@@ -261,7 +279,7 @@ export function SnapshotWizard({ onSave, isSaving = false, existingNames = [], i
                   ) : (
                     <div />
                   )}
-                  <Button onClick={handleNext}>
+                  <Button onClick={handleNext} disabled={invalidRanges.length > 0}>
                     {currentStep === 3 ? t.snapshot.review : t.snapshot.next}
                   </Button>
                 </div>

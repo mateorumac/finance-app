@@ -387,6 +387,7 @@ export const hr: Translations = {
     // ── Wizard navigation & name input ────────────────────────────────────────
     back: 'Natrag',
     next: 'Dalje',
+    rangeError: '{label}: najmanji iznos ne može biti veći od najvećeg.',
     review: 'Pregledaj',
     saveBtn: 'Spremi i nastavi',
     savingBtn: 'Sprema se...',

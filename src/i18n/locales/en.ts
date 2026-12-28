@@ -340,6 +340,7 @@ export const en = {
     // ── Wizard navigation & name input ────────────────────────────────────────
     back: 'Back',
     next: 'Next',
+    rangeError: "{label}: the minimum can't be higher than the maximum.",
     review: 'Review',
     saveBtn: 'Save & Continue',
     savingBtn: 'Saving...',

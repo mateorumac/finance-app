@@ -81,6 +81,13 @@
   padding-bottom: 0.5rem;
 }
 
+.snapshot-wizard__error {
+  margin-bottom: 0.75rem;
+  color: var(--color-stress);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 .snapshot-wizard__actions {
   display: flex;
   justify-content: space-between;
